@@ -1,45 +1,13 @@
-import {useLayoutEffect, useMemo, useRef, useState} from 'react'
-import {highlightCode, classHighlighter} from '@lezer/highlight'
-import {goLanguage} from '@codemirror/lang-go'
-import {rustLanguage} from '@codemirror/lang-rust'
-import {ArrowDown, ArrowRight, ChevronLeft, ChevronRight, ListOrdered, Pause, Play, RotateCcw, Route, Search} from 'lucide-react'
+import {useLayoutEffect, useRef, useState} from 'react'
+import {ArrowDown, ArrowRight, BookOpen, ChevronLeft, ChevronRight, ListOrdered, Pause, Play, RotateCcw, Route, Search} from 'lucide-react'
 import {useProgress} from '../progress'
 import {Words} from '../Sketch'
-import {termPositions} from '../termPositions'
-import type {Entry,Language} from '../course'
-import {guide, type Frame} from './lineGuide'
-import {traces} from './traces'
-import {linesGoFirst} from './linesGoFirst'
-import {linesGoLast} from './linesGoLast'
-import {linesRust} from './linesRust'
+import type {Frame} from './lineGuide'
+import type {prepare,Rows} from './noteTools'
 import {usePlayback} from './usePlayback'
 import './walkthrough.css'
 
-function prepare(lesson:Entry,language:Language){
-  const notes=language==='rust'?linesRust:lesson.chapter<8?linesGoFirst:linesGoLast
-  const frames=guide(lesson,language,notes)
-  const code=lesson.code
-  const parser=language==='rust'?rustLanguage.parser:goLanguage.parser
-  const rows:{text:string,style:string}[][]=[[]]
-  highlightCode(code,parser.parse(code),classHighlighter,(text,style)=>rows.at(-1)!.push({text,style}),()=>rows.push([]))
-  const positions=termPositions(code,language)
-  let offset=0
-  const lines=code.split('\n').map((text,i)=>{
-    const from=offset
-    offset+=text.length+1
-    const terms=[...positions].flatMap(([word,hits])=>{
-      const spans=hits.flat().filter(p=>p.from>=from && p.from<offset)
-        .map(p=>({from:p.from-from,to:p.to-from}))
-      return spans.length?[{word,spans}]:[]
-    }).sort((a,b)=>a.spans[0].from-b.spans[0].from)
-    return {text,terms,parts:rows[i],line:i+1}
-  })
-  return {frames,lines,trace:traces[language+'/'+lesson.id]}
-}
-
-export default function Walkthrough({lesson}:{lesson:Entry}){
-  const {language}=useProgress()
-  const data=useMemo(()=>prepare(lesson,language),[lesson,language])
+export default function Walkthrough({data,openNote}:{data:ReturnType<typeof prepare>,openNote:(line:number)=>void}){
   const [follow,setFollow]=useState(!!data.trace)
   const [start,setStart]=useState<number>()
   function mode(trace:boolean,line?:number){
@@ -55,11 +23,9 @@ export default function Walkthrough({lesson}:{lesson:Entry}){
       </div>}
     </div>
     <p className="walk-help">{follow?'Follow the calls in the original example. Tap any line to pause and explore it.':'Tap any line of the original program to pause and explore it.'}</p>
-    <Film key={String(follow)} lines={data.lines} frames={follow?data.trace:data.frames} start={start} readLine={n=>mode(false,n)}/>
+    <Film key={String(follow)} lines={data.lines} openNote={openNote} frames={follow?data.trace:data.frames} start={start} readLine={n=>mode(false,n)}/>
   </section>
 }
-
-type Rows=ReturnType<typeof prepare>['lines']
 
 function LineDetails({row}:{row:Rows[number]}){
   const course=useProgress()
@@ -81,7 +47,7 @@ function LineDetails({row}:{row:Rows[number]}){
   </div>
 }
 
-function Film({lines,frames,start,readLine}:{lines:Rows,frames:Frame[],start?:number,readLine:(line:number)=>void}){
+function Film({lines,frames,start,readLine,openNote}:{lines:Rows,openNote:(line:number)=>void,frames:Frame[],start?:number,readLine:(line:number)=>void}){
   const {file,mascot}=useProgress()
   const {frame,panel,index,playing,progress,seek,finished,toggle,speed,cycleSpeed,pause}=usePlayback(frames,start)
   const [details,expand]=useState(false)
@@ -163,9 +129,12 @@ function Film({lines,frames,start,readLine}:{lines:Rows,frames:Frame[],start?:nu
         <button aria-label="Next line step" disabled={index===frames.length-1} onClick={()=>seek(index+1)}><ChevronRight size={21}/></button>
       </div>
     </div>
-    {words.length>0 && <button className="walk-unpack" aria-expanded={details} onClick={()=>{pause();expand(!details)}}>
+    <div className="walk-links">
+      <button className="walk-unpack" onClick={()=>{pause();openNote(line)}}><BookOpen size={16}/>Read line {line} in depth</button>
+      {words.length>0 && <button className="walk-unpack" aria-expanded={details} onClick={()=>{pause();expand(!details)}}>
       <Search size={16}/>{details?'Hide details':'Unpack line '+line}
     </button>}
+    </div>
     {details && words.length>0 && <LineDetails key={line} row={lines[line-1]}/>}
   </div>
 }

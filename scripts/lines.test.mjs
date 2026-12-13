@@ -37,3 +37,50 @@ for(const [key,frames] of Object.entries(traces)){
     assert.equal(frames.at(-1).note[2],lesson.output)
   })
 }
+
+import {prepare,puzzleParts} from '../src/depth/noteTools.ts'
+import {reasonFor} from '../src/depth/reasons.ts'
+
+for(const [lang,course] of Object.entries(languages)){
+  test(lang+' line notes include reasoning and an edit, with accurate source and puzzle pieces',()=>{
+    for(const lesson of course.lessons){
+      const {frames,lines,names}=prepare(lesson,lang)
+      let puzzles=0
+      for(const {line,note} of frames){
+        const row=lines[line-1]
+        const key=lesson.id+' line '+line
+        const reason=reasonFor(lesson,lang,line)
+        assert(reason,key)
+        const [why,change]=reason
+        assert.notEqual(why,note[0],key)
+        assert.notEqual(why,change,key)
+        for(const part of [why,change]){
+          assert(part.trim(),key)
+          assert.equal(part.split('`').length%2,1,key+' has unpaired inline code')
+        }
+        const pieces=puzzleParts(row.text,row.starts)
+        if(pieces.length){
+          assert(pieces.length>=3&&pieces.length<=8,key)
+          assert(pieces.every(piece=>piece.trim()),key)
+          assert.equal(pieces.join(''),row.text.trimStart(),key)
+          puzzles++
+        }
+        for(const mark of row.marks){
+          assert.equal(row.text.slice(mark.from,mark.to),mark.word,key)
+        }
+      }
+      assert(puzzles>0,lesson.id)
+      for(const [word,hits] of names){
+        assert(hits.size>1,word)
+        for(const line of hits)assert(lines[line-1].marks.some(m=>m.word===word),word)
+      }
+    }
+  })
+}
+
+test('name filters include Rust format captures, skip comments and preserve separate Go reads',()=>{
+  const names=(lang,id)=>new Map(prepare(languages[lang].findLesson(id),lang).names)
+  assert.deepEqual([...names('go','2.1').get('score')],[6,7,8,9])
+  assert.deepEqual([...names('rust','2.1').get('stars')],[2,3])
+  assert.deepEqual([...names('go','1.4').get('fmt')],[3,7])
+})

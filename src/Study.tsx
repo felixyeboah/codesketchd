@@ -50,7 +50,7 @@ function Playground({lesson}: {lesson:Entry}) {
 export default function Study({lesson:l,playground,section}: {lesson:Entry,playground:boolean,section?:string}){
   const {done, mark,chapters,lessons,chapterLessons,href,setup,install,name}=useProgress()
   useEffect(()=>{
-    if(!section || !['memory','repair','lines','inside','compare','quiz'].includes(section))return
+    if(!section || !['memory','repair','lines','notes','inside','compare','quiz'].includes(section))return
     const frame=requestAnimationFrame(()=>{
       const el=document.getElementById(section)
       el?.focus({preventScroll:true})

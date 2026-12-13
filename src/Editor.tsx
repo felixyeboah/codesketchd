@@ -9,6 +9,7 @@ import type { Example } from './depth/labs'
 import { useProgress } from './progress'
 
 const setup = {foldGutter:false, highlightActiveLine:false, highlightActiveLineGutter:false, autocompletion:false, indentOnInput:false}
+const practiceSetup = {...setup,highlightActiveLine:true}
 type Output = {text: string, problem?:boolean, example?:boolean}
 interface Result {
   Errors: string
@@ -16,7 +17,7 @@ interface Result {
   Status: number
 }
 
-export default function Editor({lesson, onChange}: {lesson:Example, onChange?:(changed:boolean)=>void}) {
+export default function Editor({lesson, startLine, onChange}: {lesson:Example, startLine?:number, onChange?:(changed:boolean)=>void}) {
   const {editor, extension, update, active, show} = useExplanation()
   const {dark,language,name,file,playground} = useProgress()
   const extensions=useMemo(()=>[
@@ -28,6 +29,7 @@ export default function Editor({lesson, onChange}: {lesson:Example, onChange?:(c
   const [running,setRunning] = useState(false)
   const [copied,setCopied] = useState('')
   const success=result && !result.problem && !result.example
+  const compare=startLine!==undefined && lesson.output!==undefined
   const controller=useRef<AbortController|null>(null)
   const copyTimer=useRef<number>(0)
   useEffect(()=>()=>{controller.current?.abort();clearTimeout(copyTimer.current)},[])
@@ -96,14 +98,31 @@ export default function Editor({lesson, onChange}: {lesson:Example, onChange?:(c
         <button className="run" disabled={running} onClick={run}>{running?<LoaderCircle size={16}/>:<Play size={14} fill="currentColor"/>}{running?'Running':'Run'}</button>
       </div>
       {copied && <span className="copy-feedback" role="status">{copied}</span>}
-      <CodeMirror ref={editor} onUpdate={update} value={source} onChange={change} theme={dark?'dark':'light'} extensions={extensions} basicSetup={setup} minHeight={'id' in lesson?'213px':'0px'} maxHeight={active?"min(480px, 42svh)":"480px"} indentWithTab={false}/>
+      <CodeMirror ref={editor} onUpdate={update}
+        onCreateEditor={startLine?view=>{
+          const at=view.state.doc.line(startLine).to
+          view.dispatch({selection:{anchor:at},effects:EditorView.scrollIntoView(at,{y:'center'})})
+        }:undefined}
+        value={source} onChange={change} theme={dark?'dark':'light'} extensions={extensions}
+        basicSetup={startLine?practiceSetup:setup} minHeight={'id' in lesson?'213px':'0px'}
+        maxHeight={active?"min(480px, 42svh)":"480px"} indentWithTab={false}/>
       <Explain active={active} show={show}/>
+      <div className={compare?'output-pair':undefined}>
+      {compare && <div className="output">
+        <div><SquareTerminal size={17}/>Original output</div>
+        <pre>{lesson.output}</pre>
+      </div>}
       <div className={`output ${success ? "success" : result?.problem ? "problem" : ""}`} role="status">
         <div>{result?.problem ? <CircleAlert size={17}/> : <SquareTerminal size={17}/>}
-          {result?.problem?'Error':'Output'}
-          {success && <span className="run-stamp"><CircleCheck size={16}/> Ran successfully</span>}
+          {result?.problem?'Error':compare?'Your output':'Output'}
+          {success && <span className="run-stamp"><CircleCheck size={16}/>
+            {compare && source!==lesson.code
+              ? result.text.replace(/\r?\n$/,'')===lesson.output?'Same output':'Output changed'
+              :'Ran successfully'}
+          </span>}
         </div>
         {result?<pre className={result.problem?'error':''}>{result.text}</pre>:<p>{running?'Compiling…':'Run the code to see the output here.'}</p>}
+      </div>
       </div>
     </div>
     <p className="privacy">Run sends your code to the <a target="_blank" rel="noreferrer" href={playground}>{name} Playground</a>. Leave out private data.</p>

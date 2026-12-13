@@ -1,4 +1,4 @@
-import {useState,useEffect,useRef} from 'react'
+import {useState,useEffect,useRef,useMemo} from 'react'
 import {ArrowRight, BookOpen, Bug, Check, ChevronsUp, ChevronDown, CircleHelp, FlaskConical, Lightbulb, Microscope, Play, Sparkles} from 'lucide-react'
 import {useProgress} from '../progress'
 import {Sparks,celebrate} from '../Sparks'
@@ -12,16 +12,19 @@ import {experiment} from './experiments'
 import {Collections} from './Collections'
 import {Repair} from './Repair'
 import Walkthrough from './Walkthrough'
+import {prepare} from './noteTools'
+import {LineNotes} from './LineNotes'
 import './reading.css'
 
 export function LessonTabs({lesson}:{lesson:Entry}){
   const {language}=useProgress()
   const [active,setActive]=useState('watch')
   const bar=useRef<HTMLDivElement>(null)
-  const short:Record<string,string>={watch:'Sketch',inside:'Why',compare:'Try it',memory:'Memory',repair:'Debug',quiz:'Quiz'}
+  const short:Record<string,string>={watch:'Sketch',inside:'Why',notes:'Notes',compare:'Try it',memory:'Memory',repair:'Debug',quiz:'Quiz'}
   const links=[
     {id:'watch',text:'Watch & run',icon:Play},
     {id:'inside',text:'How it works',icon:Microscope},
+    {id:'notes',text:'Line notes',icon:BookOpen},
     {id:'compare',text:'Experiment',icon:FlaskConical},
     ...(collectionLesson[language]===lesson.id ? [{id:'memory',text:'Memory lab',icon:Sparkles}] :
       workshops[language][lesson.id] ? [{id:'repair',text:'Bug hunt',icon:Bug}]:[]),
@@ -108,12 +111,14 @@ export default function Reading({lesson:l}:{lesson:Entry}){
   const lab=workshops[language][l.id]
   const other=chapterLab(language,l.chapter+1)
   const [reveal,setReveal]=useState(false)
+  const data=useMemo(()=>prepare(l,language),[l,language])
+  const [position,move]=useState<{line?:number,name?:string}>({})
   return <article className="reading">
     <section id="inside" tabIndex={-1}>
       <div className="ink-note"><Microscope/>Under the hood</div>
       <h2><Words text={heading}/></h2>
       <p><Words text={body}/></p>
-      <Walkthrough lesson={l}/>
+      <Walkthrough data={data} openNote={line=>move({line})}/>
       <details className="notes">
         <summary><BookOpen size={19}/>Read the sketch step by step <ChevronDown size={17}/></summary>
         <ol>{l.steps.map((step,i)=><li key={i}><strong>{l.labels[i]}</strong><p><Words text={step}/></p></li>)}</ol>
@@ -122,6 +127,7 @@ export default function Reading({lesson:l}:{lesson:Entry}){
         <img src={mascot} alt=""/><div><h3>Watch out for this</h3><p><Words text={gotcha}/></p></div>
       </aside>
     </section>
+    <LineNotes lesson={l} data={data} position={position} move={move}/>
     <section id="compare" tabIndex={-1}>
       <div className="ink-note"><FlaskConical/>A little experiment</div>
       <h2>Change one thing</h2>
