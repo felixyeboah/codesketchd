@@ -1,4 +1,4 @@
-import { useCallback, useId, useRef, useState } from 'react'
+import { useCallback, useId, useLayoutEffect, useRef, useState } from 'react'
 import { Decoration, EditorView, StateEffect, StateField, type ReactCodeMirrorRef, type Text, type ViewUpdate } from '@uiw/react-codemirror'
 import { ArrowUpRight, ChevronDown, ChevronLeft, ChevronRight, Highlighter } from 'lucide-react'
 import { terms, symbols, keywords, names } from './terms'
@@ -72,10 +72,10 @@ export function useExplanation() {
   function show(choice:Selection | null) {
     const view = editor.current?.view
     if (!view) return
-    const start = choice && active?.positions.get(choice.word)?.[choice.index]?.[0].from
     view.dispatch({effects:select.of(choice)})
-    if (choice) {
-      const target = start ?? view.state.field(exploration)?.positions.values().next().value?.[0][0].from
+    const current = view.state.field(exploration)
+    if (current) {
+      const target = current.positions.get(current.word)?.[current.index]?.[0].from
       if (target!==undefined) view.dispatch({effects:EditorView.scrollIntoView(target,{y:'nearest',yMargin:28})})
     }
   }
@@ -93,6 +93,19 @@ function color(word:string) {
 export function Explain({active,show}: Pick<ReturnType<typeof useExplanation>,'active'|'show'>) {
   const panel = useId()
   const toggle = useRef<HTMLButtonElement>(null)
+  const selected = useRef<HTMLButtonElement>(null)
+  // A click in the editor may select a button outside a long list's visible rows.
+  // Scroll only the list so the learner keeps their place in the code.
+  useLayoutEffect(()=>{
+    const button = selected.current
+    const list = button?.parentElement
+    if (!button || !list || list.scrollHeight<=list.clientHeight) return
+    const {top,bottom} = button.getBoundingClientRect()
+    const bounds = list.getBoundingClientRect()
+    if (top<bounds.top+5) list.scrollTop+=top-bounds.top-5
+    else if (bottom>bounds.bottom-5) list.scrollTop+=bottom-bounds.bottom+5
+  },[active?.word])
+
   function advance(by:number) {
     if (active && active.count) show({word:active.word,index:(active.index+active.count+by)%active.count})
   }
@@ -114,6 +127,7 @@ export function Explain({active,show}: Pick<ReturnType<typeof useExplanation>,'a
       {active && <>
         <div className="terms" role="group" aria-label="Go terms in this program">
           {[...active.positions.keys()].map(word=><button key={word} data-color={color(word)} aria-pressed={word===active.word}
+            ref={word===active.word ? selected : null}
             onClick={()=>word===active.word ? advance(1) : show({word,index:0})}>
             <code>{word}</code>
           </button>)}

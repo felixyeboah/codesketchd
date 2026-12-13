@@ -83,6 +83,7 @@
   background:#fff0a7;color:#292419;border-radius:3px;
   box-shadow:0 2px 0 #e4ba2a;
 }
+.editor .term-mark span{color:inherit}
 .editor .term-mark.current{
   position:relative;background:var(--yellow);color:var(--dark);
   box-shadow:0 2px 0 #8f5b00;
