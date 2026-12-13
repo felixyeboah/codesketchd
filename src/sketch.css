@@ -29,3 +29,5 @@ body:has(dialog[open]){overflow:hidden}
  .player>span{font-size:12px}
  .explanation{padding:14px;font-size:15px}
 }
+
+.intro .download{color:var(--blue-text);font-size:14px;margin-right:auto;font-weight:660;text-decoration:underline;text-underline-offset:3px}

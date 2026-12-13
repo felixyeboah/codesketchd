@@ -11,8 +11,8 @@ export function Words({text}:{text:string}) {
 export default function Sketch({lesson,auto=false}:{lesson:Entry, auto?:boolean}){
   const canvas = useRef<HTMLCanvasElement>(null)
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
-  const [playing,play]=useState(auto ? !reduced : false)
-  const [elapsed,seek]=useState(reduced?1.5:0)
+  const [playing,play]=useState(auto && !reduced)
+  const [elapsed,seek]=useState(auto && !reduced ? 0 : 4)
   const current=useRef(elapsed)
   const period=duration(lesson), total=period*3
   const step=Math.max(0,Math.min(2,Math.floor(elapsed/period)))
@@ -24,10 +24,9 @@ export default function Sketch({lesson,auto=false}:{lesson:Entry, auto?:boolean}
   }
   useEffect(()=>{
     let handle=0
-    let last=performance.now()
+    const start=performance.now(), from=current.current
     const tick=(now:number)=>{
-      const t=current.current + Math.max(0,Math.min(.1,(now-last)/1000))
-      last=now
+      const t=from + Math.floor(Math.max(0,now-start) * 24 / 1000) / 24
       if(t>=total){jump(total);play(false);return}
       jump(t)
       handle=requestAnimationFrame(tick)
@@ -38,14 +37,14 @@ export default function Sketch({lesson,auto=false}:{lesson:Entry, auto?:boolean}
   useEffect(()=>{
     let live=true
     const ctx=canvas.current!.getContext('2d')!
-    const paint=()=>draw(ctx,lesson,playing && !reduced ? elapsed : Math.max(elapsed,step*period+4))
+    const paint=()=>draw(ctx,lesson,reduced ? step*period+4 : elapsed)
     paint()
     if(document.fonts.status==='loading') document.fonts.ready.then(()=>{if(live)paint()})
     return ()=>{live=false}
   },[elapsed,step,lesson,period,playing,reduced])
   function move(to:number){
     play(false)
-    jump(period*to)
+    jump(period*to+4)
   }
   function toggle(){
     if(end) jump(0)
