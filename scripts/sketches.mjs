@@ -1,7 +1,10 @@
 // Export the first guided sketch as a silent 24 fps lesson, or check the
 // storyboard and sample the drawings at the end of every beat.
 import {createCanvas, GlobalFonts} from '@napi-rs/canvas'
-import {lessons} from '../src/course.ts'
+import {goCourse} from '../src/course.ts'
+import {rustCourse} from '../src/rust/course.ts'
+const rust = process.argv.includes('--rust')
+const {lessons} = rust ? rustCourse : goCourse
 import {draw, duration} from '../src/drawing.ts'
 import {boards} from '../src/boards.ts'
 import {mkdirSync, writeFileSync} from 'node:fs'
@@ -22,7 +25,7 @@ if(process.argv.includes('--check')){
   page.fillStyle='#fffefa'
   page.fillRect(0,0,sheet.width,sheet.height)
   for (const [idx,l] of lessons.entries()) {
-    assert.equal(boards[l.id].length, 3)
+    assert.equal((l.board ?? boards[l.id]).length, 3)
     const period=duration(l)
     for(let step=0;step<3;step++){
       draw(ink,l,step*period+.9)
@@ -37,7 +40,7 @@ if(process.argv.includes('--check')){
     page.font='11px "DM Sans Variable"'
     page.fillText(l.id,x+4,y+12)
   }
-  writeFileSync(output+'/storyboards.png',sheet.toBuffer('image/png'))
+  writeFileSync(output+(rust?'/rust-storyboards.png':'/storyboards.png'),sheet.toBuffer('image/png'))
   console.log('Checked and sampled '+lessons.length+' sketches')
 } else {
   const lesson=lessons[0], beat=duration(lesson), fps=24

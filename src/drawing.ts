@@ -1,5 +1,5 @@
 import {boards} from "./boards.ts"
-import type {Lesson} from './types'
+import type {Lesson, Trio} from './types'
 
 export function duration(l:Lesson){
   return Math.max(8,Math.ceil(Math.max(...l.steps.map(s=>s.split(' ').length))/3))
@@ -7,7 +7,7 @@ export function duration(l:Lesson){
 
 // A fixed camera faces the paper. Three beats draw the input, change and outcome.
 // Distances are in a 600 by 210 frame. All strokes depend on clip time, including seeks.
-export function draw(c:CanvasRenderingContext2D,lesson:Lesson & {chapter:number,id:string},time:number){
+export function draw(c:CanvasRenderingContext2D,lesson:Lesson & {chapter:number,id:string,board?:Trio},time:number){
   const period=duration(lesson)
   c.setTransform(2,0,0,2,0,0)
   c.clearRect(0,0,600,210)
@@ -167,7 +167,7 @@ export function draw(c:CanvasRenderingContext2D,lesson:Lesson & {chapter:number,
           const y=(1-out((a-.35-j*.13)*2))*-32
           rect(x,-19,w,38,item==='_'?white:kind==='window'?(j===1||j===2?yellow:white):shade)
           if(item!=='_')text(item,x+w/2,7+y,24,w-5)
-          if(lesson.chapter===4||lesson.id==='3.7')text(String(j),x+w/2,43,19)
+          if(lesson.board ? lesson.chapter===3 : lesson.chapter===4||lesson.id==='3.7')text(String(j),x+w/2,43,19)
         })
         if(kind==='window')line([-w,-26,-w,-37,w,-37,w,-26])
         break
@@ -261,7 +261,7 @@ export function draw(c:CanvasRenderingContext2D,lesson:Lesson & {chapter:number,
     c.beginPath()
     c.rect(-70,-68,141,clamp(a*1.6)*137)
     c.clip()
-    paint(boards[lesson.id][i],a,i)
+    paint((lesson.board ?? boards[lesson.id])[i],a,i)
     c.restore()
     if(future)c.globalAlpha=.54
     c.save()
@@ -270,7 +270,7 @@ export function draw(c:CanvasRenderingContext2D,lesson:Lesson & {chapter:number,
     c.restore()
     if(i===active&&a>1){
       c.beginPath();c.moveTo(-53,103);c.quadraticCurveTo(-18,99,-53+out((a-1)*2)*107,102)
-      c.strokeStyle='#00afcf';c.lineWidth=4;c.stroke()
+      c.strokeStyle=lesson.board?'#f87747':'#00afcf';c.lineWidth=4;c.stroke()
     }
     c.restore()
   }

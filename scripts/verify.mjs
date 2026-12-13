@@ -1,10 +1,13 @@
-// Only run the repository's reviewed Go examples. Browser edits never reach this script.
+// Only run the repository's reviewed course examples. Browser edits never reach this script.
 import { mkdtempSync, writeFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { execFileSync } from 'node:child_process'
 import assert from 'node:assert/strict'
-import { lessons, chapters } from '../src/course.ts'
+import { goCourse } from '../src/course.ts'
+import { rustCourse } from '../src/rust/course.ts'
+const rust = process.argv.includes('--rust')
+const {lessons, chapters} = rust ? rustCourse : goCourse
 
 const dir = mkdtempSync(join(tmpdir(), 'gosketch-'))
 const ids = new Set()
@@ -20,18 +23,25 @@ try {
       assert([0, 1, 2].includes(l.answer))
       assert.equal(new Set(l.choices).size, 3)
       for (const key of ['idea', 'task', 'question', 'why', 'title']) assert(l[key].trim())
-      writeFileSync(join(dir, 'main.go'), l.code)
-      const out = execFileSync('go', ['run', 'main.go'], {
-        cwd: dir, encoding: 'utf8', timeout: 60000,
-        env: {...process.env, GOWORK: 'off', GOPROXY: 'off', CGO_ENABLED: '0'}
-      })
+      const options = { cwd: dir, encoding: 'utf8', timeout: 60000 }
+      let out
+      if (rust) {
+        writeFileSync(join(dir,'main.rs'),l.code)
+        execFileSync('rustc',['--edition=2024','main.rs','-o','example'],options)
+        out = execFileSync(join(dir,'example'),[],options)
+      } else {
+        writeFileSync(join(dir, 'main.go'), l.code)
+        out = execFileSync('go', ['run', 'main.go'], {
+          ...options, env: {...process.env, GOWORK: 'off', GOPROXY: 'off', CGO_ENABLED: '0'}
+        })
+      }
       assert.equal(out.replace(/\n$/, ''), l.output)
     } catch (err) {
       console.error(l.id, l.title, err.message)
       process.exitCode = 1
     }
   }
-  console.log(`Checked ${ids.size} Go programs in ${chapters.length} chapters`)
+  console.log(`Checked ${ids.size} ${rust?"Rust":"Go"} programs in ${chapters.length} chapters`)
 } finally {
   rmSync(dir, {recursive: true, force: true})
 }

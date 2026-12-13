@@ -1,0 +1,6 @@
+import {syllabus} from '../course.ts'
+import {basics} from './basics.ts'
+import {core} from './core.ts'
+import {applied} from './applied.ts'
+
+export const rustCourse = syllabus([...basics, ...core, ...applied])

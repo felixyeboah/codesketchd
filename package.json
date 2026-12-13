@@ -10,10 +10,13 @@
     "test": "npm run test:terms && node --experimental-strip-types scripts/verify.mjs",
     "test:terms": "node --experimental-strip-types --test scripts/terms.test.mjs",
     "sketches": "node --experimental-strip-types scripts/sketches.mjs --check",
-    "film": "node --experimental-strip-types scripts/sketches.mjs"
+    "film": "node --experimental-strip-types scripts/sketches.mjs",
+    "test:rust": "node --experimental-strip-types scripts/verify.mjs --rust",
+    "sketches:rust": "node --experimental-strip-types scripts/sketches.mjs --check --rust"
   },
   "dependencies": {
     "@codemirror/lang-go": "^6.0.1",
+    "@codemirror/lang-rust": "^6.0.2",
     "@codemirror/language": "^6.13.1",
     "@codemirror/view": "^6.44.3",
     "@fontsource-variable/caveat": "^5.3.1",
