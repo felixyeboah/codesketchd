@@ -1,57 +1,19 @@
-import { useState, useEffect, useRef, lazy, Suspense, createContext, useContext, type CSSProperties, type ReactNode } from 'react'
+import { useState, useEffect, useRef, lazy, Suspense, type CSSProperties } from 'react'
 import { createRoot } from 'react-dom/client'
-import { ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, Bookmark, Check, ChevronRight, CirclePlay, LayoutGrid, List, Moon, Play, Search, SquareTerminal, Sun, X } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, BookOpen, Bookmark, Check, ChevronRight, LayoutGrid, List, Moon, Play, Search, SquareTerminal, Sun, X } from 'lucide-react'
 import '@fontsource-variable/dm-sans'
 import '@fontsource-variable/caveat'
 import '@fontsource-variable/jetbrains-mono'
 import { chapterLessons, chapters, findLesson, lessons, pad, type Entry } from './course'
 import { ChapterArt, paper } from './ChapterArt'
 import Illustration from './Illustration'
+import {Back, Save, useCourse, Course, useProgress} from './progress'
 import { Lookup } from './Lookup'
 import { terms } from './terms'
 import './style.css'
 
 const Study = lazy(() => import('./Study'))
 const Intro = lazy(() => import('./Intro'))
-
-function useLocal<T>(key: string, fallback: T) {
-  const name = 'gosketch-' + key
-  const [val, set] = useState<T>(() => {
-    try { return JSON.parse(localStorage.getItem(name) || 'null') ?? fallback }
-    catch { return fallback }
-  })
-  useEffect(() => {
-    try { localStorage.setItem(name, JSON.stringify(val)) } catch { /* Keep session state in private browsers. */ }
-  }, [name,val])
-  return [val,set] as const
-}
-
-function useCourse() {
-  const [done, setDone] = useLocal<string[]>('done', [])
-  const [saved, setSaved] = useLocal<string[]>('saved', [])
-  const [last, visit] = useLocal<string>('last', '')
-  const [dark, setDark] = useLocal('dark', false)
-  const [list, setList] = useLocal('list', false)
-  const completed = lessons.filter(l => done.includes(l.id))
-  const bookmarks = lessons.filter(l => saved.includes(l.id))
-  const next = lessons.find(l => !done.includes(l.id))
-  const resume = (!done.includes(last) && findLesson(last)) || next || lessons[0]
-  const toggle = (ids: string[], id: string) => ids.includes(id) ? ids.filter(x => x !== id) : [...ids, id]
-  return {done, saved, completed, bookmarks, visit, last, resume, dark, setDark, list, setList,
-    mark: (id: string) => setDone(prev => toggle(prev, id)),
-    save: (id: string) => setSaved(prev => toggle(prev, id))}
-}
-
-const Course = createContext<ReturnType<typeof useCourse> | null>(null)
-export const useProgress = () => useContext(Course)!
-export function Save({lesson}: {lesson: Entry}) {
-  const {saved, save} = useProgress()
-  const on = saved.includes(lesson.id)
-  const label = (on ? 'Remove bookmark for ' : 'Bookmark ') + lesson.title
-  return <button className={'icon-btn save' + (on ? ' saved' : '')} aria-label={label} title={label} aria-pressed={on} onClick={() => save(lesson.id)}>
-    <Bookmark size={20} fill={on ? 'var(--yellow)' : 'none'}/>
-  </button>
-}
 
 function Header({page}: {page: string}) {
   const {completed, dark, setDark} = useProgress()
@@ -88,7 +50,7 @@ function Hero() {
           <path fill="currentColor" d="M4 17Q100 -3 211 3Q305 6 325 16Q331 21 320 21Q213 8 89 16L8 25Q-2 24 4 17Z"/>
           <path fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" d="M65 25Q161 11 279 22"/>
         </svg></span></h1>
-        <p>Start from scratch with hand-drawn animations, plain English, and real Go code you can run.</p>
+        <p>Start from scratch with hand‑drawn animations, plain English, and real Go code you can run.</p>
         <div className="actions"><Start/><button className="preview" onClick={()=>setIntro(true)}><span><Play size={16} fill="currentColor"/></span>Watch intro</button></div>
       </div>
       <Illustration/>
@@ -111,7 +73,7 @@ function LessonList({items, showChapter=true}: {items: Entry[], showChapter?:boo
   </div>
 }
 
-export function tint(i: number) {
+function tint(i: number) {
   return {'--wash':paper[i % paper.length]} as CSSProperties
 }
 
@@ -169,10 +131,6 @@ function LearningPath({query, setQuery}: {query: string, setQuery:(s:string)=>vo
     {term ? <><p role="status">{matches.length ? `${matches.length} matching lesson${matches.length===1?'':'s'}` : 'No lessons found. Try “loops”, “slice” or “channels”.'}</p><LessonList items={matches}/></> :
       <div className={list?'grid listing':'grid'}>{chapters.map((c,n)=><ChapterLink n={n} key={c.title}/>)}</div>}
   </section>
-}
-
-export function Back({to='#path',children='Learning path'}:{to?:string, children?:ReactNode}) {
-  return <a href={to} className="back"><ArrowLeft size={17}/>{children}</a>
 }
 
 function ChapterPage({n}:{n:number}) {

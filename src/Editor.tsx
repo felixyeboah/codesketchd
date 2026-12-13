@@ -5,7 +5,7 @@ import { go, goLanguage } from '@codemirror/lang-go'
 import { Play, RotateCcw, Copy, Check, LoaderCircle, SquareTerminal } from 'lucide-react'
 import { terms } from './terms'
 import type { Entry } from './course'
-import { useProgress } from './main'
+import { useProgress } from './progress'
 
 const extensions = [go(), EditorView.lineWrapping, EditorView.contentAttributes.of({'aria-label':'Go code'})]
 const setup = {foldGutter:false, highlightActiveLine:false, highlightActiveLineGutter:false, autocompletion:false, indentOnInput:false}

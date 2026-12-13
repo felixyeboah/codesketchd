@@ -1,6 +1,6 @@
 import {useState} from 'react'
 import {ArrowRight, ArrowLeft, Check, CircleCheck, Lightbulb, BookOpen} from 'lucide-react'
-import {Back, Save, useProgress} from './main'
+import {Back, Save, useProgress} from './progress'
 import {chapters, lessons, pad, type Entry} from './course'
 import Sketch, {Words} from './Sketch'
 import Editor from './Editor'
