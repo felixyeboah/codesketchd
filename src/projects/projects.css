@@ -1,0 +1,80 @@
+.cafe-top,.cafe-end,.cafe-title,.project-download,.cup-picker,.service-tools,.project-code>div,.cafe-files :is(b,button),.tea-row,.slip-ids,.paper-slip button,.project-code button,.cafe-flow{display:flex;align-items:center;gap:12px}
+.cafe-top,.cafe-end{justify-content:space-between}
+.cafe-title{gap:24px;margin-bottom:26px}
+.cafe-title h1{margin-top:4px}
+.cafe-title .chapter-num,.cafe-mission .chapter-num{color:var(--blue-text)}
+.cafe-lesson{max-width:740px;margin:auto;font-size:18px;line-height:1.72}
+.cafe-lesson p{margin-block:16px}
+.cafe-lesson .project-intro{font-size:20px;line-height:1.55;margin-block:30px 22px}
+.cafe-lesson p a{text-decoration:underline;text-underline-offset:3px;color:var(--blue-text)}
+.cafe-lesson :is(code,kbd){display:inline;background:var(--subtle);font:550 .85em var(--mono);padding:1px 4px;overflow-wrap:anywhere;border-radius:4px}
+.cafe-lesson h2{margin-top:44px}
+.cafe-lesson details{padding:14px 18px;border-radius:12px;background:var(--subtle);font-size:16px;margin-top:22px}
+.cafe-lesson summary{cursor:pointer;font-weight:750}
+.cafe-counter{border:2px solid var(--outline);border-radius:18px;background-color:var(--surface);padding:14px 24px 24px;box-shadow:2px 3px var(--outline)}
+.cafe-sim{display:block;font:700 23px var(--hand);color:var(--blue-text);text-align:center}
+.receipt-demo{display:grid;grid-template-columns:1fr 1fr;gap:20px;text-align:center;align-items:center;padding:12px 16px}
+.cup-picker,.tea-row,.slip-ids,.service-tools{justify-content:center}
+.tea-row{margin-block:20px;color:var(--blue-text)}
+.cup-picker strong{width:76px}
+.cup-picker button,.slip-ids button{width:36px;height:36px;border-radius:10px;background:var(--surface);display:grid;place-items:center;border:1.5px solid var(--outline);font-weight:700}
+.cup-picker button:enabled:hover,.slip-ids button[aria-pressed=true]{color:var(--bg);background:var(--ink)}
+.receipt-demo .button{margin:16px auto 0}
+.paper-slip{background:#fff2c8;color:var(--dark);padding:14px 20px 22px;box-shadow:2px 3px var(--line);transform:rotate(1.5deg);border-radius:3px;min-width:0}
+.paper-slip strong{font:750 27px var(--hand)}
+.paper-slip output{display:block;border-block:1px dashed #85795b;padding-block:10px;margin-block:8px;font:700 16px var(--mono)}
+.paper-slip code{background:transparent}
+.paper-slip small{display:block;line-height:1.4;margin-top:10px}
+.paper-slip button{margin:8px auto 0;font-size:14px;font-weight:700;gap:5px}
+.slip-ids{flex-wrap:wrap;gap:5px}
+.slip-ids button{color:var(--ink);margin-inline:0}
+.cafe-flow{justify-content:center;gap:5%;margin:17px 0}
+.cafe-flow div{background:var(--bg);border:1.8px solid var(--ink);border-radius:14px 17px 12px 15px;box-shadow:2px 3px var(--ink);width:22%;padding:12px 4px;text-align:center;line-height:1.3}
+.cafe-flow div[data-lit=true]{background:#ffe19b;color:var(--dark);transform:translateY(-4px)}
+.cafe-flow div.closed{background:var(--subtle);border-style:dashed;box-shadow:none;color:var(--muted)}
+.cafe-flow small{display:block;font:500 13px var(--mono)}
+.cafe-flow div svg{margin:0 auto 6px;width:31px;height:31px}
+.cafe-flow .returning{transform:rotate(180deg);color:var(--blue-text)}
+.service-demo output{display:grid;place-items:center;margin:6px auto 16px;text-align:center;font-size:16px;line-height:1.35;font-weight:600;min-height:3em}
+.service-tools,.project-download{flex-wrap:wrap}
+.service-tools span,.project-download span,.cafe-end span{font-size:15px;color:var(--muted)}
+.service-tools span{margin-left:8px}
+.service-tools b{color:var(--ink);font:700 18px var(--mono)}
+.project-download{margin-top:22px;gap:18px}
+.project-download span{line-height:1.4;flex:1;min-width:190px}
+.project-code,.cafe-explorer{border:1.5px solid var(--outline);border-radius:13px;margin:18px 0;overflow:hidden;background:var(--surface)}
+.project-code>div{padding:9px 15px;background:var(--subtle);font-size:14px;font-weight:700;line-height:1.4}
+.project-code button{margin-left:auto;gap:5px;min-height:29px;min-width:26px;justify-content:center}
+.project-code pre{margin:0;padding:16px;overflow:auto;max-height:390px;font:500 14px/1.75 var(--mono);tab-size:3}
+.project-code pre:focus-visible{outline:2px solid var(--blue-text);outline-offset:-3px}
+.cafe-explorer{display:grid;grid-template-columns:auto minmax(0,1fr);border-width:2px}
+.cafe-files{border-right:1px solid var(--line);padding:10px 6px}
+.cafe-files :is(button,b){font:550 12px var(--mono);padding:10px 7px;gap:6px;border-radius:5px;width:100%}
+.cafe-files b{font-weight:800;margin-bottom:6px;font-size:14px}
+.cafe-files button:hover{background:var(--subtle)}
+.cafe-files button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.cafe-explorer .project-code{margin:0;border:none;border-radius:0}
+.cafe-explorer .project-code p{margin:0;padding:14px 16px;font-size:15px;line-height:1.5;border-bottom:1px solid var(--line)}
+.cafe-mission{background:color-mix(in srgb,var(--yellow) 23%,var(--bg));padding:24px;border-radius:14px;margin:36px 0 26px}
+.cafe-mission h3{font-size:24px;margin-top:6px}
+.cafe-mission p{font-size:16px;line-height:1.45}
+.cafe-mission strong{display:block}
+@media(max-width:740px){
+ .cafe-title{gap:12px;margin-bottom:18px}.cafe-title .cafe-cup{width:64px}
+ .cafe-title h1{font-size:29px}.cafe-title .chapter-num{font-size:10px}
+ .cafe-lesson,.cafe-lesson .project-intro{font-size:17px}
+ .cafe-lesson h2{font-size:26px}
+ .cafe-counter{padding:12px}.receipt-demo{grid-template-columns:1fr;padding:10px}.tea-row{margin:10px 0}
+ .cafe-flow{gap:2%}.cafe-flow div{width:26%;font-size:15px}.cafe-flow>svg{width:16px}
+ .service-tools{gap:8px}.service-tools .button,.cafe-end .button{font-size:14px;padding:10px;gap:5px}
+ .project-download{gap:10px}
+ .cafe-explorer{display:block}.cafe-files{display:flex;flex-wrap:wrap;border:0;gap:4px}
+ .cafe-files button{width:auto;font-size:11px;border:1px solid var(--line);padding:9px 6px}
+ .cafe-files button svg{display:none}
+ .cafe-mission{padding:18px}.cafe-end span{max-width:42%}
+}
+@media(prefers-reduced-motion:no-preference){
+ .cafe-flow div{transition:transform .24s,background .24s}
+ .tea-row svg{animation:cafe-pop .25s ease-out}
+ @keyframes cafe-pop{from{transform:scale(.45) rotate(-12deg)}}
+}

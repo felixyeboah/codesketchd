@@ -13,6 +13,9 @@ import { Lookup } from './Lookup'
 import './style.css'
 import Picker from './Picker'
 import Crab from './Crab'
+import {ProjectPath} from './projects/ProjectPath'
+
+const Projects = lazy(()=>import('./projects/Projects'))
 
 const Study = lazy(() => import('./Study'))
 const Intro = lazy(() => import('./Intro'))
@@ -131,8 +134,9 @@ function LearningPath({query, setQuery}: {query: string, setQuery:(s:string)=>vo
         <button aria-label="List view" aria-pressed={list} onClick={()=>setList(true)}><List size={21}/></button>
       </div>}</div>
     </div>
+    <ProjectPath term={singular}/>
     {term && definition && <p className="definition"><code>{query.trim()}</code> {definition} <a href={href('reference')}>{name} glossary</a></p>}
-    {term ? <><p role="status">{matches.length ? `${matches.length} matching lesson${matches.length===1?'':'s'}` : `No lessons found. Try ${searchHelp}.`}</p><LessonList items={matches}/></> :
+    {term ? <><p role="status">{matches.length ? `${matches.length} matching lesson${matches.length===1?'':'s'}` : `No matching chapter lessons. Try ${searchHelp}.`}</p><LessonList items={matches}/></> :
       <div className={list?'grid listing':'grid'}>{chapters.map((c,n)=><ChapterLink n={n} key={c.title}/>)}</div>}
   </section>
 }
@@ -157,6 +161,7 @@ function ChapterPage({n}:{n:number}) {
         {memory?(language==='rust'?'Inside a vector':'Inside a slice'):workshops[language][lab].title.replaceAll('`','')}</span>
       <ArrowRight size={20}/>
     </a>}
+    {n+1===chapters.length && <ProjectPath/>}
     {n+1<chapters.length && <div className="end"><a className="button outline" href={href('chapter/'+(n+2))}>Next chapter <ArrowRight size={18}/></a></div>}
   </div>
 }
@@ -173,7 +178,7 @@ function Library({progress}: {progress:boolean}) {
       <p>{completed.length===lessons.length?'You finished the learning path! Review any lesson whenever you like.':'Up next · '+resume.title}</p>
       <Start/>
     </div>}
-    {progress && <h2>Completed lessons</h2>}
+    {progress && <><ProjectPath/><h2>Completed lessons</h2></>}
     {items.length===0?<div className="empty">
       {progress?<Check/>:<Bookmark/>}
       <h3>{progress?'No completed lessons yet':'Save a lesson for later'}</h3>
@@ -212,13 +217,14 @@ function App() {
     if (page==='home' || picker) setQuery('')
     if (page==='path') document.getElementById('path')?.scrollIntoView()
     else window.scrollTo(0,0)
-    const title = page==='chapter' ? chapters[chapter]?.title : playground ? 'Playground' : lesson?.title ?? ({reference:name+' glossary',bookmarks:'Bookmarks',progress:'My progress'} as Record<string,string>)[page]
+    const title = page==='chapter' ? chapters[chapter]?.title : playground ? 'Playground' : lesson?.title ?? ({projects:'Sketch Café',reference:name+' glossary',bookmarks:'Bookmarks',progress:'My progress'} as Record<string,string>)[page]
     document.title = picker ? 'CodeSketch • Pick your language' : (title || 'Learn '+name+' visually')+' • '+name+'Sketch'
   },[path])
   return <Course.Provider value={progress}>
     {picker ? <Picker/> : <>
     <Header page={page}/>
     <main>{study ? <Suspense fallback={<div className="wrap subpage">Opening editor…</div>}><Study key={path} lesson={lesson ?? lessons[0]} playground={playground} section={section}/></Suspense> :
+      page==='projects' ? <Suspense fallback={<div className="wrap subpage">Opening the café…</div>}><Projects key={language} stage={param}/></Suspense> :
       page==='reference' ? <div className="wrap narrow subpage"><Back/><Lookup/></div> :
       page==='bookmarks'||page==='progress' ? <Library progress={page==='progress'}/> :
       page==='chapter' && chapters[chapter] ? <ChapterPage n={chapter}/> :

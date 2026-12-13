@@ -71,6 +71,12 @@ The readings, experiments and workshops in `src/depth/` use the same lesson IDs 
 
 Inside that directory, `linesGoFirst.ts`, `linesGoLast.ts` and `linesRust.ts` pair trimmed source lines with an explanation, a label and a value. For repeated statements, prefix the key with `lessonId:` or `lessonId:lineNumber:` using the one-based line in the original file. Shared syntax lives in `lineGuide.ts`. Check the step order in `traces.ts` after changing lessons with execution paths.
 
-The additional explanations and suggested edits use `lessonId:lineNumber` keys in `whyGoFirst.ts`, `whyGoLast.ts` and `whyRust.ts`. Update these keys when moving a source line. Shared notes for repeated syntax live in `sharedReasons.ts`.
+The additional explanations and suggested edits use `lessonId:lineNumber` keys in `whyGoFirst.ts`, `whyGoLast.ts` and the three Rust files combined by `whyRust.ts`. Update these keys when moving a source line. Shared notes for repeated syntax live in `sharedReasons.ts`.
 
 The curriculum uses the [Go specification](https://go.dev/ref/spec), [Go tutorials](https://go.dev/doc/tutorial/) [A Tour of Go](https://go.dev/tour/list), [The Rust Programming Language](https://doc.rust-lang.org/book/) and [the Rust Reference](https://doc.rust-lang.org/reference/) as references. The UI uses locally bundled DM Sans, Caveat and JetBrains Mono from Fontsource, Lucide icons, and CodeMirror with Go and Rust language extensions.
+
+## Sketch Café
+
+The three-stage workshop is available at `#projects/beginner` and `#rust/projects/beginner`. The project stages are independent of chapter IDs. Completion is saved locally for each language. The interactive sketches simulate the programs in the browser.
+
+The source browser and ZIP downloads use the same files in `examples/go` and `examples/rust`. Run `npm run test:projects` with Go 1.22+, stable Cargo and free loopback ports 8080 and 8081. It unpacks both archives in a temporary directory, runs their tests, checks the receipt, and verifies successful orders before and after a Menu outage. Cargo needs network access on its first build.
