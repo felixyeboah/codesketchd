@@ -5,7 +5,7 @@ import { rust } from '@codemirror/lang-rust'
 import { go } from '@codemirror/lang-go'
 import { Play, RotateCcw, Copy, Check, LoaderCircle, SquareTerminal, CircleCheck, CircleAlert } from 'lucide-react'
 import { Explain, useExplanation } from './Explain'
-import type { Entry } from './course'
+import type { Example } from './depth/labs'
 import { useProgress } from './progress'
 
 const setup = {foldGutter:false, highlightActiveLine:false, highlightActiveLineGutter:false, autocompletion:false, indentOnInput:false}
@@ -16,7 +16,7 @@ interface Result {
   Status: number
 }
 
-export default function Editor({lesson, onChange}: {lesson:Entry, onChange?:(changed:boolean)=>void}) {
+export default function Editor({lesson, onChange}: {lesson:Example, onChange?:(changed:boolean)=>void}) {
   const {editor, extension, update, active, show} = useExplanation()
   const {dark,language,name,file,playground} = useProgress()
   const extensions=useMemo(()=>[
@@ -72,7 +72,7 @@ export default function Editor({lesson, onChange}: {lesson:Entry, onChange?:(cha
       setResult({text:output || (data.Status?'Program exited with an error.':'Program finished with no output.'), problem:!!data.Errors || data.Status!==0})
     } catch {
       if (!abort.signal.aborted || abort.signal.reason==='timeout') {
-        setResult(source===lesson.code
+        setResult(source===lesson.code && lesson.output!==undefined
           ? {text:'Playground unavailable. Showing the verified example output.\n\n'+lesson.output,example:true}
           : {text:'Could not reach the '+name+' Playground. Check your connection and try running the program again.',problem:true})
       }
@@ -96,7 +96,7 @@ export default function Editor({lesson, onChange}: {lesson:Entry, onChange?:(cha
         <button className="run" disabled={running} onClick={run}>{running?<LoaderCircle size={16}/>:<Play size={14} fill="currentColor"/>}{running?'Running':'Run'}</button>
       </div>
       {copied && <span className="copy-feedback" role="status">{copied}</span>}
-      <CodeMirror ref={editor} onUpdate={update} value={source} onChange={change} theme={dark?'dark':'light'} extensions={extensions} basicSetup={setup} minHeight="213px" maxHeight={active?"min(480px, 42svh)":"480px"} indentWithTab={false}/>
+      <CodeMirror ref={editor} onUpdate={update} value={source} onChange={change} theme={dark?'dark':'light'} extensions={extensions} basicSetup={setup} minHeight={'id' in lesson?'213px':'0px'} maxHeight={active?"min(480px, 42svh)":"480px"} indentWithTab={false}/>
       <Explain active={active} show={show}/>
       <div className={`output ${success ? "success" : result?.problem ? "problem" : ""}`} role="status">
         <div>{result?.problem ? <CircleAlert size={17}/> : <SquareTerminal size={17}/>}

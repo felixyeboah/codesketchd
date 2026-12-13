@@ -6,6 +6,7 @@ import {pad, type Entry} from './course'
 import Sketch, {Words} from './Sketch'
 import Editor from './Editor'
 import './study.css'
+import Reading, {LessonTabs} from './depth/Reading'
 
 function Quiz({lesson:l}:{lesson: Entry}) {
   const [pick,setPick]=useState<number>()
@@ -68,13 +69,15 @@ export default function Study({lesson:l,playground}: {lesson:Entry,playground:bo
       <p><Words text={l.idea}/></p>
       {l.id===setup && <a className="text-link" href={install} target="_blank" rel="noreferrer">{name} installation guide ↗</a>}
     </div>
-    <div className="workspace">
+    <LessonTabs lesson={l}/>
+    <div className="workspace" id="watch" tabIndex={-1}>
       <div>
         <Sketch lesson={l} auto/>
         <div className="experiment"><Lightbulb size={23}/><div><h3>Try it yourself</h3><p><Words text={l.task}/></p></div></div>
       </div>
       <Editor lesson={l}/>
     </div>
+    <Reading lesson={l}/>
     <Quiz lesson={l}/>
     <div className="chapter-progress">
       <span role="status">{count===ch.lessons.length?'Chapter complete!':`${count} of ${ch.lessons.length} lessons complete`}</span>

@@ -1,0 +1,18 @@
+import {useState} from 'react'
+import {Wrench, Bug, Undo2} from 'lucide-react'
+import {Words} from '../Sketch'
+import Editor from '../Editor'
+import type {Example} from './labs'
+
+export function Repair({broken,fixed,cause}:{broken:Example,fixed:Example,cause:string}){
+  const [solved,setSolved]=useState(false)
+  return <div className="repair">
+    <div className="repair-title"><Bug size={19}/>{broken.diagnostic?'Try the compiler error':'Find the bug'}</div>
+    <Editor lesson={broken}/>
+    <p className="body-copy"><Words text={cause}/></p>
+    <button className="button solution" aria-expanded={solved} onClick={()=>setSolved(!solved)}>
+      {solved?<Undo2 size={18}/>:<Wrench size={18}/>}{solved?'Hide the fix':'Show the fix'}
+    </button>
+    <div hidden={!solved}><Editor lesson={fixed}/></div>
+  </div>
+}
