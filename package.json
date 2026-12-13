@@ -15,7 +15,8 @@
     "sketches:rust": "node --experimental-strip-types scripts/sketches.mjs --check --rust",
     "test:depth": "node --experimental-strip-types scripts/check-depth.mjs",
     "test:experiments": "node --experimental-strip-types scripts/experiments.mjs",
-    "test:lines": "node --experimental-strip-types --test scripts/lines.test.mjs"
+    "test:lines": "node --experimental-strip-types --test scripts/lines.test.mjs",
+    "test:projects": "node scripts/projects.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -28,6 +29,7 @@
     "@fontsource-variable/jetbrains-mono": "^5.3.1",
     "@lezer/highlight": "^1.2.5",
     "@uiw/react-codemirror": "^4.25.14",
+    "fflate": "^0.8.4",
     "lucide-react": "^1.91.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"

@@ -1,0 +1,21 @@
+/// <reference types="vite/client" />
+import {strToU8, zipSync} from 'fflate'
+import type {Language} from '../course'
+
+// Only include the lesson files. Never bundle a learner's build output or environment.
+const sources = import.meta.glob<string>([
+  '../../examples/go/{go.mod,cmd/*/*.go,internal/orders/*.go}',
+  '../../examples/rust/{Cargo.toml,Cargo.lock,src/*.rs,src/bin/*.rs,tests/*.rs}',
+  '../../examples/{go,rust}/{.gitignore,README.md}',
+], {eager:true,query:'?raw',import:'default'})
+
+export function projectFiles(language:Language) {
+  const root = '../../examples/'+language+'/'
+  return Object.fromEntries(Object.entries(sources).filter(([path])=>path.startsWith(root))
+    .map(([path,body])=>[path.slice(root.length),body]))
+}
+
+export function archive(language:Language) {
+  return zipSync(Object.fromEntries(Object.entries(projectFiles(language))
+    .map(([path,body])=>['cafe-'+language+'/'+path,strToU8(body)])))
+}
