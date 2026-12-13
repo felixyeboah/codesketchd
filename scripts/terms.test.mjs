@@ -101,3 +101,10 @@ test('all Rust lessons have definitions and correct marks',()=>{
     }
   }
 })
+
+test('the Rust first binding is distinct from a slice method',()=>{
+  const code='fn main(){let first = 7; println!("{first}"); let item = [1].first();}'
+  const hits=termPositions(code,'rust').get('first')
+  assert.equal(hits.length,1)
+  assert.equal(hits[0][0].from,code.indexOf('first()'))
+})

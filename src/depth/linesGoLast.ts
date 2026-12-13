@@ -321,7 +321,7 @@ export const linesGoLast: Record<string,[string,string,string]> = {
   "16.3:return false": ["A missing task would stop the function before any indexing. Two is within the list, so this exit is skipped.","failure","false, skipped"],
   "16.3:return true": ["Tell the caller that the task was found and updated. The result describes success while the change lives in the shared array.","success","true"],
   "16.3:fmt.Println(string(data))": ["Show the JSON bytes as text. The first record still has `Done` set to false, while the second now contains true.","output","Read ✗, Code ✓"],
-  "return": ["End the handler after writing the error. This returns to the router so the caller can still inspect the 404 response.","handler","exit on missing word"],
+  "16.4:return": ["End the handler after writing the error. This returns to the router so the caller can still inspect the 404 response.","handler","exit on missing word"],
   "16.4:mux.ServeHTTP(w, r)": ["Route the current request and capture its reply. Both paths match the pattern, but the map contains only the first word.","route","map → slice"],
   "16.4:fmt.Print(w.Code, \" \", w.Body.String())": ["Display the status and body for each word. The first gets a definition while the second gets a missing-word message.","output","200 → 404"],
   "fmt.Println(err)": ["This would print a diagnostic if the operation failed. The sample succeeded, so nothing prints here.","output","skipped"],

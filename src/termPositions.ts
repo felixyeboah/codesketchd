@@ -74,8 +74,8 @@ export function termPositions(source: string, language:Language='go'): Positions
       last=to+1
       return
     }
-    // A local variable called count is different from an iterator's .count().
-    if (rust && value==='count' && source[from-1]!=='.') return
+    // Local bindings like first and count are distinct from .first() and .count().
+    if (rust && (value==='count' || value==='first') && source[from-1]!=='.') return
     const close = pairs.get(value)
     if (close) {
       const stack = open.get(close) ?? []
