@@ -1,0 +1,45 @@
+.setup-lab{padding:20px;border:2px solid var(--outline);border-radius:16px;background:var(--surface);font-size:16px;line-height:1.55;box-shadow:2px 3px var(--outline)}
+.setup-steps,.setup-tools,.setup-tools button,.setup-tree :is(span,b),.setup-status strong{display:flex;align-items:center;gap:8px}
+.setup-steps{justify-content:space-between;position:relative;isolation:isolate}
+.setup-steps::before{content:"";border-top:2px dashed var(--ring);position:absolute;width:100%;z-index:-1}
+.setup-steps button{background:var(--surface);border:1.5px solid var(--outline);border-radius:55% 45% 49% 48%;width:38px;height:38px;font:700 23px var(--hand)}
+.setup-steps button[aria-current]{background:var(--yellow);color:var(--dark);box-shadow:1px 2px var(--outline)}
+.setup-heading{margin:22px 0 18px}
+.setup-heading span{color:var(--blue-text)}
+.setup-heading h3{font-size:24px;margin-top:4px}
+.setup-grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:18px}
+.setup-tree{border:1px solid var(--ring);border-radius:12px;padding:14px 8px 12px;align-self:start;font:500 12px/1.5 var(--mono);overflow-wrap:anywhere}
+.setup-tree b{font-size:14px;margin:0 4px 8px}
+.setup-tree :is(em,span){padding:5px;margin-left:8px;border-radius:5px}
+.setup-tree em{color:var(--muted)}
+.setup-tree span[data-lit=true]{color:var(--dark);background:#ffebad}
+.setup-lab .project-code{margin:0}
+.setup-lab .project-code>div{padding:4px 12px}
+.setup-lab .project-code pre{padding:12px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}
+.setup-lab p{margin:12px 0}
+.setup-lab details{margin-top:8px;padding:10px 14px}
+.setup-lab p:last-child{margin-bottom:0}
+.setup-tools{margin-top:18px;justify-content:space-between;flex-wrap:wrap}
+.setup-tools button{font-size:15px;font-weight:700;border:1px solid var(--outline);border-radius:9px;min-height:42px;padding:8px 14px}
+.setup-lab button:enabled:hover{box-shadow:1px 2px var(--ink)}
+.setup-receipts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;text-align:center}
+.setup-receipts div{display:grid;align-content:space-between;background:var(--subtle);border-radius:9px;padding:12px 4px;font-size:15px;line-height:1.3}
+.setup-receipts div:first-child{background:#fff0be;color:var(--dark)}
+.setup-receipts strong{font:700 29px var(--hand);padding:6px 0}
+.setup-status{margin-top:16px}
+.setup-status code{display:block;white-space:pre-wrap;overflow-wrap:anywhere;padding:10px}
+.setup-status strong{color:var(--blue-text)}
+@media(max-width:670px){
+ .setup-lab{padding:14px}
+ .setup-grid{grid-template-columns:minmax(0,1fr);gap:12px}
+ .setup-steps{gap:3px}
+ .setup-steps button{width:31px;height:32px;font-size:20px}
+ .setup-tree{display:flex;flex-wrap:wrap;padding:8px;font-size:11px;gap:4px}
+ .setup-tree b{width:100%;margin-bottom:0}
+ .setup-tree span{margin-left:0;gap:4px;padding:3px}
+ .setup-receipts{gap:4px}
+ .setup-receipts div{font-size:13px}
+ .setup-receipts strong{font-size:23px}
+ .setup-tools{gap:6px;justify-content:center}
+ .setup-tools button{padding:7px 10px;font-size:14px}
+}
