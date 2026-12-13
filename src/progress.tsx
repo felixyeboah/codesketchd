@@ -44,4 +44,3 @@ export function Save({lesson}: {lesson: Entry}) {
 export function Back({to='#path',children='Learning path'}:{to?:string, children?:ReactNode}) {
   return <a href={to} className="back"><ArrowLeft size={17}/>{children}</a>
 }
-
