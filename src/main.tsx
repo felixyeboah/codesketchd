@@ -7,6 +7,8 @@ import '@fontsource-variable/jetbrains-mono'
 import { chapterLessons, chapters, findLesson, lessons, pad, type Entry } from './course'
 import { ChapterArt, paper } from './ChapterArt'
 import Illustration from './Illustration'
+import { Lookup } from './Lookup'
+import { terms } from './terms'
 import './style.css'
 
 const Study = lazy(() => import('./Study'))
@@ -144,7 +146,13 @@ function LearningPath({query, setQuery}: {query: string, setQuery:(s:string)=>vo
     return ()=>window.removeEventListener('keydown',focus)
   },[])
   const term = query.toLowerCase().trim()
-  const matches = term ? lessons.filter(l => [l.title, chapters[l.chapter].title, l.idea, ...l.steps, l.code].some(t=>t.toLowerCase().includes(term))) : []
+  const singular = term.length>3 && term.endsWith('s') && !terms.has(term) ? term.slice(0,-1) : term
+  const definition = terms.get(query.trim()) || terms.get(singular)
+  const matches = term ? lessons.flatMap(l => {
+    const fields = [l.title,chapters[l.chapter].title,l.idea,...l.steps,l.code]
+    const rank = fields.findIndex(t=>t.toLowerCase().includes(singular))
+    return rank<0 ? [] : [{l,rank}]
+  }).sort((a,b)=>a.rank-b.rank).map(item=>item.l) : []
   return <section className="wrap path" id="path">
     <div className="path-heading">
       <h2>Learning path</h2>
@@ -157,6 +165,7 @@ function LearningPath({query, setQuery}: {query: string, setQuery:(s:string)=>vo
         <button aria-label="List view" aria-pressed={list} onClick={()=>setList(true)}><List size={21}/></button>
       </div>}</div>
     </div>
+    {term && definition && <p className="definition"><code>{query.trim()}</code> {definition} <a href="#reference">Go glossary</a></p>}
     {term ? <><p role="status">{matches.length ? `${matches.length} matching lesson${matches.length===1?'':'s'}` : 'No lessons found. Try “loops”, “slice” or “channels”.'}</p><LessonList items={matches}/></> :
       <div className={list?'grid listing':'grid'}>{chapters.map((c,n)=><ChapterLink n={n} key={c.title}/>)}</div>}
   </section>
@@ -229,17 +238,18 @@ function App() {
     if (page==='home') setQuery('')
     if (page==='path') document.getElementById('path')?.scrollIntoView()
     else window.scrollTo(0,0)
-    const title = page==='chapter' ? chapters[chapter]?.title : playground ? 'Playground' : lesson?.title ?? ({bookmarks:'Bookmarks',progress:'My progress'} as Record<string,string>)[page]
+    const title = page==='chapter' ? chapters[chapter]?.title : playground ? 'Playground' : lesson?.title ?? ({reference:'Go glossary',bookmarks:'Bookmarks',progress:'My progress'} as Record<string,string>)[page]
     document.title = title ? title+' • GoSketch' : 'GoSketch • Learn Go visually'
   },[path])
   return <Course.Provider value={progress}>
     <Header page={page}/>
     <main>{study ? <Suspense fallback={<div className="wrap subpage">Opening editor…</div>}><Study key={path} lesson={lesson ?? lessons[0]} playground={playground}/></Suspense> :
+      page==='reference' ? <div className="wrap narrow subpage"><Back/><Lookup/></div> :
       page==='bookmarks'||page==='progress' ? <Library progress={page==='progress'}/> :
       page==='chapter' && chapters[chapter] ? <ChapterPage n={chapter}/> :
       <><Hero/><LearningPath query={query} setQuery={setQuery}/></>}
     </main>
-    <footer className="wrap"><a href="#home">GoSketch</a><a href="https://go.dev/doc/" target="_blank" rel="noreferrer">Go documentation <ArrowUpRight size={15}/></a></footer>
+    <footer className="wrap"><a href="#home">GoSketch</a><a href="#reference">Go glossary</a><a href="https://go.dev/doc/" target="_blank" rel="noreferrer">Go documentation <ArrowUpRight size={15}/></a></footer>
   </Course.Provider>
 }
 

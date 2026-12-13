@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
+import { useMemo, useEffect, useRef, useState } from 'react'
 import CodeMirror from '@uiw/react-codemirror'
 import { EditorView } from '@codemirror/view'
-import { go } from '@codemirror/lang-go'
+import { go, goLanguage } from '@codemirror/lang-go'
 import { Play, RotateCcw, Copy, Check, LoaderCircle, SquareTerminal } from 'lucide-react'
+import { terms } from './terms'
 import type { Entry } from './course'
 import { useProgress } from './main'
 
@@ -82,5 +83,37 @@ export default function Editor({lesson, onChange}: {lesson:Entry, onChange?:(cha
       </div>
     </div>
     <p className="privacy">Run sends your code to the <a target="_blank" rel="noreferrer" href="https://go.dev/play/">Go Playground</a>. Leave out private data.</p>
+    <Explain source={source}/>
   </section>
+}
+
+function Explain({source}:{source:string}){
+  const [chosen,choose]=useState('')
+  const words=useMemo(()=>{
+    const present=new Set<string>()
+    const pairs=new Map([['(','()'],['[','[]'],['{','{}'],['"','""'],["'","''"],['`','``']])
+    goLanguage.parser.parse(source).iterate({enter(node){
+      const value=source.slice(node.from,node.to)
+      if(node.name==='String'||node.name==='Rune'||node.name==='RawString'){
+        present.add(pairs.get(value[0]) ?? '""')
+        return false
+      }
+      if(node.name.includes('Comment')){
+        present.add(value.startsWith('//')?'//':'/* */')
+        return false
+      }
+      if(!node.node.firstChild){
+        const key=pairs.get(value) ?? value
+        if(terms.has(key))present.add(key)
+      }
+    }})
+    return Array.from(present)
+  },[source])
+  const active=words.includes(chosen)?chosen:words[0]
+  return <details className="plain-language">
+    <summary>Explain this code</summary>
+    <div className="terms">{words.map(w=><button key={w} aria-pressed={active===w} onClick={()=>choose(w)}><code>{w}</code></button>)}</div>
+    {active && <p role="status">{terms.get(active)}</p>}
+    <a href="#reference">Explore the full glossary</a>
+  </details>
 }
