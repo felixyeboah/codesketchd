@@ -7,14 +7,15 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "test": "npm run test:terms && node --experimental-strip-types scripts/verify.mjs",
+    "test": "npm run test:terms && npm run test:lines && node --experimental-strip-types scripts/verify.mjs",
     "test:terms": "node --experimental-strip-types --test scripts/terms.test.mjs",
     "sketches": "node --experimental-strip-types scripts/sketches.mjs --check",
     "film": "node --experimental-strip-types scripts/sketches.mjs",
     "test:rust": "node --experimental-strip-types scripts/verify.mjs --rust",
     "sketches:rust": "node --experimental-strip-types scripts/sketches.mjs --check --rust",
     "test:depth": "node --experimental-strip-types scripts/check-depth.mjs",
-    "test:experiments": "node --experimental-strip-types scripts/experiments.mjs"
+    "test:experiments": "node --experimental-strip-types scripts/experiments.mjs",
+    "test:lines": "node --experimental-strip-types --test scripts/lines.test.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

@@ -50,7 +50,7 @@ function Playground({lesson}: {lesson:Entry}) {
 export default function Study({lesson:l,playground,section}: {lesson:Entry,playground:boolean,section?:string}){
   const {done, mark,chapters,lessons,chapterLessons,href,setup,install,name}=useProgress()
   useEffect(()=>{
-    if(!section || !['memory','repair','inside','compare','quiz'].includes(section))return
+    if(!section || !['memory','repair','lines','inside','compare','quiz'].includes(section))return
     const frame=requestAnimationFrame(()=>{
       const el=document.getElementById(section)
       el?.focus({preventScroll:true})
@@ -80,7 +80,14 @@ export default function Study({lesson:l,playground,section}: {lesson:Entry,playg
         <Sketch lesson={l} auto={!section}/>
         <div className="experiment"><Lightbulb size={23}/><div><h3>Try it yourself</h3><p><Words text={l.task}/></p></div></div>
       </div>
-      <Editor lesson={l}/>
+      <div className="editor-area">
+        <Editor lesson={l}/>
+        <button className="walk-jump" onClick={()=>{
+          const guide=document.getElementById('lines')
+          guide?.focus({preventScroll:true})
+          guide?.scrollIntoView({block:'start'})
+        }}><BookOpen size={17}/> Walk through the code line by line <ArrowRight size={16}/></button>
+      </div>
     </div>
     <Reading lesson={l}/>
     <Quiz lesson={l}/>

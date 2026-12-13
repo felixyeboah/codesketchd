@@ -11,6 +11,7 @@ import {chapterLab, collectionLesson, readings, workshops} from './catalog'
 import {experiment} from './experiments'
 import {Collections} from './Collections'
 import {Repair} from './Repair'
+import Walkthrough from './Walkthrough'
 import './reading.css'
 
 export function LessonTabs({lesson}:{lesson:Entry}){
@@ -112,6 +113,7 @@ export default function Reading({lesson:l}:{lesson:Entry}){
       <div className="ink-note"><Microscope/>Under the hood</div>
       <h2><Words text={heading}/></h2>
       <p><Words text={body}/></p>
+      <Walkthrough lesson={l}/>
       <details className="notes">
         <summary><BookOpen size={19}/>Read the sketch step by step <ChevronDown size={17}/></summary>
         <ol>{l.steps.map((step,i)=><li key={i}><strong>{l.labels[i]}</strong><p><Words text={step}/></p></li>)}</ol>
