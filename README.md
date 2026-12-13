@@ -1,40 +1,44 @@
-# GoSketch
+# CodeSketch
 
-A visual introduction to Go with 100 lessons in 16 chapters. Start with the intro or follow the course from the first program. Each lesson has a three-step sketch, editable program, experiment and self-check.
+Choose **GoSketch** for 100 Go lessons across 16 chapters or **RustSketch** for 60 Rust lessons across 12 chapters. Use **Help me choose** for a recommendation or **My progress** to resume either course. Each lesson has a three-step sketch, editable program, experiment and self-check.
 
 ## Run locally
 
-Use Node 22.13 or newer and npm. A Go installation is only needed for local verification of the included examples.
+Use Node 22.13 or newer and npm. Local verification of the included examples uses Go or Rust. The site itself runs without either toolchain.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-For a production preview, run `npm run build` and `npm run preview`. The build in `dist/` can be hosted at the root of a static site. Links use hash routes.
+For a production preview, run `npm run build` and `npm run preview`. The build in `dist/` can be hosted at the root of a static site. Open the root URL for the language picker. The course URLs end in `#go` and `#rust`. Existing Go links such as `#lesson/1.2` still work. Rust links use a prefix, as in `#rust/lesson/1.2`.
 
 ## Try a lesson
 
-Open **Your first program** and expand **Explain this code**. Choose **Println** to highlight both calls. Choose it again or use the arrows to visit each call. You can also tap a highlighted word or another glossary term in the editor to see its definition. The highlights follow your edits.
+In Go, open **Your first program** and expand **Explain this code**. Choose **Println** to highlight both calls. Choose it again or use the arrows to visit each call. You can also tap a highlighted word or another glossary term in the editor to see its definition. The highlights follow your edits.
+
+In Rust, open **Print a ticket** and try **println!**. Use the double arrows beside the course name to switch languages.
 
 Tap a drawing to replay that step and pause on its explanation. Press **Play** to continue. With reduced motion enabled, selecting a step shows the finished drawing immediately.
 
 ## What happens to learner data
 
-Bookmarks, completion records, the last visited lesson and display preferences stay in local storage for this browser and origin. The editor keeps changes in memory until the learner leaves the page or resets the example.
+Bookmarks, completion records, the last visited lesson and display preferences stay in local storage for this browser and origin. Each language has its own bookmarks, completion records and resume position. The editor keeps changes in memory until the learner leaves the page or resets the example.
 
-Pressing **Run** submits the displayed source to the [Go Playground](https://go.dev/play/) over HTTPS. Use public example code. Execution requires internet access and follows the Playground’s limits. Each lesson has a known example output that can be displayed when that service is unreachable. The app labels this fallback and never substitutes it for edited code.
+Pressing **Run** submits the displayed source to the [Go Playground](https://go.dev/play/) or [Rust Playground](https://play.rust-lang.org/) over HTTPS according to the selected course. Use public example code. Execution requires internet access and follows the Playground’s limits. Each lesson has a known example output that can be displayed when that service is unreachable. The app labels this fallback and never substitutes it for edited code.
 
-The illustrations explain the original lesson. They do not attempt to trace arbitrary changes to the program. The glossary uses the Go parser in the editor to find terms in the current text.
+The illustrations explain the original lesson. They do not attempt to trace arbitrary changes to the program. The glossary uses the selected language’s parser in the editor to find terms in the current text.
 
 ## Check and extend the course
 
-- `npm run test:terms` checks highlight positions and punctuation pairs across the course without running Go.
-- `npm test` runs the highlight checks, then runs the repository’s example programs with the local Go toolchain and checks exact output, IDs and quiz structure. Use a recent Go release. Review changes to examples before running this command.
-- `npm run sketches` checks every storyboard at all three stages and writes [a contact sheet](media/storyboards.png).
-- `npm run film` uses ffmpeg to export [the 30-second introduction](media/how-go-works.mp4). Run the build again to include a new export.
+- `npm run test:terms` checks highlight positions and punctuation pairs across both courses and verifies routing without running example programs.
+- `npm test` runs the highlight checks, then runs the Go examples with the local Go toolchain and checks exact output, IDs and quiz structure. Use a recent Go release. Review changes to examples before running this command.
+- `npm run test:rust` compiles and runs the reviewed Rust examples locally with `rustc` on your PATH and the 2024 edition. It checks output, IDs and quiz structure.
+- `npm run sketches:rust` checks the Rust storyboards and writes [the Rust contact sheet](media/rust-storyboards.png).
+- `npm run sketches` checks every Go storyboard at all three stages and writes [a contact sheet](media/storyboards.png).
+- `npm run film` uses ffmpeg to export [the 30-second Go introduction](media/how-go-works.mp4). Run the build again to include a new export.
 - `npm run build` type-checks the app and bundles it with Vite.
 
-Course content lives in `src/basics.ts`, `src/core.ts`, `src/advanced.ts` and `src/applied.ts`. Chapter and lesson positions determine the IDs used by bookmarks, links and `src/boards.ts`. Keep existing IDs stable when adding material. The Canvas 2D implementation is in `src/drawing.ts`. Labels and captions come from each lesson.
+Rust lessons and their drawing instructions live in `src/rust/basics.ts`, `src/rust/core.ts` and `src/rust/applied.ts`. Go content lives in `src/basics.ts`, `src/core.ts`, `src/advanced.ts` and `src/applied.ts`. Chapter and lesson positions determine the IDs used by bookmarks, links and `src/boards.ts`. Keep existing IDs stable when adding material. The Canvas 2D implementation is in `src/drawing.ts`. Labels and captions come from each lesson.
 
-The curriculum uses the [Go specification](https://go.dev/ref/spec), [Go tutorials](https://go.dev/doc/tutorial/) and [A Tour of Go](https://go.dev/tour/list) as references. The UI uses locally bundled DM Sans, Caveat and JetBrains Mono from Fontsource, Lucide icons, and CodeMirror with the Go language extension.
+The curriculum uses the [Go specification](https://go.dev/ref/spec), [Go tutorials](https://go.dev/doc/tutorial/) [A Tour of Go](https://go.dev/tour/list), [The Rust Programming Language](https://doc.rust-lang.org/book/) and [the Rust Reference](https://doc.rust-lang.org/reference/) as references. The UI uses locally bundled DM Sans, Caveat and JetBrains Mono from Fontsource, Lucide icons, and CodeMirror with Go and Rust language extensions.
