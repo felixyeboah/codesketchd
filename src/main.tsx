@@ -1,33 +1,35 @@
 import { useState, useEffect, useRef, lazy, Suspense, type CSSProperties } from 'react'
 import { createRoot } from 'react-dom/client'
-import { ArrowRight, ArrowUpRight, BookOpen, Bookmark, Check, ChevronRight, LayoutGrid, List, Moon, Play, Search, SquareTerminal, Sun, X } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, ArrowLeftRight, BookOpen, Bookmark, Check, ChevronRight, LayoutGrid, List, Moon, Play, Search, SquareTerminal, Sun, X } from 'lucide-react'
 import '@fontsource-variable/dm-sans'
 import '@fontsource-variable/caveat'
 import '@fontsource-variable/jetbrains-mono'
-import { chapterLessons, chapters, findLesson, lessons, pad, type Entry } from './course'
+import { parseRoute, pad, type Entry } from './course'
 import { ChapterArt, paper } from './ChapterArt'
 import Illustration from './Illustration'
 import {Back, Save, useCourse, Course, useProgress} from './progress'
 import { Lookup } from './Lookup'
-import { terms } from './terms'
 import './style.css'
+import Picker from './Picker'
+import Crab from './Crab'
 
 const Study = lazy(() => import('./Study'))
 const Intro = lazy(() => import('./Intro'))
 
 function Header({page}: {page: string}) {
-  const {completed, dark, setDark} = useProgress()
+  const {completed, dark, setDark, lessons, mascot, name, href} = useProgress()
   const percent = completed.length / lessons.length * 100
   const active = ['playground','bookmarks','progress'].includes(page) ? page : 'learn'
   return <header><div className="wrap bar">
-    <a className="brand" href="#home"><img src="/gopher.svg" alt=""/>GoSketch</a>
+    <div className="course-brand"><a className="brand" href={href()}><img src={mascot} alt=""/>{name}Sketch</a>
+      <a className="switch-course" href="#languages" aria-label="Switch language" title="Switch language"><ArrowLeftRight size={17}/></a></div>
     <nav>
-      <a className={active==='learn'?'active':''} href="#path"><BookOpen/>Learn</a>
-      <a className={active==='playground'?'active':''} href="#playground"><SquareTerminal/>Playground</a>
-      <a className={active==='bookmarks'?'active':''} href="#bookmarks"><Bookmark/>Bookmarks</a>
+      <a className={active==='learn'?'active':''} href={href('path')}><BookOpen/>Learn</a>
+      <a className={active==='playground'?'active':''} href={href('playground')}><SquareTerminal/>Playground</a>
+      <a className={active==='bookmarks'?'active':''} href={href('bookmarks')}><Bookmark/>Bookmarks</a>
     </nav>
     <div className="tools">
-      <a href="#progress" className="progress-link">
+      <a href={href('progress')} className="progress-link">
         <span className="ring" style={{background:`conic-gradient(var(--blue) ${percent}%,var(--ring) 0)`}}/>
         My progress
       </a>
@@ -37,33 +39,34 @@ function Header({page}: {page: string}) {
 }
 
 function Start() {
-  const {resume, completed} = useProgress()
-  return <a className="button primary" href={'#lesson/'+resume.id}>{completed.length===lessons.length?'Review lessons':resume.id!==lessons[0].id || completed.length?'Continue learning':'Start learning'} <ArrowRight size={21}/></a>
+  const {resume, completed, href, lessons} = useProgress()
+  return <a className="button primary" href={href('lesson/'+resume.id)}>{completed.length===lessons.length?'Review lessons':resume.id!==lessons[0].id || completed.length?'Continue learning':'Start learning'} <ArrowRight size={21}/></a>
 }
 
 function Hero() {
+  const {language,name}=useProgress()
   const [intro,setIntro] = useState(false)
   return <div className="hero dotted">
     <div className="wrap hero-inner">
       <div className="hero-copy">
-        <h1>Learn <span>Go</span>,<br/><span className="under">visually.<svg viewBox="0 0 330 28" aria-hidden="true">
+        <h1>Learn <span>{name}</span>,<br/><span className="under">visually.<svg viewBox="0 0 330 28" aria-hidden="true">
           <path fill="currentColor" d="M4 17Q100 -3 211 3Q305 6 325 16Q331 21 320 21Q213 8 89 16L8 25Q-2 24 4 17Z"/>
           <path fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" d="M65 25Q161 11 279 22"/>
         </svg></span></h1>
-        <p>Start from scratch with hand‑drawn animations, plain English, and real Go code you can run.</p>
+        <p>Start from scratch with hand‑drawn animations, plain English, and real {name} code you can run.</p>
         <div className="actions"><Start/><button className="preview" onClick={()=>setIntro(true)}><span><Play size={16} fill="currentColor"/></span>Watch intro</button></div>
       </div>
-      <Illustration/>
+      {language==='rust'?<Crab hero/>:<Illustration/>}
     </div>
     {intro && <Suspense><Intro close={()=>setIntro(false)}/></Suspense>}
   </div>
 }
 
 function LessonList({items, showChapter=true}: {items: Entry[], showChapter?:boolean}) {
-  const {done} = useProgress()
+  const {done,chapters,href} = useProgress()
   return <div className="lesson-list">
     {items.map(l => <div key={l.id} className="row">
-      <a href={'#lesson/'+l.id}>
+      <a href={href('lesson/'+l.id)}>
         <span className={'index ' + (done.includes(l.id)?'completed':'')}>{done.includes(l.id)?<Check aria-label="Completed" size={19}/>:pad(l.index+1)}</span>
         <div>{showChapter && <small>{chapters[l.chapter].title}</small>}<strong>{l.title}</strong></div>
         <ChevronRight className="row-arrow" size={20}/>
@@ -78,13 +81,13 @@ function tint(i: number) {
 }
 
 function ChapterLink({n}: {n: number}) {
-  const {completed} = useProgress()
+  const {completed,chapters,href,language} = useProgress()
   const c = chapters[n]
   const count = completed.filter(l => l.chapter===n).length
-  return <a className="chapter" style={tint(n)} href={'#chapter/'+(n+1)}>
+  return <a className="chapter" style={tint(n)} href={href('chapter/'+(n+1))}>
     <span className="chapter-num">Chapter {pad(n+1)}</span>
     <ArrowUpRight className="corner" size={21}/>
-    <ChapterArt index={n}/>
+    <ChapterArt index={n} language={language}/>
     <div className="chapter-title">
       <h3>{c.title}</h3>
       <span>{count>0 ? `${count} of ${c.lessons.length} completed` : c.lessons.length + ' lessons'}</span>
@@ -94,7 +97,7 @@ function ChapterLink({n}: {n: number}) {
 }
 
 function LearningPath({query, setQuery}: {query: string, setQuery:(s:string)=>void}) {
-  const {list,setList} = useProgress()
+  const {list,setList,terms,chapters,lessons,name,href,searchHelp} = useProgress()
   const search = useRef<HTMLInputElement>(null)
   useEffect(()=>{
     const focus = (e: KeyboardEvent) => {
@@ -127,30 +130,30 @@ function LearningPath({query, setQuery}: {query: string, setQuery:(s:string)=>vo
         <button aria-label="List view" aria-pressed={list} onClick={()=>setList(true)}><List size={21}/></button>
       </div>}</div>
     </div>
-    {term && definition && <p className="definition"><code>{query.trim()}</code> {definition} <a href="#reference">Go glossary</a></p>}
-    {term ? <><p role="status">{matches.length ? `${matches.length} matching lesson${matches.length===1?'':'s'}` : 'No lessons found. Try “loops”, “slice” or “channels”.'}</p><LessonList items={matches}/></> :
+    {term && definition && <p className="definition"><code>{query.trim()}</code> {definition} <a href={href('reference')}>{name} glossary</a></p>}
+    {term ? <><p role="status">{matches.length ? `${matches.length} matching lesson${matches.length===1?'':'s'}` : `No lessons found. Try ${searchHelp}.`}</p><LessonList items={matches}/></> :
       <div className={list?'grid listing':'grid'}>{chapters.map((c,n)=><ChapterLink n={n} key={c.title}/>)}</div>}
   </section>
 }
 
 function ChapterPage({n}:{n:number}) {
+  const {completed,chapters,chapterLessons,href,language}=useProgress()
   const c = chapters[n]
-  const {completed}=useProgress()
   const count=completed.filter(l=>l.chapter===n).length
   return <div className="wrap narrow subpage">
     <Back/>
     <div className="chapter-banner" style={tint(n)}>
-      <ChapterArt index={n}/>
+      <ChapterArt index={n} language={language}/>
       <div><span className="chapter-num">Chapter {pad(n+1)}</span><h1>{c.title}</h1><p>{c.description}</p></div>
     </div>
     <div className="section-head"><h2>Lessons</h2><span>{count} of {c.lessons.length} completed</span></div>
     <LessonList items={chapterLessons(n)} showChapter={false}/>
-    {n+1<chapters.length && <div className="end"><a className="button outline" href={'#chapter/'+(n+2)}>Next chapter <ArrowRight size={18}/></a></div>}
+    {n+1<chapters.length && <div className="end"><a className="button outline" href={href('chapter/'+(n+2))}>Next chapter <ArrowRight size={18}/></a></div>}
   </div>
 }
 
 function Library({progress}: {progress:boolean}) {
-  const {bookmarks, completed, resume} = useProgress()
+  const {bookmarks, completed, resume, lessons, href} = useProgress()
   const items = progress ? completed : bookmarks
   return <div className="wrap narrow subpage">
     <Back/>
@@ -166,19 +169,21 @@ function Library({progress}: {progress:boolean}) {
       {progress?<Check/>:<Bookmark/>}
       <h3>{progress?'No completed lessons yet':'Save a lesson for later'}</h3>
       <p>{progress?'Mark a lesson complete to see it here.':'Use the bookmark icon on any lesson to keep it here.'}</p>
-      <a href="#path" className="button outline">Browse chapters <ArrowRight size={18}/></a>
+      <a href={href('path')} className="button outline">Browse chapters <ArrowRight size={18}/></a>
     </div>:<LessonList items={items}/>}
     <p className="note">Your progress and bookmarks are stored in this browser.</p>
   </div>
 }
 
-function route() {return location.hash.slice(1) || 'home'}
+function route() {return location.hash}
 
 function App() {
-  const progress = useCourse()
   const [path,setPath] = useState(route)
   const [query,setQuery] = useState('')
-  const [page,param] = path.split('/')
+  const {language,page,param}=parseRoute(path)
+  const progress = useCourse(language)
+  const {chapters, lessons, findLesson, name, docs, href} = progress
+  const picker = page==='languages'
   const chapter = Number(param)-1
   const lesson = findLesson(param)
   const playground = page === 'playground'
@@ -192,14 +197,17 @@ function App() {
     document.documentElement.dataset.theme = progress.dark ? 'dark' : 'light'
   },[progress.dark])
   useEffect(()=>{
+    document.documentElement.dataset.language = picker ? '' : language
+    document.querySelector('link[rel=icon]')?.setAttribute('href',picker?'/notebook.svg':progress.mascot)
     if (page==='lesson' && lesson) progress.visit(lesson.id)
-    if (page==='home') setQuery('')
+    if (page==='home' || picker) setQuery('')
     if (page==='path') document.getElementById('path')?.scrollIntoView()
     else window.scrollTo(0,0)
-    const title = page==='chapter' ? chapters[chapter]?.title : playground ? 'Playground' : lesson?.title ?? ({reference:'Go glossary',bookmarks:'Bookmarks',progress:'My progress'} as Record<string,string>)[page]
-    document.title = title ? title+' • GoSketch' : 'GoSketch • Learn Go visually'
+    const title = page==='chapter' ? chapters[chapter]?.title : playground ? 'Playground' : lesson?.title ?? ({reference:name+' glossary',bookmarks:'Bookmarks',progress:'My progress'} as Record<string,string>)[page]
+    document.title = picker ? 'CodeSketch • Pick your language' : (title || 'Learn '+name+' visually')+' • '+name+'Sketch'
   },[path])
   return <Course.Provider value={progress}>
+    {picker ? <Picker/> : <>
     <Header page={page}/>
     <main>{study ? <Suspense fallback={<div className="wrap subpage">Opening editor…</div>}><Study key={path} lesson={lesson ?? lessons[0]} playground={playground}/></Suspense> :
       page==='reference' ? <div className="wrap narrow subpage"><Back/><Lookup/></div> :
@@ -207,7 +215,7 @@ function App() {
       page==='chapter' && chapters[chapter] ? <ChapterPage n={chapter}/> :
       <><Hero/><LearningPath query={query} setQuery={setQuery}/></>}
     </main>
-    <footer className="wrap"><a href="#home">GoSketch</a><a href="#reference">Go glossary</a><a href="https://go.dev/doc/" target="_blank" rel="noreferrer">Go documentation <ArrowUpRight size={15}/></a></footer>
+    <footer className="wrap"><a href="#languages"><ArrowLeftRight size={16}/> Switch language</a><a href={href('reference')}>{name} glossary</a><a href={docs} target="_blank" rel="noreferrer">{name} documentation <ArrowUpRight size={15}/></a></footer></>}
   </Course.Provider>
 }
 
