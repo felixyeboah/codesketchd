@@ -21,6 +21,17 @@ In Rust, open **Print a ticket** and try **println!**. Use the double arrows bes
 
 Tap a drawing to replay that step and pause on its explanation. Press **Play** to continue. With reduced motion enabled, selecting a step shows the finished drawing immediately.
 
+Choose **How it works** for a closer look at the program and a common mistake. In **Experiment**, predict whether one change will affect the output. Check the explanation, then run the variation or edit it yourself. The prediction and explanation refer to the supplied variation.
+
+Every chapter links to a lab. In a **Bug hunt**, try the broken program, read the compiler's clue and compare your solution with **Show the fix**. Try the first Go bug hunt at `#lesson/1.1/repair`.
+
+The two **Memory lab** lessons have six-step demos. Press **Play demo** or take control at any step.
+
+- In Rust vectors (`#rust/lesson/9.1/memory`), choose **Borrow first** and try **Push**. Choose **Read first**, then try **Push** again.
+- In Go slices (`#lesson/5.5/memory`), choose **Keep old**, remove the first item and append twice. Watch when the two slices stop sharing storage.
+
+The diagram doubles capacity up to eight slots to keep the rows readable. Run the accompanying code to see the actual growth pattern for the example.
+
 ## What happens to learner data
 
 Bookmarks, completion records, the last visited lesson and display preferences stay in local storage for this browser and origin. Each language has its own bookmarks, completion records and resume position. The editor keeps changes in memory until the learner leaves the page or resets the example.
@@ -34,11 +45,17 @@ The illustrations explain the original lesson. They do not attempt to trace arbi
 - `npm run test:terms` checks highlight positions and punctuation pairs across both courses and verifies routing without running example programs.
 - `npm test` runs the highlight checks, then runs the Go examples with the local Go toolchain and checks exact output, IDs and quiz structure. Use a recent Go release. Review changes to examples before running this command.
 - `npm run test:rust` compiles and runs the reviewed Rust examples locally with `rustc` on your PATH and the 2024 edition. It checks output, IDs and quiz structure.
+- `npm run test:depth` checks reading and chapter coverage, then verifies lab output and expected compiler errors.
+- `npm run test:experiments` runs the variations and compares their output with `src/depth/results.json`. After reviewing intentional changes, use `npm run test:experiments -- --write` to update the saved output and inspect the diff.
 - `npm run sketches:rust` checks the Rust storyboards and writes [the Rust contact sheet](media/rust-storyboards.png).
 - `npm run sketches` checks every Go storyboard at all three stages and writes [a contact sheet](media/storyboards.png).
 - `npm run film` uses ffmpeg to export [the 30-second Go introduction](media/how-go-works.mp4). Run the build again to include a new export.
 - `npm run build` type-checks the app and bundles it with Vite.
 
+Both `test:depth` and `test:experiments` need `go` and `rustc` with Rust 2024 support on your PATH. Review changes to repository examples before running them locally. These checks use only the included programs. Browser edits stay separate.
+
 Rust lessons and their drawing instructions live in `src/rust/basics.ts`, `src/rust/core.ts` and `src/rust/applied.ts`. Go content lives in `src/basics.ts`, `src/core.ts`, `src/advanced.ts` and `src/applied.ts`. Chapter and lesson positions determine the IDs used by bookmarks, links and `src/boards.ts`. Keep existing IDs stable when adding material. The Canvas 2D implementation is in `src/drawing.ts`. Labels and captions come from each lesson.
+
+The readings, experiments and workshops in `src/depth/` use the same lesson IDs within each language. See `catalog.ts` for reading collections, `experiments.ts` for variations and `workshops.ts` for chapter lab links.
 
 The curriculum uses the [Go specification](https://go.dev/ref/spec), [Go tutorials](https://go.dev/doc/tutorial/) [A Tour of Go](https://go.dev/tour/list), [The Rust Programming Language](https://doc.rust-lang.org/book/) and [the Rust Reference](https://doc.rust-lang.org/reference/) as references. The UI uses locally bundled DM Sans, Caveat and JetBrains Mono from Fontsource, Lucide icons, and CodeMirror with Go and Rust language extensions.

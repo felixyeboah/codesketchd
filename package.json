@@ -12,7 +12,9 @@
     "sketches": "node --experimental-strip-types scripts/sketches.mjs --check",
     "film": "node --experimental-strip-types scripts/sketches.mjs",
     "test:rust": "node --experimental-strip-types scripts/verify.mjs --rust",
-    "sketches:rust": "node --experimental-strip-types scripts/sketches.mjs --check --rust"
+    "sketches:rust": "node --experimental-strip-types scripts/sketches.mjs --check --rust",
+    "test:depth": "node --experimental-strip-types scripts/check-depth.mjs",
+    "test:experiments": "node --experimental-strip-types scripts/experiments.mjs"
   },
   "dependencies": {
     "@codemirror/lang-go": "^6.0.1",
