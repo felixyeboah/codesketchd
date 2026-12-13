@@ -30,9 +30,9 @@ function setupSteps(go:boolean){
     },
     {
       title:'Keep what a teammate needs',
-      command:"set -C\nprintf '"+(go?'/bin/':'/target/')+"\\n' > .gitignore\nprintf '# Sketch Café\\n' > README.md",
+      command:"(set -C\nprintf '"+(go?'/bin/':'/target/')+"\\n' > .gitignore\nprintf '# Sketch Café\\n' > README.md)",
       files:['.gitignore','README.md'],
-      why:<>These commands create two new files. <code>set -C</code> tells the shell to protect existing files from accidental replacement. <code>printf</code> writes text and <code>&gt;</code> sends it to the named file. We ask Git to ignore the {go?'bin folder where we’ll put built programs':'target folder Cargo fills with compiled code'}. Teammates can rebuild those files. Give them a README with instructions to do that.</>,
+      why:<>These commands create two new files. <code>set -C</code> tells the shell to protect existing files from accidental replacement. The parentheses keep this setting local to these commands. <code>printf</code> writes text and <code>&gt;</code> sends it to the named file. We ask Git to ignore the {go?'bin folder where we’ll put built programs':'target folder Cargo fills with compiled code'}. Teammates can rebuild those files. Give them a README with instructions to do that.</>,
       snag:<>The leading slash anchors the ignore rule to the folder containing this <code>.gitignore</code>. {go?'A directory called bin in a subfolder would still be visible to Git.':'The src/bin folder contains hand-written code, so it belongs in Git.'} If the shell reports a file already exists, open it in an editor and keep your original work.</>,
     },
     {
