@@ -31,3 +31,27 @@ body:has(dialog[open]){overflow:hidden}
 }
 
 .intro .download{color:var(--blue-text);font-size:14px;margin-right:auto;font-weight:660;text-decoration:underline;text-underline-offset:3px}
+
+.paper{position:relative}
+.drawing-steps{position:absolute;inset:6px;display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.drawing-steps button{position:relative;border-radius:11px;outline-offset:-2px}
+.drawing-steps button svg{
+  position:absolute;right:4px;top:4px;color:#17232c;background:#ffe280;
+  width:26px;height:26px;padding:4px;border:1px solid #17232c;border-radius:50%;opacity:0
+}
+.drawing-steps button:focus-visible svg{opacity:1}
+.timeline i{transform-origin:left}
+.timeline span{overflow:hidden}
+.player>button:not(.round){width:32px;background:var(--surface);border:1px solid var(--ring);border-radius:50%}
+.player button[disabled]{opacity:.42}
+@media(hover:hover) and (pointer:fine){
+  .drawing-steps button:hover{box-shadow:inset 0 0 0 1.5px #e5b83a;background:#ffde5720}
+  .drawing-steps button:hover svg{opacity:1}
+  .player>button:not(.round):enabled:hover{background:var(--yellow);color:var(--dark);border-color:var(--dark)}
+}
+@media(prefers-reduced-motion:no-preference){
+  .drawing-steps button svg{transition:opacity .15s ease,transform .18s var(--ease-out);transform:rotate(-25deg)}
+  @media(hover:hover) and (pointer:fine){.drawing-steps button:hover svg{transform:rotate(0deg)}}
+  .player>button{transition:transform .15s var(--ease-out)}
+  .player>button:enabled:active:not(:focus-visible){transform:scale(.94)}
+}

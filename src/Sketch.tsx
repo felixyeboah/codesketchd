@@ -10,11 +10,12 @@ export function Words({text}:{text:string}) {
 
 export default function Sketch({lesson,auto=false}:{lesson:Entry, auto?:boolean}){
   const canvas = useRef<HTMLCanvasElement>(null)
-  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
-  const [playing,play]=useState(auto && !reduced)
+  const [reduced,setReduced] = useState(()=>matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const period=duration(lesson), total=period*3
+  const [clip,setClip] = useState<{end:number,speed:number}|null>(auto && !reduced ? {end:total,speed:1} : null)
+  const playing=clip?.end===total
   const [elapsed,seek]=useState(auto && !reduced ? 0 : 4)
   const current=useRef(elapsed)
-  const period=duration(lesson), total=period*3
   const step=Math.max(0,Math.min(2,Math.floor(elapsed/period)))
   const end=elapsed>=total
 
@@ -23,17 +24,24 @@ export default function Sketch({lesson,auto=false}:{lesson:Entry, auto?:boolean}
     seek(time)
   }
   useEffect(()=>{
+    const media=matchMedia('(prefers-reduced-motion: reduce)')
+    const change=()=>{setReduced(media.matches);setClip(null)}
+    media.addEventListener('change',change)
+    return ()=>media.removeEventListener('change',change)
+  },[])
+  useEffect(()=>{
+    if (!clip) return
     let handle=0
     const start=performance.now(), from=current.current
     const tick=(now:number)=>{
-      const t=from + Math.floor(Math.max(0,now-start) * 24 / 1000) / 24
-      if(t>=total){jump(total);play(false);return}
+      const t=from + Math.floor(Math.max(0,now-start) * 24 / 1000) / 24 * clip.speed
+      if(t>=clip.end){jump(clip.end);setClip(null);return}
       jump(t)
       handle=requestAnimationFrame(tick)
     }
-    if(playing) handle=requestAnimationFrame(tick)
+    handle=requestAnimationFrame(tick)
     return ()=>cancelAnimationFrame(handle)
-  },[playing,total])
+  },[clip])
   useEffect(()=>{
     let live=true
     const ctx=canvas.current!.getContext('2d')!
@@ -41,31 +49,38 @@ export default function Sketch({lesson,auto=false}:{lesson:Entry, auto?:boolean}
     paint()
     if(document.fonts.status==='loading') document.fonts.ready.then(()=>{if(live)paint()})
     return ()=>{live=false}
-  },[elapsed,step,lesson,period,playing,reduced])
-  function move(to:number){
-    play(false)
-    jump(period*to+4)
+  },[elapsed,step,lesson,period,reduced])
+  function move(to:number,pointer:boolean){
+    // Only replay the drawing. Hold on the explanation until the reader is ready.
+    const target=period*to+4
+    const animate=pointer && !reduced
+    jump(animate ? period*to+.3 : target)
+    setClip(animate ? {end:target,speed:2.5} : null)
   }
   function toggle(){
     if(end) jump(0)
-    play(!playing)
+    setClip(playing ? null : {end:total,speed:1})
   }
   return <div className="sketch">
     <div className="paper dotted">
       <canvas ref={canvas} width="1200" height="420" role="img" aria-label={lesson.labels.slice(0,step+1).join(' then ')}/>
+      <div className="drawing-steps">
+        {lesson.labels.map((label,i)=><button key={i} aria-label={`Show drawing ${i+1} · ${label}`}
+          aria-pressed={i===step} onClick={e=>move(i,e.detail>0)} title={label}><RotateCcw size={17}/></button>)}
+      </div>
     </div>
     <div className="player">
       <button className="round" aria-label={end?'Replay sketch':playing?'Pause sketch':'Play sketch'} onClick={toggle}>
         {end?<RotateCcw size={18}/>:playing?<Pause size={16} fill="currentColor"/>:<Play size={16} fill="currentColor"/>}
       </button>
       <div className="timeline">
-        {lesson.labels.map((l,i)=><button aria-label={'Step '+(i+1)+' · '+l} aria-current={i===step?'step':undefined} key={i} onClick={()=>move(i)}>
-          <span><i style={{width: Math.min(100,Math.max(i===step?6:0,(elapsed/period-i)*100))+'%'}}/></span>
+        {lesson.labels.map((l,i)=><button aria-label={'Step '+(i+1)+' · '+l} aria-current={i===step?'step':undefined} key={i} onClick={e=>move(i,e.detail>0)}>
+          <span><i style={{transform:`scaleX(${Math.min(1,Math.max(i===step ? .06 : 0, elapsed/period-i))})`}}/></span>
         </button>)}
       </div>
       <span>Step {step+1} / 3</span>
-      <button disabled={step===0} onClick={()=>move(step-1)} aria-label="Previous step"><ChevronLeft size={19}/></button>
-      <button disabled={step===2} onClick={()=>move(step+1)} aria-label="Next step"><ChevronRight size={19}/></button>
+      <button disabled={step===0} onClick={e=>move(step-1,e.detail>0)} aria-label="Previous step"><ChevronLeft size={19}/></button>
+      <button disabled={step===2} onClick={e=>move(step+1,e.detail>0)} aria-label="Next step"><ChevronRight size={19}/></button>
     </div>
     <p className="explanation" aria-live="polite"><Words text={lesson.steps[step]}/></p>
   </div>
