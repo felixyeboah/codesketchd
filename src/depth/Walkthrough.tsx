@@ -83,7 +83,7 @@ function LineDetails({row}:{row:Rows[number]}){
 
 function Film({lines,frames,start,readLine}:{lines:Rows,frames:Frame[],start?:number,readLine:(line:number)=>void}){
   const {file,mascot}=useProgress()
-  const {frame,panel,index,playing,progress,seek,finished,toggle,speed,setSpeed,pause}=usePlayback(frames,start)
+  const {frame,panel,index,playing,progress,seek,finished,toggle,speed,cycleSpeed,pause}=usePlayback(frames,start)
   const [details,expand]=useState(false)
   const listing=useRef<HTMLDivElement>(null)
   const {line,note:[,label,value]}=frame
@@ -158,7 +158,7 @@ function Film({lines,frames,start,readLine}:{lines:Rows,frames:Frame[],start?:nu
             onChange={event=>seek(event.currentTarget.valueAsNumber)}/>
         </div>
         <button className="walk-speed" title="Change playback speed" aria-label={'Playback speed '+speed+' times'}
-          onClick={()=>setSpeed(speed===1?1.5:speed===1.5?2:speed===2?.75:1)}>{speed}×</button>
+          onClick={cycleSpeed}>{speed}×</button>
         <button aria-label="Previous line step" disabled={!index} onClick={()=>seek(index-1)}><ChevronLeft size={21}/></button>
         <button aria-label="Next line step" disabled={index===frames.length-1} onClick={()=>seek(index+1)}><ChevronRight size={21}/></button>
       </div>

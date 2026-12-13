@@ -2,12 +2,15 @@ import {useEffect, useRef, useState} from 'react'
 import type {Frame} from './lineGuide'
 
 const motion='(prefers-reduced-motion: reduce)'
+const speeds=[1.25,1.5,2,0.75,1]
 export function usePlayback(frames:Frame[],start?:number){
   const panel=useRef<HTMLDivElement>(null)
   const progress=useRef<HTMLSpanElement>(null)
   const [index,setIndex]=useState(start??0)
   const [enabled,setEnabled]=useState(()=>start===undefined && !matchMedia(motion).matches)
-  const [speed,setSpeed]=useState(1)
+  const [speedIndex,setSpeedIndex]=useState(0)
+  const speed=speeds[speedIndex]
+  const cycleSpeed=()=>setSpeedIndex(i=>(i+1)%speeds.length)
   const [visible,setVisible]=useState(false)
   const [finished,setFinished]=useState(false)
   const [reduced,setReduced]=useState(()=>matchMedia(motion).matches)
@@ -82,5 +85,5 @@ export function usePlayback(frames:Frame[],start?:number){
     if(finished)seek(0)
     setEnabled(!playing)
   }
-  return {frame,panel,index,playing,progress,seek,finished,toggle,speed,setSpeed,pause:()=>setEnabled(false)}
+  return {frame,panel,index,playing,progress,seek,finished,toggle,speed,cycleSpeed,pause:()=>setEnabled(false)}
 }
