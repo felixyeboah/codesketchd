@@ -13,6 +13,12 @@ npm run dev
 
 For a production preview, run `npm run build` and `npm run preview`. The build in `dist/` can be hosted at the root of a static site. Links use hash routes.
 
+## Try a lesson
+
+Open **Your first program** and expand **Explain this code**. Choose **Println** to highlight both calls. Choose it again or use the arrows to visit each call. You can also tap a highlighted word or another glossary term in the editor to see its definition. The highlights follow your edits.
+
+Tap a drawing to replay that step and pause on its explanation. Press **Play** to continue. With reduced motion enabled, selecting a step shows the finished drawing immediately.
+
 ## What happens to learner data
 
 Bookmarks, completion records, the last visited lesson and display preferences stay in local storage for this browser and origin. The editor keeps changes in memory until the learner leaves the page or resets the example.
@@ -23,7 +29,8 @@ The illustrations explain the original lesson. They do not attempt to trace arbi
 
 ## Check and extend the course
 
-- `npm test` runs the repository’s example programs with the local Go toolchain and checks exact output, IDs and quiz structure. Use a recent Go release. Review changes to examples before running this command.
+- `npm run test:terms` checks highlight positions and punctuation pairs across the course without running Go.
+- `npm test` runs the highlight checks, then runs the repository’s example programs with the local Go toolchain and checks exact output, IDs and quiz structure. Use a recent Go release. Review changes to examples before running this command.
 - `npm run sketches` checks every storyboard at all three stages and writes [a contact sheet](media/storyboards.png).
 - `npm run film` uses ffmpeg to export [the 30-second introduction](media/how-go-works.mp4). Run the build again to include a new export.
 - `npm run build` type-checks the app and bundles it with Vite.
