@@ -72,3 +72,92 @@
  .editor-bar .icon-btn{width:29px}
  .playground label{margin:22px 0 15px}
 }
+
+/* The same yellow marker connects code and definition without moving any glyphs. */
+.editor .term-line{
+  background:linear-gradient(100deg,#ffdb5538,transparent 94%);
+  box-shadow:inset 3px 0 #f5b625;
+}
+.editor .term-mark{
+  background:#fff0a7;color:#292419;border-radius:3px;
+  box-shadow:0 2px 0 #e4ba2a;
+}
+.editor .term-mark.current{
+  position:relative;background:var(--yellow);color:var(--dark);
+  box-shadow:0 2px 0 #8f5b00;
+  border-radius:4px 2px 4px 2px;
+}
+.editor .term-mark.current::after{
+  content:"";position:absolute;inset:auto -1px -3px;height:3px;
+  background:#784a00;pointer-events:none;
+  clip-path:polygon(0 35%,70% 0,100% 25%,97% 73%,52% 60%,2% 100%);
+}
+[data-theme=dark] .term-line{background:linear-gradient(100deg,#ffc52122,transparent 94%)}
+[data-theme=dark] .term-mark:not(.current){color:#fff9df;background:#655429}
+.plain-language{border-top:1px solid var(--line);background:var(--bg);padding:0 18px}
+.explain-heading,.explain-toggle,.match-nav,.hint,.hint strong,.explain-foot,.explain-foot a{display:flex;align-items:center}
+.explain-heading,.explain-foot{justify-content:space-between}
+.explain-toggle{
+  gap:8px;min-height:50px;font-size:15px;font-weight:730;letter-spacing:-.3px;
+  flex:1;text-align:left;
+}
+.explain-toggle svg:first-child{color:var(--ink);fill:var(--yellow)}
+.explain-toggle[aria-expanded=true] svg:last-child{transform:rotate(180deg)}
+.match-nav{font-size:13px;color:var(--muted);font-weight:650;font-variant-numeric:tabular-nums;gap:4px}
+.match-nav button{
+  display:grid;place-items:center;min-width:30px;height:30px;border:1px solid var(--ring);
+  border-radius:50%;background:var(--surface);color:var(--ink)
+}
+.terms{display:flex;gap:9px 8px;flex-wrap:wrap;padding:6px 5px 10px;margin:-4px -5px 6px;max-height:180px;overflow:auto}
+.terms button{
+  color:#1c2c36;background:#ffdfc8;border:1.4px solid var(--dark);
+  min-width:35px;min-height:33px;padding:4px 10px;
+  border-radius:8px 9px 7px 8px;box-shadow:1px 2px 0 var(--dark);
+}
+.terms button[data-color=sky]{background:#c9f2ff}
+.terms button[data-color=mint]{background:#ceefd8}
+.terms button[data-color=lilac]{background:#e8dfff}
+.terms button[aria-pressed=true]{
+  background:var(--yellow);box-shadow:0 1px 0 var(--dark),inset 0 0 0 1px var(--dark);
+}
+.plain-language code{font:650 14px var(--mono)}
+.hint{gap:12px;align-items:flex-start}
+.hint img{width:39px;transform:rotate(-8deg);margin-top:8px}
+.hint>div,.hint>p{
+  flex:1;background:var(--surface);border:1px solid var(--ring);border-radius:12px;
+  padding:11px 14px;position:relative;
+}
+.hint>div:before,.hint>p:before{
+  content:"";position:absolute;left:-6px;top:18px;width:10px;height:10px;
+  background:var(--surface);transform:rotate(45deg);border-left:1px solid var(--ring);border-bottom:1px solid var(--ring)
+}
+.hint strong{gap:9px;font-size:13px;color:var(--muted);font-weight:570}
+.hint strong code{background:var(--yellow);color:var(--dark);padding:0 4px;transform:rotate(-1.5deg);border-radius:3px}
+.hint p{font-size:15px;line-height:1.48;overflow-wrap:anywhere}
+.hint div p{margin-top:6px}
+.explain-foot{color:var(--muted);font-size:13px;gap:8px;padding:11px 0 14px}
+.explain-foot a{font-weight:700;color:var(--blue-text);gap:3px}
+@media(hover:hover) and (pointer:fine){
+  .terms button:not([aria-pressed=true]):hover{transform:translateY(-2px) rotate(-2deg)}
+  .match-nav button:hover{background:var(--yellow);color:var(--dark);border-color:var(--dark)}
+  .explain-toggle:hover{color:var(--blue-text)}
+  .explain-foot a:hover{text-decoration:underline}
+}
+@media(prefers-reduced-motion:no-preference){
+  .terms button,.explain-toggle svg,.match-nav button{transition:transform .15s var(--ease-out)}
+  .terms button:active:not(:focus-visible),.match-nav button:active:not(:focus-visible){transform:translateY(2px) scale(.97)}
+  .plain-language:has(button:focus-visible) .terms button,.plain-language:has(button:focus-visible) .explain-toggle svg{transition:none}
+  .editor:not(:has(:focus-visible)) .term-mark.current::after{animation:underline-in .18s var(--ease-out);transform-origin:left}
+  @keyframes underline-in{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+}
+@media(max-width:570px){
+  .plain-language{padding-inline:12px}
+  .explain-toggle{font-size:14px;gap:5px}
+  .match-nav{gap:2px;font-size:12px}
+  .terms{max-height:145px}
+  .terms button{min-height:36px;padding:5px 9px}
+  .hint img{width:33px}
+  .hint>div,.hint>p{padding:11px 12px}
+  .hint p{font-size:14px}
+  .explain-foot{font-size:12px}
+}

@@ -4,6 +4,7 @@
   --bg:#fffef9; --surface:#fff; --ink:#182028; --muted:#49515a; --line:#dfdfd8;
   --subtle:#f3f3ed; --ring:#d7dcd9; --blue:#02afd2; --blue-text:#007d99; --yellow:#ffd04f;
   --dots:#19253117; --dark:#182028; --outline:#1e2830;
+  --ease-out:cubic-bezier(.23,1,.32,1);
   --mono:"JetBrains Mono Variable",monospace;
   --hand:"Caveat Variable",cursive;
   background:var(--bg); color:var(--ink);
@@ -242,7 +243,7 @@ footer a:first-child{font-weight:800;color:var(--ink)}
 }
 
 .reference>p{color:var(--muted);font-size:17px;margin-top:12px}
-.source,.plain-language a{color:var(--blue-text);text-decoration:underline;text-underline-offset:3px}
+.source{color:var(--blue-text);text-decoration:underline;text-underline-offset:3px}
 .reference h2{margin:38px 0 14px}
 .reference dl{margin:0}
 .reference dl>div{display:flex;border-top:1px solid var(--line);padding-block:17px;gap:20px}
@@ -250,15 +251,9 @@ footer a:first-child{font-weight:800;color:var(--ink)}
 .reference dt{flex:0 0 180px}
 .reference .search{height:50px;position:sticky;top:10px;margin:24px 0}
 .reference .search input{width:100%;font-size:16px}
-.reference code,.plain-language code,.definition code{font:600 15px var(--mono);color:var(--blue-text)}
-.plain-language{margin-top:17px;font-weight:600}
-.plain-language summary{cursor:pointer;width:fit-content}
-.plain-language .terms{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}
-.terms button{background:var(--surface);border:1px solid var(--ring);padding:4px 9px;border-radius:7px}
-.terms button[aria-pressed=true]{background:var(--ink);border-color:var(--ink)}
-.terms button[aria-pressed=true] code{color:var(--bg)}
-.plain-language p,.definition{font-weight:450;margin-bottom:12px;background:var(--subtle);padding:14px 17px;border-radius:10px}
-.plain-language a,.definition a{font-size:14px;font-weight:650}
+.reference code,.definition code{font:600 15px var(--mono);color:var(--blue-text)}
+.definition{font-weight:450;margin-bottom:12px;background:var(--subtle);padding:14px 17px;border-radius:10px}
+.definition a{font-size:14px;font-weight:650}
 .definition a{margin-left:12px;text-decoration:underline}
 @media(max-width:600px){
  .reference dl>div{display:block}

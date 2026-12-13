@@ -1,13 +1,13 @@
-import { useMemo, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import CodeMirror from '@uiw/react-codemirror'
 import { EditorView } from '@codemirror/view'
-import { go, goLanguage } from '@codemirror/lang-go'
+import { go } from '@codemirror/lang-go'
 import { Play, RotateCcw, Copy, Check, LoaderCircle, SquareTerminal } from 'lucide-react'
-import { terms } from './terms'
+import { Explain, explainExtension, useExplanation } from './Explain'
 import type { Entry } from './course'
 import { useProgress } from './progress'
 
-const extensions = [go(), EditorView.lineWrapping, EditorView.contentAttributes.of({'aria-label':'Go code'})]
+const extensions = [go(), explainExtension, EditorView.lineWrapping, EditorView.contentAttributes.of({'aria-label':'Go code'})]
 const setup = {foldGutter:false, highlightActiveLine:false, highlightActiveLineGutter:false, autocompletion:false, indentOnInput:false}
 type Output = {text: string, problem?:boolean, example?:boolean}
 interface Result {
@@ -17,6 +17,7 @@ interface Result {
 }
 
 export default function Editor({lesson, onChange}: {lesson:Entry, onChange?:(changed:boolean)=>void}) {
+  const {editor, update, active, show} = useExplanation()
   const [source,setSource] = useState(lesson.code)
   const [result,setResult] = useState<Output>()
   const [running,setRunning] = useState(false)
@@ -26,13 +27,13 @@ export default function Editor({lesson, onChange}: {lesson:Entry, onChange?:(cha
   const copyTimer=useRef<number>(0)
   useEffect(()=>()=>{controller.current?.abort();clearTimeout(copyTimer.current)},[])
 
-  function change(value:string) {
+  const change = useCallback((value:string) => {
     controller.current?.abort()
     setSource(value)
     onChange?.(value!==lesson.code)
     setResult(undefined)
     setRunning(false)
-  }
+  },[lesson.code, onChange])
   async function run() {
     if (running) return
     const abort=new AbortController()
@@ -76,44 +77,13 @@ export default function Editor({lesson, onChange}: {lesson:Entry, onChange?:(cha
         <button className="run" disabled={running} onClick={run}>{running?<LoaderCircle size={16}/>:<Play size={14} fill="currentColor"/>}{running?'Running':'Run'}</button>
       </div>
       {copied && <span className="copy-feedback" role="status">{copied}</span>}
-      <CodeMirror value={source} onChange={change} theme={dark?'dark':'light'} extensions={extensions} basicSetup={setup} minHeight="213px" maxHeight="480px" indentWithTab={false}/>
+      <CodeMirror ref={editor} onUpdate={update} value={source} onChange={change} theme={dark?'dark':'light'} extensions={extensions} basicSetup={setup} minHeight="213px" maxHeight={active?"min(480px, 42svh)":"480px"} indentWithTab={false}/>
+      <Explain active={active} show={show}/>
       <div className="output" role="status">
         <div><SquareTerminal size={17}/> {result?.problem?'Error':'Output'}</div>
         {result?<pre className={result.problem?'error':''}>{result.text}</pre>:<p>{running?'Compiling…':'Run the code to see the output here.'}</p>}
       </div>
     </div>
     <p className="privacy">Run sends your code to the <a target="_blank" rel="noreferrer" href="https://go.dev/play/">Go Playground</a>. Leave out private data.</p>
-    <Explain source={source}/>
   </section>
-}
-
-function Explain({source}:{source:string}){
-  const [chosen,choose]=useState('')
-  const words=useMemo(()=>{
-    const present=new Set<string>()
-    const pairs=new Map([['(','()'],['[','[]'],['{','{}'],['"','""'],["'","''"],['`','``']])
-    goLanguage.parser.parse(source).iterate({enter(node){
-      const value=source.slice(node.from,node.to)
-      if(node.name==='String'||node.name==='Rune'||node.name==='RawString'){
-        present.add(pairs.get(value[0]) ?? '""')
-        return false
-      }
-      if(node.name.includes('Comment')){
-        present.add(value.startsWith('//')?'//':'/* */')
-        return false
-      }
-      if(!node.node.firstChild){
-        const key=pairs.get(value) ?? value
-        if(terms.has(key))present.add(key)
-      }
-    }})
-    return Array.from(present)
-  },[source])
-  const active=words.includes(chosen)?chosen:words[0]
-  return <details className="plain-language">
-    <summary>Explain this code</summary>
-    <div className="terms">{words.map(w=><button key={w} aria-pressed={active===w} onClick={()=>choose(w)}><code>{w}</code></button>)}</div>
-    {active && <p role="status">{terms.get(active)}</p>}
-    <a href="#reference">Explore the full glossary</a>
-  </details>
 }
