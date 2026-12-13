@@ -38,8 +38,26 @@ async function order(status,body,quantity,id) {
   assert.equal((await reply.text()).trim(),body)
 }
 try {
-  const {archive}=await vite.ssrLoadModule('/src/projects/files.ts')
+  const {send}=await vite.ssrLoadModule('/src/projects/api.ts')
+  const {archive,projectFiles}=await vite.ssrLoadModule('/src/projects/files.ts')
   for(const lang of ['go','rust']){
+    const handler=projectFiles(lang)[lang==='go'?'cmd/orders/main.go':'src/bin/orders.rs']
+    const simulation=[
+      [false,3,true,201,'Order 1: 750 cents'],
+      [false,0,false,400,'Send 1 to 5 cups'],
+      [false,2,false,503,'Menu unavailable'],
+      [true,1,false,200,'Order 1: 750 cents'],
+      [true,2,true,404,'Order not found'],
+      [false,1,true,201,'Order 2: 250 cents'],
+    ]
+    let receipts=[]
+    for(const [read,digit,online,status,body] of simulation){
+      const result=send({read,digit,online},receipts)
+      assert.equal(result.status,status)
+      assert.equal(result.body,body)
+      for(const step of result.trace)assert(handler.includes(step[lang]),lang+' missing source for '+step.title)
+      receipts=result.rows
+    }
     const cwd=join(root,'cafe-'+lang)
     const files=unzipSync(archive(lang))
     for(const [path,content] of Object.entries(files)){
@@ -77,7 +95,7 @@ try {
         await order(201,receipt,String(n))
         await order(200,receipt,undefined,n+2)
       }
-      console.log(lang, Object.keys(files).length, 'files, CLI, tests and HTTP 201 → 503 → 201 passed')
+      console.log(lang, Object.keys(files).length, 'files, CLI, tests, API traces and HTTP 200/201/400/404/503 passed')
     }finally{
       await stop(orders)
       await stop(menu)
