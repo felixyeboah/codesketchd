@@ -2,11 +2,20 @@ import {useState} from 'react'
 import {ArrowLeft,ArrowRight,Check,FileText,FolderOpen,GitCommitHorizontal,RotateCcw} from 'lucide-react'
 import {useProgress} from '../progress'
 import {Command} from './Workbench'
+import {pythonSetup} from './python'
+import type {Language} from '../course'
+import type {ReactNode} from 'react'
 import './setupLab.css'
 
-function setupSteps(go:boolean){
-  const root=go?'cafe-go':'cafe-rust'
-  return [
+type FolderStep = {
+  title:string,command:string,files:string[],why:ReactNode,snag:ReactNode,
+  write?:ReactNode,check?:string,built?:string[],
+}
+
+function setupSteps(language:Language):FolderStep[]{
+  const go=language==='go'
+  const root='cafe-'+language
+  const shared=[
     {
       title:'Pick a home for the café',
       command:'mkdir '+root+'\ncd '+root+'\npwd',
@@ -21,6 +30,10 @@ function setupSteps(go:boolean){
       why:<>Git creates a hidden <code>.git</code> folder to store history and remember which version you’re editing. You can take a snapshot even without an internet connection. Sharing it online is a separate step.</>,
       snag:<>If you see an old project’s branch and files, check <code>git rev-parse --show-toplevel</code>. That prints the root Git is using. Switch to a fresh folder outside the other project before starting this exercise.</>,
     },
+  ]
+  if(language==='python')return [...shared,...pythonSetup]
+  return [
+    ...shared,
     {
       title:go?'Name your Go module':'Name your Cargo package',
       command:go?'go mod init example.com/cafe':'cargo init --lib --name cafe --edition 2024 --vcs none',
@@ -66,8 +79,9 @@ function setupSteps(go:boolean){
   ]
 }
 
-function FolderLab({go}:{go:boolean}){
-  const steps=setupSteps(go)
+function FolderLab(){
+  const {language}=useProgress()
+  const steps=setupSteps(language)
   const [index,setIndex]=useState(0)
   const step=steps[index]
   const paths=[...new Set(steps.slice(0,index+1).flatMap(s=>[...s.files,...(s.built??[])]))]
@@ -78,7 +92,7 @@ function FolderLab({go}:{go:boolean}){
     <div className="setup-heading" aria-live="polite"><span className="chapter-num">Step {index+1} of {steps.length}</span><h3>{step.title}</h3></div>
     <div className="setup-grid">
       <div className="setup-tree dotted">
-        <b><FolderOpen size={18}/>cafe-{go?'go':'rust'}/</b>
+        <b><FolderOpen size={18}/>cafe-{language}/</b>
         {!paths.length && <em>Empty for now</em>}
         {paths.map(path=><span key={path} data-lit={step.files.includes(path)||step.built?.includes(path)}>{path.endsWith('/')?<FolderOpen size={14}/>:<FileText size={14}/>}{path}</span>)}
       </div>
@@ -97,8 +111,9 @@ function FolderLab({go}:{go:boolean}){
   </div>
 }
 
-function StageLab({go}:{go:boolean}){
-  const path=go?'cmd/cafe/main.go':'src/bin/cafe.rs'
+function StageLab(){
+  const {language}=useProgress()
+  const path=language==='python'?'cafe/__main__.py':language==='go'?'cmd/cafe/main.go':'src/bin/cafe.rs'
   const [cups,edit]=useState(2)
   const [staged,stage]=useState<number>()
   const [saved,commit]=useState<number>()
@@ -132,17 +147,15 @@ function StageLab({go}:{go:boolean}){
 }
 
 export default function SetupLab(){
-  const {language}=useProgress()
-  const go=language==='go'
   return <>
     <h2>Build the folder, one decision at a time</h2>
     <p>Imagine opening a second café. What would you need to bring from the first one? Walk through this simulation to see where the files come from. Highlighted paths show what we add or replace.</p>
     <p>To follow along on your computer, use a fresh parent folder and a Unix shell. Keep the unzipped project nearby for the source files. The steps use the same layout, even if your tools generate slightly different versions.</p>
-    <FolderLab go={go}/>
+    <FolderLab/>
     <h2>Which receipt does Git save?</h2>
     <p>Imagine handing a copy of the recipe to a teammate. Changing your original won’t change their copy. In Git, <code>git add</code> takes a copy for the next snapshot. A commit saves what you staged.</p>
     <p>Try it with the receipt file alone. Stage two cups, edit to three, then commit. What got saved? Now get three cups into the last commit.</p>
-    <StageLab go={go}/>
+    <StageLab/>
     <p>Read the two columns from <code>git status --short -uall</code>. The flag <code>-uall</code> shows untracked files inside new folders. The left compares the staging area with your last commit. The right compares the working file with the staging area. <code>AM</code> means you staged a new file and then edited it again. <code>??</code> marks an untracked file.</p>
   </>
 }

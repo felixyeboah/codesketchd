@@ -1,5 +1,6 @@
 import {useState} from 'react'
 import {ArrowLeft,ArrowRight,Check,ArrowLeftRight,Square} from 'lucide-react'
+import {hrefFor} from '../course'
 import {Back,useProgress} from '../progress'
 import {Sparks,celebrate} from '../Sparks'
 import {Cup,ProjectSteps,savedStages,stages} from './ProjectPath'
@@ -34,36 +35,44 @@ const lessons=[
 
 function Setup(){
   const {language}=useProgress()
+  const python=language==='python'
   const go=language==='go'
   return <>
     <h2>Start with one folder</h2>
-    <p>A Git repository keeps the history of a folder. A {go?'Go module':'Cargo package'} tells your build tool which code belongs together. We’ll keep both in the same folder so a teammate can get everything in one checkout.</p>
-    <p>Install <a href="https://git-scm.com/downloads">Git</a> and {go?<a href="https://go.dev/doc/install">Go 1.22 or newer</a>:<a href="https://rustup.rs/">stable Rust with Cargo</a>}. Unzip the project, open a terminal inside <code>cafe-{language}</code> and look for <code>{go?'go.mod':'Cargo.toml'}</code>. Run these commands there.</p>
-    <Command label="Check your tools and print a receipt">{go?'git --version\ngo version\ngo run ./cmd/cafe':'git --version\ncargo --version\ncargo run --bin cafe'}</Command>
-    <p>{go?'The dot means the current directory. Go compiles the package inside cmd/cafe and runs its main function.':'Cargo downloads the dependencies on your first build. The --bin flag picks cafe from three programs and runs its main function.'} Look for <code>2 teas for 500 cents</code>. We use whole cents so we can multiply without rounding a fractional price.</p>
+    <p>A Git repository keeps the history of a folder. {python?'A Python package groups code you can run and import by name.':<>A {go?'Go module':'Cargo package'} tells your build tool which code belongs together.</>} We’ll keep both in the same folder so a teammate can get everything in one checkout.</p>
+    <p>Install <a href="https://git-scm.com/downloads">Git</a> and {python?<a href="https://www.python.org/downloads/">Python 3.9 or newer</a>:go?<a href="https://go.dev/doc/install">Go 1.22 or newer</a>:<a href="https://rustup.rs/">stable Rust with Cargo</a>}. Unzip the project, open a terminal inside <code>cafe-{language}</code> and look for <code>{python?'cafe/__main__.py':go?'go.mod':'Cargo.toml'}</code>. Run these commands there.</p>
+    <Command label="Check your tools and print a receipt">{python?'git --version\npython3 --version\npython3 -m cafe':go?'git --version\ngo version\ngo run ./cmd/cafe':'git --version\ncargo --version\ncargo run --bin cafe'}</Command>
+    <p>{python?<>Python starts with <code>cafe/__main__.py</code>. All the tools we use come with Python. On Windows, replace <code>python3</code> with <code>py -3</code>.</>:go?'The dot means the current directory. Go compiles the package inside cmd/cafe and runs its main function.':'Cargo downloads the dependencies on your first build. The --bin flag picks cafe from three programs and runs its main function.'} Look for <code>2 teas for 500 cents</code>. We use whole cents so we can multiply without rounding a fractional price.</p>
+    {python&&<details><summary>Do I need a virtual environment?</summary>
+      <p>The café runs with a standard Python installation. When you start adding outside packages, a <a href="https://docs.python.org/3/library/venv.html">virtual environment</a> gives this project its own place to install them. Two projects can then use different versions of the same library.</p>
+      <Command label="Optional · macOS or Linux">{'python3 -m venv .venv\nsource .venv/bin/activate\npython -m cafe\ndeactivate'}</Command>
+      <p>Activation tells this terminal to look in the new environment first. Deactivation puts your normal commands back. Leave the environment directory out of Git.</p>
+    </details>}
     <SetupLab/>
   </>
 }
 
 function Storage(){
   const {language}=useProgress()
+  const python=language==='python'
   const go=language==='go'
   return <>
     <h2>Give the counter a storage contract</h2>
     <p>Here “repository” means an object that saves and finds orders. Git tracks changes to your code. This <a href="https://martinfowler.com/eaaCatalog/repository.html">repository pattern</a> keeps the rules for calculating the bill separate from the details of storing a receipt.</p>
-    <p>{go?<>The <code>Repository</code> interface lists two methods. Any type with those methods fits automatically. Passing <code>&amp;Memory{'{}'}</code> gives the counter a pointer to a store it can change.</>:<>The <code>Repository</code> trait names two operations. <code>impl Repository for Memory</code> supplies them. Passing <code>&amp;mut repo</code> lends the counter the store long enough to add a row.</>} The caller chooses the store. This is called dependency injection.</p>
-    <p>Save two different orders in the sketch. Look up #1, then click the first unsaved number. IDs start at one, but the {go?'slice':'vector'} starts at zero. Subtracting one turns receipt #1 into index 0. A missing row gives {go?<code>found = false</code>:<code>None</code>} so we can tell it apart from a free drink.</p>
+    <p>{python?<>Python checks for the methods when you use them. Our counter calls <code>repo.save(order)</code> and the test calls <code>repo.find(ticket)</code>. Any object that provides these operations with the promised behavior can stand in for <code>Memory()</code>. Python programmers call this duck typing.</>:go?<>The <code>Repository</code> interface lists two methods. Any type with those methods fits automatically. Passing <code>&amp;Memory{'{}'}</code> gives the counter a pointer to a store it can change.</>:<>The <code>Repository</code> trait names two operations. <code>impl Repository for Memory</code> supplies them. Passing <code>&amp;mut repo</code> lends the counter the store long enough to add a row.</>} The caller chooses the store. This is called dependency injection.</p>
+    <p>Save two different orders in the sketch. Look up #1, then click the first unsaved number. IDs start at one, but the {python?'list':go?'slice':'vector'} starts at zero. Subtracting one turns receipt #1 into index 0. A missing row gives {go?<code>found = false</code>:<code>None</code>} so we can tell it apart from a free drink.</p>
     <h2>Prove it without a server</h2>
     <p>Open the downloaded folder in your terminal. The receipt program from stage one still runs by itself. These tests call the new order logic directly.</p>
-    <Command label="Run the tests">{go?'go test ./...':'cargo test'}</Command>
+    <Command label="Run the tests">{python?'python3 -m unittest discover -s tests -v':go?'go test ./...':'cargo test'}</Command>
     <p>Find the two passing tests. One saves a bill and checks the total. The other asks an empty store for receipt #1. Try changing the expected total to 501 and run the tests again. The failure should point to the receipt test. Restore 500 before moving on.</p>
   </>
 }
 
 function Services(){
   const {language}=useProgress()
+  const python=language==='python'
   const go=language==='go'
-  const run=go?'go run ./cmd/':'cargo run --bin '
+  const run=python?'python3 -m cafe.':go?'go run ./cmd/':'cargo run --bin '
   return <>
     <ServerSetup/>
     <h2>Organize the two programs</h2>
@@ -71,19 +80,19 @@ function Services(){
     <p>In a small café, a function call is simpler. A separate Menu becomes useful when several clients need one pricing rule or when its team needs to release it independently. The cost is a network call that can fail even while Orders is healthy.</p>
     <details><summary>Should each service have its own repository?</summary>
       <p>For this café, one change can update both services and their tests in the same review. We keep separate entry points so either program can be built and restarted alone. The repository boundary controls how people work together. The process boundary controls which program can fail independently.</p>
-      <p>{go?<>Both commands belong to one module. Build them separately from its root. The output folder is ignored by Git.</>:<>Both binaries belong to one Cargo package. Build them separately from its root. Cargo puts the executables in <code>target/release</code>, which Git ignores.</>}</p>
-      <Command label="Build separate executables">{go?'mkdir -p bin\ngo build -o bin/menu ./cmd/menu\ngo build -o bin/orders ./cmd/orders':'cargo build --locked --release --bin menu\ncargo build --locked --release --bin orders'}</Command>
-      <p>If two teams need different release schedules and dependencies, they can keep one Git repository and use {go?<a href="https://go.dev/doc/tutorial/workspaces">a Go workspace with separate modules</a>:<a href="https://doc.rust-lang.org/cargo/reference/workspaces.html">a Cargo workspace with separate packages</a>}. Separate Git repositories can help when access and ownership differ, but a change to the shared route would then need coordinated reviews and compatible releases.</p>
+      <p>{python?<>Both programs live in one package. Import each service without starting it to check the file paths and imports. Each command should end quietly. We will use <code>-m</code> to start each one.</>:go?<>Both commands belong to one module. Build them separately from its root. The output folder is ignored by Git.</>:<>Both binaries belong to one Cargo package. Build them separately from its root. Cargo puts the executables in <code>target/release</code>, which Git ignores.</>}</p>
+      <Command label={python?'Check the two service imports':'Build separate executables'}>{python?'python3 -c "import cafe.menu"\npython3 -c "import cafe.orders"':go?'mkdir -p bin\ngo build -o bin/menu ./cmd/menu\ngo build -o bin/orders ./cmd/orders':'cargo build --locked --release --bin menu\ncargo build --locked --release --bin orders'}</Command>
+      <p>If two teams need different release schedules and dependencies, they can keep one Git repository and use {python?'separate Python packages and virtual environments':go?<a href="https://go.dev/doc/tutorial/workspaces">a Go workspace with separate modules</a>:<a href="https://doc.rust-lang.org/cargo/reference/workspaces.html">a Cargo workspace with separate packages</a>}. Separate Git repositories can help when access and ownership differ, but a change to the shared route would then need coordinated reviews and compatible releases.</p>
     </details>
     <h2>Rehearse the handoff</h2>
     <p>Place an order below and watch the direction of the arrows. Which program answers you? Which one only answers Orders?</p>
     <Counter level={2}/>
     <h2>Run both services locally</h2>
-    <p>Open three terminal tabs in the unzipped folder. Use one language at a time because both projects use the same ports. Leave the first two commands running. A quiet terminal after the build is normal.</p>
+    <p>Open three terminal tabs in the unzipped folder. Use one language at a time because all versions use the same ports. Leave the first two commands running. A quiet terminal at startup is normal.</p>
     <Command label="Terminal 1 · Menu">{run+'menu'}</Command>
     <Command label="Terminal 2 · Orders">{run+'orders'}</Command>
     <Command label="Terminal 3 · Read the price, then place an order">{'curl -i http://127.0.0.1:8081/tea\ncurl -i -X POST http://127.0.0.1:8080/orders'}</Command>
-    <p><code>GET /tea</code> reads a price of 250 cents. <code>POST /orders</code> asks for a new two-tea order. Orders makes its own GET, waits up to two seconds for Menu, then saves the receipt. Look for <code>201 Created</code> and <code>Order 1: 500 cents</code>.</p>
+    <p><code>GET /tea</code> reads a price of 250 cents. <code>POST /orders</code> asks for a new two-tea order. Orders makes its own GET {python?'with a two-second timeout for blocking network operations':'with a two-second timeout'}, then saves the receipt. Look for <code>201 Created</code> and <code>Order 1: 500 cents</code>.</p>
     <p>Press <kbd>Ctrl+C</kbd> in terminal 1. Repeat the POST in terminal 3. A <code>503</code> means Orders couldn’t get the price. Restart Menu and repeat the POST once more. Receipt #2 proves the failed attempt didn’t use an ID. Keep both programs running for the next experiment.</p>
     <details><summary>What if I can’t connect?</summary>
       <p>Test Menu alone with the GET above. If you see a connection error, look for an error in terminal 1. A port already in use can mean that another copy of the café is still running. Stop that copy in its own terminal before starting another. If Menu works but the POST returns 503, check the price and the URL in Orders.</p>
@@ -94,25 +103,27 @@ function Services(){
 
 function Files({level}:{level:number}){
   const {language}=useProgress()
+  const python=language==='python'
   const go=language==='go'
   return <>
     <h2>{['Read the project tree','Follow the save','Inside the two servers'][level]}</h2>
-    <p>{level===0?(go?<>Each folder in <code>cmd/</code> builds a different executable. Code in <code>internal/</code> can be imported only from within its parent tree. These are common choices for a <a href="https://go.dev/doc/modules/layout">Go server layout</a>.</>:<>Cargo finds executable files under <code>src/bin/</code>. The library in <code>src/lib.rs</code> holds reusable logic. The <a href="https://doc.rust-lang.org/cargo/guide/project-layout.html">Cargo layout</a> also gives tests their own directory.</>):level===1?<>Open the order definition, the memory implementation and the tests in turn. Which file would you change to store data on disk? Keep the contract and the calculation, then supply a new implementation. For real disk writes, extend the contract to report storage failures.</>:<>Start with Orders, then open Menu. The only promise they share is an HTTP route and a price in cents. If the teams move to different Git repositories, keep testing that promise in both builds.</>}</p>
+    <p>{level===0?(python?<>Keep the programs together inside the <a href="https://docs.python.org/3/tutorial/modules.html#packages">cafe package</a>. Each <code>.py</code> file is a module. Keep the tests beside the package so they exercise the same imports as a customer of your code.</>:go?<>Each folder in <code>cmd/</code> builds a different executable. Code in <code>internal/</code> can be imported only from within its parent tree. These are common choices for a <a href="https://go.dev/doc/modules/layout">Go server layout</a>.</>:<>Cargo finds executable files under <code>src/bin/</code>. The library in <code>src/lib.rs</code> holds reusable logic. The <a href="https://doc.rust-lang.org/cargo/guide/project-layout.html">Cargo layout</a> also gives tests their own directory.</>):level===1?<>Open the order definition, the memory implementation and the tests in turn. Which file would you change to store data on disk? Keep the contract and the calculation, then supply a new implementation. For real disk writes, extend the contract to report storage failures.</>:<>Start with Orders, then open Menu. The only promise they share is an HTTP route and a price in cents. If the teams move to different Git repositories, keep testing that promise in both builds.</>}</p>
     <Explorer level={level}/>
     {level===0 && <>
       <h2>Save a checkpoint</h2>
-      <p>Edit <code>{go?'cmd/cafe/main.go':'src/bin/cafe.rs'}</code> to serve three cups. Rerun the receipt command, then track your project. Review the staged files before committing. Keep source, tests, the README and {go?'go.mod':'Cargo.toml and Cargo.lock'}. Leave build outputs and secrets out.</p>
-      <Command label="Prepare the first commit">{'git init\ngit add .gitignore README.md '+(go?'go.mod cmd internal':'Cargo.toml Cargo.lock src tests')+'\ngit status'}</Command>
+      <p>Edit <code>{python?'cafe/__main__.py':go?'cmd/cafe/main.go':'src/bin/cafe.rs'}</code> to serve three cups. Rerun the receipt command, then track your project. Review the staged files before committing. Keep source, tests, the README and {python?'the .gitignore rules':go?'go.mod':'Cargo.toml and Cargo.lock'}. Leave build outputs and secrets out.</p>
+      <Command label="Prepare the first commit">{'git init\ngit add .gitignore README.md '+(python?'cafe tests':go?'go.mod cmd internal':'Cargo.toml Cargo.lock src tests')+'\ngit status'}</Command>
       <Command label="Save the reviewed files">{'git commit -m "Serve three teas"'}</Command>
       <p>A commit saves a local snapshot. Later, start a change on a branch with <code>git switch -c add-coffee</code>. Run the tests before merging it back.</p>
     </>}
     {level===1 && <details><summary>Hint for your second order test</summary>
       <p>Copy the receipt test under a new test name. After saving the first ID, place a second order for one cup at 300 cents in the same store. Check that the IDs differ, then look up both. A bug that overwrites the first receipt would now be caught.</p>
     </details>}
-    {level===2 && <p>For an extra challenge, change Menu’s price to 300 and restart only Menu. With Orders still running, the next receipt should show 600 cents. The running order service needs no rebuild because the HTTP contract stayed the same. Stop both servers with <kbd>Ctrl+C</kbd> when you finish. Restore 250 for the other exercises.</p>}
+    {level===2 && <p>For an extra challenge, change Menu’s price to 300 and restart only Menu. With Orders still running, the next receipt should show 600 cents. The order service can stay running because the HTTP contract stayed the same. Stop both servers with <kbd>Ctrl+C</kbd> when you finish. Restore 250 for the other exercises.</p>}
   </>
 }
 
+const labels={go:'Go',rust:'Rust',python:'Python'}
 const parts=[
   {id:'',label:'Why split?'},
   {id:'/api',label:'API lab'},
@@ -137,7 +148,13 @@ export default function Projects({stage,section}:{stage?:string,section?:string}
     try{localStorage.setItem(key,JSON.stringify(updated))}catch{/* Session only */}
   }
   return <div className="wrap narrow subpage workshop">
-    <div className="cafe-top"><Back/><a className="back" href={(language==='go'?'#rust/':'#')+url+parts[part].id}><ArrowLeftRight size={16}/>Try in {language==='go'?'Rust':'Go'}</a></div>
+    <div className="cafe-top">
+      <Back/>
+      <div className="cafe-switch"><ArrowLeftRight size={16}/>Try in
+        {(['go','rust','python'] as const).filter(l=>l!==language).map(l=>
+          <a key={l} href={hrefFor(l,url+parts[part].id)} aria-label={'Try in '+labels[l]}>{labels[l]}</a>)}
+      </div>
+    </div>
     <div className="cafe-title"><Cup/><div><span className="chapter-num">{name} project · Sketch Café</span><h1>{title}</h1></div></div>
     <ProjectSteps current={id} done={done}/>
     <div className="cafe-lesson" key={id+part}>

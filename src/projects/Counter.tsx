@@ -34,7 +34,7 @@ function Receipt({storage}:{storage:boolean}){
     </div>:<div className="paper-slip">
       <strong>Sketch Café</strong>
       <output>{cups} × 250 = {cups*250} cents</output>
-      <code>{language==='go'?'cups := ':'let cups = '}{cups}{language==='rust'?';':''}</code>
+      <code>{language==='python'?'cups = ':language==='go'?'cups := ':'let cups = '}{cups}{language==='rust'?';':''}</code>
       <small>Change the number of cups. Which part of the calculation stays the same?</small>
     </div>}
   </div>

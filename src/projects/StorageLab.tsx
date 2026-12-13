@@ -3,6 +3,7 @@ import {ArrowLeft, ArrowRight, Check, Coffee, Database, ReceiptText, RotateCcw, 
 import {useProgress} from '../progress'
 import {projectFiles} from './files'
 import {Command} from './Workbench'
+import {extraPython,pythonTrace} from './python'
 import './storageLab.css'
 
 function receiptTrace(go:boolean) {
@@ -67,9 +68,9 @@ function receiptTrace(go:boolean) {
 
 function ReceiptTrace({go}:{go:boolean}){
   const [step,move]=useState(0)
-  const frames=receiptTrace(go)
-  const {anchor,file,title,why}=frames[step]
   const {language}=useProgress()
+  const frames=language==='python'?pythonTrace:receiptTrace(go)
+  const {anchor,file,title,why}=frames[step]
   const lines=projectFiles(language)[file].trimEnd().split('\n')
   const active=lines.findIndex(line=>line.includes(anchor))
   const start=Math.max(0,Math.min(active-1,lines.length-3))
@@ -134,8 +135,9 @@ function LookupBug({go}:{go:boolean}){
   const index=latest?rows.length-1:ticket-1
   const result=rows[index]
   const failed=result!==rows[ticket-1]
-  const returnsLatest=go?'return m.rows[len(m.rows)-1], true':'self.rows.last()'
-  const returnsMatch=go?'return m.rows[id-1], true':'self.rows.get(id.checked_sub(1)?)'
+  const python=useProgress().language==='python'
+  const returnsLatest=python?'return self.rows[-1]':go?'return m.rows[len(m.rows)-1], true':'self.rows.last()'
+  const returnsMatch=python?'return self.rows[ticket - 1]':go?'return m.rows[id-1], true':'self.rows.get(id.checked_sub(1)?)'
   const checks=[
     {label:'Ask an empty drawer for #1',pass:true},
     {label:'Save one order, then read it',pass:true},
@@ -165,7 +167,7 @@ function LookupBug({go}:{go:boolean}){
         {[returnsLatest,returnsMatch].map((line,i)=>
           <button key={line} aria-pressed={latest===(i===0)} onClick={()=>setLatest(i===0)}>{line}</button>)}
         <div aria-live="polite">
-          {latest?extra?'The new test catches the bug. Asking for #1 returns the last order, worth 300 cents. Try the line that uses id.':'With just one receipt, the first is also the last. An empty drawer has no receipt to mix up. Add a test where the difference matters.':
+          {latest?extra?'The new test catches the bug. Asking for #1 returns the last order, worth 300 cents. Try the line that uses the ticket number.':'With just one receipt, the first is also the last. An empty drawer has no receipt to mix up. Add a test where the difference matters.':
             extra?'All three tests pass. The lookup uses the ticket number. Pricing and saving stayed exactly the same. Switch back to the broken line to prove the test catches it.':'The lookup now uses the ticket number. Both original tests passed with the bug too. Add a third test, then switch back to see why that matters.'}
         </div>
       </div>
@@ -173,10 +175,10 @@ function LookupBug({go}:{go:boolean}){
     <p>A useful test can tell a correct solution from a plausible mistake. When a customer reports a bug, first write a small test that recreates it. Watch it fail, fix the cause, then keep the test to catch the same mistake later. This is a <b>regression test</b>.</p>
     <details>
       <summary>Try the third test in your project</summary>
-      <p>First try writing your own. Then compare it with this example. Add the function below the other tests in <code>{go?'internal/orders/orders_test.go':'tests/orders.rs'}</code>.</p>
-      <Command label="Two different receipts">{go?extraGo:extraRust}</Command>
-      <p>{go?'Each lookup reports whether it succeeded. A missing receipt fails the test even if an amount happens to match.':'unwrap makes a missing order fail the test immediately. A missing receipt is a bug in this test because we just saved both. In the café, an unknown ticket is ordinary and the caller should handle None.'}</p>
-      <p>Run <code>{go?'go test ./...':'cargo test'}</code> from the project root. To reproduce the failure, open <code>{go?'internal/orders/memory.go':'src/memory.rs'}</code>, replace <code>{returnsMatch}</code> with <code>{returnsLatest}</code> and run again. Restore the original line and confirm all three pass.</p>
+      <p>First try writing your own. Then compare it with this example. Add the {python?'method inside TestOrders after the other methods':'function below the other tests'} in <code>{python?'tests/test_orders.py':go?'internal/orders/orders_test.go':'tests/orders.rs'}</code>.</p>
+      <Command label="Two different receipts">{python?extraPython:go?extraGo:extraRust}</Command>
+      <p>{python?'Keep the indentation of def aligned with the other two tests. The first assertion checks that the IDs differ. The next two check that looking up each ID returns the right bill.':go?'Each lookup reports whether it succeeded. A missing receipt fails the test even if an amount happens to match.':'unwrap makes a missing order fail the test immediately. A missing receipt is a bug in this test because we just saved both. In the café, an unknown ticket is ordinary and the caller should handle None.'}</p>
+      <p>Run <code>{python?'python3 -m unittest discover -s tests -v':go?'go test ./...':'cargo test'}</code> from the project root. To reproduce the failure, open <code>{python?'cafe/memory.py':go?'internal/orders/memory.go':'src/memory.rs'}</code>, replace <code>{returnsMatch}</code> with <code>{returnsLatest}</code> and run again. Restore the original line and confirm all three pass.</p>
     </details>
   </>
 }
@@ -186,7 +188,7 @@ export default function StorageLab(){
   const go=language==='go'
   return <>
     <h2>Follow one receipt through the code</h2>
-    <p>Open the test called <code>{go?'TestPlace':'saves_a_receipt'}</code> in the project or follow along here. The test plays the customer. The pricing function works out the bill. The memory store keeps the receipt. Step through the highlighted lines and watch when the ticket number appears.</p>
+    <p>Open the test called <code>{language==='python'?'test_receipt':go?'TestPlace':'saves_a_receipt'}</code> in the project or follow along here. The test plays the customer. The pricing function works out the bill. The memory store keeps the receipt. Step through the highlighted lines and watch when the ticket number appears.</p>
     <ReceiptTrace go={go}/>
     <p>Why split a tiny program across three files? Imagine the café offers a discount tomorrow. You can change the price calculation and its tests while the drawer still saves any total it receives. If you later change the drawer, the same test can check the customer still gets the right bill.</p>
     <LookupBug go={go}/>

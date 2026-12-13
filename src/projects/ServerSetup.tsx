@@ -2,15 +2,17 @@ import {useState} from 'react'
 import {ArrowLeft,ArrowRight} from 'lucide-react'
 import {useProgress} from '../progress'
 import {projectFiles} from './files'
+import {pythonServer} from './python'
 import {Question} from './EggShop'
 
 export default function ServerSetup(){
   const {language}=useProgress()
+  const python=language==='python'
   const go=language==='go'
   const [index,move]=useState(0)
-  const file=go?'cmd/menu/main.go':'src/bin/menu.rs'
+  const file=python?'cafe/menu.py':go?'cmd/menu/main.go':'src/bin/menu.rs'
   const source=projectFiles(language)[file].trimEnd().split('\n')
-  const stages=[
+  const stages=python?pythonServer:[
     {name:'Tools',from:1,to:go?7:1,title:'Choose the smallest useful tools',
       why:go?'Go includes an HTTP server in net/http. fmt writes text to the response and log reports a startup failure. Keeping this program in package main makes it runnable on its own.':'Cargo.toml declares tiny_http. The use statement brings its method, reply and server types into scope. Orders also needs ureq to make outgoing requests. Menu only has to answer them.'},
     {name:'Start',from:go?9:3,to:go?9:3,title:'Start a separate program',
@@ -25,7 +27,7 @@ export default function ServerSetup(){
   const step=stages[index]
   return <>
     <h2>Build Menu from a blank file</h2>
-    <p>Use the {go?'module':'Cargo package'} from stage one. Open <code>{file}</code> in your editor. In a fresh project, copy the complete file from the explorer below. Our one job is to answer <code>GET /tea</code> with a price. Before adding Orders, walk through the five decisions in that tiny server.</p>
+    <p>Use the {python?'Python package':go?'module':'Cargo package'} from stage one. Open <code>{file}</code> in your editor. In a fresh project, copy the complete file from the explorer below. Our one job is to answer <code>GET /tea</code> with a price. Before adding Orders, walk through the five decisions in that tiny server.</p>
     <div className="lesson-lab menu-build">
       <div className="lab-options">{stages.map(({name},i)=><button key={name} aria-pressed={index===i} onClick={()=>move(i)}>{name}</button>)}</div>
       <pre aria-label={file}>{source.map((line,i)=><span key={i} className={i+1>=step.from&&i+1<=step.to?'lit':''}><small>{i+1}</small>{line}</span>)}</pre>
@@ -36,10 +38,10 @@ export default function ServerSetup(){
         <button className="lab-move" onClick={()=>move((index+1)%stages.length)}>{index===4?'Start again':'Next decision'}<ArrowRight size={16}/></button>
       </div>
     </div>
-    <p>{go?'Go registers the route before starting the listener. Once listening, the HTTP server can run several handlers at the same time.':'Rust opens the listener first, then matches requests inside its loop. The decisions above describe the design. Read down the file to see the execution order.'} Menu has no receipt state, so we can test it with one GET and change it without touching storage.</p>
+    <p>{python?'Python defines the Menu class before it starts listening. The HTTP server constructs a handler for each connection.':go?'Go registers the route before starting the listener. Once listening, the HTTP server can run several handlers at the same time.':'Rust opens the listener first, then matches requests inside its loop. The decisions above describe the design. Read down the file to see the execution order.'} Menu has no receipt state, so we can test it with one GET and change it without touching storage.</p>
     <h2>Why Orders needs a different shape</h2>
     <p>Imagine two cashiers both reaching for receipt #1. If both count the same empty stack, both might promise the customer the same number. The code needs a rule about who gets a turn.</p>
-    <p>{go?<>A <b>mutex</b> is like a single key to the receipt drawer. Between <code>Lock()</code> and <code>Unlock()</code>, one handler can update or read the store. Notice how Orders asks Menu <em>before</em> taking the key. A slow price check should never stop another customer from reading a receipt.</>:<>This Rust program takes one request at a time. Only one turn can change <code>repo</code>, so two customers cannot write the same slot at once. The tradeoff is waiting. While a slow Menu holds up a sale, an unrelated receipt lookup waits in line too.</>}</p>
+    <p>{python?<>Our <code>HTTPServer</code> processes requests one at a time. Every handler sees the same <code>repo</code> on the Orders class. Only one handler writes at a time, but a slow price request also makes unrelated receipt lookups wait.</>:go?<>A <b>mutex</b> is like a single key to the receipt drawer. Between <code>Lock()</code> and <code>Unlock()</code>, one handler can update or read the store. Notice how Orders asks Menu <em>before</em> taking the key. A slow price check should never stop another customer from reading a receipt.</>:<>This Rust program takes one request at a time. Only one turn can change <code>repo</code>, so two customers cannot write the same slot at once. The tradeoff is waiting. While a slow Menu holds up a sale, an unrelated receipt lookup waits in line too.</>}</p>
     <Question prompt="A teammate creates a new empty store inside every POST handler. What does the second sale look like?" choices={[
       ['Receipt #2 as usual','The ID comes from the number of saved orders. A brand-new store always starts at zero.'],
       ['Another receipt #1','Keep one store alive across requests. Each handler needs access to the same receipt history.',true],

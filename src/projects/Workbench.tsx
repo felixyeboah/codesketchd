@@ -1,6 +1,7 @@
 import {useState} from 'react'
 import {Check,Copy,Download,FileCode2,FolderOpen,Terminal} from 'lucide-react'
 import {useProgress} from '../progress'
+import {pythonFiles} from './python'
 import {archive,projectFiles} from './files'
 
 function CopyText({text,label}:{text:string,label:string}){
@@ -41,7 +42,7 @@ export function Explorer({level}:{level:number}){
   const {language}=useProgress()
   const go=language==='go'
   const files=projectFiles(language)
-  const items=go?[
+  const items=language==='python'?[...pythonFiles]:go?[
     ['cmd/cafe/main.go','Start here. Go builds this main package as a command. Printf fills the two %d slots in order, first with the cup count and then with the total.'],
     ['go.mod','This module path gives local packages their import prefix. The go directive sets the minimum Go version. The café only uses the standard library.'],
     ['internal/orders/orders.go','The code that places an order defines the interface it needs. Place knows how to calculate the total. It delegates storage to the supplied repository and returns the new ID.'],
@@ -60,7 +61,7 @@ export function Explorer({level}:{level:number}){
     ['Cargo.lock','Cargo records the exact dependency versions chosen for this application. Commit this file so another developer can reproduce the build with cargo build --locked.'],
   ]
   items.push(
-    ['.gitignore',go?'The slash at the front means the rule starts at the repository root. Ignore built executables in bin. Keep the source in cmd so anyone can build them again.':'Cargo writes build products to target. Ignore that directory but keep src/bin, where the programs are written, and Cargo.lock, which records the chosen dependency versions.'],
+    ['.gitignore',language==='python'?'Keep the source files in Git. Python can recreate its bytecode cache, and each developer can set up a fresh virtual environment. Neither belongs in a commit.':go?'The slash at the front means the rule starts at the repository root. Ignore built executables in bin. Keep the source in cmd so anyone can build them again.':'Cargo writes build products to target. Ignore that directory but keep src/bin, where the programs are written, and Cargo.lock, which records the chosen dependency versions.'],
     ['README.md','This is the first file a teammate should open. It lists the tools, commands, ports and expected replies. Try following it in a fresh folder. If you need a step from memory, that step belongs here.'],
   )
   const [selected,select]=useState([0,2,6][level])
