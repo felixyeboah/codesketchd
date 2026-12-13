@@ -4,9 +4,9 @@ import {useProgress} from '../progress'
 import './path.css'
 
 export const stages = [
-  {id:'beginner',level:'Beginner',title:'Set up a repo',words:'project setup github git init folder layout terminal repository repositories command line cli'},
+  {id:'beginner',level:'Beginner',title:'Set up a repo',words:'project setup github git init commit staging gitignore folder layout terminal repository repositories command line cli'},
   {id:'intermediate',level:'Intermediate',title:'Store orders',words:'repository pattern model testing tests storage memory order'},
-  {id:'advanced',level:'Advanced',title:'Microservices',words:'microservices http api monorepo workspace network timeout status service failure'},
+  {id:'advanced',level:'Advanced',title:'Microservices',words:'microservices http api monorepo workspace network timeout status service failure egg restaurant monolith idempotency retry trace endpoint'},
 ]
 
 export function savedStages(language:Language){

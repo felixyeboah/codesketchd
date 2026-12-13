@@ -1,11 +1,17 @@
 import {useState} from 'react'
-import {ArrowRight,Check,ArrowLeftRight,Square} from 'lucide-react'
+import {ArrowLeft,ArrowRight,Check,ArrowLeftRight,Square} from 'lucide-react'
 import {Back,useProgress} from '../progress'
 import {Sparks,celebrate} from '../Sparks'
 import {Cup,ProjectSteps,savedStages,stages} from './ProjectPath'
 import {Command,DownloadProject,Explorer} from './Workbench'
 import Counter from './Counter'
 import './projects.css'
+import SetupLab from './SetupLab'
+import StorageLab from './StorageLab'
+import EggShop from './EggShop'
+import ApiLab from './ApiLab'
+import Failures from './Failures'
+import ServerSetup from './ServerSetup'
 
 const lessons=[
   {
@@ -20,8 +26,8 @@ const lessons=[
     result:'The first order still costs 500 cents. The second has its own ID.',
   },{
     title:'Two microservices, one café',
-    intro:'The café now shares its menu with a second counter. Give prices their own service, then see what happens to an order when the menu goes offline.',
-    task:'Stop Menu, place an order, then bring Menu back and retry.',
+    intro:'',
+    task:'In Build & run, stop Menu, place an order, then bring Menu back and retry.',
     result:'201 → 503 → 201. Only two orders were saved.',
   },
 ]
@@ -35,11 +41,7 @@ function Setup(){
     <p>Install <a href="https://git-scm.com/downloads">Git</a> and {go?<a href="https://go.dev/doc/install">Go 1.22 or newer</a>:<a href="https://rustup.rs/">stable Rust with Cargo</a>}. Unzip the project, open a terminal inside <code>cafe-{language}</code> and look for <code>{go?'go.mod':'Cargo.toml'}</code>. Run these commands there.</p>
     <Command label="Check your tools and print a receipt">{go?'git --version\ngo version\ngo run ./cmd/cafe':'git --version\ncargo --version\ncargo run --bin cafe'}</Command>
     <p>{go?'The dot means the current directory. Go compiles the package inside cmd/cafe and runs its main function.':'Cargo downloads the dependencies on your first build. The --bin flag picks cafe from three programs and runs its main function.'} Look for <code>2 teas for 500 cents</code>. We use whole cents so we can multiply without rounding a fractional price.</p>
-    <details><summary>How would I create this from scratch?</summary>
-      <p>Try this in a separate empty parent folder. The download already includes the finished files.</p>
-      <Command label="Create the skeleton in a Unix shell">{go?'mkdir cafe-go\ncd cafe-go\ngit init\ngo mod init example.com/cafe\nmkdir -p cmd/cafe cmd/menu cmd/orders internal/orders':'cargo new --lib --vcs git cafe-rust\ncd cafe-rust\nmkdir -p src/bin tests\ncargo add tiny_http@0.12\ncargo add ureq@3 --no-default-features'}</Command>
-      <p>{go?'go mod init creates go.mod. Keep example.com/cafe for this exercise because the imports use that prefix. For a published module, use your own repository path and change the imports too.':'cargo new creates the manifest, Git repository and a starter library. Replace the generated library with the one below. Cargo writes its lockfile as it resolves dependencies.'} Copy the source files below to their matching paths. Start with the café command, then add the storage and service files as you progress.</p>
-    </details>
+    <SetupLab/>
   </>
 }
 
@@ -63,7 +65,8 @@ function Services(){
   const go=language==='go'
   const run=go?'go run ./cmd/':'cargo run --bin '
   return <>
-    <h2>Draw the boundary</h2>
+    <ServerSetup/>
+    <h2>Organize the two programs</h2>
     <p>Menu owns prices. Orders owns receipts. They live in one Git repository, a <b>monorepo</b>, but run as separate processes with separate memory. Each listens at its own port, like two counters at the same street address.</p>
     <p>In a small café, a function call is simpler. A separate Menu becomes useful when several clients need one pricing rule or when its team needs to release it independently. The cost is a network call that can fail even while Orders is healthy.</p>
     <details><summary>Should each service have its own repository?</summary>
@@ -72,16 +75,19 @@ function Services(){
       <Command label="Build separate executables">{go?'mkdir -p bin\ngo build -o bin/menu ./cmd/menu\ngo build -o bin/orders ./cmd/orders':'cargo build --locked --release --bin menu\ncargo build --locked --release --bin orders'}</Command>
       <p>If two teams need different release schedules and dependencies, they can keep one Git repository and use {go?<a href="https://go.dev/doc/tutorial/workspaces">a Go workspace with separate modules</a>:<a href="https://doc.rust-lang.org/cargo/reference/workspaces.html">a Cargo workspace with separate packages</a>}. Separate Git repositories can help when access and ownership differ, but a change to the shared route would then need coordinated reviews and compatible releases.</p>
     </details>
+    <h2>Rehearse the handoff</h2>
+    <p>Place an order below and watch the direction of the arrows. Which program answers you? Which one only answers Orders?</p>
+    <Counter level={2}/>
     <h2>Run both services locally</h2>
     <p>Open three terminal tabs in the unzipped folder. Use one language at a time because both projects use the same ports. Leave the first two commands running. A quiet terminal after the build is normal.</p>
     <Command label="Terminal 1 · Menu">{run+'menu'}</Command>
     <Command label="Terminal 2 · Orders">{run+'orders'}</Command>
     <Command label="Terminal 3 · Read the price, then place an order">{'curl -i http://127.0.0.1:8081/tea\ncurl -i -X POST http://127.0.0.1:8080/orders'}</Command>
     <p><code>GET /tea</code> reads a price of 250 cents. <code>POST /orders</code> asks for a new two-tea order. Orders makes its own GET, waits up to two seconds for Menu, then saves the receipt. Look for <code>201 Created</code> and <code>Order 1: 500 cents</code>.</p>
-    <p>Press <kbd>Ctrl+C</kbd> in terminal 1. Repeat the POST in terminal 3. A <code>503</code> means Orders couldn’t get the price. Restart Menu and repeat the POST once more. Receipt #2 proves the failed attempt didn’t use an ID. Stop both services with <kbd>Ctrl+C</kbd> when finished.</p>
-    <details><summary>Why is retrying a real order trickier?</summary>
-      <p>In our outage, the failure happens before the save. If Orders saves successfully and its reply gets lost, a second POST could create a duplicate. A real client can send a unique key for one purchase. The service stores that key with the receipt and returns the original result on a retry.</p>
-      <p>This demo listens only on your machine and forgets its data on restart. A public service also needs durable storage, request validation, access control and monitoring. Give each service control over its own data so changes to Menu’s storage don’t break Orders.</p>
+    <p>Press <kbd>Ctrl+C</kbd> in terminal 1. Repeat the POST in terminal 3. A <code>503</code> means Orders couldn’t get the price. Restart Menu and repeat the POST once more. Receipt #2 proves the failed attempt didn’t use an ID. Keep both programs running for the next experiment.</p>
+    <details><summary>What if I can’t connect?</summary>
+      <p>Test Menu alone with the GET above. If you see a connection error, look for an error in terminal 1. A port already in use can mean that another copy of the café is still running. Stop that copy in its own terminal before starting another. If Menu works but the POST returns 503, check the price and the URL in Orders.</p>
+      <p>Use <code>curl -i</code> to see the response status and headers. An HTTP error means a server replied. A connection error means you never got that far.</p>
     </details>
   </>
 }
@@ -103,16 +109,25 @@ function Files({level}:{level:number}){
     {level===1 && <details><summary>Hint for your second order test</summary>
       <p>Copy the receipt test under a new test name. After saving the first ID, place a second order for one cup at 300 cents in the same store. Check that the IDs differ, then look up both. A bug that overwrites the first receipt would now be caught.</p>
     </details>}
-    {level===2 && <p>For an extra challenge, change Menu’s price to 300 and restart only Menu. With Orders still running, the next receipt should show 600 cents. The running order service needs no rebuild because the HTTP contract stayed the same.</p>}
+    {level===2 && <p>For an extra challenge, change Menu’s price to 300 and restart only Menu. With Orders still running, the next receipt should show 600 cents. The running order service needs no rebuild because the HTTP contract stayed the same. Stop both servers with <kbd>Ctrl+C</kbd> when you finish. Restore 250 for the other exercises.</p>}
   </>
 }
 
-export default function Projects({stage}:{stage?:string}){
+const parts=[
+  {id:'',label:'Why split?'},
+  {id:'/api',label:'API lab'},
+  {id:'/build',label:'Build & run'},
+  {id:'/failures',label:'Failures'},
+]
+
+export default function Projects({stage,section}:{stage?:string,section?:string}){
   const {language,href,name}=useProgress()
   const key='gosketch-'+language+'-cafe'
   const [done,setDone]=useState(()=>savedStages(language))
   const level=Math.max(0,stages.findIndex(s=>s.id===stage))
   const {id}=stages[level]
+  const part=level===2?Math.max(0,parts.findIndex(p=>p.id==='/'+section)):0
+  const url='projects/'+id
   const {title,intro,task,result}=lessons[level]
   const completed=done.includes(id)
   const next=stages[level+1]
@@ -122,22 +137,32 @@ export default function Projects({stage}:{stage?:string}){
     try{localStorage.setItem(key,JSON.stringify(updated))}catch{/* Session only */}
   }
   return <div className="wrap narrow subpage workshop">
-    <div className="cafe-top"><Back/><a className="back" href={(language==='go'?'#rust/':'#')+'projects/'+id}><ArrowLeftRight size={16}/>Try in {language==='go'?'Rust':'Go'}</a></div>
+    <div className="cafe-top"><Back/><a className="back" href={(language==='go'?'#rust/':'#')+url+parts[part].id}><ArrowLeftRight size={16}/>Try in {language==='go'?'Rust':'Go'}</a></div>
     <div className="cafe-title"><Cup/><div><span className="chapter-num">{name} project · Sketch Café</span><h1>{title}</h1></div></div>
     <ProjectSteps current={id} done={done}/>
-    <div className="cafe-lesson" key={id}>
+    <div className="cafe-lesson" key={id+part}>
+      {level===2 && <div className="service-parts" role="navigation" aria-label="Microservices lessons">
+        {parts.map((p,i)=><a key={p.id} aria-current={i===part?'step':undefined} href={href(url+p.id)}><b>{i+1}</b>{p.label}</a>)}
+      </div>}
+      {level!==2 && <>
       <p className="project-intro">{intro}</p>
-      <Counter level={level}/>
-      <div className="project-download"><DownloadProject/><span>One ZIP for all three stages. {level===0?'Run it on your computer.':'Already started? Reuse your folder.'}</span></div>
-      {level===0?<Setup/>:level===1?<Storage/>:<Services/>}
-      <Files level={level}/>
+      <Counter level={level}/></>}
+      {(level!==2||part===2) && <div className="project-download"><DownloadProject/><span>One ZIP for all three stages. {level===0?'Run it on your computer.':'Already started? Reuse your folder.'}</span></div>}
+      {level===0?<Setup/>:level===1?<><Storage/><StorageLab/></>:
+        part===0?<EggShop/>:part===1?<ApiLab/>:part===2?<Services/>:<Failures/>}
+      {(level!==2||part===2)&&<Files level={level}/>}
+      {level===2 && <div className="part-next">
+        {part>0&&<a href={href(url+parts[part-1].id)}><ArrowLeft size={17}/>{parts[part-1].label}</a>}
+        {part<3&&<a className="button primary" href={href(url+parts[part+1].id)}>{parts[part+1].label}<ArrowRight size={17}/></a>}
+      </div>}
+      {(level!==2||part===3)&&<>
       <div className="cafe-mission">
         <span className="chapter-num">Your challenge</span><h3>{task}</h3>
         <p>Expected result <strong>{result}</strong></p>
         <button className="button" aria-pressed={completed} onClick={e=>{if(!completed)celebrate(e);toggle()}}><Sparks>{completed?<Check size={18}/>:<Square size={18}/>}</Sparks>{completed?'Stage completed':'Mark stage complete'}</button>
       </div>
       <div className="cafe-end"><span>{done.length} of 3 stages complete</span>
-        <a className="button primary" href={href(next?'projects/'+next.id:'path')}>{next?next.title:'Learning path'}<ArrowRight size={17}/></a></div>
+        <a className="button primary" href={href(next?'projects/'+next.id:'path')}>{next?next.title:'Learning path'}<ArrowRight size={17}/></a></div></>}
     </div>
   </div>
 }

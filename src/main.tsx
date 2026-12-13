@@ -224,7 +224,7 @@ function App() {
     {picker ? <Picker/> : <>
     <Header page={page}/>
     <main>{study ? <Suspense fallback={<div className="wrap subpage">Opening editor…</div>}><Study key={path} lesson={lesson ?? lessons[0]} playground={playground} section={section}/></Suspense> :
-      page==='projects' ? <Suspense fallback={<div className="wrap subpage">Opening the café…</div>}><Projects key={language} stage={param}/></Suspense> :
+      page==='projects' ? <Suspense fallback={<div className="wrap subpage">Opening the café…</div>}><Projects key={language} stage={param} section={section}/></Suspense> :
       page==='reference' ? <div className="wrap narrow subpage"><Back/><Lookup/></div> :
       page==='bookmarks'||page==='progress' ? <Library progress={page==='progress'}/> :
       page==='chapter' && chapters[chapter] ? <ChapterPage n={chapter}/> :

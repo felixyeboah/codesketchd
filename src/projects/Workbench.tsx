@@ -59,6 +59,10 @@ export function Explorer({level}:{level:number}){
     ['src/bin/orders.rs','Every ? inside tea_price returns early on a missing result. The match converts None to a 503. This example handles one request at a time so only one save can happen at once.'],
     ['Cargo.lock','Cargo records the exact dependency versions chosen for this application. Commit this file so another developer can reproduce the build with cargo build --locked.'],
   ]
+  items.push(
+    ['.gitignore',go?'The slash at the front means the rule starts at the repository root. Ignore built executables in bin. Keep the source in cmd so anyone can build them again.':'Cargo writes build products to target. Ignore that directory but keep src/bin, where the programs are written, and Cargo.lock, which records the chosen dependency versions.'],
+    ['README.md','This is the first file a teammate should open. It lists the tools, commands, ports and expected replies. Try following it in a fresh folder. If you need a step from memory, that step belongs here.'],
+  )
   const [selected,select]=useState([0,2,6][level])
   const [path,description]=items[selected]
   return <div className="cafe-explorer">
