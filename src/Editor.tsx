@@ -1,13 +1,13 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useMemo, useEffect, useRef, useState } from 'react'
 import CodeMirror from '@uiw/react-codemirror'
 import { EditorView } from '@codemirror/view'
+import { rust } from '@codemirror/lang-rust'
 import { go } from '@codemirror/lang-go'
 import { Play, RotateCcw, Copy, Check, LoaderCircle, SquareTerminal, CircleCheck, CircleAlert } from 'lucide-react'
-import { Explain, explainExtension, useExplanation } from './Explain'
+import { Explain, useExplanation } from './Explain'
 import type { Entry } from './course'
 import { useProgress } from './progress'
 
-const extensions = [go(), explainExtension, EditorView.lineWrapping, EditorView.contentAttributes.of({'aria-label':'Go code'})]
 const setup = {foldGutter:false, highlightActiveLine:false, highlightActiveLineGutter:false, autocompletion:false, indentOnInput:false}
 type Output = {text: string, problem?:boolean, example?:boolean}
 interface Result {
@@ -17,13 +17,17 @@ interface Result {
 }
 
 export default function Editor({lesson, onChange}: {lesson:Entry, onChange?:(changed:boolean)=>void}) {
-  const {editor, update, active, show} = useExplanation()
+  const {editor, extension, update, active, show} = useExplanation()
+  const {dark,language,name,file,playground} = useProgress()
+  const extensions=useMemo(()=>[
+    language==='rust'?rust():go(), extension, EditorView.lineWrapping,
+    EditorView.contentAttributes.of({'aria-label':name+' code'})
+  ],[language,name,extension])
   const [source,setSource] = useState(lesson.code)
   const [result,setResult] = useState<Output>()
   const [running,setRunning] = useState(false)
   const [copied,setCopied] = useState('')
   const success=result && !result.problem && !result.example
-  const {dark} = useProgress()
   const controller=useRef<AbortController|null>(null)
   const copyTimer=useRef<number>(0)
   useEffect(()=>()=>{controller.current?.abort();clearTimeout(copyTimer.current)},[])
@@ -43,6 +47,20 @@ export default function Editor({lesson, onChange}: {lesson:Entry, onChange?:(cha
     setResult(undefined)
     const timer=setTimeout(()=>abort.abort('timeout'),20000)
     try {
+      if (language==='rust') {
+        const res=await fetch('https://play.rust-lang.org/execute',{
+          method:'POST', headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({channel:'stable',mode:'debug',edition:'2024',crateType:'bin',tests:false,backtrace:false,code:source}),
+          credentials:'omit', referrerPolicy:'no-referrer',signal:abort.signal
+        })
+        if (!res.ok) throw Error('Unavailable')
+        const data:{success:boolean,stdout:string,stderr:string}=await res.json()
+        if (abort.signal.aborted) return
+        const errors=data.success ? data.stderr.split(/Running .+\n/)[1] ?? '' : data.stderr
+        const text=data.stdout+errors
+        setResult({text:text || (data.success?'Program finished with no output.':'Program failed.'),problem:!data.success})
+        return
+      }
       const res=await fetch('https://play.golang.org/compile',{
         method:'POST', body:new URLSearchParams({version:'2', body:source}),
         credentials:'omit', referrerPolicy:'no-referrer', signal:abort.signal
@@ -56,7 +74,7 @@ export default function Editor({lesson, onChange}: {lesson:Entry, onChange?:(cha
       if (!abort.signal.aborted || abort.signal.reason==='timeout') {
         setResult(source===lesson.code
           ? {text:'Playground unavailable. Showing the verified example output.\n\n'+lesson.output,example:true}
-          : {text:'Could not reach the Go Playground. Check your connection and try running the program again.',problem:true})
+          : {text:'Could not reach the '+name+' Playground. Check your connection and try running the program again.',problem:true})
       }
     } finally {
       clearTimeout(timer)
@@ -72,7 +90,7 @@ export default function Editor({lesson, onChange}: {lesson:Entry, onChange?:(cha
   return <section className="editor-area">
     <div className="editor">
       <div className="editor-bar">
-        <span>main.go</span>
+        <span>{file}</span>
         <button className="icon-btn reset" aria-label="Reset code" title="Reset code" onClick={()=>change(lesson.code)}><RotateCcw size={17}/></button>
         <button className="icon-btn" aria-label="Copy code" title="Copy code" onClick={copy}>{copied==='Copied'?<Check size={17}/>:<Copy size={17}/>}</button>
         <button className="run" disabled={running} onClick={run}>{running?<LoaderCircle size={16}/>:<Play size={14} fill="currentColor"/>}{running?'Running':'Run'}</button>
@@ -88,6 +106,6 @@ export default function Editor({lesson, onChange}: {lesson:Entry, onChange?:(cha
         {result?<pre className={result.problem?'error':''}>{result.text}</pre>:<p>{running?'Compiling…':'Run the code to see the output here.'}</p>}
       </div>
     </div>
-    <p className="privacy">Run sends your code to the <a target="_blank" rel="noreferrer" href="https://go.dev/play/">Go Playground</a>. Leave out private data.</p>
+    <p className="privacy">Run sends your code to the <a target="_blank" rel="noreferrer" href={playground}>{name} Playground</a>. Leave out private data.</p>
   </section>
 }

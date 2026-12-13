@@ -1,7 +1,8 @@
 import { useCallback, useId, useLayoutEffect, useRef, useState } from 'react'
 import { Decoration, EditorView, StateEffect, StateField, type ReactCodeMirrorRef, type Text, type ViewUpdate } from '@uiw/react-codemirror'
 import { ArrowUpRight, ChevronDown, ChevronLeft, ChevronRight, Highlighter } from 'lucide-react'
-import { terms, symbols, keywords, names } from './terms'
+import {useProgress} from './progress'
+import type {Language} from './course'
 import { termPositions, type Positions } from './termPositions'
 
 type Selection = {word: string, index: number}
@@ -26,48 +27,56 @@ function highlight(doc: Text, positions: Positions, selection: Selection) {
 type Highlight = ReturnType<typeof highlight> | null
 
 // Decorations never change the document, the user's selection or the undo history.
-const exploration = StateField.define<Highlight>({
-  create:()=>null,
-  update(previous, transaction) {
-    const action = transaction.effects.find(e=>e.is(select))
-    if (!action && (!transaction.docChanged || !previous)) return previous
-    const choice = action ? action.value : previous
-    if (!choice) return null
-    const doc = transaction.newDoc
-    const positions = previous && !transaction.docChanged ? previous.positions : termPositions(doc.toString())
-    return highlight(doc, positions, choice)
-  },
-  provide:field=>EditorView.decorations.from(field, state=>state?.marks ?? Decoration.none)
-})
+function makeExtension(language: Language) {
+  const exploration = StateField.define<Highlight>({
+    create:()=>null,
+    update(previous, transaction) {
+      const action = transaction.effects.find(e=>e.is(select))
+      if (!action && (!transaction.docChanged || !previous)) return previous
+      const choice = action ? action.value : previous
+      if (!choice) return null
+      const doc = transaction.newDoc
+      const positions = previous && !transaction.docChanged ? previous.positions : termPositions(doc.toString(),language)
+      return highlight(doc, positions, choice)
+    },
+    provide:field=>EditorView.decorations.from(field, state=>state?.marks ?? Decoration.none)
+  })
 
-export const explainExtension = [
-  exploration,
-  EditorView.domEventHandlers({
-    click(event,view) {
-      const state = view.state.field(exploration)
-      if (!state || event.detail!==1 || !view.state.selection.main.empty || event.shiftKey ||
-        event.metaKey || event.ctrlKey || event.altKey || !view.contentDOM.contains(event.target as Node)) return
-      const point = view.posAndSideAtCoords({x:event.clientX,y:event.clientY})
-      if (!point) return
-      const at = point.assoc===1 ? point.pos : point.pos-1
-      for (const [word,hits] of state.positions) {
-        const index = hits.findIndex(hit=>hit.some(({from,to})=>at>=from && at<to))
-        if (index>=0) {
-          view.dispatch({effects:select.of({word,index})})
-          break
+  const extension = [
+    exploration,
+    EditorView.domEventHandlers({
+      click(event,view) {
+        const state = view.state.field(exploration)
+        if (!state || event.detail!==1 || !view.state.selection.main.empty || event.shiftKey ||
+          event.metaKey || event.ctrlKey || event.altKey || !view.contentDOM.contains(event.target as Node)) return
+        const point = view.posAndSideAtCoords({x:event.clientX,y:event.clientY})
+        if (!point) return
+        const at = point.assoc===1 ? point.pos : point.pos-1
+        for (const [word,hits] of state.positions) {
+          const index = hits.findIndex(hit=>hit.some(({from,to})=>at>=from && at<to))
+          if (index>=0) {
+            view.dispatch({effects:select.of({word,index})})
+            break
+          }
         }
       }
-    }
-  })
-]
+    })
+  ]
+
+  return {extension,exploration}
+}
+
+const configurations = {go:makeExtension('go'), rust:makeExtension('rust')}
 
 export function useExplanation() {
+  const {language}=useProgress()
+  const {extension,exploration}=configurations[language]
   const editor = useRef<ReactCodeMirrorRef>(null)
   const [active,setActive] = useState<Highlight>(null)
   const update = useCallback((change:ViewUpdate)=>{
     const next = change.state.field(exploration)
     if (next !== change.startState.field(exploration)) setActive(next)
-  },[])
+  },[exploration])
 
   function show(choice:Selection | null) {
     const view = editor.current?.view
@@ -80,10 +89,10 @@ export function useExplanation() {
     }
   }
 
-  return {editor, update, active, show}
+  return {editor, extension, update, active, show}
 }
 
-function color(word:string) {
+function color(word:string,{keywords,symbols,names}:ReturnType<typeof useProgress>) {
   if (Object.hasOwn(keywords,word)) return 'sky'
   if (Object.hasOwn(symbols,word)) return 'lilac'
   if (Object.hasOwn(names,word)) return 'mint'
@@ -91,6 +100,8 @@ function color(word:string) {
 }
 
 export function Explain({active,show}: Pick<ReturnType<typeof useExplanation>,'active'|'show'>) {
+  const course = useProgress()
+  const {name,terms,mascot,example,href} = course
   const panel = useId()
   const toggle = useRef<HTMLButtonElement>(null)
   const selected = useRef<HTMLButtonElement>(null)
@@ -125,22 +136,22 @@ export function Explain({active,show}: Pick<ReturnType<typeof useExplanation>,'a
     </div>
     <div id={panel} hidden={!active}>
       {active && <>
-        <div className="terms" role="group" aria-label="Go terms in this program">
-          {[...active.positions.keys()].map(word=><button key={word} data-color={color(word)} aria-pressed={word===active.word}
+        <div className="terms" role="group" aria-label={name+' terms in this program'}>
+          {[...active.positions.keys()].map(word=><button key={word} data-color={color(word,course)} aria-pressed={word===active.word}
             ref={word===active.word ? selected : null}
             onClick={()=>word===active.word ? advance(1) : show({word,index:0})}>
             <code>{word}</code>
           </button>)}
         </div>
         <div className="hint" role="status" aria-live="polite" aria-atomic="true">
-          <img src="/gopher.svg" alt=""/>
+          <img src={mascot} alt=""/>
           {active.word ? <div>
             <strong><code>{active.word}</code><span>{active.lineNumbers.length>1?'Lines':'Line'} {active.lineNumbers.join(' & ')}</span></strong>
             <p>{terms.get(active.word)}</p>
-          </div> : <p>Try typing <code>package main</code> in the editor to get started.</p>}
+          </div> : <p>Try typing <code>{example}</code> in the editor to get started.</p>}
         </div>
         <div className="explain-foot"><span>Pick a button or tap a term in the code.</span>
-          <a href="#reference" aria-label="Explore the full glossary">Glossary <ArrowUpRight size={14}/></a>
+          <a href={href('reference')} aria-label="Explore the full glossary">Glossary <ArrowUpRight size={14}/></a>
         </div>
       </>}
     </div>

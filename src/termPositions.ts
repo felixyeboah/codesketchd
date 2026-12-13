@@ -1,5 +1,8 @@
 import { goLanguage } from '@codemirror/lang-go'
-import { terms } from './terms.ts'
+import { rustLanguage } from '@codemirror/lang-rust'
+import { terms as goTerms } from './terms.ts'
+import { terms as rustTerms } from './rust/terms.ts'
+import type { Language } from './course.ts'
 
 export type Span = { from: number, to: number }
 export type Occurrence = Span[]
@@ -9,7 +12,9 @@ const pairs = new Map([['(', ')'], ['[', ']'], ['{', '}']])
 
 // Use editor offsets throughout, so Unicode and multiline input agree with CodeMirror.
 // A pair is one occurrence with two marks, even when its contents span several lines.
-export function termPositions(source: string): Positions {
+export function termPositions(source: string, language:Language='go'): Positions {
+  const rust = language==='rust'
+  const terms = rust ? rustTerms : goTerms
   const positions: Positions = new Map()
   const open = new Map<string, Occurrence[]>()
   function add(term: string, ...spans: Span[]) {
@@ -18,20 +23,42 @@ export function termPositions(source: string): Positions {
     positions.set(term, hits)
     return spans
   }
-  goLanguage.parser.parse(source).iterate({enter(node) {
+  // The Rust grammar omits some punctuation between named nodes, including
+  // method dots and range operators. Only inspect gaps outside literals.
+  let last=0
+  const parser = rust ? rustLanguage.parser : goLanguage.parser
+  parser.parse(source).iterate({enter(node) {
     const {from, to, name} = node
-    if (from === to) return
-    if (name === 'String' || name === 'Rune' || name === 'RawString') {
+    if (from === to || from<last) return
+    if (rust && from>last) {
+      const gap=source.slice(last,from)
+      const token=gap.trim()
+      if (token && terms.has(token)) {
+        const start=last+gap.indexOf(token)
+        add(token,{from:start,to:start+token.length})
+      }
+      last=from
+    }
+    if (name === 'String' || name === 'Char' || name === 'Rune' || name === 'RawString') {
+      last=to
       const quote = source[from]
+      if (rust && name==='RawString') {
+        const start=source.indexOf('"',from)
+        const end=source.lastIndexOf('"',to-1)
+        if (start>=from && end>start) add('""',{from:start,to:start+1},{from:end,to:end+1})
+        return false
+      }
       const ends = add(quote + quote, {from, to: from + 1})
       if (to > from + 1 && source[to - 1] === quote) {
         ends.push({from: to - 1, to})
-        if (node.node.parent?.name === 'ImportSpec' && source.slice(from + 1, to - 1) === 'fmt') {
+        if (!rust && node.node.parent?.name === 'ImportSpec' && source.slice(from + 1, to - 1) === 'fmt') {
           add('fmt', {from: from + 1, to: to - 1})
         }
       }
       return false
     }
+    if (node.node.firstChild) return
+    last=to
     if (name === 'LineComment') {
       add('//', {from, to: from + 2})
       return false
@@ -41,8 +68,14 @@ export function termPositions(source: string): Positions {
       if (source.slice(to - 2, to) === '*/') ends.push({from: to - 2, to})
       return false
     }
-    if (node.node.firstChild) return
     const value = source.slice(from,to)
+    if (rust && source[to]==='!' && terms.has(value+'!')) {
+      add(value+'!', {from,to:to+1})
+      last=to+1
+      return
+    }
+    // A local variable called count is different from an iterator's .count().
+    if (rust && value==='count' && source[from-1]!=='.') return
     const close = pairs.get(value)
     if (close) {
       const stack = open.get(close) ?? []

@@ -2,7 +2,7 @@ import { Sparks, celebrate } from './Sparks'
 import {useState} from 'react'
 import {ArrowRight, ArrowLeft, Check, CircleCheck, X, Lightbulb, BookOpen} from 'lucide-react'
 import {Back, Save, useProgress} from './progress'
-import {chapterLessons, chapters, lessons, pad, type Entry} from './course'
+import {pad, type Entry} from './course'
 import Sketch, {Words} from './Sketch'
 import Editor from './Editor'
 import './study.css'
@@ -26,6 +26,7 @@ function Quiz({lesson:l}:{lesson: Entry}) {
 }
 
 function Playground({lesson}: {lesson:Entry}) {
+  const {name,lessons,chapters,href}=useProgress()
   const [current,setCurrent]=useState(lesson)
   const [dirty,setDirty]=useState(false)
   function change(id:string){
@@ -35,7 +36,7 @@ function Playground({lesson}: {lesson:Entry}) {
   }
   return <div className="wrap subpage narrow playground">
     <Back/>
-    <h1>Go playground</h1>
+    <h1>{name} playground</h1>
     <p>Edit a program, run it and see what changes.</p>
     <label>Example
       <select value={current.id} onChange={e=>change(e.target.value)}>
@@ -45,12 +46,12 @@ function Playground({lesson}: {lesson:Entry}) {
       </select>
     </label>
     <Editor key={current.id} lesson={current} onChange={setDirty}/>
-    <div className="end"><a className="button outline" href={'#lesson/'+current.id}><BookOpen size={18}/> Open lesson</a></div>
+    <div className="end"><a className="button outline" href={href('lesson/'+current.id)}><BookOpen size={18}/> Open lesson</a></div>
   </div>
 }
 
 export default function Study({lesson:l,playground}: {lesson:Entry,playground:boolean}){
-  const {done, mark}=useProgress()
+  const {done, mark,chapters,lessons,chapterLessons,href,setup,install,name}=useProgress()
   if (playground) return <Playground lesson={l}/>
   const ch=chapters[l.chapter], pos=lessons.indexOf(l), prev=lessons[pos-1], next=lessons[pos+1]
   const finished=done.includes(l.id)
@@ -58,14 +59,14 @@ export default function Study({lesson:l,playground}: {lesson:Entry,playground:bo
   const count=sections.filter(item=>done.includes(item.id)).length
   return <div className="wrap subpage study">
     <div className="section-head">
-      <Back to={'#chapter/'+(l.chapter+1)}>{ch.title}</Back>
+      <Back to={'chapter/'+(l.chapter+1)}>{ch.title}</Back>
       <Save lesson={l}/>
     </div>
     <div className="lesson-heading">
       <span className="chapter-num">Chapter {pad(l.chapter+1)} · Lesson {l.index+1} of {ch.lessons.length}</span>
       <h1>{l.title}</h1>
       <p><Words text={l.idea}/></p>
-      {l.id==='1.6' && <a className="text-link" href="https://go.dev/doc/install" target="_blank" rel="noreferrer">Go installation guide ↗</a>}
+      {l.id===setup && <a className="text-link" href={install} target="_blank" rel="noreferrer">{name} installation guide ↗</a>}
     </div>
     <div className="workspace">
       <div>
@@ -80,11 +81,11 @@ export default function Study({lesson:l,playground}: {lesson:Entry,playground:bo
       <div aria-hidden="true">{sections.map(lesson=><i className={done.includes(lesson.id)?'filled':''} key={lesson.title}/>)}</div>
     </div>
     <div className="lesson-nav">
-      {prev && <a href={'#lesson/'+prev.id} className="previous"><ArrowLeft size={17}/> Previous</a>}
+      {prev && <a href={href('lesson/'+prev.id)} className="previous"><ArrowLeft size={17}/> Previous</a>}
       <button className="button outline complete" aria-pressed={finished} onClick={e=>{if(!finished) celebrate(e);mark(l.id)}}>
         <Sparks>{finished?<CircleCheck size={19}/>:<Check size={19}/>}</Sparks>{finished?'Completed':'Mark complete'}
       </button>
-      <a className="button primary" href={next?'#lesson/'+next.id:'#progress'}>{next?'Next lesson':'My progress'}<ArrowRight size={17}/></a>
+      <a className="button primary" href={href(next?'lesson/'+next.id:'progress')}>{next?'Next lesson':'My progress'}<ArrowRight size={17}/></a>
     </div>
   </div>
 }

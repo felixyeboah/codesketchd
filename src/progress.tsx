@@ -1,7 +1,8 @@
 import { Sparks, celebrate } from './Sparks'
 import {useState, useEffect, createContext, useContext, type ReactNode} from 'react'
 import {ArrowLeft, Bookmark} from 'lucide-react'
-import {findLesson, lessons, type Entry} from './course'
+import {hrefFor, type Language, type Entry} from './course'
+import {languages} from './languages'
 
 function useLocal<T>(key: string, fallback: T) {
   const name = 'gosketch-' + key
@@ -15,20 +16,32 @@ function useLocal<T>(key: string, fallback: T) {
   return [val,set] as const
 }
 
-export function useCourse() {
-  const [done, setDone] = useLocal<string[]>('done', [])
-  const [saved, setSaved] = useLocal<string[]>('saved', [])
-  const [last, visit] = useLocal<string>('last', '')
-  const [dark, setDark] = useLocal('dark', false)
-  const [list, setList] = useLocal('list', false)
+function useTrack(language:Language) {
+  const {lessons, findLesson} = languages[language]
+  const prefix = language==='go' ? '' : 'rust-'
+  const [done, setDone] = useLocal<string[]>(prefix+'done', [])
+  const [saved, setSaved] = useLocal<string[]>(prefix+'saved', [])
+  const [last, visit] = useLocal<string>(prefix+'last', '')
   const completed = lessons.filter(l => done.includes(l.id))
   const bookmarks = lessons.filter(l => saved.includes(l.id))
   const next = lessons.find(l => !done.includes(l.id))
   const resume = (!done.includes(last) && findLesson(last)) || next || lessons[0]
   const toggle = (ids: string[], id: string) => ids.includes(id) ? ids.filter(x => x !== id) : [...ids, id]
-  return {done, saved, completed, bookmarks, visit, last, resume, dark, setDark, list, setList,
+  return {done, saved, completed, bookmarks, visit, last, resume,
     mark: (id: string) => setDone(prev => toggle(prev, id)),
     save: (id: string) => setSaved(prev => toggle(prev, id))}
+}
+
+export function useCourse(language:Language) {
+  const [dark, setDark] = useLocal('dark', false)
+  const [list, setList] = useLocal('list', false)
+  const go = useTrack('go')
+  const rust = useTrack('rust')
+  const tracks = {go, rust}
+  return {
+    ...languages[language], ...tracks[language], language, tracks, dark, setDark, list, setList,
+    href:(path='')=>hrefFor(language,path)
+  }
 }
 
 export const Course = createContext<ReturnType<typeof useCourse> | null>(null)
@@ -42,6 +55,7 @@ export function Save({lesson}: {lesson: Entry}) {
   </button>
 }
 
-export function Back({to='#path',children='Learning path'}:{to?:string, children?:ReactNode}) {
-  return <a href={to} className="back"><ArrowLeft size={17}/>{children}</a>
+export function Back({to='path',children='Learning path'}:{to?:string, children?:ReactNode}) {
+  const {href}=useProgress()
+  return <a href={href(to)} className="back"><ArrowLeft size={17}/>{children}</a>
 }

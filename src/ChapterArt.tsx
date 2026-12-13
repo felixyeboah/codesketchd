@@ -1,4 +1,5 @@
 import { useId } from 'react'
+import type { Language } from './course'
 
 export const paper = ['#e2f6fd', '#fff3d1', '#e1f7ea', '#f0e9ff', '#ffe9df', '#e3f7f5', '#e5eeff', '#ffebf1']
 const blue = '#58d5f3', amber = '#ffcc52', coral = '#ff896c', green = '#79db9f', violet = '#bba0ff', white = '#fffefa'
@@ -130,7 +131,8 @@ const art = [
     <path d="M42 62l-10 12m1 -16 -16 6m85 1 9 10m-3 -18 12 3"/>
   </g>
 ]
-export function ChapterArt({index}: {index: number}) {
+const rustArt = [0,1,2,3,6,4,5,8,10,9,11,15]
+export function ChapterArt({index,language}: {index: number, language:Language}) {
   const id = useId()
   return <svg className="chapter-art" viewBox="0 0 140 106" fill="none" stroke="#18232b" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
     <defs>
@@ -139,6 +141,6 @@ export function ChapterArt({index}: {index: number}) {
         <feDisplacementMap in="SourceGraphic" in2="texture" scale="2.3" xChannelSelector="R" yChannelSelector="G" />
       </filter>
     </defs>
-    <g filter={`url(#${id})`}>{art[index]}</g>
+    <g filter={`url(#${id})`}>{art[language==='rust' ? rustArt[index] : index]}</g>
   </svg>
 }

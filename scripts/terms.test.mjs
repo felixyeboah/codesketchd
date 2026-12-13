@@ -62,3 +62,42 @@ test('every lesson generates real in-bounds matches, including both halves of pa
     }
   }
 })
+
+import {rustCourse} from '../src/rust/course.ts'
+import {terms as rustTerms} from '../src/rust/terms.ts'
+import {hrefFor, parseRoute} from '../src/course.ts'
+
+test('landing page and Rust hashes keep published Go URLs intact',()=>{
+  assert.equal(parseRoute('').page,'languages')
+  assert.equal(hrefFor('go','lesson/1.2'),'#lesson/1.2')
+  assert.equal(hrefFor('rust','lesson/1.2'),'#rust/lesson/1.2')
+  for(const language of ['go','rust']){
+    assert.equal(parseRoute(hrefFor(language)).page,'home')
+    for(const page of ['chapter','lesson','playground','progress','reference','bookmarks','path']){
+      assert.deepEqual(parseRoute(hrefFor(language,page+'/1.2')),{language,page,param:'1.2'})
+    }
+  }
+})
+
+test('Rust macro calls, ranges and methods skip comments and string contents',()=>{
+  const src='fn main() { // println!("hi")\nlet count = 2; for i in 1..=count { println!("println! {}", i); } println!("{}", "abc".chars().count()); }'
+  const hits = termPositions(src, 'rust')
+  assert.equal(hits.get('println!').length,2)
+  assert.equal(hits.get('count').length,1)
+  assert.equal(hits.get('..=').length,1)
+  assert.equal(hits.get('{}').length,2)
+  assert(!hits.has('!'))
+  assert(!hits.has('func'))
+})
+
+test('all Rust lessons have definitions and correct marks',()=>{
+  assert.equal(rustCourse.lessons.length,60)
+  for (const lesson of rustCourse.lessons) {
+    const index=termPositions(lesson.code,'rust')
+    assert(index.has('fn') && index.has('main') && index.has('println!'),lesson.id)
+    for (const [word,hits] of index) {
+      assert(rustTerms.has(word),word)
+      for(const hit of hits) assert.equal(hit.map(s=>lesson.code.slice(s.from,s.to)).join(''),word.replace(' ',''),lesson.id)
+    }
+  }
+})

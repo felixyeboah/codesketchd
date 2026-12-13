@@ -1,8 +1,9 @@
 import {useState} from 'react'
 import {Search, X} from 'lucide-react'
-import {groups, terms} from './terms'
+import {useProgress} from './progress'
 
 export function Lookup() {
+  const {groups,terms,name:language,reference,referenceName,hints}=useProgress()
   const [query,setQuery]=useState('')
   const term=query.trim().toLowerCase()
   const matches=Object.entries(groups).map(([name,group])=>({
@@ -10,9 +11,9 @@ export function Lookup() {
       (term.length>2 && terms.get(word)?.toLowerCase().includes(term)))
   })).filter(g=>g.words.length>0)
   return <div className="reference">
-    <h1>Go in plain English</h1>
-    <p>Look up a keyword, symbol or everyday Go concept. For the formal rules, see the <a className="source" href="https://go.dev/ref/spec" target="_blank" rel="noreferrer">Go specification</a>.</p>
-    <div className="search"><Search size={19}/><input type="text" aria-label="Look up a Go term" placeholder="Try :=, defer, or pointer" value={query} onChange={e=>setQuery(e.target.value)}/>
+    <h1>{language} in plain English</h1>
+    <p>Look up a keyword, symbol or everyday {language} concept. For the formal rules, see the <a className="source" href={reference} target="_blank" rel="noreferrer">{referenceName}</a>.</p>
+    <div className="search"><Search size={19}/><input type="text" aria-label={'Look up a '+language+' term'} placeholder={hints} value={query} onChange={e=>setQuery(e.target.value)}/>
       {query && <button aria-label="Clear lookup" onClick={()=>setQuery('')}><X size={16}/></button>}
     </div>
     {matches.length===0 && <p>No matching terms. Try searching for one word or symbol.</p>}
