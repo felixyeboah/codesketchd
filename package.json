@@ -7,7 +7,9 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "test": "node --experimental-strip-types scripts/verify.mjs"
+    "test": "node --experimental-strip-types scripts/verify.mjs",
+    "sketches": "node --experimental-strip-types scripts/sketches.mjs --check",
+    "film": "node --experimental-strip-types scripts/sketches.mjs"
   },
   "dependencies": {
     "@codemirror/lang-go": "^6.0.1",
@@ -23,6 +25,7 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@napi-rs/canvas": "^1.2.1",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "typescript": "^7.0.2",
