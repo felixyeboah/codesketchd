@@ -1,0 +1,25 @@
+.example-picker,.example-trigger,.example-search,.example-choice{display:flex;align-items:center;gap:12px}
+.example-picker{margin:26px 0 20px;font-weight:680}
+.example-trigger,.example-menu{background:var(--surface);border:1.6px solid var(--outline);border-radius:13px;box-shadow:2px 3px var(--outline)}
+.example-trigger{width:min(100%,445px);min-height:50px;padding:8px 13px;text-align:left;font-weight:620}
+.example-trigger svg,.example-choice svg{margin-left:auto}
+.example-trigger[data-popup-open]{box-shadow:1px 2px var(--outline);background:var(--subtle)}
+.example-id{font:650 13px var(--mono);border-radius:6px;background:var(--subtle);color:var(--muted);min-width:46px;text-align:center;padding:4px 5px}
+.example-trigger .example-id,.example-choice[data-selected] .example-id{background:var(--yellow);color:var(--dark);transform:rotate(-3deg)}
+.example-position{z-index:10;width:var(--anchor-width);max-width:var(--available-width)}
+.example-menu{overflow:hidden;display:flex;flex-direction:column;max-height:min(396px,var(--available-height));box-shadow:3px 4px var(--outline),0 12px 35px #1019221c}
+.example-search{padding:14px 16px;border-bottom:1px solid var(--line);color:var(--blue-text)}
+.example-search input{width:100%;min-width:0;border:0;outline:none;background:none;color:var(--ink)}
+.example-search:focus-within{box-shadow:inset 0 -2px var(--blue)}
+.example-empty:not(:empty){color:var(--muted);padding:20px}
+.example-list{overflow-y:auto;overscroll-behavior:contain;scroll-padding-block:8px;padding:0 7px 7px}
+.example-chapter{font:700 21px/1.25 var(--hand);color:var(--blue-text);padding:12px 10px 5px}
+.example-choice{border-radius:8px;cursor:pointer;min-height:44px;padding:8px 10px;line-height:1.3;font-weight:540}
+.example-choice[data-highlighted]{background:color-mix(in srgb,var(--blue) 14%,var(--surface))}
+.example-choice[data-selected]{font-weight:750}
+.example-choice>span:last-child:not(.example-id){margin-left:auto}
+@media(max-width:600px){
+  .example-picker{flex-direction:column;align-items:flex-start;gap:8px;margin-top:20px}
+  .example-trigger{width:100%}
+  .example-choice{font-size:15px}
+}

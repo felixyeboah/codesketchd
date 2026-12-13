@@ -1,5 +1,5 @@
 import { Sparks, celebrate } from './Sparks'
-import {useState,useEffect} from 'react'
+import {useState,useEffect,lazy} from 'react'
 import {ArrowRight, ArrowLeft, Check, CircleCheck, X, Lightbulb, BookOpen} from 'lucide-react'
 import {Back, Save, useProgress} from './progress'
 import {pad, type Entry} from './course'
@@ -7,6 +7,8 @@ import Sketch, {Words} from './Sketch'
 import Editor from './Editor'
 import './study.css'
 import Reading, {LessonTabs} from './depth/Reading'
+
+const ExamplePicker=lazy(()=>import('./ExamplePicker'))
 
 function Quiz({lesson:l}:{lesson: Entry}) {
   const [pick,setPick]=useState<number>()
@@ -27,25 +29,19 @@ function Quiz({lesson:l}:{lesson: Entry}) {
 }
 
 function Playground({lesson}: {lesson:Entry}) {
-  const {name,lessons,chapters,href}=useProgress()
+  const {name,href}=useProgress()
   const [current,setCurrent]=useState(lesson)
   const [dirty,setDirty]=useState(false)
-  function change(id:string){
+  function change(item:Entry){
     if (dirty && !confirm('Replace your changes with the selected example?')) return
-    setCurrent(lessons.find(l=>l.id===id)!)
+    setCurrent(item)
     setDirty(false)
   }
   return <div className="wrap subpage narrow playground">
     <Back/>
     <h1>{name} playground</h1>
     <p>Edit a program, run it and see what changes.</p>
-    <label>Example
-      <select value={current.id} onChange={e=>change(e.target.value)}>
-        {chapters.map((ch,i)=><optgroup label={ch.title} key={ch.title}>
-          {lessons.filter(l=>l.chapter===i).map(l=><option value={l.id} key={l.id}>{l.title}</option>)}
-        </optgroup>)}
-      </select>
-    </label>
+    <ExamplePicker current={current} change={change}/>
     <Editor key={current.id} lesson={current} onChange={setDirty}/>
     <div className="end"><a className="button outline" href={href('lesson/'+current.id)}><BookOpen size={18}/> Open lesson</a></div>
   </div>

@@ -17,6 +17,7 @@
     "test:experiments": "node --experimental-strip-types scripts/experiments.mjs"
   },
   "dependencies": {
+    "@base-ui/react": "^1.9.0",
     "@codemirror/lang-go": "^6.0.1",
     "@codemirror/lang-rust": "^6.0.2",
     "@codemirror/language": "^6.13.1",
