@@ -283,3 +283,11 @@ footer a:first-child{font-weight:800;color:var(--ink)}
   .save:not(.saved):hover .spark-icon{transform:rotate(-9deg)}
   .tools .icon-btn:hover svg{transform:rotate(20deg)}
 }
+.chapter-lab{
+  display:flex;align-items:center;gap:15px;color:var(--dark);font-size:18px;font-weight:720;
+  background:#fff0c0;border:1.7px solid var(--dark);border-radius:14px;padding:17px 20px;
+  box-shadow:2px 3px var(--dark);margin:20px 0 30px
+}
+.chapter-lab small{display:block;font:700 21px var(--hand);color:#80521a}
+.chapter-lab svg:last-child{margin-left:auto}
+.chapter-lab:hover{background:#ffe8a2}

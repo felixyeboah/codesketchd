@@ -89,8 +89,9 @@ function Vocabulary({lesson:l}:{lesson:Entry}){
   const basics=['fn','main','package','import','func','fmt','Println','println!','string','int']
   const rare=tokens.filter(t=>!basics.includes(t)&&/[a-zA-Z]/.test(t))
   const keyTerms=essentials[language][l.chapter]
-  const words=[...new Set([...(l.chapter===0?keyTerms:[]),...keyTerms.filter(k=>tokens.includes(k)),...rare,...keyTerms,...tokens])]
-    .filter(w=>terms.has(w)).slice(0,4)
+  const focus=collectionLesson[language]===l.id ? (language==='rust'?['Vec','len','capacity','push','pop','Option']:['slice','append','len','cap','copy']):[]
+  const words=[...new Set([...focus,...(l.chapter===0?keyTerms:[]),...keyTerms.filter(k=>tokens.includes(k)),...rare,...keyTerms,...tokens])]
+    .filter(w=>terms.has(w)).slice(0,focus.length||4)
   return <section className="vocabulary">
     <h2>Words to keep</h2>
     <dl>{words.map(word=><div key={word}><dt>{word}</dt><dd>{terms.get(word)}</dd></div>)}</dl>
@@ -145,7 +146,7 @@ export default function Reading({lesson:l}:{lesson:Entry}){
       {reveal && <p><Words text={answer}/></p>}
     </section>
     <div className="further">
-      {other && other!==l.id && <a href={href('lesson/'+other)}><FlaskConical size={17}/>Chapter lab · {findLesson(other)?.title}<ArrowRight size={16}/></a>}
+      {other && other!==l.id && <a href={href('lesson/'+other+(collectionLesson[language]===other?'/memory':'/repair'))}><FlaskConical size={17}/>Chapter lab · {findLesson(other)?.title}<ArrowRight size={16}/></a>}
       <button onClick={()=>window.scrollTo(0,0)}>Back to top <ChevronsUp size={16}/></button>
     </div>
   </article>

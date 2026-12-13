@@ -31,6 +31,6 @@ export function hrefFor(language:Language, path='') {
 export function parseRoute(hash:string) {
   const [first, ...rest] = hash.replace(/^#/,'').split('/')
   const language:Language = first==='rust' ? 'rust' : 'go'
-  const [page='home', param] = first==='rust' || first==='go' ? rest : [first,...rest]
-  return {language, page: page || 'languages', param}
+  const [page='home', param, section] = first==='rust' || first==='go' ? rest : [first,...rest]
+  return {language, page: page || 'languages', param, ...(section ? {section} : {})}
 }

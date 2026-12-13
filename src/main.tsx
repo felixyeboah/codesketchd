@@ -1,10 +1,11 @@
 import { useState, useEffect, useRef, lazy, Suspense, type CSSProperties } from 'react'
 import { createRoot } from 'react-dom/client'
-import { ArrowRight, ArrowUpRight, ArrowLeftRight, BookOpen, Bookmark, Check, ChevronRight, LayoutGrid, List, Moon, Play, Search, SquareTerminal, Sun, X } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, ArrowLeftRight, FlaskConical, BookOpen, Bookmark, Check, ChevronRight, LayoutGrid, List, Moon, Play, Search, SquareTerminal, Sun, X } from 'lucide-react'
 import '@fontsource-variable/dm-sans'
 import '@fontsource-variable/caveat'
 import '@fontsource-variable/jetbrains-mono'
 import { parseRoute, pad, type Entry } from './course'
+import {chapterLab,collectionLesson,workshops} from './depth/workshops'
 import { ChapterArt, paper } from './ChapterArt'
 import Illustration from './Illustration'
 import {Back, Save, useCourse, Course, useProgress} from './progress'
@@ -139,6 +140,8 @@ function LearningPath({query, setQuery}: {query: string, setQuery:(s:string)=>vo
 function ChapterPage({n}:{n:number}) {
   const {completed,chapters,chapterLessons,href,language}=useProgress()
   const c = chapters[n]
+  const lab=chapterLab(language,n+1)
+  const memory=lab===collectionLesson[language]
   const count=completed.filter(l=>l.chapter===n).length
   return <div className="wrap narrow subpage">
     <Back/>
@@ -148,6 +151,12 @@ function ChapterPage({n}:{n:number}) {
     </div>
     <div className="section-head"><h2>Lessons</h2><span>{count} of {c.lessons.length} completed</span></div>
     <LessonList items={chapterLessons(n)} showChapter={false}/>
+    {lab && <a className="chapter-lab" href={href('lesson/'+lab+(memory?'/memory':'/repair'))}>
+      <FlaskConical size={24}/>
+      <span><small>{memory?'Memory lab':'Bug hunt'}</small>
+        {memory?(language==='rust'?'Inside a vector':'Inside a slice'):workshops[language][lab].title.replaceAll('`','')}</span>
+      <ArrowRight size={20}/>
+    </a>}
     {n+1<chapters.length && <div className="end"><a className="button outline" href={href('chapter/'+(n+2))}>Next chapter <ArrowRight size={18}/></a></div>}
   </div>
 }
@@ -180,7 +189,7 @@ function route() {return location.hash}
 function App() {
   const [path,setPath] = useState(route)
   const [query,setQuery] = useState('')
-  const {language,page,param}=parseRoute(path)
+  const {language,page,param,section}=parseRoute(path)
   const progress = useCourse(language)
   const {chapters, lessons, findLesson, name, docs, href} = progress
   const picker = page==='languages'
@@ -209,7 +218,7 @@ function App() {
   return <Course.Provider value={progress}>
     {picker ? <Picker/> : <>
     <Header page={page}/>
-    <main>{study ? <Suspense fallback={<div className="wrap subpage">Opening editor…</div>}><Study key={path} lesson={lesson ?? lessons[0]} playground={playground}/></Suspense> :
+    <main>{study ? <Suspense fallback={<div className="wrap subpage">Opening editor…</div>}><Study key={path} lesson={lesson ?? lessons[0]} playground={playground} section={section}/></Suspense> :
       page==='reference' ? <div className="wrap narrow subpage"><Back/><Lookup/></div> :
       page==='bookmarks'||page==='progress' ? <Library progress={page==='progress'}/> :
       page==='chapter' && chapters[chapter] ? <ChapterPage n={chapter}/> :

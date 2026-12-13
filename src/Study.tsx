@@ -1,5 +1,5 @@
 import { Sparks, celebrate } from './Sparks'
-import {useState} from 'react'
+import {useState,useEffect} from 'react'
 import {ArrowRight, ArrowLeft, Check, CircleCheck, X, Lightbulb, BookOpen} from 'lucide-react'
 import {Back, Save, useProgress} from './progress'
 import {pad, type Entry} from './course'
@@ -51,8 +51,17 @@ function Playground({lesson}: {lesson:Entry}) {
   </div>
 }
 
-export default function Study({lesson:l,playground}: {lesson:Entry,playground:boolean}){
+export default function Study({lesson:l,playground,section}: {lesson:Entry,playground:boolean,section?:string}){
   const {done, mark,chapters,lessons,chapterLessons,href,setup,install,name}=useProgress()
+  useEffect(()=>{
+    if(!section || !['memory','repair','inside','compare','quiz'].includes(section))return
+    const frame=requestAnimationFrame(()=>{
+      const el=document.getElementById(section)
+      el?.focus({preventScroll:true})
+      el?.scrollIntoView({block:'start'})
+    })
+    return ()=>cancelAnimationFrame(frame)
+  },[section])
   if (playground) return <Playground lesson={l}/>
   const ch=chapters[l.chapter], pos=lessons.indexOf(l), prev=lessons[pos-1], next=lessons[pos+1]
   const finished=done.includes(l.id)
@@ -72,7 +81,7 @@ export default function Study({lesson:l,playground}: {lesson:Entry,playground:bo
     <LessonTabs lesson={l}/>
     <div className="workspace" id="watch" tabIndex={-1}>
       <div>
-        <Sketch lesson={l} auto/>
+        <Sketch lesson={l} auto={!section}/>
         <div className="experiment"><Lightbulb size={23}/><div><h3>Try it yourself</h3><p><Words text={l.task}/></p></div></div>
       </div>
       <Editor lesson={l}/>
