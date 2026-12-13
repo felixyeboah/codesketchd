@@ -1,0 +1,74 @@
+.study .back{margin-bottom:0}
+.lesson-heading{margin:25px 0 30px}
+.lesson-heading h1{margin:6px 0 12px}
+.lesson-heading .chapter-num{color:var(--blue-text)}
+.lesson-heading p,.playground>p{font-size:18px;max-width:86ch;color:var(--muted);line-height:1.6}
+.workspace{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:30px}
+.experiment{display:flex;align-items:start;gap:12px;padding:18px 21px;margin-top:20px;border-radius:14px;background:#fff3ca;color:var(--dark)}
+.experiment h3{font-size:19px;margin-bottom:6px}
+.experiment p{line-height:1.55}
+.experiment code{background-color:#ffffff88}
+.editor-area{min-width:0}
+.editor{position:relative}
+.editor-bar,.output>div,.run,.choices button,.choices button>span:first-child,.lesson-nav,.previous,.playground label{display:flex;align-items:center}
+.editor-bar{padding:9px 14px 9px 21px;gap:4px;background:var(--subtle);border-bottom:1px solid var(--line)}
+.editor-bar>span{font:650 15px var(--mono);margin-right:auto}
+.run{background:var(--ink);color:var(--bg);padding:8px 17px;border-radius:9px;font-weight:700;font-size:14px;gap:8px;margin-left:8px}
+.run:hover{background:var(--blue-text)}
+.run:disabled svg{animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.copy-feedback{position:absolute;top:54px;right:10px;padding:5px 10px;background:var(--ink);color:var(--bg);z-index:1;border-radius:8px}
+.editor .cm-editor{font:500 14px/1.7 var(--mono)}
+.editor .cm-scroller{font-family:inherit;line-height:1.7}
+.editor .cm-gutters{background:transparent;border:0;margin-right:10px;color:var(--muted);opacity:.75}
+.editor .cm-content{padding-block:17px}
+.editor .cm-lineNumbers .cm-gutterElement{padding-left:17px}
+.editor .cm-focused{outline:none;box-shadow:inset 0 0 0 2px var(--blue)}
+.output{border-top:1px solid var(--line);padding:16px 21px;min-height:100px}
+.output>div{font-size:15px;font-weight:700;gap:8px;margin-bottom:9px}
+.output p,.privacy{font-size:14px;color:var(--muted)}
+.output pre{font:500 14px/1.65 var(--mono);white-space:pre-wrap;word-break:break-word;max-height:300px;overflow:auto;margin:0}
+.output .error{color:#ba4426}
+[data-theme=dark] .output .error{color:#ff9a80}
+.privacy{margin:10px 0 0 3px;font-size:13px}
+.privacy a,.text-link{color:var(--blue-text);text-decoration:underline;text-underline-offset:3px}
+.quiz{margin-top:36px;padding-block:30px;border-block:1px solid var(--line)}
+.quiz h2{font-size:24px;margin-top:7px;line-height:1.35;overflow-wrap:anywhere}
+.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:21px}
+.choices button{gap:13px;border-radius:13px;border:1px solid var(--ring);background:var(--surface);text-align:left;font-weight:550;line-height:1.4;padding:15px}
+.choices button:hover{border-color:var(--ink)}
+.choices button>span:first-child{border-radius:50%;background:var(--subtle);height:32px;min-width:32px;font-size:15px;font-weight:700;justify-content:center}
+.choices button>span:last-child{overflow-wrap:anywhere;min-width:0}
+.choices button.right,.choices button.wrong{background:#dbf8e8;color:var(--dark);border-color:#3caf76}
+.choices button.wrong{background:#ffe7df;border-color:#cb6941}
+.choices button[aria-pressed=true]>span:first-child{background:white}
+.quiz p{margin-top:18px;max-width:78ch}
+.lesson-nav{margin-top:30px;gap:15px;justify-content:flex-end}
+.previous{gap:6px;font-weight:650;margin-right:auto}
+.lesson-nav button[aria-pressed=true]{color:var(--blue-text)}
+.playground label{margin:30px 0 18px;gap:15px;font-weight:650}
+.playground select{background:var(--surface);border-radius:10px;border:1px solid var(--ring);padding:11px 18px;font-weight:500;max-width:100%;min-width:0}
+.playground h1{margin-bottom:10px}
+.playground .cm-editor{font-size:16px}
+.playground .cm-content{min-height:305px}
+@media(max-width:900px){
+ .workspace{grid-template-columns:minmax(0,1fr);gap:20px}
+ .study{max-width:680px}
+ .choices{grid-template-columns:1fr;gap:10px}
+ .choices button{padding:12px 16px}
+}
+@media(max-width:570px){
+ .subpage{padding-top:19px}
+ .lesson-heading{margin:18px 0 24px}
+ .lesson-heading p,.playground>p{font-size:16px}
+ .lesson-nav{flex-wrap:wrap;gap:10px}
+ .lesson-nav .previous{width:100%;margin-bottom:12px}
+ .lesson-nav .button{flex:1;padding:10px 7px;font-size:14px;gap:6px}
+ .experiment{margin-top:15px;padding:15px;gap:10px;font-size:15px}
+ .editor .cm-editor{font-size:13px}
+ .editor .cm-lineNumbers .cm-gutterElement{padding-left:9px}
+ .editor .cm-gutters{margin-right:2px}
+ .editor-bar{padding:7px 11px 7px 14px}
+ .editor-bar .icon-btn{width:29px}
+ .playground label{margin:22px 0 15px}
+}

@@ -73,8 +73,8 @@ function Header({page}: {page: string}) {
 }
 
 function Start() {
-  const {resume, last, completed} = useProgress()
-  return <a className="button primary" href={'#lesson/'+resume.id}>{completed.length===lessons.length?'Review lessons':last || completed.length?'Continue learning':'Start learning'} <ArrowRight size={21}/></a>
+  const {resume, completed} = useProgress()
+  return <a className="button primary" href={'#lesson/'+resume.id}>{completed.length===lessons.length?'Review lessons':resume.id!==lessons[0].id || completed.length?'Continue learning':'Start learning'} <ArrowRight size={21}/></a>
 }
 
 function Hero() {
