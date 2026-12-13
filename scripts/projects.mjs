@@ -31,8 +31,9 @@ async function stop(child){
   child.kill()
   await ended
 }
-async function order(status,body) {
-  const reply=await fetch(url,{method:'POST',signal:AbortSignal.timeout(4000)})
+async function order(status,body,quantity,id) {
+  const reply=await fetch(id?url+'/'+id:url,{method:id?'GET':'POST',body:quantity,signal:AbortSignal.timeout(4000)})
+  if(status===201)assert.equal(reply.headers.get('location'),'/orders/'+body.split(' ')[1].slice(0,-1))
   assert.equal(reply.status,status)
   assert.equal((await reply.text()).trim(),body)
 }
@@ -64,8 +65,18 @@ try {
       await order(201,'Order 1: 500 cents')
       await stop(menu)
       await order(503,'Menu unavailable')
+      await order(200,'Order 1: 500 cents',undefined,1)
+      for(const value of ['0','6','-1','20','2x','a']){
+        await order(400,'Send 1 to 5 cups',value)
+      }
+      await order(404,'Order not found',undefined,2)
       menu=await start(join(bin,'menu'),8081)
       await order(201,'Order 2: 500 cents')
+      for(const n of [1,2,3,4,5]){
+        const receipt='Order '+(n+2)+': '+n*250+' cents'
+        await order(201,receipt,String(n))
+        await order(200,receipt,undefined,n+2)
+      }
       console.log(lang, Object.keys(files).length, 'files, CLI, tests and HTTP 201 → 503 → 201 passed')
     }finally{
       await stop(orders)
