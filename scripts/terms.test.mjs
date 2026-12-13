@@ -1,0 +1,64 @@
+import {test} from 'node:test'
+import assert from 'node:assert/strict'
+import {termPositions} from '../src/termPositions.ts'
+import {lessons} from '../src/course.ts'
+import {terms} from '../src/terms.ts'
+
+test('the two-greeting lesson highlights both print calls, the import and paired punctuation', () => {
+  const src = lessons.find(l => l.id === '1.2').code
+  const hits = termPositions(src)
+  const lines = word => hits.get(word).map(([s])=>src.slice(0,s.from).split('\n').length)
+  assert.deepEqual(lines('main'),[1,5])
+  assert.deepEqual(lines('import'),[3])
+  assert.deepEqual(lines('fmt'),[3,6,7])
+  assert.deepEqual(lines('Println'),[6,7])
+  assert.deepEqual(lines('.'),[6,7])
+  assert.deepEqual(lines('""'),[3,6,7])
+  assert.deepEqual(lines('()'),[5,6,7])
+  assert.equal(hits.get('{}').length,1)
+  assert.equal(hits.get('{}')[0][1].from,src.lastIndexOf('}'))
+})
+
+test('ignore substrings, comments, quotes, escapes and decimal dots',()=>{
+  const code = 'package main\n// Println and main\nfunc main(){\n' +
+    'mainland := "a\\"fmt.Println"\n/* fmt.Println() */\nx := 1.25\n' +
+    'fmt.Println(\u0060main\u0060, \'é\', "🙂")\n}'
+  const index = termPositions(code)
+  assert.deepEqual(index.get('Println'),[[{from:code.lastIndexOf('Println'),to:code.lastIndexOf('Println')+7}]])
+  assert.equal(index.get('main').length,2)
+  assert.equal(index.get('.').length,1)
+  assert.equal(index.get('fmt').length,1)
+  assert.equal(index.get('()').length,2)
+  for (const key of ['""', "''", '``', '/* */']) {
+    assert.equal(index.get(key)[0].length,2)
+  }
+  assert.equal(index.get('""').length,2)
+})
+
+test('nested delimiters keep their partner and edited code gets fresh positions',()=>{
+  const code = 'package main\nfunc main(){ fmt.Println(len([]string{"Hi"})) }'
+  const outer = termPositions(code).get('()')[1]
+  assert.equal(code.slice(outer[0].from,outer[1].to),'(len([]string{"Hi"}))')
+  const edited = '// 🙂\n'+code.replace('Println','Printf')
+  const index = termPositions(edited)
+  assert(!index.has('Println'))
+  assert.equal(index.get('Printf')[0][0].from,edited.indexOf('Printf'))
+  assert.equal(termPositions('').size,0)
+})
+
+test('every lesson generates real in-bounds matches, including both halves of pairs',()=>{
+  for(const l of lessons){
+    const index=termPositions(l.code)
+    assert(index.has('package') && index.has('func'), l.id)
+    for(const [term, occurrences] of index){
+      assert(terms.has(term), term)
+      for(const parts of occurrences){
+        const combined=parts.map(({from,to})=>{
+          assert(from>=0 && to>from && to<=l.code.length)
+          return l.code.slice(from,to)
+        }).join('')
+        assert.equal(combined,term.replace(' ',''),l.id+' '+term)
+      }
+    }
+  }
+})
