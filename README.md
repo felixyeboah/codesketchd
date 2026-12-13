@@ -23,6 +23,12 @@ Tap a drawing to replay that step and pause on its explanation. Press **Play** t
 
 Choose **How it works** for a closer look at the program and a common mistake. In **Experiment**, predict whether one change will affect the output. Check the explanation, then run the variation or edit it yourself. The prediction and explanation refer to the supplied variation.
 
+Scroll to **Line by line** or use the shortcut below the editor. Playback starts when most of the panel is visible. Leaving the section or hiding the tab pauses playback. With reduced motion enabled, press Play to start. Choose any line to stop on it, use the arrow buttons or scrub the timeline. **Unpack line** highlights each term you pick and explains its role.
+
+Every lesson has a guided reading of its original source. Go lessons 3.4 and 9.1 and Rust lessons 3.3 and 8.5 also offer **Follow the run**. Try `#rust/lesson/8.5/lines` to see a successful conversion and an early return, then switch to **Read in order** to inspect each definition.
+
+In either playground, open the example picker to search by lesson number, title or chapter. Use the arrow keys and Enter to select an example or Escape to close the menu.
+
 Every chapter links to a lab. In a **Bug hunt**, try the broken program, read the compiler's clue and compare your solution with **Show the fix**. Try the first Go bug hunt at `#lesson/1.1/repair`.
 
 The two **Memory lab** lessons have six-step demos. Press **Play demo** or take control at any step.
@@ -43,7 +49,8 @@ The illustrations explain the original lesson. They do not attempt to trace arbi
 ## Check and extend the course
 
 - `npm run test:terms` checks highlight positions and punctuation pairs across both courses and verifies routing without running example programs.
-- `npm test` runs the highlight checks, then runs the Go examples with the local Go toolchain and checks exact output, IDs and quiz structure. Use a recent Go release. Review changes to examples before running this command.
+- `npm run test:lines` checks that every nonblank source line has an explanation and a value, and that walkthroughs finish with the expected output.
+- `npm test` runs the highlight and walkthrough checks, then runs the Go examples with the local Go toolchain and checks exact output, IDs and quiz structure. Use a recent Go release. Review changes to examples before running this command.
 - `npm run test:rust` compiles and runs the reviewed Rust examples locally with `rustc` on your PATH and the 2024 edition. It checks output, IDs and quiz structure.
 - `npm run test:depth` checks reading and chapter coverage, then verifies lab output and expected compiler errors.
 - `npm run test:experiments` runs the variations and compares their output with `src/depth/results.json`. After reviewing intentional changes, use `npm run test:experiments -- --write` to update the saved output and inspect the diff.
@@ -57,5 +64,7 @@ Both `test:depth` and `test:experiments` need `go` and `rustc` with Rust 2024 su
 Rust lessons and their drawing instructions live in `src/rust/basics.ts`, `src/rust/core.ts` and `src/rust/applied.ts`. Go content lives in `src/basics.ts`, `src/core.ts`, `src/advanced.ts` and `src/applied.ts`. Chapter and lesson positions determine the IDs used by bookmarks, links and `src/boards.ts`. Keep existing IDs stable when adding material. The Canvas 2D implementation is in `src/drawing.ts`. Labels and captions come from each lesson.
 
 The readings, experiments and workshops in `src/depth/` use the same lesson IDs within each language. See `catalog.ts` for reading collections, `experiments.ts` for variations and `workshops.ts` for chapter lab links.
+
+Inside that directory, `linesGoFirst.ts`, `linesGoLast.ts` and `linesRust.ts` pair trimmed source lines with an explanation, a label and a value. For repeated statements, prefix the key with `lessonId:` or `lessonId:lineNumber:` using the one-based line in the original file. Shared syntax lives in `lineGuide.ts`. Check the step order in `traces.ts` after changing lessons with execution paths.
 
 The curriculum uses the [Go specification](https://go.dev/ref/spec), [Go tutorials](https://go.dev/doc/tutorial/) [A Tour of Go](https://go.dev/tour/list), [The Rust Programming Language](https://doc.rust-lang.org/book/) and [the Rust Reference](https://doc.rust-lang.org/reference/) as references. The UI uses locally bundled DM Sans, Caveat and JetBrains Mono from Fontsource, Lucide icons, and CodeMirror with Go and Rust language extensions.
