@@ -64,6 +64,7 @@ export const linesRust: Record<string, [string, string, string]> = {
   "continue;": ["Skip the rest of this turn and ask the range for another seat. The loop itself keeps going.","Next seat","3"],
   "println!(\"Seat {seat}\");": ["Seat two never reaches this call. Each remaining seat gets its own printed line.","Seats printed","1, 3, 4"],
   // 3.5
+  "3.5:};": ["The loop expression is complete. Its last break handed six to the waiting binding, so the next statement can now read it.","prize","6"],
   "let mut tokens = 0;": ["Start the counter at zero. It needs to be mutable because each round deposits more tokens.","tokens","0"],
   "let prize = loop {": ["A plain `loop` repeats until something stops it. The binding waits for a value carried out by `break`.","prize","Waiting"],
   "tokens += 2;": ["Each turn adds two to the previous count. With jumps of two the total will never be exactly five.","tokens","0 → 2 → 4 → 6"],
@@ -158,6 +159,7 @@ export const linesRust: Record<string, [string, string, string]> = {
   "badge(&sign[..5]);": ["The range ends before byte five. Three single-byte letters plus both bytes of é fit exactly. Ending at four would split the letter and panic.","Slice","Café"],
   "badge(\"Pier\");": ["A quoted literal is already a string slice. It can go straight into the same helper without building an owned string.","Output","[Pier]"],
   // 7.1
+  "7.1:};": ["The closing brace finishes the record. The semicolon completes the binding, so both fields are now available under one name.","prize","Kite · 4 stars"],
   "struct Prize {": ["A struct describes which named pieces belong together. This declares the shape of a prize before we make an actual one.","Type","Prize"],
   "name: String,": ["Every prize owns its name as a string. Naming the field lets us retrieve it later with a dot.","Field","name · String"],
   "cost: u32,": ["The cost is an unsigned 32-bit integer, so a negative price would fail the type check.","Field","cost · u32"],
