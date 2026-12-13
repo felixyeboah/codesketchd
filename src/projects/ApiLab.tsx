@@ -41,7 +41,7 @@ function TicketDesk(){
   const rows=result?.rows??[]
   const {read,digit,online}=draft
   const path=read?'/orders/'+digit:'/orders'
-  const file=language==='go'?'cmd/orders/main.go':'src/bin/orders.rs'
+  const file=language==='python'?'cafe/orders.py':language==='go'?'cmd/orders/main.go':'src/bin/orders.rs'
   const lines=projectFiles(language)[file].split('\n')
   const frame=result?.trace[step]
   const index=frame?lines.map(line=>line.includes(frame[language])).lastIndexOf(true):-1

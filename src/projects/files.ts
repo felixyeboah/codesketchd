@@ -6,7 +6,8 @@ import type {Language} from '../course'
 const sources = import.meta.glob<string>([
   '../../examples/go/{go.mod,cmd/*/*.go,internal/orders/*.go}',
   '../../examples/rust/{Cargo.toml,Cargo.lock,src/*.rs,src/bin/*.rs,tests/*.rs}',
-  '../../examples/{go,rust}/{.gitignore,README.md}',
+  '../../examples/python/{cafe/*.py,tests/*.py}',
+  '../../examples/{go,rust,python}/{.gitignore,README.md}',
 ], {eager:true,query:'?raw',import:'default'})
 
 export function projectFiles(language:Language) {

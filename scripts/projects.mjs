@@ -12,8 +12,10 @@ import assert from 'node:assert/strict'
 const root = mkdtempSync(join(tmpdir(),'codesketch-'))
 const vite = await createServer({server:{middlewareMode:true,hmr:false},appType:'custom'})
 const url = 'http://127.0.0.1:8080/orders'
-async function start(path,port) {
-  const child = spawn(path,{stdio:'inherit'})
+async function start(path,port,pythonDir) {
+  const child = pythonDir
+    ? spawn('python3',['-m','cafe.'+path],{cwd:pythonDir,stdio:'inherit'})
+    : spawn(path,{stdio:'inherit'})
   for(let i=0;i<100;i++){
     await sleep(50)
     if(child.exitCode!==null)throw Error('Failed to start '+path+' on port '+port)
@@ -40,8 +42,9 @@ async function order(status,body,quantity,id) {
 try {
   const {send}=await vite.ssrLoadModule('/src/projects/api.ts')
   const {archive,projectFiles}=await vite.ssrLoadModule('/src/projects/files.ts')
-  for(const lang of ['go','rust']){
-    const handler=projectFiles(lang)[lang==='go'?'cmd/orders/main.go':'src/bin/orders.rs']
+  for(const lang of ['go','rust','python']){
+    const python=lang==='python'
+    const handler=projectFiles(lang)[python?'cafe/orders.py':lang==='go'?'cmd/orders/main.go':'src/bin/orders.rs']
     const simulation=[
       [false,3,true,201,'Order 1: 750 cents'],
       [false,0,false,400,'Send 1 to 5 cups'],
@@ -68,18 +71,21 @@ try {
     for(const name of ['README.md','.gitignore'])assert(files['cafe-'+lang+'/'+name])
     const run=(tool,...args)=>execFileSync(tool,args,{cwd,encoding:'utf8',env:{...process.env,CARGO_TARGET_DIR:join(cwd,'target')}})
     const bin=join(cwd,lang==='go'?'bin':'target/debug')
-    if(lang==='go'){
+    if(python){
+      run('python3','-m','unittest','discover','-s','tests','-v')
+    }else if(lang==='go'){
       run('go','test','./...')
       run('go','build','-o','bin/','./cmd/...')
     }else{
       run('cargo','test','--locked','--quiet')
       run('cargo','build','--locked','--bins','--quiet')
     }
-    assert.equal(run(join(bin,'cafe')).trim(),'2 teas for 500 cents')
+    assert.equal((python?run('python3','-m','cafe'):run(join(bin,'cafe'))).trim(),'2 teas for 500 cents')
+    const launch=(name,port)=>python?start(name,port,cwd):start(join(bin,name),port)
     let menu,orders
     try{
-      menu=await start(join(bin,'menu'),8081)
-      orders=await start(join(bin,'orders'),8080)
+      menu=await launch('menu',8081)
+      orders=await launch('orders',8080)
       await order(201,'Order 1: 500 cents')
       await stop(menu)
       await order(503,'Menu unavailable')
@@ -88,7 +94,7 @@ try {
         await order(400,'Send 1 to 5 cups',value)
       }
       await order(404,'Order not found',undefined,2)
-      menu=await start(join(bin,'menu'),8081)
+      menu=await launch('menu',8081)
       await order(201,'Order 2: 500 cents')
       for(const n of [1,2,3,4,5]){
         const receipt='Order '+(n+2)+': '+n*250+' cents'
