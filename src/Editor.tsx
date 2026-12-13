@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import CodeMirror from '@uiw/react-codemirror'
 import { EditorView } from '@codemirror/view'
 import { go } from '@codemirror/lang-go'
-import { Play, RotateCcw, Copy, Check, LoaderCircle, SquareTerminal } from 'lucide-react'
+import { Play, RotateCcw, Copy, Check, LoaderCircle, SquareTerminal, CircleCheck, CircleAlert } from 'lucide-react'
 import { Explain, explainExtension, useExplanation } from './Explain'
 import type { Entry } from './course'
 import { useProgress } from './progress'
@@ -22,6 +22,7 @@ export default function Editor({lesson, onChange}: {lesson:Entry, onChange?:(cha
   const [result,setResult] = useState<Output>()
   const [running,setRunning] = useState(false)
   const [copied,setCopied] = useState('')
+  const success=result && !result.problem && !result.example
   const {dark} = useProgress()
   const controller=useRef<AbortController|null>(null)
   const copyTimer=useRef<number>(0)
@@ -72,15 +73,18 @@ export default function Editor({lesson, onChange}: {lesson:Entry, onChange?:(cha
     <div className="editor">
       <div className="editor-bar">
         <span>main.go</span>
-        <button className="icon-btn" aria-label="Reset code" title="Reset code" onClick={()=>change(lesson.code)}><RotateCcw size={17}/></button>
+        <button className="icon-btn reset" aria-label="Reset code" title="Reset code" onClick={()=>change(lesson.code)}><RotateCcw size={17}/></button>
         <button className="icon-btn" aria-label="Copy code" title="Copy code" onClick={copy}>{copied==='Copied'?<Check size={17}/>:<Copy size={17}/>}</button>
         <button className="run" disabled={running} onClick={run}>{running?<LoaderCircle size={16}/>:<Play size={14} fill="currentColor"/>}{running?'Running':'Run'}</button>
       </div>
       {copied && <span className="copy-feedback" role="status">{copied}</span>}
       <CodeMirror ref={editor} onUpdate={update} value={source} onChange={change} theme={dark?'dark':'light'} extensions={extensions} basicSetup={setup} minHeight="213px" maxHeight={active?"min(480px, 42svh)":"480px"} indentWithTab={false}/>
       <Explain active={active} show={show}/>
-      <div className="output" role="status">
-        <div><SquareTerminal size={17}/> {result?.problem?'Error':'Output'}</div>
+      <div className={`output ${success ? "success" : result?.problem ? "problem" : ""}`} role="status">
+        <div>{result?.problem ? <CircleAlert size={17}/> : <SquareTerminal size={17}/>}
+          {result?.problem?'Error':'Output'}
+          {success && <span className="run-stamp"><CircleCheck size={16}/> Ran successfully</span>}
+        </div>
         {result?<pre className={result.problem?'error':''}>{result.text}</pre>:<p>{running?'Compiling…':'Run the code to see the output here.'}</p>}
       </div>
     </div>

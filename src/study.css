@@ -13,8 +13,11 @@
 .editor-bar,.output>div,.run,.choices button,.choices button>span:first-child,.lesson-nav,.previous,.playground label{display:flex;align-items:center}
 .editor-bar{padding:9px 14px 9px 21px;gap:4px;background:var(--subtle);border-bottom:1px solid var(--line)}
 .editor-bar>span{font:650 15px var(--mono);margin-right:auto}
-.run{background:var(--ink);color:var(--bg);padding:8px 17px;border-radius:9px;font-weight:700;font-size:14px;gap:8px;margin-left:8px}
-.run:hover{background:var(--blue-text)}
+.run{
+  background:#67ddf2;color:var(--dark);border:1.5px solid var(--dark);box-shadow:1px 2px 0 var(--dark);
+  padding:7px 17px;border-radius:9px;font-weight:700;font-size:14px;gap:8px;margin-left:8px
+}
+.run:disabled{opacity:1;box-shadow:none}
 .run:disabled svg{animation:spin 1s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 .copy-feedback{position:absolute;top:54px;right:10px;padding:5px 10px;background:var(--ink);color:var(--bg);z-index:1;border-radius:8px}
@@ -41,11 +44,9 @@
 .choices button>span:last-child{overflow-wrap:anywhere;min-width:0}
 .choices button.right,.choices button.wrong{background:#dbf8e8;color:var(--dark);border-color:#3caf76}
 .choices button.wrong{background:#ffe7df;border-color:#cb6941}
-.choices button[aria-pressed=true]>span:first-child{background:white}
 .quiz p{margin-top:18px;max-width:78ch}
 .lesson-nav{margin-top:30px;gap:15px;justify-content:flex-end}
 .previous{gap:6px;font-weight:650;margin-right:auto}
-.lesson-nav button[aria-pressed=true]{color:var(--blue-text)}
 .playground label{margin:30px 0 18px;gap:15px;font-weight:650}
 .playground select{background:var(--surface);border-radius:10px;border:1px solid var(--ring);padding:11px 18px;font-weight:500;max-width:100%;min-width:0}
 .playground h1{margin-bottom:10px}
@@ -160,4 +161,48 @@
   .hint>div,.hint>p{padding:11px 12px}
   .hint p{font-size:14px}
   .explain-foot{font-size:12px}
+}
+
+.run-stamp{
+  display:inline-flex;align-items:center;gap:5px;color:#176443;background:#d9f6e5;
+  font-size:13px;padding:3px 9px;border-radius:7px;transform:rotate(-1deg);margin-left:auto;
+}
+.problem>div{color:#b33a1d}
+[data-theme=dark] .problem>div{color:#ffaf91}
+.choices .letter{border:1px solid var(--ring)}
+.choices button.right .letter{color:white;background:#197c51;border-color:#166747}
+.choices button.wrong .letter{color:white;background:#bb4e2e;border-color:#aa401e}
+.quiz-feedback strong{color:var(--blue-text)}
+.chapter-progress{display:flex;align-items:center;gap:15px;color:var(--muted);margin-top:22px;font-size:14px;font-weight:600}
+.chapter-progress>div{display:flex;flex:1;gap:4px}
+.chapter-progress i{display:block;flex:1;height:7px;border-radius:4px;background:var(--ring);overflow:hidden}
+.chapter-progress i:after{content:'';display:block;height:100%;background:var(--blue);transform:translateX(-101%)}
+.chapter-progress i.filled:after{transform:translateX(0)}
+.lesson-nav button.complete[aria-pressed=true]{color:#144b37;border-color:#176443;background:#d2f6df}
+@media(prefers-reduced-motion:no-preference){
+  .run,.choices button,.hint img,.choices .letter{transition:transform .15s var(--ease-out)}
+  .run-stamp{animation:stamp .24s var(--ease-out)}
+  .editor:not(:has(:focus-visible)) .copy-feedback{animation:stamp .18s var(--ease-out)}
+  .run:active:not(:focus-visible),.choices button:active:not(:focus-visible){transform:translateY(2px);box-shadow:none}
+  .plain-language:has(.terms button:active:not(:focus-visible)) .hint img{transform:translateY(2px) rotate(6deg)}
+  .chapter-progress i:after{transition:transform .23s var(--ease-out)}
+  .subpage:has(.complete:focus-visible) .chapter-progress i:after{transition:none}
+  .quiz:not(:has(:focus-visible)) .quiz-feedback p{animation:answer .18s var(--ease-out)}
+  @keyframes answer{from{opacity:0;transform:translateY(4px)}}
+  @keyframes stamp{from{opacity:0;transform:scale(.93) rotate(-6deg)}}
+}
+@media(hover:hover) and (pointer:fine){
+  .run:enabled:hover{background:#7deaf8}
+  .choices button:not([aria-pressed=true]):hover{box-shadow:0 2px 0 var(--outline)}
+  .choices button:not([aria-pressed=true]):hover .letter{background:var(--yellow);color:var(--dark);border-color:var(--dark)}
+}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+  .run:enabled:hover:not(:active),.choices button:not([aria-pressed=true]):hover:not(:active){transform:translateY(-2px)}
+  .choices button:hover .letter{transform:rotate(-5deg)}
+  .reset:hover svg{transform:rotate(-35deg)}
+}
+@media(max-width:520px){
+  .chapter-progress{align-items:stretch;flex-direction:column;gap:8px}
+  .lesson-nav{margin-top:20px}
+  .run-stamp{font-size:12px}
 }

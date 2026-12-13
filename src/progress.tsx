@@ -1,3 +1,4 @@
+import { Sparks, celebrate } from './Sparks'
 import {useState, useEffect, createContext, useContext, type ReactNode} from 'react'
 import {ArrowLeft, Bookmark} from 'lucide-react'
 import {findLesson, lessons, type Entry} from './course'
@@ -36,8 +37,8 @@ export function Save({lesson}: {lesson: Entry}) {
   const {saved, save} = useProgress()
   const on = saved.includes(lesson.id)
   const label = (on ? 'Remove bookmark for ' : 'Bookmark ') + lesson.title
-  return <button className={'icon-btn save' + (on ? ' saved' : '')} aria-label={label} title={label} aria-pressed={on} onClick={() => save(lesson.id)}>
-    <Bookmark size={20} fill={on ? 'var(--yellow)' : 'none'}/>
+  return <button className={'icon-btn save' + (on ? ' saved' : '')} aria-label={label} title={label} aria-pressed={on} onClick={e=>{if(!on) celebrate(e);save(lesson.id)}}>
+    <Sparks><Bookmark size={20} fill={on ? 'var(--yellow)' : 'none'}/></Sparks>
   </button>
 }
 
