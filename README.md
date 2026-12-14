@@ -1,17 +1,17 @@
 # CodeSketch
 
-Choose **GoSketch** for 100 Go lessons across 16 chapters or **RustSketch** for 60 Rust lessons across 12 chapters. Use **Help me choose** for a recommendation or **My progress** to resume either course. Each lesson has a three-step sketch, editable program, experiment and self-check.
+Choose **GoSketch** for 100 Go lessons across 16 chapters, **RustSketch** for 60 Rust lessons across 12 chapters or **PythonSketch** for 24 Python lessons across 8 chapters. Use **Help me choose** for a recommendation or **My progress** to resume any course. Each lesson has a three-step sketch, editable program, experiment and self-check.
 
 ## Run locally
 
-Use Node 22.13 or newer and npm. Local verification of the included examples uses Go or Rust. The site itself runs without either toolchain.
+Use Node 22.13 or newer and npm. Local verification of the included examples uses Go, Rust or Python 3. The site itself runs without local language installations.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-For a production preview, run `npm run build` and `npm run preview`. The build in `dist/` can be hosted at the root of a static site. Open the root URL for the language picker. The course URLs end in `#go` and `#rust`. Existing Go links such as `#lesson/1.2` still work. Rust links use a prefix, as in `#rust/lesson/1.2`.
+For a production preview, run `npm run build` and `npm run preview`. The build in `dist/` can be hosted at the root of a static site. Open the root URL for the language picker. The course URLs end in `#go`, `#rust` and `#python`. Existing Go links such as `#lesson/1.2` still work. Rust links use a prefix, as in `#rust/lesson/1.2`.
 
 ## Try a lesson
 
@@ -29,13 +29,13 @@ Open **Line notes** for a self-paced reading of the original program. The player
 
 Each note explains the line and explores a change. **Try this change** opens a separate copy of the program at that line. Edit the copy and press **Run** to compare the result with the prediction. **Rebuild the line** hides the original instruction and shuffles its pieces. Pick them in order, undo a choice or ask for a hint. Short lines and comments may have too few pieces for a puzzle.
 
-Every lesson has a guided reading of its original source. Go lessons 3.4 and 9.1 and Rust lessons 3.3 and 8.5 also offer **Follow the run**. Try `#rust/lesson/8.5/lines` to see a successful conversion and an early return, then switch to **Read in order** to inspect each definition.
+Every lesson has a guided reading of its original source. Go lessons 3.4 and 9.1, Rust lessons 3.3 and 8.5, and Python lessons 4.2 and 8.3 also offer **Follow the run**. Try `#rust/lesson/8.5/lines` to see a successful conversion and an early return, then switch to **Read in order** to inspect each definition.
 
 In either playground, open the example picker to search by lesson number, title or chapter. Use the arrow keys and Enter to select an example or Escape to close the menu.
 
 Every chapter links to a lab. In a **Bug hunt**, try the broken program, read the compiler's clue and compare your solution with **Show the fix**. Try the first Go bug hunt at `#lesson/1.1/repair`.
 
-The two **Memory lab** lessons have six-step demos. Press **Play demo** or take control at any step.
+The Python **Memory lab** at `#python/lesson/5.3/memory` lets you share and copy a shopping list. The Go and Rust labs have six-step demos. Press **Play demo** or take control at any step.
 
 - In Rust vectors (`#rust/lesson/9.1/memory`), choose **Borrow first** and try **Push**. Choose **Read first**, then try **Push** again.
 - In Go slices (`#lesson/5.5/memory`), choose **Keep old**, remove the first item and append twice. Watch when the two slices stop sharing storage.
@@ -46,13 +46,16 @@ The diagram doubles capacity up to eight slots to keep the rows readable. Run th
 
 Bookmarks, completion records, the last visited lesson and display preferences stay in local storage for this browser and origin. Each language has its own bookmarks, completion records and resume position. The editor keeps changes in memory until the learner leaves the page or resets the example.
 
-Pressing **Run** submits the displayed source to the [Go Playground](https://go.dev/play/) or [Rust Playground](https://play.rust-lang.org/) over HTTPS according to the selected course. Use public example code. Execution requires internet access and follows the Playground’s limits. Each lesson has a known example output that can be displayed when that service is unreachable. The app labels this fallback and never substitutes it for edited code.
+Python runs locally in a fresh [Pyodide worker](https://pyodide.org/en/stable/usage/webworker.html) inside an isolated frame. The first run fetches the interpreter and standard library from the site. Subsequent runs reuse the assets. The editor stops after 20 seconds and limits output to 30,000 characters. Use fixed inputs in the editor. Run the downloadable HTTP services on your computer.
+
+For Go and Rust, pressing **Run** submits the displayed source to the [Go Playground](https://go.dev/play/) or [Rust Playground](https://play.rust-lang.org/) over HTTPS according to the selected course. Use public example code. Execution requires internet access and follows the Playground’s limits. Each lesson has a known example output that can be displayed when that service is unreachable. The app labels this fallback and never substitutes it for edited code.
 
 The illustrations explain the original lesson. They do not attempt to trace arbitrary changes to the program. The glossary uses the selected language’s parser in the editor to find terms in the current text.
 
 ## Check and extend the course
 
-- `npm run test:terms` checks highlight positions and punctuation pairs across both courses and verifies routing without running example programs.
+- `npm run test:python` checks the 24 Python lessons, experiments, explanations and bug hunts using Python 3. `npm run sketches:python` writes [the Python contact sheet](media/python-storyboards.png).
+- `npm run test:terms` checks highlight positions and punctuation pairs across all three courses and verifies routing without running example programs.
 - `npm run test:lines` checks the explanations, values and proposed changes on each nonblank source line. It checks name highlights, reconstructs puzzle lines from their pieces and compares walkthrough endings with the expected output.
 - `npm test` runs the highlight and walkthrough checks, then runs the Go examples with the local Go toolchain and checks exact output, IDs and quiz structure. Use a recent Go release. Review changes to examples before running this command.
 - `npm run test:rust` compiles and runs the reviewed Rust examples locally with `rustc` on your PATH and the 2024 edition. It checks output, IDs and quiz structure.
@@ -63,7 +66,9 @@ The illustrations explain the original lesson. They do not attempt to trace arbi
 - `npm run film` uses ffmpeg to export [the 30-second Go introduction](media/how-go-works.mp4). Run the build again to include a new export.
 - `npm run build` type-checks the app and bundles it with Vite.
 
-Both `test:depth` and `test:experiments` need `go` and `rustc` with Rust 2024 support on your PATH. Review changes to repository examples before running them locally. These checks use only the included programs. Browser edits stay separate.
+Both `test:depth` and `test:experiments` need `python3`, `go` and `rustc` with Rust 2024 support on your PATH. Review changes to repository examples before running them locally. These checks use only the included programs. Browser edits stay separate.
+
+Python lessons, experiments and notes live in `src/python/basics.ts` and `src/python/applied.ts`. Their drawing instructions are in `src/python/boards.ts`.
 
 Rust lessons and their drawing instructions live in `src/rust/basics.ts`, `src/rust/core.ts` and `src/rust/applied.ts`. Go content lives in `src/basics.ts`, `src/core.ts`, `src/advanced.ts` and `src/applied.ts`. Chapter and lesson positions determine the IDs used by bookmarks, links and `src/boards.ts`. Keep existing IDs stable when adding material. The Canvas 2D implementation is in `src/drawing.ts`. Labels and captions come from each lesson.
 
@@ -73,10 +78,10 @@ Inside that directory, `linesGoFirst.ts`, `linesGoLast.ts` and `linesRust.ts` pa
 
 The additional explanations and suggested edits use `lessonId:lineNumber` keys in `whyGoFirst.ts`, `whyGoLast.ts` and the three Rust files combined by `whyRust.ts`. Update these keys when moving a source line. Shared notes for repeated syntax live in `sharedReasons.ts`.
 
-The curriculum uses the [Go specification](https://go.dev/ref/spec), [Go tutorials](https://go.dev/doc/tutorial/) [A Tour of Go](https://go.dev/tour/list), [The Rust Programming Language](https://doc.rust-lang.org/book/) and [the Rust Reference](https://doc.rust-lang.org/reference/) as references. The UI uses locally bundled DM Sans, Caveat and JetBrains Mono from Fontsource, Lucide icons, and CodeMirror with Go and Rust language extensions.
+The curriculum uses the [Go specification](https://go.dev/ref/spec), [Go tutorials](https://go.dev/doc/tutorial/) [A Tour of Go](https://go.dev/tour/list), [The Rust Programming Language](https://doc.rust-lang.org/book/) and [the Rust Reference](https://doc.rust-lang.org/reference/) as references. The UI uses locally bundled DM Sans, Caveat and JetBrains Mono from Fontsource, Lucide icons, and CodeMirror with Go, Rust and Python language extensions.
 
 ## Sketch Café
 
-The three-stage workshop is available at `#projects/beginner` and `#rust/projects/beginner`. The project stages are independent of chapter IDs. Completion is saved locally for each language. The interactive sketches simulate the programs in the browser.
+The three-stage workshop is available at `#projects/beginner`, `#rust/projects/beginner` and `#python/projects/beginner`. The project stages are independent of chapter IDs. Completion is saved locally for each language. The interactive sketches simulate the programs in the browser.
 
-The source browser and ZIP downloads use the same files in `examples/go` and `examples/rust`. Run `npm run test:projects` with Go 1.22+, stable Cargo and free loopback ports 8080 and 8081. It unpacks both archives in a temporary directory, runs their tests, checks the receipt, and verifies successful orders before and after a Menu outage. Cargo needs network access on its first build.
+The source browser and ZIP downloads use the same files in `examples/go`, `examples/rust` and `examples/python`. Run `npm run test:projects` with Go 1.22+, stable Cargo, Python 3 and free loopback ports 8080 and 8081. It unpacks all three archives in a temporary directory, runs their tests, checks the receipt, and verifies successful orders before and after a Menu outage. Cargo needs network access on its first build.

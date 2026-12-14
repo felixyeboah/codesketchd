@@ -108,3 +108,22 @@ test('the Rust first binding is distinct from a slice method',()=>{
   assert.equal(hits.length,1)
   assert.equal(hits[0][0].from,code.indexOf('first()'))
 })
+
+import {pythonCourse} from '../src/python/course.ts'
+import {terms as pythonTerms} from '../src/python/terms.ts'
+
+test('Python glossary entries match source and distinguish floor division from a comment',()=>{
+  const code='print("eggs") # print(7)\nprint(7 // 2)'
+  const terms=termPositions(code,'python')
+  assert.equal(terms.get('print').length,2)
+  assert.equal(terms.get('//').length,1)
+  assert.equal(terms.get('#').length,1)
+  for(const lesson of pythonCourse.lessons){
+    const positions=termPositions(lesson.code,'python')
+    assert(positions.size>0,lesson.id)
+    for(const [word,hits] of positions){
+      assert(pythonTerms.has(word),lesson.id+' '+word)
+      for(const hit of hits)assert.equal(hit.map(span=>lesson.code.slice(span.from,span.to)).join(''),word)
+    }
+  }
+})
