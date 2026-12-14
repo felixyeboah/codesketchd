@@ -9,7 +9,7 @@ export function Question({prompt,choices}:{prompt:string,choices:[label:string,w
     <span className="chapter-num">Your call</span>
     <h3>{prompt}</h3>
     <div className="lab-options">{choices.map(([label,,right],i)=>
-      <button key={i} aria-pressed={pick===i} onClick={e=>{choose(i);if(right)celebrate(e)}}>
+      <button key={i} data-sound={right?'win':'retry'} aria-pressed={pick===i} onClick={e=>{choose(i);if(right)celebrate(e)}}>
         <Sparks>{right&&pick===i?<Check size={16}/>:String.fromCharCode(65+i)}</Sparks>{label}
       </button>)}</div>
     <output>{pick!==undefined && <><strong>{choices[pick][2]?'Exactly. ':'Take another look. '}</strong>{choices[pick][1]}</>}</output>

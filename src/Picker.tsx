@@ -6,6 +6,7 @@ import Crab from './Crab'
 import {languages} from './languages'
 import {hrefFor, type Language} from './course'
 import {useProgress} from './progress'
+import {SoundButton} from './SoundButton'
 import './picker.css'
 
 const options = ['go','rust','python'] as const
@@ -18,7 +19,7 @@ function Choice({language}:{language:Language}) {
   const {name,chapters,lessons}=languages[language]
   const {tracks}=useProgress()
   const count=tracks[language].completed.length
-  return <a className={'choice '+language} href={hrefFor(language)} aria-label={'Learn '+name}>
+  return <a data-sound={language} className={'choice '+language} href={hrefFor(language)} aria-label={'Learn '+name}>
     <div className="scene">{language==='go'? <Illustration/> : language==='python'?<PythonArt/>:<Crab/>}</div>
     <div className="choice-info">
       <h2>{name}</h2>
@@ -74,7 +75,8 @@ export default function Picker(){
     <header><div className="wrap bar picker-bar">
       <a className="brand" href="#languages"><img src="/notebook.svg" alt=""/>CodeSketch</a>
       <div className="tools">
-        <button className="progress-link" onClick={()=>setDialog('progress')}><ChartNoAxesColumn/> My progress</button>
+        <button className="progress-link" aria-label="My progress" title="My progress" onClick={()=>setDialog('progress')}><ChartNoAxesColumn/><span className="progress-text">My progress</span></button>
+        <SoundButton/>
         <button className="icon-btn" onClick={()=>setDark(!dark)} aria-label={dark?'Use light theme':'Use dark theme'}>{dark?<Sun/>:<Moon/>}</button>
       </div>
     </div></header>

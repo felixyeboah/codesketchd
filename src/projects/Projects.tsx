@@ -176,7 +176,7 @@ export default function Projects({stage,section}:{stage?:string,section?:string}
       <div className="cafe-mission">
         <span className="chapter-num">Your challenge</span><h3>{task}</h3>
         <p>Expected result <strong>{result}</strong></p>
-        <button className="button" aria-pressed={completed} onClick={e=>{if(!completed)celebrate(e);toggle()}}><Sparks>{completed?<Check size={18}/>:<Square size={18}/>}</Sparks>{completed?'Stage completed':'Mark stage complete'}</button>
+        <button data-sound={completed?'back':'finish'} className="button" aria-pressed={completed} onClick={e=>{if(!completed)celebrate(e);toggle()}}><Sparks>{completed?<Check size={18}/>:<Square size={18}/>}</Sparks>{completed?'Stage completed':'Mark stage complete'}</button>
       </div>
       <div className="cafe-end"><span>{done.length} of 3 stages complete</span>
         <a className="button primary" href={href(next?'projects/'+next.id:'path')}>{next?next.title:'Learning path'}<ArrowRight size={17}/></a></div></>}

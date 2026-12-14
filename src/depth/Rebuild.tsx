@@ -36,6 +36,7 @@ export function Rebuild({parts,clue}:{parts:string[],clue:string}){
     </div>
     <div className="terms" role="group" aria-label="Code pieces">
       {order.map(id=><button key={id} disabled={used.includes(id)}
+        data-sound={parts[id].trim()!==next?'retry':used.length+1===parts.length?'win':'pluck'}
         data-color={miss===id?'peach':used.includes(id)?'mint':'sky'}
         onClick={e=>{
           if(parts[id].trim()!==next){setMiss(id);return}

@@ -108,7 +108,7 @@ body:has(.guide[open]){overflow:hidden}
  .counts svg+svg{margin-left:4px}
 }
 @media(max-width:355px){
- .progress-link .ring,.picker-bar .progress-link svg,.counts svg{display:none}
+ .counts svg{display:none}
  .counts{gap:7px}
  .course-brand .brand{font-size:19px}
 }

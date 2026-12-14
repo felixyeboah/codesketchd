@@ -74,7 +74,7 @@ function Guess({original,changed,reason}:{original:string,changed:string,reason:
   const [answer,choose]=useState<boolean>()
   return <div className="guess">
     <h3>Does the output change?</h3>
-    <div className="guess-options">{[true,false].map(value=><button key={String(value)} aria-label={value?'Same output':'Different output'} aria-pressed={answer===value}
+    <div className="guess-options">{[true,false].map(value=><button key={String(value)} data-sound={value===same?'win':'retry'} aria-label={value?'Same output':'Different output'} aria-pressed={answer===value}
       onClick={event=>{if(value===same)celebrate(event);choose(value)}}>
       <Sparks>{answer===value && value===same?<Check size={17}/>: value?'=':'≠'}</Sparks>
       {value?'Same output':'Different output'}</button>)}</div>
@@ -139,7 +139,7 @@ function Quiz({lesson:l,label,literal,hint}:{hint?:(pick:number)=>string,literal
     <span className="chapter-num">{label}</span>
     <h2><Words text={l.question}/></h2>
     <div className="choices">
-      {l.choices.map((text,i)=><button key={text} onClick={e=>{if(i===l.answer && !correct) celebrate(e);setPick(i)}} aria-pressed={pick===i}
+      {l.choices.map((text,i)=><button key={text} data-sound={i===l.answer?'win':'retry'} onClick={e=>{if(i===l.answer && !correct) celebrate(e);setPick(i)}} aria-pressed={pick===i}
         className={pick===i ? correct?'right':'wrong' : ''}>
           <span className="letter"><Sparks>{pick===i
             ? correct ? <Check size={19}/> : <X size={18}/>

@@ -1,6 +1,7 @@
+import {SoundButton} from './SoundButton'
 import { useState, useEffect, useRef, lazy, Suspense, type CSSProperties } from 'react'
 import { createRoot } from 'react-dom/client'
-import { ArrowRight, ArrowUpRight, ArrowLeftRight, FlaskConical, BookOpen, Bookmark, Check, ChevronRight, LayoutGrid, List, Moon, Play, Search, SquareTerminal, Sun, X } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, ArrowLeftRight, FlaskConical, BookOpen, Bookmark, ChartNoAxesColumn, Check, ChevronRight, LayoutGrid, List, Moon, Play, Search, SquareTerminal, Sun, X } from 'lucide-react'
 import '@fontsource-variable/dm-sans'
 import '@fontsource-variable/caveat'
 import '@fontsource-variable/jetbrains-mono'
@@ -34,10 +35,11 @@ function Header({page}: {page: string}) {
       <a className={active==='bookmarks'?'active':''} href={href('bookmarks')}><Bookmark/>Bookmarks</a>
     </nav>
     <div className="tools">
-      <a href={href('progress')} className="progress-link">
+      <a href={href('progress')} className="progress-link" aria-label="My progress" title="My progress">
         <span className="ring" style={{background:`conic-gradient(var(--blue) ${percent}%,var(--ring) 0)`}}/>
-        My progress
+        <ChartNoAxesColumn className="compact-progress"/><span className="progress-text">My progress</span>
       </a>
+      <SoundButton/>
       <button className="icon-btn" onClick={()=>setDark(!dark)} aria-label={dark?'Use light theme':'Use dark theme'}>{dark?<Sun/>:<Moon/>}</button>
     </div>
   </div></header>

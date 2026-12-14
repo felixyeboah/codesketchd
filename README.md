@@ -2,6 +2,8 @@
 
 Choose **GoSketch** for 112 Go lessons across 20 chapters, **RustSketch** for 75 Rust lessons across 17 chapters or **PythonSketch** for 45 Python lessons across 15 chapters. Use **Help me choose** for a recommendation or **My progress** to resume any course. Each lesson has a three-step sketch, editable program, interactive line breakdown, experiment and three self-checks. Each chapter includes a memory lab or bug hunt. The Sketch Café workshops follow the chapter list.
 
+Sound effects are on by default. Use the speaker beside the theme button to mute them across all three courses. The browser remembers this setting. Code taps, buttons and quiz answers play short sounds generated locally. Typing and automatic playback stay silent.
+
 ## Run locally
 
 Use Node 22.13 or newer and npm. Local verification of the included examples uses Go, Rust or Python 3. The site itself runs without local language installations.
@@ -63,6 +65,7 @@ The illustrations explain the original lesson. They do not attempt to trace arbi
 - `npm run test:lines` checks the explanations, values and proposed changes on each nonblank source line. It checks name highlights, reconstructs puzzle lines from their pieces and compares walkthrough endings with the expected output.
 - `npm test` runs the highlight and walkthrough checks, then runs the Go examples with the local Go toolchain and checks exact output, IDs and quiz structure. Use a recent Go release. Review changes to examples before running this command.
 - `npm run test:rust` compiles and runs the reviewed Rust examples locally with `rustc` on your PATH and the 2024 edition. It checks output, IDs and quiz structure.
+- `node --experimental-strip-types --test scripts/sounds.test.mjs` checks the sound samples, playback limits, muting and fallback behavior.
 - `node scripts/check-pages.mjs` renders every lesson and checks reading order, line notes, chapter examples and quiz coverage.
 - `npm run test:depth` checks reading and chapter coverage, then verifies lab output, both versions of each chapter example and expected errors. Use `npm run test:depth -- --cases` to check just the chapter examples and reading coverage.
 - `npm run test:experiments` runs the variations and compares their output with `src/depth/results.json`. After reviewing intentional changes, use `npm run test:experiments -- --write` to update the saved output and inspect the diff.

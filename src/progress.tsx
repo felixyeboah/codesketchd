@@ -33,6 +33,7 @@ function useTrack(language:Language) {
 }
 
 export function useCourse(language:Language) {
+  const [soundOn,setSoundOn] = useLocal('sounds',true)
   const [dark, setDark] = useLocal('dark', false)
   const [list, setList] = useLocal('list', false)
   const go = useTrack('go')
@@ -40,7 +41,7 @@ export function useCourse(language:Language) {
   const python = useTrack('python')
   const tracks = {go, rust, python}
   return {
-    ...languages[language], ...tracks[language], language, tracks, dark, setDark, list, setList,
+    ...languages[language], ...tracks[language], language, tracks, soundOn, setSoundOn, dark, setDark, list, setList,
     href:(path='')=>hrefFor(language,path)
   }
 }

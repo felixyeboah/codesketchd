@@ -114,7 +114,7 @@ export default function Editor({lesson, startLine, onChange}: {lesson:Example, s
       <div className="editor-bar">
         <span>{file}</span>
         <button className="icon-btn reset" aria-label="Reset code" title="Reset code" onClick={()=>change(lesson.code)}><RotateCcw size={17}/></button>
-        <button className="icon-btn" aria-label="Copy code" title="Copy code" onClick={copy}>{copied==='Copied'?<Check size={17}/>:<Copy size={17}/>}</button>
+        <button data-sound="copy" className="icon-btn" aria-label="Copy code" title="Copy code" onClick={copy}>{copied==='Copied'?<Check size={17}/>:<Copy size={17}/>}</button>
         <button className="run" disabled={running} onClick={run}>{running?<LoaderCircle size={16}/>:<Play size={14} fill="currentColor"/>}{running?'Running':'Run'}</button>
       </div>
       {copied && <span className="copy-feedback" role="status">{copied}</span>}
