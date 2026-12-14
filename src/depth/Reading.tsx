@@ -81,17 +81,23 @@ const essentials = {
    ['print','interpreter','()','""'], ['variable','=','int','str'], ['if','else','elif','>='],
    ['for','range','while','in'], ['list','tuple','append','alias'], ['dict','set','get','len'],
    ['def','return','try','except'], ['class','import','module','self'],
+   ['strip','casefold','split','join'],['slice','zip','list','comprehension'],['lambda','closure','decorator','return'],
+   ['iter','next','yield','generator'],['with','seek','csv','json'],['class','self','dataclass','annotation'],['assert','re','fullmatch','test'],
  ],
  rust:[
    ['main','fn','println!','compiler'], ['let','mut','shadowing'], ['if','else','loop'], ['fn','return','tuple'],
    ['String','ownership','move','clone'], ['borrowing','&','reference','slice'],['struct','enum','match'],['Option','Result','?'],
-   ['Vec','push','pop','Option'], ['T','trait','lifetime'],['mod','Box','thread'], ['HashMap','String','Vec']
+   ['Vec','push','pop','Option'], ['T','trait','lifetime'],['mod','Box','thread'], ['HashMap','String','Vec'],
+   ['pattern','match','let','else'],['Display','dyn','trait','Iterator'],['Rc','RefCell','Drop','clone'],
+   ['Cursor','Read','Write','Result'],['Mutex','Arc','async','Future']
  ],
  go:[
    ['package','main','func','Println'], ['var',':=','int'], ['if','for','range'], ['func','return','closure'],
    ['append','len','cap','copy'], ['map','struct','delete'], ['pointer','&','*'], ['interface','any','nil'], ['error','defer','recover'],
    ['generics','any','comparable'], ['go','chan','<-'], ['module','package','import'], ['string','byte','error'],
-   ['func','bool','return'], ['func','string','defer'], ['func','map','range']
+   ['func','bool','return'], ['func','string','defer'], ['func','map','range'],
+   ['io','Reader','ReadAll','TeeReader'],['time','Parse','Format','Duration'],['iterator','yield','Sorted','Chunk'],
+   ['reflect','TypeOf','ValueOf','CanSet']
  ]
 }
 function useWords(l:Entry){
@@ -99,7 +105,7 @@ function useWords(l:Entry){
   const tokens=[...termPositions(l.code,language).keys()]
   const basics=['fn','main','package','import','func','fmt','Println','println!','string','int']
   const rare=tokens.filter(t=>!basics.includes(t)&&/[a-zA-Z]/.test(t))
-  const keyTerms=essentials[language][l.chapter]
+  const keyTerms=essentials[language][l.chapter]??[]
   const focus=collectionLesson[language]===l.id ? (language==='python'?['list','alias','copy','is','append']:language==='rust'?['Vec','len','capacity','push','pop','Option']:['slice','append','len','cap','copy']):[]
   return [...new Set([...focus,...(l.chapter===0?keyTerms:[]),...keyTerms.filter(k=>tokens.includes(k)),...rare,...keyTerms,...tokens])]
     .filter(w=>terms.has(w)).slice(0,focus.length||4)
@@ -137,7 +143,7 @@ export default function Reading({lesson:l}:{lesson:Entry}){
   const words=useWords(l)
   const [heading,body,gotcha,puzzle,answer]=readings[language][l.id]
   const variation=experiment(l,language)
-  const output=language==='python'?pythonExperiments[l.id][3]:(results[language] as Record<string,string>)[l.id]
+  const output=l.experiment?.[3]??(language==='python'?pythonExperiments[l.id][3]:(results[language] as Record<string,string>)[l.id])
   const lab=workshops[language][l.id]
   const other=chapterLab(language,l.chapter+1)
   const [reveal,setReveal]=useState(false)

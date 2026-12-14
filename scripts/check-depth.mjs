@@ -19,7 +19,7 @@ try{
     for(const l of lessons){
       assert.equal(readings[language][l.id].length,5)
       for(const t of readings[language][l.id]) assert(t.trim() && t.split('`').length%2===1,l.id)
-      assert.equal(typeof (language==='python'?pythonExperiments[l.id][3]:results[language][l.id]),'string')
+      assert.equal(typeof (l.experiment?.[3]??(language==='python'?pythonExperiments[l.id][3]:results[language][l.id])),'string')
     }
     for(const n of chapters.keys())assert(findLesson(chapterLab(language,n+1)))
     const samples=Object.values(labs[language]??{})

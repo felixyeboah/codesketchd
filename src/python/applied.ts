@@ -328,7 +328,7 @@ else:
     ]
   },
   {
-    title: 'Build a little café',
+    title: 'Modules and classes',
     description: 'Borrow tools from a module, keep separate tabs for two tables and print an itemized receipt.',
     lessons: [
       {

@@ -31,7 +31,7 @@ function Playground({lesson}: {lesson:Entry}) {
 }
 
 export default function Study({lesson:l,playground,section}: {lesson:Entry,playground:boolean,section?:string}){
-  const {done, mark,chapters,lessons,chapterLessons,href,setup,install,name}=useProgress()
+  const {done, mark,chapterOrder,chapters,lessons,chapterLessons,href,setup,install,name}=useProgress()
   useEffect(()=>{
     if(!section || !['memory','repair','lines','notes','inside','compare','quiz'].includes(section))return
     const frame=requestAnimationFrame(()=>{
@@ -52,7 +52,7 @@ export default function Study({lesson:l,playground,section}: {lesson:Entry,playg
       <Save lesson={l}/>
     </div>
     <div className="lesson-heading">
-      <span className="chapter-num">Chapter {pad(l.chapter+1)} · Lesson {l.index+1} of {ch.lessons.length}</span>
+      <span className="chapter-num">Chapter {pad(chapterOrder.indexOf(l.chapter)+1)} · Lesson {l.index+1} of {ch.lessons.length}</span>
       <h1>{l.title}</h1>
       <p><Words text={l.idea}/></p>
       {l.id===setup && <a className="text-link" href={install} target="_blank" rel="noreferrer">{name} installation guide ↗</a>}

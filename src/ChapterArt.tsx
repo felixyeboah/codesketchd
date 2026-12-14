@@ -129,9 +129,33 @@ const art = [
     <path d="M38 14H101Q97 61 74 62V77L94 80L95 91H41V80L62 77V62Q39 59 38 14Z" fill={amber}/>
     <path d="M68 23L74 33L84 35L76 42L77 51L67 46L58 51L60 41L53 34L64 32Z" fill={white}/>
     <path d="M42 62l-10 12m1 -16 -16 6m85 1 9 10m-3 -18 12 3"/>
+  </g>,
+  <g>
+    <path fill={white} d="M23 16h70l18 19v55H23Z"/>
+    <path d="M92 17v20h18M36 32h39M36 45h25"/>
+    {[0,1,2].map(i=><path key={i} fill={[blue,green,amber][i]} d={`M${34+i*31} 58h20v20h-20z`}/>)}
+    <path d="M11 68h14m3-4 4 4-4 4m82-4h18l-5-5m5 5-5 5"/>
+  </g>,
+  <g transform="rotate(-8 70 54)">
+    <path d="M58 19V9h23v10M31 21l11 12m57-2 10-10"/>
+    <circle cx="70" cy="56" r="40" fill={blue}/><circle cx="70" cy="56" r="32" fill={white}/>
+    <path d="M70 30v26l18 8M43 56h4m46 0h4M70 80v3"/>
+    <circle cx="70" cy="56" r="4" fill={coral}/>
+  </g>,
+  <g>
+    {[0,1,2].map(i=><g key={i} transform={`translate(${i*38+15} 32)`}>
+      <rect width="32" height="40" rx="6" fill={[green,amber,coral][i]}/>
+      <path d="M11 13l9 7-9 7"/>
+    </g>)}
+    <path d="M23 22q44-23 87 0l-5-11m5 11-13 3M108 82q-46 25-80 0l3 12m-3-12 12-1"/>
+  </g>,
+  <g>
+    <path d="M73 60l38 31q12 5 12-10L85 50Z" fill={coral}/>
+    <circle cx="57" cy="44" r="36" fill={blue}/><circle cx="57" cy="44" r="29" fill={white}/>
+    <path d="M51 33 39 44l11 10m14-21 11 11-11 11M35 79l-8 11m-1-17-13 5"/>
   </g>
 ]
-const rustArt = [0,1,2,3,6,4,5,8,10,9,11,15]
+const rustArt = [0,1,2,3,6,4,5,8,10,9,11,15,19,14,7,16,17]
 export function ChapterArt({index,language}: {index: number, language:Language}) {
   const id = useId()
   return <svg className="chapter-art" viewBox="0 0 140 106" fill="none" stroke="#18232b" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
@@ -141,6 +165,6 @@ export function ChapterArt({index,language}: {index: number, language:Language})
         <feDisplacementMap in="SourceGraphic" in2="texture" scale="2.3" xChannelSelector="R" yChannelSelector="G" />
       </filter>
     </defs>
-    <g filter={`url(#${id})`}>{art[language==='python' ? [0,1,2,10,4,5,3,15][index] : language==='rust' ? rustArt[index] : index]}</g>
+    <g filter={`url(#${id})`}>{art[language==='python' ? [0,1,2,10,4,5,3,11,12,18,7,17,16,9,19][index] : language==='rust' ? rustArt[index] : index]}</g>
   </svg>
 }

@@ -1,6 +1,6 @@
 # CodeSketch
 
-Choose **GoSketch** for 100 Go lessons across 16 chapters, **RustSketch** for 60 Rust lessons across 12 chapters or **PythonSketch** for 24 Python lessons across 8 chapters. Use **Help me choose** for a recommendation or **My progress** to resume any course. Each lesson has a three-step sketch, editable program, experiment and self-check.
+Choose **GoSketch** for 112 Go lessons across 20 chapters, **RustSketch** for 75 Rust lessons across 17 chapters or **PythonSketch** for 45 Python lessons across 15 chapters. Use **Help me choose** for a recommendation or **My progress** to resume any course. Each lesson has a three-step sketch, editable program, interactive line breakdown, experiment and three self-checks. Each chapter includes a memory lab or bug hunt. The Sketch Café workshops follow the chapter list.
 
 ## Run locally
 
@@ -54,7 +54,7 @@ The illustrations explain the original lesson. They do not attempt to trace arbi
 
 ## Check and extend the course
 
-- `npm run test:python` checks the 24 Python lessons, experiments, explanations and bug hunts using Python 3. `npm run sketches:python` writes [the Python contact sheet](media/python-storyboards.png).
+- `npm run test:python` checks the 45 Python lessons, experiments, explanations and bug hunts using Python 3. `npm run sketches:python` writes [the Python contact sheet](media/python-storyboards.png).
 - `npm run test:terms` checks highlight positions and punctuation pairs across all three courses and verifies routing without running example programs.
 - `npm run test:lines` checks the explanations, values and proposed changes on each nonblank source line. It checks name highlights, reconstructs puzzle lines from their pieces and compares walkthrough endings with the expected output.
 - `npm test` runs the highlight and walkthrough checks, then runs the Go examples with the local Go toolchain and checks exact output, IDs and quiz structure. Use a recent Go release. Review changes to examples before running this command.

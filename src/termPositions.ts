@@ -43,15 +43,19 @@ export function termPositions(source: string, language:Language='go'): Positions
     }
     if (name === 'String' || name === 'Char' || name === 'Rune' || name === 'RawString') {
       last=to
-      const quote = source[from]
+      // Byte strings in Rust and raw strings in Python start with a prefix.
+      // Select the actual delimiters so the highlighter leaves the prefix alone.
+      const prefix=source.slice(from,to).match(/^[rubf]+(?=["'])/i)?.[0].length??0
+      const startQuote=from+prefix
+      const quote = source[startQuote]
       if (rust && name==='RawString') {
         const start=source.indexOf('"',from)
         const end=source.lastIndexOf('"',to-1)
         if (start>=from && end>start) add('""',{from:start,to:start+1},{from:end,to:end+1})
         return false
       }
-      const ends = add(quote + quote, {from, to: from + 1})
-      if (to > from + 1 && source[to - 1] === quote) {
+      const ends = add(quote + quote, {from:startQuote, to:startQuote+1})
+      if (to > startQuote + 1 && source[to - 1] === quote) {
         ends.push({from: to - 1, to})
         if (!rust && node.node.parent?.name === 'ImportSpec' && source.slice(from + 1, to - 1) === 'fmt') {
           add('fmt', {from: from + 1, to: to - 1})

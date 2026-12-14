@@ -86,11 +86,11 @@ function tint(i: number) {
 }
 
 function ChapterLink({n}: {n: number}) {
-  const {completed,chapters,href,language} = useProgress()
+  const {completed,chapterOrder,chapters,href,language} = useProgress()
   const c = chapters[n]
   const count = completed.filter(l => l.chapter===n).length
   return <a className="chapter" style={tint(n)} href={href('chapter/'+(n+1))}>
-    <span className="chapter-num">Chapter {pad(n+1)}</span>
+    <span className="chapter-num">Chapter {pad(chapterOrder.indexOf(n)+1)}</span>
     <ArrowUpRight className="corner" size={21}/>
     <ChapterArt index={n} language={language}/>
     <div className="chapter-title">
@@ -102,7 +102,7 @@ function ChapterLink({n}: {n: number}) {
 }
 
 function LearningPath({query, setQuery}: {query: string, setQuery:(s:string)=>void}) {
-  const {list,setList,terms,chapters,lessons,name,href,searchHelp} = useProgress()
+  const {list,setList,terms,chapterOrder,chapters,lessons,name,href,searchHelp} = useProgress()
   const search = useRef<HTMLInputElement>(null)
   useEffect(()=>{
     const focus = (e: KeyboardEvent) => {
@@ -137,14 +137,15 @@ function LearningPath({query, setQuery}: {query: string, setQuery:(s:string)=>vo
     </div>
     {term && definition && <p className="definition"><code>{query.trim()}</code> {definition} <a href={href('reference')}>{name} glossary</a></p>}
     {term ? <><p role="status">{matches.length ? `${matches.length} matching lesson${matches.length===1?'':'s'}` : `No matching chapter lessons. Try ${searchHelp}.`}</p><LessonList items={matches}/></> :
-      <div className={list?'grid listing':'grid'}>{chapters.map((c,n)=><ChapterLink n={n} key={c.title}/>)}</div>}
+      <div className={list?'grid listing':'grid'}>{chapterOrder.map(n=><ChapterLink n={n} key={n}/>)}</div>}
     <ProjectPath term={singular}/>
   </section>
 }
 
 function ChapterPage({n}:{n:number}) {
-  const {completed,chapters,chapterLessons,href,language}=useProgress()
+  const {completed,chapterOrder,chapters,chapterLessons,href,language}=useProgress()
   const c = chapters[n]
+  const next=chapterOrder[chapterOrder.indexOf(n)+1]
   const lab=chapterLab(language,n+1)
   const memory=lab===collectionLesson[language]
   const count=completed.filter(l=>l.chapter===n).length
@@ -152,7 +153,7 @@ function ChapterPage({n}:{n:number}) {
     <Back/>
     <div className="chapter-banner" style={tint(n)}>
       <ChapterArt index={n} language={language}/>
-      <div><span className="chapter-num">Chapter {pad(n+1)}</span><h1>{c.title}</h1><p>{c.description}</p></div>
+      <div><span className="chapter-num">Chapter {pad(chapterOrder.indexOf(n)+1)}</span><h1>{c.title}</h1><p>{c.description}</p></div>
     </div>
     <div className="section-head"><h2>Lessons</h2><span>{count} of {c.lessons.length} completed</span></div>
     <LessonList items={chapterLessons(n)} showChapter={false}/>
@@ -162,8 +163,8 @@ function ChapterPage({n}:{n:number}) {
         {memory?(language==='python'?'Two names, one list':language==='rust'?'Inside a vector':'Inside a slice'):workshops[language][lab].title.replaceAll('`','')}</span>
       <ArrowRight size={20}/>
     </a>}
-    {n+1===chapters.length && <ProjectPath/>}
-    {n+1<chapters.length && <div className="end"><a className="button outline" href={href('chapter/'+(n+2))}>Next chapter <ArrowRight size={18}/></a></div>}
+    {next===undefined && <ProjectPath/>}
+    {next!==undefined && <div className="end"><a className="button outline" href={href('chapter/'+(next+1))}>Next chapter <ArrowRight size={18}/></a></div>}
   </div>
 }
 

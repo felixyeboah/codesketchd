@@ -170,6 +170,6 @@ const rust:Record<string,Edit> = {
 
 import {pythonExperiments} from '../python/course.ts'
 export function experiment(lesson:Entry,language:Language) {
-  const [before,after,reason]=(language==='python'?pythonExperiments:language==='rust'?rust:go)[lesson.id]
+  const [before,after,reason]=lesson.experiment??(language==='python'?pythonExperiments:language==='rust'?rust:go)[lesson.id]
   return {before,after,reason,code:lesson.code.replace(before,()=>after)}
 }

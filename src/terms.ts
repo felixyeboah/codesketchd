@@ -122,6 +122,23 @@ export const symbols = {
 }
 
 export const vocabulary = {
+  io:'The package that defines how to read and write streams of bytes.',
+  Reader:'A source with a Read method. Each call can fill part or all of a byte slice.',
+  ReadAll:'Read the rest of a stream into a byte slice. Check the accompanying error before trusting the result.',
+  LimitReader:'Wrap a source so at most a chosen number of bytes can be read through it.',
+  MultiReader:'Read from several sources in order, continuing at the next one when the current one ends.',
+  TeeReader:'Copy bytes to a writer as another part of the program reads them.',
+  time:'The standard package for dates, clocks, timers and elapsed time.',
+  Parse:'In time.Parse, read a timestamp using a sample date as the layout and report any mismatch.',
+  Format:'For a time value, produce text following a layout based on the reference date.',
+  Duration:'A length of time stored as a signed count of nanoseconds.',
+  yield:'The usual name for the callback that gives an item to a range loop. A false result tells the producer to stop.',
+  Sorted:'Collect the values of an iterator into a new slice in increasing order.',
+  Chunk:'Visit consecutive groups in a slice. The last group can contain fewer items.',
+  reflect:'Inspect types and values while the program runs, even when you received them through an interface.',
+  TypeOf:'Report the dynamic type of a value passed through an interface.',
+  ValueOf:'Wrap the concrete value in a reflect.Value so you can inspect it.',
+  CanSet:'Check whether reflection can write to this particular value.',
   main: 'The main package builds a runnable program. Its main function starts after the package has been initialized.',
   fmt: 'The standard formatting package. It contains functions for printing text and turning values into strings.',
   Println: 'Print each argument with a space between arguments, then start a new line.',

@@ -29,7 +29,8 @@ try {
         if(language==='go')execFileSync('go',['build','-o','lesson',file],options)
         else execFileSync('rustc',['--edition=2024',file,'-o','lesson'],options)
         const output=execFileSync(join(root,'lesson'),[],options).replace(/\n$/,'')
-        outputs[language][l.id]=output
+        if(l.experiment)assert.equal(output,l.experiment[3],l.id)
+        else outputs[language][l.id]=output
         if(update)console.log(language,l.id,JSON.stringify(output))
       } catch {console.error(language,l.id,code);process.exitCode=1}
     }

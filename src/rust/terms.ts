@@ -140,6 +140,18 @@ const tools = {
   drop:'Takes ownership of a value so it can be released now.',
 }
 const concepts = {
+  pattern:'A shape to compare with a value. Matching can also give names to the parts you want to use.',
+  dyn:'Select a trait implementation at runtime through a trait object such as &dyn Display.',
+  Iterator:'A trait for values with a next method. Its Item type describes each value produced.',
+  Rc:'A single-threaded owner that keeps a shared value alive until its last strong owner goes away.',
+  RefCell:'Check borrowing rules at runtime. Multiple readers or one writer can hold a borrow at a time.',
+  Drop:'A trait that lets a type perform cleanup when an owned value is destroyed.',
+  Cursor:'Wrap bytes in memory with a position that advances as you read or write.',
+  Read:'A trait for sources of bytes. Read operations can fail or return fewer bytes than requested.',
+  Write:'A trait for destinations that accept bytes. Use write_all to keep going until all are written or an error occurs.',
+  Arc:'Shared ownership with a thread-safe reference count. The value inside must be suitable for sharing across threads too.',
+  Mutex:'A lock that lends access to one holder at a time. Dropping the guard releases the lock.',
+  Future:'A computation that can be polled. It can report that it is still waiting or supply a finished result.',
   ownership:'The rules for who is responsible for a value and when its resources can be released.',
   borrowing:'Using a reference to read or edit a value while its owner keeps it.',
   reference:'A way to access a value without taking ownership. Rust checks that the value lives long enough.',

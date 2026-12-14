@@ -4,4 +4,9 @@ import {rust} from './rust.ts'
 export {workshops,chapterLab,collectionLesson} from './workshops.ts'
 
 import {pythonReadings} from '../python/course.ts'
-export const readings={python:pythonReadings,go:{...earlyGo,...laterGo},rust}
+import {goCourse,type Entry} from '../course.ts'
+import {rustCourse} from '../rust/course.ts'
+function included(lessons:Entry[]){
+  return Object.fromEntries(lessons.flatMap(l=>l.reading?[[l.id,l.reading] as const]:[]))
+}
+export const readings={python:pythonReadings,go:{...earlyGo,...laterGo,...included(goCourse.lessons)},rust:{...rust,...included(rustCourse.lessons)}}

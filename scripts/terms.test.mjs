@@ -91,10 +91,10 @@ test('Rust macro calls, ranges and methods skip comments and string contents',()
 })
 
 test('all Rust lessons have definitions and correct marks',()=>{
-  assert.equal(rustCourse.lessons.length,60)
+  assert.equal(rustCourse.lessons.length,75)
   for (const lesson of rustCourse.lessons) {
     const index=termPositions(lesson.code,'rust')
-    assert(index.has('fn') && index.has('main') && index.has('println!'),lesson.id)
+    assert(index.has('fn') && index.has('main') && index.has(lesson.code.includes('println!')?'println!':'print!'),lesson.id)
     for (const [word,hits] of index) {
       assert(rustTerms.has(word),word)
       for(const hit of hits) assert.equal(hit.map(s=>lesson.code.slice(s.from,s.to)).join(''),word.replace(' ',''),lesson.id)
