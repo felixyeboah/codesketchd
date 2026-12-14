@@ -4,7 +4,7 @@ import {pad, type Entry, type Language} from './course'
 
 // One source of truth for page metadata. The browser updates the head on
 // navigation, and scripts/prerender.mjs writes the same tags into each page.
-export const SITE = 'https://codesketch-eight.vercel.app'
+export const SITE = 'https://codesketchd.vercel.app'
 export const SITE_NAME = 'CodeSketch'
 export const order = ['go', 'rust', 'python'] as const
 export const lessonSections = ['variables', 'memory', 'repair', 'lines', 'notes', 'inside', 'compare', 'quiz']
