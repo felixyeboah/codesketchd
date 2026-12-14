@@ -1,3 +1,4 @@
+import {startAnalytics} from './analytics'
 import {SoundButton} from './SoundButton'
 import { useState, useEffect, useRef, lazy, Suspense, type CSSProperties } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -264,3 +265,4 @@ function App() {
 }
 
 createRoot(document.getElementById('root')!).render(<App/>)
+startAnalytics()
