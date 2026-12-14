@@ -31,7 +31,11 @@ Each note explains the line and explores a change. **Try this change** opens a s
 
 Every lesson has a guided reading of its original source. Go lessons 3.4 and 9.1, Rust lessons 3.3 and 8.5, and Python lessons 4.2 and 8.3 also offer **Follow the run**. Try `#rust/lesson/8.5/lines` to see a successful conversion and an early return, then switch to **Read in order** to inspect each definition.
 
-In either playground, open the example picker to search by lesson number, title or chapter. Use the arrow keys and Enter to select an example or Escape to close the menu.
+In any playground, open the example picker to search by lesson number, title or chapter. Use the arrow keys and Enter to select an example or Escape to close the menu.
+
+Each chapter also includes a pair of worked programs. Open **Try both versions** in a lesson, switch between examples and expand **Explain the expected output** to see how the edit affects the result. The pair opens automatically in the final lesson of the chapter. Edits to each version stay separate while you remain on the lesson.
+
+The first variables lesson in each course has an extra walkthrough. Try `#rust/lesson/2.1/variables` to step through an assignment, fix an immutable binding and compare two ways to use the same name.
 
 Every chapter links to a lab. In a **Bug hunt**, try the broken program, read the compiler's clue and compare your solution with **Show the fix**. Try the first Go bug hunt at `#lesson/1.1/repair`.
 
@@ -59,7 +63,8 @@ The illustrations explain the original lesson. They do not attempt to trace arbi
 - `npm run test:lines` checks the explanations, values and proposed changes on each nonblank source line. It checks name highlights, reconstructs puzzle lines from their pieces and compares walkthrough endings with the expected output.
 - `npm test` runs the highlight and walkthrough checks, then runs the Go examples with the local Go toolchain and checks exact output, IDs and quiz structure. Use a recent Go release. Review changes to examples before running this command.
 - `npm run test:rust` compiles and runs the reviewed Rust examples locally with `rustc` on your PATH and the 2024 edition. It checks output, IDs and quiz structure.
-- `npm run test:depth` checks reading and chapter coverage, then verifies lab output and expected compiler errors.
+- `node scripts/check-pages.mjs` renders every lesson and checks reading order, line notes, chapter examples and quiz coverage.
+- `npm run test:depth` checks reading and chapter coverage, then verifies lab output, both versions of each chapter example and expected errors. Use `npm run test:depth -- --cases` to check just the chapter examples and reading coverage.
 - `npm run test:experiments` runs the variations and compares their output with `src/depth/results.json`. After reviewing intentional changes, use `npm run test:experiments -- --write` to update the saved output and inspect the diff.
 - `npm run sketches:rust` checks the Rust storyboards and writes [the Rust contact sheet](media/rust-storyboards.png).
 - `npm run sketches` checks every Go storyboard at all three stages and writes [a contact sheet](media/storyboards.png).

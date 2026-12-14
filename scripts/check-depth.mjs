@@ -5,6 +5,7 @@ import {spawnSync} from 'node:child_process'
 import assert from 'node:assert/strict'
 import {languages} from '../src/languages.ts'
 import {pythonExperiments} from '../src/python/course.ts'
+import {cases} from '../src/depth/cases.ts'
 import {variableStories} from '../src/depth/variables.ts'
 import {labs} from '../src/depth/labs.ts'
 import {workshops,readings,chapterLab} from '../src/depth/catalog.ts'
@@ -24,13 +25,23 @@ try{
     }
     for(const n of chapters.keys())assert(findLesson(chapterLab(language,n+1)))
     const samples=[]
-    const story=variableStories[language]
-    samples.push(story.broken,story.fixed,story.types,story.names,story.last)
-    if(!process.argv.includes('--variables')){
+    if(!process.argv.includes('--cases')){
+      const story=variableStories[language]
+      samples.push(story.broken,story.fixed,story.types,story.names,story.last)
       samples.push(...Object.values(labs[language]??{}))
       for(const [id,w] of Object.entries(workshops[language])){
         assert(findLesson(id))
         samples.push({code:w.broken,diagnostic:w.diagnostic},{code:w.fixed,output:w.output})
+      }
+    }
+    for(const index of chapters.keys()){
+      const example=cases[language][index+1]
+      assert(example,language+' '+(index+1))
+      const [first,second]=example.versions
+      assert.notEqual(first.code,second.code,example.title)
+      for(const version of example.versions){
+        assert(version.why.trim() && version.why.split('`').length%2===1,example.title)
+        samples.push(version)
       }
     }
     for(const {code,diagnostic,output} of samples){

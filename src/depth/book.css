@@ -34,3 +34,21 @@
  .detail-strip{padding-inline:10px;font-size:14px}
  .study .anatomy{margin:24px 0}
 }
+
+.case-open,.case-answer button{display:flex;align-items:center;gap:6px;padding-block:6px;font-weight:700;color:var(--blue-text)}
+.case-open[aria-expanded=true] svg{transform:rotate(180deg)}
+.case-options,.example-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:20px 0}
+.case-options button,.example-results>div{border:1px solid var(--ring);border-radius:12px;padding:13px 16px;background:var(--surface);text-align:left}
+.case-options button{display:grid;align-content:start;gap:4px}
+.case-options button:hover{border-color:var(--ink)}
+.case-options button[aria-pressed=true]{background:#ffefb6;color:var(--dark);border-color:var(--dark);box-shadow:1px 2px var(--dark)}
+.case-options code,.case-answer pre,.example-results pre{font:550 14px/1.6 var(--mono);tab-size:2;white-space:pre-wrap;overflow-wrap:anywhere;min-width:0}
+.case-answer{border-left:4px solid var(--yellow);padding:12px 18px;background:var(--subtle)}
+.case-answer summary{cursor:pointer;font-weight:700}
+.case-answer pre,.example-results pre{margin:10px 0 0;max-height:245px;overflow:auto}
+.example-results strong{font-size:14px}
+.example-results mark{color:var(--dark);background:#ffe9a4}
+@media(max-width:540px){
+ .case-options,.example-results{grid-template-columns:1fr;gap:9px}
+ .case-options button,.example-results>div{padding:10px 13px}
+}

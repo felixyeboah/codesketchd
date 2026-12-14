@@ -15,6 +15,7 @@ import {Repair} from './Repair'
 import Walkthrough from './Walkthrough'
 import {prepare} from './noteTools'
 import {LineNotes} from './LineNotes'
+import {ChapterExample} from './ChapterExample'
 import {VariableLab} from './VariableLab'
 import {Anatomy} from './Anatomy'
 import './reading.css'
@@ -66,15 +67,24 @@ export function LessonTabs({lesson}:{lesson:Entry}){
   </div>
 }
 
-function Guess({same,reason}:{same:boolean,reason:string}){
+function Guess({original,changed,reason}:{original:string,changed:string,reason:string}){
+  const same=original===changed
+  const before=original.split('\n')
+  const after=changed.split('\n')
   const [answer,choose]=useState<boolean>()
   return <div className="guess">
     <h3>Does the output change?</h3>
-    <div>{[true,false].map(value=><button key={String(value)} aria-pressed={answer===value}
+    <div className="guess-options">{[true,false].map(value=><button key={String(value)} aria-label={value?'Same output':'Different output'} aria-pressed={answer===value}
       onClick={event=>{if(value===same)celebrate(event);choose(value)}}>
       <Sparks>{answer===value && value===same?<Check size={17}/>: value?'=':'≠'}</Sparks>
       {value?'Same output':'Different output'}</button>)}</div>
     <p role="status">{answer!==undefined && <><strong>{answer===same?'You got it! ':same?'It stays the same. ':'It changes. '}</strong><Words text={reason}/></>}</p>
+    {answer!==undefined && <div className="example-results">
+      {[before,after].map((lines,v)=><div key={v}>
+        <strong>{v?'After the edit':'Original output'}</strong>
+        <pre>{lines.map((line,i)=><span key={i}>{i>0?'\n':''}{before[i]===after[i]?line:<mark>{line}</mark>}</span>)}</pre>
+      </div>)}
+    </div>}
   </div>
 }
 
@@ -122,7 +132,7 @@ function Vocabulary({words}:{words:string[]}){
   </section>
 }
 
-function Quiz({lesson:l,label,literal}:{literal?:boolean,label:string,lesson: Pick<Entry,"answer"|"question"|"why"> & {choices:string[]}}) {
+function Quiz({lesson:l,label,literal,hint}:{hint?:(pick:number)=>string,literal?:boolean,label:string,lesson: Pick<Entry,"answer"|"question"|"why"> & {choices:string[]}}) {
   const [pick,setPick]=useState<number>()
   const correct=pick===l.answer
   return <section className="quiz">
@@ -136,7 +146,7 @@ function Quiz({lesson:l,label,literal}:{literal?:boolean,label:string,lesson: Pi
             : String.fromCharCode(65+i)}</Sparks></span>{literal?<span>{text}</span>:<Words text={text}/>}
       </button>)}
     </div>
-    <div role="status" className="quiz-feedback">{pick!==undefined && <p key={pick}><strong>{correct?'That’s right! ':'Try again. '}</strong><Words text={l.why}/></p>}</div>
+    <div role="status" className="quiz-feedback">{pick!==undefined && <p key={pick}><strong>{correct?'That’s right! ':'Try again. '}</strong><Words text={!correct&&hint?hint(pick):l.why}/></p>}</div>
   </section>
 }
 
@@ -186,8 +196,8 @@ export default function Reading({lesson:l}:{lesson:Entry}){
       <div className="ink-note"><FlaskConical/>A little experiment</div>
       <h2>Change one thing</h2>
       <p>Compare these lines. What will the new version print?</p>
-      <div className="edits"><div><span>Original</span><code>{variation.before}</code></div><div><span>New</span><code>{variation.after}</code></div></div>
-      <Guess same={l.output===output} reason={variation.reason}/>
+      <div className="edits"><div><span>Original</span><code>{variation.before}</code></div><div><span>New</span><code>{variation.after||'Remove this part'}</code></div></div>
+      <Guess original={l.output} changed={output} reason={variation.reason}/>
       <Editor lesson={{code:variation.code,output}}/>
     </section>
     {collectionLesson[language]===l.id && <Collections/>}
@@ -198,6 +208,7 @@ export default function Reading({lesson:l}:{lesson:Entry}){
       <Repair broken={{code:lab.broken,diagnostic:lab.diagnostic}} fixed={{code:lab.fixed,output:lab.output}} cause={lab.cause}/>
       <p><Words text={lab.takeaway}/></p>
     </section>}
+    <ChapterExample lesson={l}/>
     <Vocabulary words={words}/>
     <section id="quiz" className="puzzle" tabIndex={-1}>
       <div className="ink-note"><Lightbulb/>Your turn</div>
@@ -208,12 +219,12 @@ export default function Reading({lesson:l}:{lesson:Entry}){
       {reveal && <p><Words text={answer}/></p>}
     </section>
     <Quiz label="Quick check · 1 of 3" lesson={l}/>
-    <Quiz literal label="In your own words · 2 of 3" lesson={{
+    <Quiz literal label="Find the term · 2 of 3" hint={pick=>meanings[pick]+' — '+terms.get(meanings[pick])} lesson={{
       question:'Which term fits this description? '+terms.get(word),
-      choices:meanings,answer:wordIndex,why:word+' — '+terms.get(word)
+      choices:meanings,answer:wordIndex,why:word+' — '+(data.lines.find(r=>r.terms.some(t=>t.word===word))?.text.trim()??terms.get(word))
     }}/>
     <Quiz literal label="Predict the result · 3 of 3" lesson={{
-      question:'In the original example, replace `'+variation.before+'` with `'+variation.after+'`. What happens?',
+      question:(variation.after?'Replace `'+variation.before+'` with `'+variation.after+'`':'Remove `'+variation.before+'`')+' in the original example. What happens?',
       choices:candidates,answer:correct,why:variation.reason
     }}/>
     <div className="further">
