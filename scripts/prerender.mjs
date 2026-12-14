@@ -54,7 +54,10 @@ try {
   write(out + '/404.html', page(notFound))
 
   // Sitemap and robots
-  const lastmod = execSync('git log -1 --format=%cs').toString().trim()
+  // Hosted builds may not have Git history; fall back to the build date.
+  let lastmod = ''
+  try { lastmod = execSync('git log -1 --format=%cs', {stdio: ['ignore', 'pipe', 'ignore']}).toString().trim() } catch { /* no repository */ }
+  lastmod ||= new Date().toISOString().slice(0, 10)
   const sitemap = indexed.map(p => `  <url><loc>${seo.url(p)}</loc><lastmod>${lastmod}</lastmod></url>`).join('\n')
   write(out + '/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemap}\n</urlset>\n`)
   write(out + '/robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`)
