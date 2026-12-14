@@ -73,7 +73,7 @@ export default function Picker(){
   const [dialog,setDialog]=useState<'help'|'progress'>()
   return <>
     <header><div className="wrap bar picker-bar">
-      <a className="brand" href="#languages"><img src="/notebook.svg" alt=""/>CodeSketch</a>
+      <a className="brand" href="/"><img src="/notebook.svg" alt=""/>CodeSketch</a>
       <div className="tools">
         <button className="progress-link" aria-label="My progress" title="My progress" onClick={()=>setDialog('progress')}><ChartNoAxesColumn/><span className="progress-text">My progress</span></button>
         <SoundButton/>

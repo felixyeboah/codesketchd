@@ -1,0 +1,182 @@
+import assert from 'node:assert/strict'
+import {readFileSync, writeFileSync, mkdirSync} from 'node:fs'
+import {dirname} from 'node:path'
+import {execSync} from 'node:child_process'
+import {createElement} from 'react'
+import {renderToStaticMarkup} from 'react-dom/server'
+import {createServer} from 'vite'
+import {createCanvas, GlobalFonts, loadImage} from '@napi-rs/canvas'
+
+// Writes one HTML file per route with its own head, plus the sitemap, robots
+// file, icons and 1200×630 social cards. Runs after `vite build`.
+const out = 'dist'
+const vite = await createServer({server: {middlewareMode: true, hmr: false, watch: null}, appType: 'custom', optimizeDeps: {noDiscovery: true}, logLevel: 'error'})
+try {
+  const seo = await vite.ssrLoadModule('/src/seo.ts')
+  const {languages} = await vite.ssrLoadModule('/src/languages.ts')
+  const {stages} = await vite.ssrLoadModule('/src/projects/ProjectPath.tsx')
+  const {ChapterArt, paper} = await vite.ssrLoadModule('/src/ChapterArt.tsx')
+  const art = {
+    go: (await vite.ssrLoadModule('/src/Illustration.tsx')).default,
+    rust: (await vite.ssrLoadModule('/src/Crab.tsx')).default,
+    python: (await vite.ssrLoadModule('/src/PythonArt.tsx')).default,
+  }
+  const {SITE, pageMeta, allPaths, privatePaths, headHtml, bodyHtml, notFound} = seo
+
+  // Pages
+  // Keep the untouched shell from `vite build` so this script can run again on its own.
+  const shell = 'node_modules/.cache/codesketch-shell.html'
+  const head = /<!-- seo -->[\s\S]*?<!-- \/seo -->/
+  const built = readFileSync(out + '/index.html', 'utf8')
+  if (head.test(built)) { mkdirSync(dirname(shell), {recursive: true}); writeFileSync(shell, built) }
+  const template = readFileSync(shell, 'utf8')
+  const body = '<div id="root"></div>'
+  assert.match(template, head, 'index.html lost its seo markers')
+  assert(template.includes(body))
+  const page = m => template.replace(head, headHtml(m)).replace(body, `<div id="root">${bodyHtml(m)}</div>`)
+  const file = path => out + (path === '/' ? '/index.html' : path + '.html')
+  const write = (name, text) => { mkdirSync(dirname(name), {recursive: true}); writeFileSync(name, text) }
+
+  const indexed = allPaths()
+  const extra = [...privatePaths(), ...Object.keys(languages).map(l => `/${l}/projects/beginner`)]
+  const titles = new Map()
+  for (const path of [...indexed, ...extra]) {
+    const m = pageMeta(path)
+    assert(m, 'No metadata for ' + path)
+    if (indexed.includes(path)) {
+      assert.equal(m.path, path, 'Indexed page must be its own canonical: ' + path)
+      assert(!titles.has(m.title), 'Duplicate title: ' + m.title)
+      titles.set(m.title, path)
+      assert(m.description.length >= 50 && m.description.length <= 160, `Description length ${m.description.length}: ${path}`)
+    }
+    write(file(path), page(m))
+  }
+  write(out + '/404.html', page(notFound))
+
+  // Sitemap and robots
+  const lastmod = execSync('git log -1 --format=%cs').toString().trim()
+  const sitemap = indexed.map(p => `  <url><loc>${seo.url(p)}</loc><lastmod>${lastmod}</lastmod></url>`).join('\n')
+  write(out + '/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemap}\n</urlset>\n`)
+  write(out + '/robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`)
+
+  // Fonts for cards
+  const fonts = 'node_modules/@fontsource-variable/'
+  for (const [name, path] of [['DM Sans', 'dm-sans/files/dm-sans-latin-wght-normal.woff2'], ['Caveat', 'caveat/files/caveat-latin-wght-normal.woff2'], ['Caveat Variable', 'caveat/files/caveat-latin-wght-normal.woff2'], ['JetBrains Mono', 'jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2']])
+    assert(GlobalFonts.registerFromPath(fonts + path, name), 'Font ' + name)
+
+  const svgImage = (element, width, height) => {
+    const markup = renderToStaticMarkup(element)
+      .replace('<svg', `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${width}" height="${height}"`)
+    return loadImage(Buffer.from(markup))
+  }
+  const ink = '#182028', muted = '#49515a', bg = '#fffef9'
+  const accent = {go: '#007d99', rust: '#b6431b', python: '#007658', all: '#007d99'}
+  const notebook = await loadImage(readFileSync('public/notebook.svg'))
+  const mascots = Object.fromEntries(await Promise.all(Object.entries(languages).map(async ([l, {mascot}]) => [l, await loadImage(readFileSync('public' + mascot))])))
+
+  function lines(ctx, text, width, max) {
+    const words = text.split(' '), rows = []
+    let row = ''
+    for (const w of words) {
+      const next = row ? row + ' ' + w : w
+      if (ctx.measureText(next).width > width && row) { rows.push(row); row = w } else row = next
+    }
+    if (row) rows.push(row)
+    if (rows.length > max) {
+      rows.length = max
+      let last = rows[max - 1]
+      while (ctx.measureText(last + '…').width > width) last = last.replace(/\s*\S+$/, '')
+      rows[max - 1] = last.replace(/[,;:.]$/, '') + '…'
+    }
+    return rows
+  }
+
+  async function card(m, name) {
+    const canvas = createCanvas(1200, 630), ctx = canvas.getContext('2d')
+    const language = m.language ?? 'all'
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, 1200, 630)
+    ctx.fillStyle = '#e6e6de'
+    for (let x = 10; x < 1200; x += 24) for (let y = 10; y < 630; y += 24) { ctx.beginPath(); ctx.arc(x, y, 1.3, 0, 7); ctx.fill() }
+
+    // Right-hand art
+    const textWidth = 600
+    if (m.kind === 'lesson') {
+      const code = m.lesson.code.replace(/\n+$/, '').split('\n').slice(0, 12)
+      const height = Math.max(190, 92 + code.length * 29)
+      const top = 315 - height / 2
+      ctx.save(); ctx.translate(745, top); ctx.rotate(-0.03)
+      ctx.fillStyle = '#ffffff'; ctx.strokeStyle = ink; ctx.lineWidth = 3
+      ctx.beginPath(); ctx.roundRect(0, 0, 410, height, 22); ctx.fill(); ctx.stroke()
+      ctx.fillStyle = '#ffd04f'; ctx.beginPath(); ctx.roundRect(22, 22, 80, 14, 7); ctx.fill()
+      ctx.font = '500 19px "JetBrains Mono"'; ctx.fillStyle = ink
+      code.forEach((row, i) => {
+        let text = row.replace(/\t/g, '  ')
+        while (ctx.measureText(text).width > 366 && text.length) text = text.slice(0, -1)
+        ctx.fillText(text, 22, 82 + i * 29)
+      })
+      ctx.restore()
+      ctx.drawImage(mascots[language], 1065, Math.min(500, top + height - 70), 115, 115)
+    } else if (m.kind === 'chapter') {
+      ctx.fillStyle = paper[m.chapter % paper.length]; ctx.strokeStyle = ink; ctx.lineWidth = 3
+      ctx.beginPath(); ctx.roundRect(720, 105, 420, 420, 34); ctx.fill(); ctx.stroke()
+      ctx.drawImage(await svgImage(createElement(ChapterArt, {index: m.chapter, language}), 380, 288), 740, 171, 380, 288)
+    } else if (m.kind === 'root') {
+      const scenes = await Promise.all(['go', 'rust', 'python'].map(l => svgImage(createElement(art[l]), 640, 420)))
+      ctx.drawImage(scenes[1], 790, 40, 380, 250)
+      ctx.drawImage(scenes[2], 690, 350, 320, 210)
+      ctx.drawImage(scenes[0], 940, 330, 270, 178)
+    } else {
+      ctx.drawImage(await svgImage(createElement(art[language]), 640, 420), 660, 125, 540, 355)
+    }
+
+    // Text
+    ctx.textBaseline = 'alphabetic'
+    let y = 128
+    ctx.font = '700 28px "DM Sans"'; ctx.fillStyle = accent[language]
+    ctx.fillText(m.card.eyebrow, 72, y)
+    let size = 74, title
+    for (; size >= 50; size -= 4) {
+      ctx.font = `700 ${size}px "DM Sans"`
+      title = lines(ctx, m.card.title, textWidth, 3)
+      if (!title.at(-1).endsWith('…') && title.length <= (size > 62 ? 2 : 3)) break
+    }
+    ctx.fillStyle = ink; ctx.letterSpacing = '-1.5px'
+    y += 34
+    for (const row of title) { y += size * 1.08; ctx.fillText(row, 70, y) }
+    ctx.letterSpacing = '0px'
+    ctx.font = '400 28px "DM Sans"'; ctx.fillStyle = muted
+    y += 26
+    for (const row of lines(ctx, m.card.note, textWidth, title.length > 2 ? 2 : 3)) { y += 40; ctx.fillText(row, 72, y) }
+
+    ctx.drawImage(notebook, 66, 522, 52, 52)
+    ctx.font = '700 32px "DM Sans"'; ctx.fillStyle = ink
+    ctx.fillText('CodeSketch', 128, 560)
+    write(out + m.image, canvas.toBuffer('image/png'))
+  }
+
+  const cards = new Set()
+  for (const path of indexed) {
+    const m = pageMeta(path)
+    if (cards.has(m.image)) continue
+    cards.add(m.image)
+    await card(m)
+  }
+
+  // Icons and manifest
+  for (const size of [180, 192, 512]) {
+    const canvas = createCanvas(size, size), ctx = canvas.getContext('2d')
+    ctx.fillStyle = '#ffd04f'; ctx.fillRect(0, 0, size, size)
+    const pad = size * 0.14
+    ctx.drawImage(await loadImage(Buffer.from(readFileSync('public/notebook.svg', 'utf8').replace('<svg', `<svg width="${size}" height="${size}"`))), pad, pad, size - pad * 2, size - pad * 2)
+    write(out + (size === 180 ? '/apple-touch-icon.png' : `/icon-${size}.png`), canvas.toBuffer('image/png'))
+  }
+  write(out + '/site.webmanifest', JSON.stringify({
+    name: 'CodeSketch', short_name: 'CodeSketch', description: pageMeta('/').description,
+    start_url: '/', display: 'standalone', background_color: bg, theme_color: bg,
+    icons: [{src: '/icon-192.png', sizes: '192x192', type: 'image/png'}, {src: '/icon-512.png', sizes: '512x512', type: 'image/png'}, {src: '/notebook.svg', sizes: 'any', type: 'image/svg+xml'}]
+  }, null, 2) + '\n')
+
+  console.log(`Prerendered ${indexed.length + extra.length + 1} pages (${indexed.length} in sitemap) and ${cards.size} social cards`)
+} finally {
+  await vite.close()
+}

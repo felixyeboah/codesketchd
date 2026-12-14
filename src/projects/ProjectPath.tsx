@@ -37,7 +37,7 @@ export function Cup(){
 export function ProjectSteps({current,done=[]}:{current?:string,done?:string[]}) {
   const {href}=useProgress()
   return <div className="cafe-steps">{stages.map(({id,level,title},i)=>
-    <a key={id} aria-current={current===id?'step':undefined} href={href('projects/'+id)}>
+    <a key={id} aria-current={current===id?'step':undefined} href={href(id==='beginner'?'projects':'projects/'+id)}>
       <b>{done.includes(id)?<Check size={17} aria-label="Complete"/>:i+1}</b>
       <span><small>{level}</small>{title}</span>
       {!current && <ArrowUpRight size={16}/>}

@@ -310,3 +310,6 @@ footer a:first-child{font-weight:800;color:var(--ink)}
 .chapter-lab small{display:block;font:700 21px var(--hand);color:#80521a}
 .chapter-lab svg:last-child{margin-left:auto}
 .chapter-lab:hover{background:#ffe8a2}
+.prerendered ul{padding-left:20px;line-height:1.9}
+.prerendered pre{overflow-x:auto;padding:18px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.prerendered nav{color:var(--muted);margin-bottom:18px}

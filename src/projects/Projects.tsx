@@ -138,7 +138,7 @@ export default function Projects({stage,section}:{stage?:string,section?:string}
   const level=Math.max(0,stages.findIndex(s=>s.id===stage))
   const {id}=stages[level]
   const part=level===2?Math.max(0,parts.findIndex(p=>p.id==='/'+section)):0
-  const url='projects/'+id
+  const url=id==='beginner'?'projects':'projects/'+id
   const {title,intro,task,result}=lessons[level]
   const completed=done.includes(id)
   const next=stages[level+1]

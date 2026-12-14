@@ -28,15 +28,20 @@ export const goCourse = syllabus([...basics, ...core, ...advanced, ...applied, .
 export const {chapters, lessons} = goCourse
 export const pad = (n: number) => String(n).padStart(2,'0')
 
-// Published Go lesson hashes keep working. Rust uses its own namespace.
 export function hrefFor(language:Language, path='') {
-  if (!path) return '#'+language
-  return (language==='go' ? '#' : '#'+language+'/')+path
+  return '/'+language+(path ? '/'+path : '')
 }
 
-export function parseRoute(hash:string) {
-  const [first, ...rest] = hash.replace(/^#/,'').split('/')
+export function parseRoute(pathname:string) {
+  const [first='', ...rest] = pathname.replace(/^\/+|\/+$/g,'').split('/')
   const language:Language = first==='rust'||first==='python' ? first : 'go'
-  const [page='home', param, section] = first===language ? rest : [first,...rest]
-  return {language, page: page || 'languages', param, ...(section ? {section} : {})}
+  const [page='home', param, section] = first ? rest : ['languages']
+  return {language, page, param, ...(section ? {section} : {})}
+}
+
+// Links shared before CodeSketch used paths: #lesson/1.2 (Go), #rust/chapter/3, #languages.
+export function legacyPath(hash:string) {
+  const route = hash.replace(/^#\/?/,'')
+  if (!route || route==='languages') return '/'
+  return /^(go|rust|python)(\/|$)/.test(route) ? '/'+route : '/go/'+route
 }

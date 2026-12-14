@@ -65,12 +65,16 @@ test('every lesson generates real in-bounds matches, including both halves of pa
 
 import {rustCourse} from '../src/rust/course.ts'
 import {terms as rustTerms} from '../src/rust/terms.ts'
-import {hrefFor, parseRoute} from '../src/course.ts'
+import {hrefFor, parseRoute, legacyPath} from '../src/course.ts'
 
-test('landing page and Rust hashes keep published Go URLs intact',()=>{
-  assert.equal(parseRoute('').page,'languages')
-  assert.equal(hrefFor('go','lesson/1.2'),'#lesson/1.2')
-  assert.equal(hrefFor('rust','lesson/1.2'),'#rust/lesson/1.2')
+test('every course lives under its own path and old hash links still resolve',()=>{
+  assert.equal(parseRoute('/').page,'languages')
+  assert.equal(hrefFor('go','lesson/1.2'),'/go/lesson/1.2')
+  assert.equal(hrefFor('rust','lesson/1.2'),'/rust/lesson/1.2')
+  assert.equal(legacyPath('#lesson/1.2'),'/go/lesson/1.2')
+  assert.equal(legacyPath('#rust/chapter/3'),'/rust/chapter/3')
+  assert.equal(legacyPath('#python'),'/python')
+  assert.equal(legacyPath('#languages'),'/')
   for(const language of ['go','rust','python']){
     assert.equal(parseRoute(hrefFor(language)).page,'home')
     for(const page of ['chapter','lesson','playground','progress','reference','bookmarks','path']){

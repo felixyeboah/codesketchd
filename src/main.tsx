@@ -5,7 +5,8 @@ import { ArrowRight, ArrowUpRight, ArrowLeftRight, FlaskConical, BookOpen, Bookm
 import '@fontsource-variable/dm-sans'
 import '@fontsource-variable/caveat'
 import '@fontsource-variable/jetbrains-mono'
-import { parseRoute, pad, type Entry } from './course'
+import { parseRoute, legacyPath, pad, type Entry } from './course'
+import { pageMeta, applyMeta, notFound } from './seo'
 import {chapterLab,collectionLesson,workshops} from './depth/workshops'
 import { ChapterArt, paper } from './ChapterArt'
 import Illustration from './Illustration'
@@ -28,7 +29,7 @@ function Header({page}: {page: string}) {
   const active = ['playground','bookmarks','progress'].includes(page) ? page : 'learn'
   return <header><div className="wrap bar">
     <div className="course-brand"><a className="brand" href={href()}><img src={mascot} alt=""/>{name}Sketch</a>
-      <a className="switch-course" href="#languages" aria-label="Switch language" title="Switch language"><ArrowLeftRight size={17}/></a></div>
+      <a className="switch-course" href="/" aria-label="Switch language" title="Switch language"><ArrowLeftRight size={17}/></a></div>
     <nav>
       <a className={active==='learn'?'active':''} href={href('path')}><BookOpen/>Learn</a>
       <a className={active==='playground'?'active':''} href={href('playground')}><SquareTerminal/>Playground</a>
@@ -194,14 +195,26 @@ function Library({progress}: {progress:boolean}) {
   </div>
 }
 
-function route() {return location.hash}
+// Shared links from the hash-routing era land on their new paths.
+if (location.pathname==='/' && location.hash.length>1) history.replaceState(null,'',legacyPath(location.hash))
+const route = () => location.pathname
+const appPath = /^\/(?:(?:go|rust|python)(?:\/.*)?)?$/
+
+function NotFound() {
+  return <main className="wrap narrow subpage"><div className="empty">
+    <h1>Page not found</h1>
+    <p>This page doesn’t exist. Pick a language to keep learning.</p>
+    <a className="button primary" href="/">Choose a language <ArrowRight size={18}/></a>
+  </div></main>
+}
 
 function App() {
   const [path,setPath] = useState(route)
   const [query,setQuery] = useState('')
+  const meta = pageMeta(path)
   const {language,page,param,section}=parseRoute(path)
   const progress = useCourse(language)
-  const {chapters, lessons, findLesson, name, docs, href} = progress
+  const {lessons, findLesson, name, docs, href} = progress
   const picker = page==='languages'
   const chapter = Number(param)-1
   const lesson = findLesson(param)
@@ -209,8 +222,20 @@ function App() {
   const study = playground || (page === 'lesson' && lesson)
   useEffect(()=>{
     const navigate=()=>setPath(route())
-    window.addEventListener('hashchange',navigate)
-    return ()=>window.removeEventListener('hashchange', navigate)
+    // Same-origin app links update history in place instead of reloading the page.
+    const follow=(e:MouseEvent)=>{
+      if (e.defaultPrevented || e.button!==0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+      const a=(e.target as Element | null)?.closest?.('a')
+      if (!a || a.hasAttribute('download') || (a.target && a.target!=='_self')) return
+      const to=new URL(a.href, location.href)
+      if (to.origin!==location.origin || !appPath.test(to.pathname)) return
+      e.preventDefault()
+      if (to.pathname!==location.pathname) history.pushState(null,'',to.pathname)
+      navigate()
+    }
+    window.addEventListener('popstate',navigate)
+    document.addEventListener('click',follow)
+    return ()=>{window.removeEventListener('popstate',navigate); document.removeEventListener('click',follow)}
   },[])
   useEffect(()=>{
     document.documentElement.dataset.theme = progress.dark ? 'dark' : 'light'
@@ -222,20 +247,19 @@ function App() {
     if (page==='home' || picker) setQuery('')
     if (page==='path') document.getElementById('path')?.scrollIntoView()
     else window.scrollTo(0,0)
-    const title = page==='chapter' ? chapters[chapter]?.title : playground ? 'Playground' : lesson?.title ?? ({projects:'Sketch Café',reference:name+' glossary',bookmarks:'Bookmarks',progress:'My progress'} as Record<string,string>)[page]
-    document.title = picker ? 'CodeSketch • Pick your language' : (title || 'Learn '+name+' visually')+' • '+name+'Sketch'
+    applyMeta(meta ?? notFound)
   },[path])
   return <Course.Provider value={progress}>
-    {picker ? <Picker/> : <>
+    {!meta ? <NotFound/> : picker ? <Picker/> : <>
     <Header page={page}/>
     <main>{study ? <Suspense fallback={<div className="wrap subpage">Opening editor…</div>}><Study key={path} lesson={lesson ?? lessons[0]} playground={playground} section={section}/></Suspense> :
       page==='projects' ? <Suspense fallback={<div className="wrap subpage">Opening the café…</div>}><Projects key={language} stage={param} section={section}/></Suspense> :
       page==='reference' ? <div className="wrap narrow subpage"><Back/><Lookup/></div> :
       page==='bookmarks'||page==='progress' ? <Library progress={page==='progress'}/> :
-      page==='chapter' && chapters[chapter] ? <ChapterPage n={chapter}/> :
+      page==='chapter' ? <ChapterPage n={chapter}/> :
       <><Hero/><LearningPath query={query} setQuery={setQuery}/></>}
     </main>
-    <footer className="wrap"><a href="#languages"><ArrowLeftRight size={16}/> Switch language</a><a href={href('reference')}>{name} glossary</a><a href={docs} target="_blank" rel="noreferrer">{name} documentation <ArrowUpRight size={15}/></a></footer></>}
+    <footer className="wrap"><a href="/"><ArrowLeftRight size={16}/> Switch language</a><a href={href('reference')}>{name} glossary</a><a href={docs} target="_blank" rel="noreferrer">{name} documentation <ArrowUpRight size={15}/></a></footer></>}
   </Course.Provider>
 }
 
