@@ -1,3 +1,5 @@
+import { pythonLanguage } from '@codemirror/lang-python'
+import { terms as pythonTerms } from './python/terms.ts'
 import { goLanguage } from '@codemirror/lang-go'
 import { rustLanguage } from '@codemirror/lang-rust'
 import { terms as goTerms } from './terms.ts'
@@ -14,7 +16,7 @@ const pairs = new Map([['(', ')'], ['[', ']'], ['{', '}']])
 // A pair is one occurrence with two marks, even when its contents span several lines.
 export function termPositions(source: string, language:Language='go'): Positions {
   const rust = language==='rust'
-  const terms = rust ? rustTerms : goTerms
+  const terms = language==='python'?pythonTerms:rust ? rustTerms : goTerms
   const positions: Positions = new Map()
   const open = new Map<string, Occurrence[]>()
   function add(term: string, ...spans: Span[]) {
@@ -26,7 +28,7 @@ export function termPositions(source: string, language:Language='go'): Positions
   // The Rust grammar omits some punctuation between named nodes, including
   // method dots and range operators. Only inspect gaps outside literals.
   let last=0
-  const parser = rust ? rustLanguage.parser : goLanguage.parser
+  const parser = language==='python'?pythonLanguage.parser:rust ? rustLanguage.parser : goLanguage.parser
   parser.parse(source).iterate({enter(node) {
     const {from, to, name} = node
     if (from === to || from<last) return
@@ -59,6 +61,10 @@ export function termPositions(source: string, language:Language='go'): Positions
     }
     if (node.node.firstChild) return
     last=to
+    if (language==='python' && name==='Comment'){
+      add('#',{from,to:from+1})
+      return false
+    }
     if (name === 'LineComment') {
       add('//', {from, to: from + 2})
       return false

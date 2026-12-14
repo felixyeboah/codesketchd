@@ -4,7 +4,7 @@ import { advanced } from './advanced.ts'
 import { applied } from './applied.ts'
 import type { Chapter, Lesson, Trio } from './types'
 
-export type Language = 'go' | 'rust'
+export type Language = 'go' | 'rust' | 'python'
 export type Entry = Lesson & { chapter: number, index: number, id: string, board?: Trio }
 
 export function syllabus(chapters: Chapter[]) {
@@ -25,12 +25,12 @@ export const pad = (n: number) => String(n).padStart(2,'0')
 // Published Go lesson hashes keep working. Rust uses its own namespace.
 export function hrefFor(language:Language, path='') {
   if (!path) return '#'+language
-  return (language==='rust' ? '#rust/' : '#')+path
+  return (language==='go' ? '#' : '#'+language+'/')+path
 }
 
 export function parseRoute(hash:string) {
   const [first, ...rest] = hash.replace(/^#/,'').split('/')
-  const language:Language = first==='rust' ? 'rust' : 'go'
-  const [page='home', param, section] = first==='rust' || first==='go' ? rest : [first,...rest]
+  const language:Language = first==='rust'||first==='python' ? first : 'go'
+  const [page='home', param, section] = first===language ? rest : [first,...rest]
   return {language, page: page || 'languages', param, ...(section ? {section} : {})}
 }

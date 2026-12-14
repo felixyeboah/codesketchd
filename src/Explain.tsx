@@ -66,7 +66,7 @@ function makeExtension(language: Language) {
   return {extension,exploration}
 }
 
-const configurations = {go:makeExtension('go'), rust:makeExtension('rust')}
+const configurations = {python:makeExtension('python'), go:makeExtension('go'), rust:makeExtension('rust')}
 
 export function useExplanation() {
   const {language}=useProgress()

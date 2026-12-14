@@ -4,6 +4,7 @@ import {languages} from '../src/languages.ts'
 import {guide} from '../src/depth/lineGuide.ts'
 import {linesGoFirst} from '../src/depth/linesGoFirst.ts'
 import {linesGoLast} from '../src/depth/linesGoLast.ts'
+import {linesPython} from '../src/python/course.ts'
 import {linesRust} from '../src/depth/linesRust.ts'
 import {traces} from '../src/depth/traces.ts'
 
@@ -16,7 +17,7 @@ function checkNote(note,where){
 for(const [lang,course] of Object.entries(languages)){
   test(lang+' explanations cover every nonblank line in the original program',()=>{
     for(const lesson of course.lessons){
-      const notes=lang==='rust'?linesRust:lesson.chapter<8?linesGoFirst:linesGoLast
+      const notes=lang==='python'?linesPython:lang==='rust'?linesRust:lesson.chapter<8?linesGoFirst:linesGoLast
       const frames=guide(lesson,lang,notes)
       const expected=lesson.code.split('\n').flatMap((line,i)=>line.trim()?[i+1]:[])
       assert.deepEqual(frames.map(f=>f.line),expected,lesson.id+' '+lesson.title)

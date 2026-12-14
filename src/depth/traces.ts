@@ -8,6 +8,34 @@ function trace(...visits:Visit[]):Frame[]{
 }
 
 export const traces:Record<string,Frame[]> = {
+  'python/4.2':trace(
+    [1,'Set the counter to zero before the first table.','total','0'],
+    [2,'The range starts at one. The first table needs one cup.','cups','1'],
+    [3,'Read the old total first. Zero plus one makes one.','total','1'],
+    [2,'The loop comes back for the second table. The total stays at one.','cups','2'],
+    [3,'One cup plus two more makes three.','total','3'],
+    [2,'Three is the last number before the stop value, four.','cups','3'],
+    [3,'Add three to the previous three.','total','6'],
+    [4,'The range is empty now. The print outside the loop runs once.','Output','6'],
+  ),
+  'python/8.3':trace(
+    [1,'Remember how to make a receipt. Its body waits for a call.','Defined','receipt'],
+    [9,'Set up prices in cents.','Menu','tea 250, bun 120'],
+    [10,'The basket pairs each item with its quantity.','Order','2 teas, 1 bun'],
+    [11,'Pass the prices and basket to the function. The assignment waits for its result.','Call','receipt'],
+    [2,'Start this bill at zero.','total','0'],
+    [3,'Unpack the first pair into two names.','item, count','tea, 2'],
+    [4,'Look up tea and multiply its price by two.','cost','500'],
+    [5,'Print the first item before adding it to the total.','Output','tea 500'],
+    [6,'Keep those 500 cents for the next turn.','total','500'],
+    [3,'Unpack the last pair.','item, count','bun, 1'],
+    [4,'One bun costs 120 cents.','cost','120'],
+    [5,'Print the second line of the receipt.','Output','bun 120'],
+    [6,'Add the bun to the two teas.','total','620'],
+    [7,'The loop is done. Hand the total back to the caller.','Return','620'],
+    [11,'Finish the assignment with the number that came back.','bill','620'],
+    [12,'The caller prints the final total under the two item lines.','Output','tea 500\nbun 120\nTotal 620'],
+  ),
   'rust/8.5':trace(
     [10,'Start with the first pair of text values. Both look like numbers, but they still need converting.','a, b','"7", "3"'],
     [11,'Before `match` can pick an arm it needs the result of `lower`. Follow the call up to the helper.','Call','lower("7", "3")'],

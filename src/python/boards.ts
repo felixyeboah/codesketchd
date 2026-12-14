@@ -1,0 +1,28 @@
+import type {Trio} from '../types.ts'
+
+export const boards:Record<string,Trio>={
+ '1.1':['page .py','machine print','screen Hello!'],
+ '1.2':['math 2 × 3','math 6 + 1','screen Total 7'],
+ '1.3':['page main.py','screen Lights on','screen Door open'],
+ '2.1':['box 2','math 2 + 1','screen 3'],
+ '2.2':['math 5 ÷ 2','box 2 whole','screen 1 left'],
+ '2.3':['box "3"','screen 33','math 3 × 2'],
+ '3.1':['box 3','test 3 > 3','screen False, True'],
+ '3.2':['box 1 egg','test 1 ≥ 2','screen Toast'],
+ '3.3':['box 7 buns','test 7 ≥ 6','screen Basket'],
+ '4.1':['machine range','loop 1 2 3','screen Table 3'],
+ '4.2':['box 0','loop 1 3 6','screen 6'],
+ '4.3':['box 2','loop 2 1 0','screen Sold out'],
+ '5.1':['array egg bun','machine append','array egg bun pear'],
+ '5.2':['array tea 2','box tea','screen 2 tea'],
+ '5.3':['array bread','pointer bag','array bread jam'],
+ '6.1':['record tea 250','record milk 180','screen 250'],
+ '6.2':['array tea bun tea','loop 1 1 2','record tea 2'],
+ '6.3':['array A7 B2 A7','machine set','array A7 B2'],
+ '7.1':['box 3 cups','math 3 × 250','screen 750'],
+ '7.2':['machine pack','record bun paper','record cake box'],
+ '7.3':['box "two"','warn','screen Use digits'],
+ '8.1':['folder math','math 10 ÷ 6','screen 2'],
+ '8.2':['page Tab','record red 250','record blue 0'],
+ '8.3':['array tea bun','math 500 + 120','screen Total 620'],
+}

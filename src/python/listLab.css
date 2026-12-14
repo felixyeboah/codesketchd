@@ -1,0 +1,11 @@
+.list-lab{border:2px solid var(--outline);border-radius:16px;padding:18px;margin-block:18px;background-color:var(--surface);font-size:15px}
+.basket-shelf,.list-choices,.list-choices button,.list-bag div{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.basket-shelf,.list-bag div{justify-content:center}
+.list-bag{display:grid;justify-items:center;gap:6px;flex:1;padding:12px;background:#c3f5dd;color:var(--dark);border:2px solid;border-radius:12px;box-shadow:1px 2px 0 var(--dark);font:700 24px var(--hand)}
+.list-bag:nth-child(2){background:#ffe09a}
+.list-bag span{padding:5px 8px;background:white;border-radius:6px;font:600 13px var(--mono)}
+.list-lab pre{font:500 14px/1.5 var(--mono);background:var(--subtle);padding:12px;border-radius:8px;white-space:pre-wrap}
+.list-lab output{display:block;margin:14px 0;line-height:1.55}
+.list-lab output strong{display:block;font:700 15px var(--mono);margin-bottom:8px;color:var(--blue-text)}
+.list-choices button{font:600 13px var(--mono);background:var(--surface);border:1px solid var(--outline);padding:9px;border-radius:8px}
+.list-choices button:enabled:hover{background:var(--ink);color:var(--bg)}

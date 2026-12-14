@@ -6,6 +6,7 @@ import Editor from '../Editor'
 import {Words} from '../Sketch'
 import type {Entry} from '../course'
 import {termPositions} from '../termPositions'
+import {pythonExperiments} from '../python/course'
 import results from './results.json'
 import {chapterLab, collectionLesson, readings, workshops} from './catalog'
 import {experiment} from './experiments'
@@ -75,6 +76,11 @@ function Guess({same,reason}:{same:boolean,reason:string}){
 }
 
 const essentials = {
+ python:[
+   ['print','interpreter','()','""'], ['variable','=','int','str'], ['if','else','elif','>='],
+   ['for','range','while','in'], ['list','tuple','append','alias'], ['dict','set','get','len'],
+   ['def','return','try','except'], ['class','import','module','self'],
+ ],
  rust:[
    ['main','fn','println!','compiler'], ['let','mut','shadowing'], ['if','else','loop'], ['fn','return','tuple'],
    ['String','ownership','move','clone'], ['borrowing','&','reference','slice'],['struct','enum','match'],['Option','Result','?'],
@@ -93,7 +99,7 @@ function Vocabulary({lesson:l}:{lesson:Entry}){
   const basics=['fn','main','package','import','func','fmt','Println','println!','string','int']
   const rare=tokens.filter(t=>!basics.includes(t)&&/[a-zA-Z]/.test(t))
   const keyTerms=essentials[language][l.chapter]
-  const focus=collectionLesson[language]===l.id ? (language==='rust'?['Vec','len','capacity','push','pop','Option']:['slice','append','len','cap','copy']):[]
+  const focus=collectionLesson[language]===l.id ? (language==='python'?['list','alias','copy','is','append']:language==='rust'?['Vec','len','capacity','push','pop','Option']:['slice','append','len','cap','copy']):[]
   const words=[...new Set([...focus,...(l.chapter===0?keyTerms:[]),...keyTerms.filter(k=>tokens.includes(k)),...rare,...keyTerms,...tokens])]
     .filter(w=>terms.has(w)).slice(0,focus.length||4)
   return <section className="vocabulary">
@@ -107,7 +113,7 @@ export default function Reading({lesson:l}:{lesson:Entry}){
   const {language,mascot,href,findLesson}=useProgress()
   const [heading,body,gotcha,puzzle,answer]=readings[language][l.id]
   const variation=experiment(l,language)
-  const output=(results[language] as Record<string,string>)[l.id]
+  const output=language==='python'?pythonExperiments[l.id][3]:(results[language] as Record<string,string>)[l.id]
   const lab=workshops[language][l.id]
   const other=chapterLab(language,l.chapter+1)
   const [reveal,setReveal]=useState(false)

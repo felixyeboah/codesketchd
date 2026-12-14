@@ -18,7 +18,7 @@ function useLocal<T>(key: string, fallback: T) {
 
 function useTrack(language:Language) {
   const {lessons, findLesson} = languages[language]
-  const prefix = language==='go' ? '' : 'rust-'
+  const prefix = language==='go' ? '' : language+'-'
   const [done, setDone] = useLocal<string[]>(prefix+'done', [])
   const [saved, setSaved] = useLocal<string[]>(prefix+'saved', [])
   const [last, visit] = useLocal<string>(prefix+'last', '')
@@ -37,7 +37,8 @@ export function useCourse(language:Language) {
   const [list, setList] = useLocal('list', false)
   const go = useTrack('go')
   const rust = useTrack('rust')
-  const tracks = {go, rust}
+  const python = useTrack('python')
+  const tracks = {go, rust, python}
   return {
     ...languages[language], ...tracks[language], language, tracks, dark, setDark, list, setList,
     href:(path='')=>hrefFor(language,path)

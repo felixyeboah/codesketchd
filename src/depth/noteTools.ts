@@ -1,4 +1,6 @@
 import {highlightCode, classHighlighter} from '@lezer/highlight'
+import {pythonLanguage} from '@codemirror/lang-python'
+import {linesPython} from '../python/course.ts'
 import {goLanguage} from '@codemirror/lang-go'
 import {rustLanguage} from '@codemirror/lang-rust'
 import {termPositions} from '../termPositions.ts'
@@ -26,10 +28,10 @@ export function puzzleParts(text:string, starts:number[]){
 }
 
 export function prepare(lesson:Entry,language:Language){
-  const notes=language==='rust'?linesRust:lesson.chapter<8?linesGoFirst:linesGoLast
+  const notes=language==='python'?linesPython:language==='rust'?linesRust:lesson.chapter<8?linesGoFirst:linesGoLast
   const frames=guide(lesson,language,notes)
   const code=lesson.code
-  const parser=language==='rust'?rustLanguage.parser:goLanguage.parser
+  const parser=language==='python'?pythonLanguage.parser:language==='rust'?rustLanguage.parser:goLanguage.parser
   const tree=parser.parse(code)
   const rows:Piece[][]=[[]]
   highlightCode(code,tree,classHighlighter,(text,style)=>rows.at(-1)!.push({text,style}),()=>rows.push([]))
@@ -59,6 +61,7 @@ export function prepare(lesson:Entry,language:Language){
     const token=code.slice(node.from,node.to)
     const at=node.from-row.from
     if(!token.trim())return
+    if(language==='python'&&node.name==='VariableName'&&node.node.parent?.name==='AssignStatement')defined.add(token)
     row.starts.push(at)
     function mark(word:string,from:number){
       if(word==='_')return

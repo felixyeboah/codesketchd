@@ -71,7 +71,7 @@ test('landing page and Rust hashes keep published Go URLs intact',()=>{
   assert.equal(parseRoute('').page,'languages')
   assert.equal(hrefFor('go','lesson/1.2'),'#lesson/1.2')
   assert.equal(hrefFor('rust','lesson/1.2'),'#rust/lesson/1.2')
-  for(const language of ['go','rust']){
+  for(const language of ['go','rust','python']){
     assert.equal(parseRoute(hrefFor(language)).page,'home')
     for(const page of ['chapter','lesson','playground','progress','reference','bookmarks','path']){
       assert.deepEqual(parseRoute(hrefFor(language,page+'/1.2')),{language,page,param:'1.2'})

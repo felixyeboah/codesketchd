@@ -17,7 +17,7 @@ export function Memory(){
   const rust=language==='rust'
   const [step,setStep]=useState(0)
   const [playing,setPlaying]=useState(false)
-  const tour=tours[language]
+  const tour=rust?tours.rust:tours.go
   const stage=useRef<HTMLDivElement>(null)
   const [items,setItems]=useState(start)
   const [capacity,setCapacity]=useState(2)
