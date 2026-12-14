@@ -5,6 +5,7 @@ import {spawnSync} from 'node:child_process'
 import assert from 'node:assert/strict'
 import {languages} from '../src/languages.ts'
 import {pythonExperiments} from '../src/python/course.ts'
+import {variableStories} from '../src/depth/variables.ts'
 import {labs} from '../src/depth/labs.ts'
 import {workshops,readings,chapterLab} from '../src/depth/catalog.ts'
 import {readFileSync} from 'node:fs'
@@ -22,10 +23,15 @@ try{
       assert.equal(typeof (l.experiment?.[3]??(language==='python'?pythonExperiments[l.id][3]:results[language][l.id])),'string')
     }
     for(const n of chapters.keys())assert(findLesson(chapterLab(language,n+1)))
-    const samples=Object.values(labs[language]??{})
-    for(const [id,w] of Object.entries(workshops[language])){
-      assert(findLesson(id))
-      samples.push({code:w.broken,diagnostic:w.diagnostic},{code:w.fixed,output:w.output})
+    const samples=[]
+    const story=variableStories[language]
+    samples.push(story.broken,story.fixed,story.types,story.names,story.last)
+    if(!process.argv.includes('--variables')){
+      samples.push(...Object.values(labs[language]??{}))
+      for(const [id,w] of Object.entries(workshops[language])){
+        assert(findLesson(id))
+        samples.push({code:w.broken,diagnostic:w.diagnostic},{code:w.fixed,output:w.output})
+      }
     }
     for(const {code,diagnostic,output} of samples){
       writeFileSync(join(root,file),code)

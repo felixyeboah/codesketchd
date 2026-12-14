@@ -15,6 +15,7 @@ import {Repair} from './Repair'
 import Walkthrough from './Walkthrough'
 import {prepare} from './noteTools'
 import {LineNotes} from './LineNotes'
+import {VariableLab} from './VariableLab'
 import {Anatomy} from './Anatomy'
 import './reading.css'
 
@@ -22,10 +23,11 @@ export function LessonTabs({lesson}:{lesson:Entry}){
   const {language}=useProgress()
   const [active,setActive]=useState('watch')
   const bar=useRef<HTMLDivElement>(null)
-  const short:Record<string,string>={watch:'Sketch',inside:'Why',notes:'Notes',compare:'Try it',memory:'Memory',repair:'Debug',quiz:'Quiz'}
+  const short:Record<string,string>={watch:'Sketch',variables:'Values',inside:'Why',notes:'Notes',compare:'Try it',memory:'Memory',repair:'Debug',quiz:'Quiz'}
   const links=[
     {id:'watch',text:'Watch & run',icon:Play},
     {id:'inside',text:'How it works',icon:Microscope},
+    ...(lesson.id==='2.1'?[{id:'variables',text:'Variables',icon:Sparkles}]:[]),
     {id:'notes',text:'Line notes',icon:BookOpen},
     {id:'compare',text:'Experiment',icon:FlaskConical},
     ...(collectionLesson[language]===lesson.id ? [{id:'memory',text:'Memory lab',icon:Sparkles}] :
@@ -178,6 +180,7 @@ export default function Reading({lesson:l}:{lesson:Entry}){
         <img src={mascot} alt=""/><div><h3>Watch out for this</h3><p><Words text={gotcha}/></p></div>
       </aside>
     </section>
+    {l.id==='2.1' && <VariableLab/>}
     <LineNotes lesson={l} data={data} position={position} move={move}/>
     <section id="compare" tabIndex={-1}>
       <div className="ink-note"><FlaskConical/>A little experiment</div>
