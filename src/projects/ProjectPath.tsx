@@ -49,8 +49,12 @@ export function ProjectPath({term=''}:{term?:string}) {
   const search = ['sketch café cafe projects',name,language==='python'?'python unittest dictionary venv package list':language==='go'?'go mod interface':'cargo trait', ...stages.map(s=>s.level+' '+s.title+' '+s.words)].join(' ').toLowerCase()
   if(term && !search.includes(term))return null
   const done=savedStages(language)
-  return <div className="cafe-path dotted">
+  return <section className="project-finish">
+    <h2>Put it all together</h2>
+    <p>Ready to build with {name}? Start with a receipt, then turn the café into two services.</p>
+    <div className="cafe-path dotted">
     <div className="cafe-label"><Cup/><div><span className="chapter-num">{name} project</span><h3>Sketch Café</h3>{done.length>0 && <small>{done.length} of 3 stages complete</small>}</div></div>
     <ProjectSteps done={done}/>
-  </div>
+    </div>
+  </section>
 }

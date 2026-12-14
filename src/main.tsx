@@ -135,10 +135,10 @@ function LearningPath({query, setQuery}: {query: string, setQuery:(s:string)=>vo
         <button aria-label="List view" aria-pressed={list} onClick={()=>setList(true)}><List size={21}/></button>
       </div>}</div>
     </div>
-    <ProjectPath term={singular}/>
     {term && definition && <p className="definition"><code>{query.trim()}</code> {definition} <a href={href('reference')}>{name} glossary</a></p>}
     {term ? <><p role="status">{matches.length ? `${matches.length} matching lesson${matches.length===1?'':'s'}` : `No matching chapter lessons. Try ${searchHelp}.`}</p><LessonList items={matches}/></> :
       <div className={list?'grid listing':'grid'}>{chapters.map((c,n)=><ChapterLink n={n} key={c.title}/>)}</div>}
+    <ProjectPath term={singular}/>
   </section>
 }
 
@@ -179,13 +179,14 @@ function Library({progress}: {progress:boolean}) {
       <p>{completed.length===lessons.length?'You finished the learning path! Review any lesson whenever you like.':'Up next · '+resume.title}</p>
       <Start/>
     </div>}
-    {progress && <><ProjectPath/><h2>Completed lessons</h2></>}
+    {progress && <h2>Completed lessons</h2>}
     {items.length===0?<div className="empty">
       {progress?<Check/>:<Bookmark/>}
       <h3>{progress?'No completed lessons yet':'Save a lesson for later'}</h3>
       <p>{progress?'Mark a lesson complete to see it here.':'Use the bookmark icon on any lesson to keep it here.'}</p>
       <a href={href('path')} className="button outline">Browse chapters <ArrowRight size={18}/></a>
     </div>:<LessonList items={items}/>}
+    {progress && <ProjectPath/>}
     <p className="note">Your progress and bookmarks are stored in this browser.</p>
   </div>
 }

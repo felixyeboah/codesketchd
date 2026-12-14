@@ -20,3 +20,5 @@
 @media(max-width:740px){.cafe-steps{gap:7px}.cafe-steps a{padding:10px 4px;font-size:13px;flex-direction:column;gap:6px;text-align:center}.cafe-steps small{font-size:11px}.cafe-path{padding:12px}.cafe-steps b{width:26px;height:26px;font-size:19px}}
 @media(max-width:420px){.cafe-steps a{font-size:12px;padding-inline:1px;letter-spacing:-.3px}.cafe-path{padding:10px 7px}.cafe-steps{gap:4px}}
 @media(prefers-reduced-motion:no-preference){.cafe-steam{animation:steam 2.8s ease-in-out infinite}}
+.project-finish{border-top:1px solid var(--line);margin-top:46px;padding-top:32px}
+.project-finish>p{color:var(--muted);margin:9px 0 20px;font-size:17px}
