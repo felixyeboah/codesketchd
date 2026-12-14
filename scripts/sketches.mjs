@@ -3,8 +3,10 @@
 import {createCanvas, GlobalFonts} from '@napi-rs/canvas'
 import {goCourse} from '../src/course.ts'
 import {rustCourse} from '../src/rust/course.ts'
+import {pythonCourse} from '../src/python/course.ts'
+const python = process.argv.includes('--python')
 const rust = process.argv.includes('--rust')
-const {lessons} = rust ? rustCourse : goCourse
+const {lessons} = python ? pythonCourse : rust ? rustCourse : goCourse
 import {draw, duration} from '../src/drawing.ts'
 import {boards} from '../src/boards.ts'
 import {mkdirSync, writeFileSync} from 'node:fs'
@@ -40,7 +42,7 @@ if(process.argv.includes('--check')){
     page.font='11px "DM Sans Variable"'
     page.fillText(l.id,x+4,y+12)
   }
-  writeFileSync(output+(rust?'/rust-storyboards.png':'/storyboards.png'),sheet.toBuffer('image/png'))
+  writeFileSync(output+(python?'/python-storyboards.png':rust?'/rust-storyboards.png':'/storyboards.png'),sheet.toBuffer('image/png'))
   console.log('Checked and sampled '+lessons.length+' sketches')
 } else {
   const lesson=lessons[0], beat=duration(lesson), fps=24

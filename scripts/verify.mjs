@@ -6,8 +6,10 @@ import { execFileSync } from 'node:child_process'
 import assert from 'node:assert/strict'
 import { goCourse } from '../src/course.ts'
 import { rustCourse } from '../src/rust/course.ts'
+import {pythonCourse} from '../src/python/course.ts'
+const python = process.argv.includes('--python')
 const rust = process.argv.includes('--rust')
-const {lessons, chapters} = rust ? rustCourse : goCourse
+const {lessons, chapters} = python ? pythonCourse : rust ? rustCourse : goCourse
 
 const dir = mkdtempSync(join(tmpdir(), 'gosketch-'))
 const ids = new Set()
@@ -25,7 +27,10 @@ try {
       for (const key of ['idea', 'task', 'question', 'why', 'title']) assert(l[key].trim())
       const options = { cwd: dir, encoding: 'utf8', timeout: 60000 }
       let out
-      if (rust) {
+      if (python) {
+        writeFileSync(join(dir,'main.py'),l.code)
+        out = execFileSync('python3',['-I','main.py'],options)
+      } else if (rust) {
         writeFileSync(join(dir,'main.rs'),l.code)
         execFileSync('rustc',['--edition=2024','main.rs','-o','example'],options)
         out = execFileSync(join(dir,'example'),[],options)
@@ -41,7 +46,7 @@ try {
       process.exitCode = 1
     }
   }
-  console.log(`Checked ${ids.size} ${rust?"Rust":"Go"} programs in ${chapters.length} chapters`)
+  console.log(`Checked ${ids.size} ${python?"Python":rust?"Rust":"Go"} programs in ${chapters.length} chapters`)
 } finally {
   rmSync(dir, {recursive: true, force: true})
 }

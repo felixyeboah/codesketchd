@@ -4,6 +4,7 @@ import {tmpdir} from 'node:os'
 import {spawnSync} from 'node:child_process'
 import assert from 'node:assert/strict'
 import {languages} from '../src/languages.ts'
+import {pythonExperiments} from '../src/python/course.ts'
 import {labs} from '../src/depth/labs.ts'
 import {workshops,readings,chapterLab} from '../src/depth/catalog.ts'
 import {readFileSync} from 'node:fs'
@@ -14,19 +15,29 @@ const root=mkdtempSync(join(tmpdir(),'codesketch-'))
 const options={cwd:root,encoding:'utf8',timeout:60000,env:{...process.env,GOWORK:'off',GOPROXY:'off',CGO_ENABLED:'0'}}
 try{
   for(const [language,{file,lessons,chapters,findLesson}] of Object.entries(languages)){
+    if(process.argv.includes('--python') && language!=='python')continue
     for(const l of lessons){
       assert.equal(readings[language][l.id].length,5)
       for(const t of readings[language][l.id]) assert(t.trim() && t.split('`').length%2===1,l.id)
-      assert.equal(typeof results[language][l.id],'string')
+      assert.equal(typeof (language==='python'?pythonExperiments[l.id][3]:results[language][l.id]),'string')
     }
     for(const n of chapters.keys())assert(findLesson(chapterLab(language,n+1)))
-    const samples=Object.values(labs[language])
+    const samples=Object.values(labs[language]??{})
     for(const [id,w] of Object.entries(workshops[language])){
       assert(findLesson(id))
       samples.push({code:w.broken,diagnostic:w.diagnostic},{code:w.fixed,output:w.output})
     }
     for(const {code,diagnostic,output} of samples){
       writeFileSync(join(root,file),code)
+      if(language==='python'){
+        const run=spawnSync('python3',['-I',file],options)
+        if(diagnostic)assert(run.status>0 && run.stderr.includes(diagnostic),run.stderr)
+        else{
+          assert.equal(run.status,0,run.stderr)
+          if(output!==undefined)assert.equal(run.stdout.trimEnd(),output)
+        }
+        continue
+      }
       const compiled=language==='go'?spawnSync('go',['build','-o','lab',file],options)
         :spawnSync('rustc',['--edition=2024',file,'-o','lab'],options)
       if(diagnostic){

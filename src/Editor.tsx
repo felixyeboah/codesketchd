@@ -2,6 +2,7 @@ import { useCallback, useMemo, useEffect, useRef, useState } from 'react'
 import CodeMirror from '@uiw/react-codemirror'
 import { EditorView } from '@codemirror/view'
 import { rust } from '@codemirror/lang-rust'
+import { python } from '@codemirror/lang-python'
 import { go } from '@codemirror/lang-go'
 import { Play, RotateCcw, Copy, Check, LoaderCircle, SquareTerminal, CircleCheck, CircleAlert } from 'lucide-react'
 import { Explain, useExplanation } from './Explain'
@@ -21,7 +22,7 @@ export default function Editor({lesson, startLine, onChange}: {lesson:Example, s
   const {editor, extension, update, active, show} = useExplanation()
   const {dark,language,name,file,playground} = useProgress()
   const extensions=useMemo(()=>[
-    language==='rust'?rust():go(), extension, EditorView.lineWrapping,
+    language==='python'?python():language==='rust'?rust():go(), extension, EditorView.lineWrapping,
     EditorView.contentAttributes.of({'aria-label':name+' code'})
   ],[language,name,extension])
   const [source,setSource] = useState(lesson.code)
@@ -47,8 +48,22 @@ export default function Editor({lesson, startLine, onChange}: {lesson:Example, s
     controller.current=abort
     setRunning(true)
     setResult(undefined)
+    // A dynamic import can outlive its deadline. Release the editor even
+    // when the browser is still waiting for the interpreter to download.
+    if(language==='python')abort.signal.addEventListener('abort',()=>{
+      if(controller.current===abort && abort.signal.reason==='timeout'){
+        setRunning(false)
+        setResult({text:'Stopped after 20 seconds. Check if your loop can finish.',problem:true})
+      }
+    },{once:true})
     const timer=setTimeout(()=>abort.abort('timeout'),20000)
     try {
+      if (language==='python') {
+        const {runPython}=await import('./python/runtime')
+        const result=await runPython(source,abort.signal)
+        if(!abort.signal.aborted)setResult(result)
+        return
+      }
       if (language==='rust') {
         const res=await fetch('https://play.rust-lang.org/execute',{
           method:'POST', headers:{'Content-Type':'application/json'},
@@ -73,7 +88,12 @@ export default function Editor({lesson, startLine, onChange}: {lesson:Example, s
       const output = data.Errors || data.Events?.map(e=>e.Message).join('') || ''
       setResult({text:output || (data.Status?'Program exited with an error.':'Program finished with no output.'), problem:!!data.Errors || data.Status!==0})
     } catch {
+      if(controller.current!==abort)return
       if (!abort.signal.aborted || abort.signal.reason==='timeout') {
+        if(language==='python'){
+          if(!abort.signal.aborted)setResult({text:'Could not start Python. Reload the page and try again.',problem:true})
+          return
+        }
         setResult(source===lesson.code && lesson.output!==undefined
           ? {text:'Playground unavailable. Showing the verified example output.\n\n'+lesson.output,example:true}
           : {text:'Could not reach the '+name+' Playground. Check your connection and try running the program again.',problem:true})
@@ -121,10 +141,10 @@ export default function Editor({lesson, startLine, onChange}: {lesson:Example, s
               :'Ran successfully'}
           </span>}
         </div>
-        {result?<pre className={result.problem?'error':''}>{result.text}</pre>:<p>{running?'Compiling…':'Run the code to see the output here.'}</p>}
+        {result?<pre className={result.problem?'error':''}>{result.text}</pre>:<p>{running?(language==='python'?'Starting Python in your browser…':'Compiling…'):'Run the code to see the output here.'}</p>}
       </div>
       </div>
     </div>
-    <p className="privacy">Run sends your code to the <a target="_blank" rel="noreferrer" href={playground}>{name} Playground</a>. Leave out private data.</p>
+    {language==='python'?<p className="privacy">Python runs in your browser. The first run loads the interpreter. Use values in the code instead of keyboard input.</p>:<p className="privacy">Run sends your code to the <a target="_blank" rel="noreferrer" href={playground}>{name} Playground</a>. Leave out private data.</p>}
   </section>
 }
