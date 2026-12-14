@@ -1,0 +1,36 @@
+.wrap.study{max-width:744px}
+.study .lesson-heading h1{font-size:clamp(36px,6vw,62px);line-height:1.04;letter-spacing:-.06em;margin:12px 0 24px;text-wrap:balance}
+.study .lesson-heading p{color:var(--ink);line-height:1.72}
+.study .lesson-tabs{justify-content:space-between;gap:6px}
+.study .lesson-tabs button{font-size:14px;gap:5px}
+.study .reading{margin-top:0}
+.study .reading .output.idle{display:none}
+.study .reading .editor-area>.privacy{font-size:13px;color:var(--muted);margin:9px 0}
+.study .reading .editor-bar{background:var(--surface)}
+.reading>section:not(.puzzle,.quiz)>h2>span,.part-nav h2{
+ background:linear-gradient(178deg,transparent 72%,#ffcc505c 73%,#ffd04f8c 93%,transparent 95%);
+ box-decoration-break:clone;-webkit-box-decoration-break:clone
+}
+.study .anatomy{margin:34px 0;line-height:1.6}
+.part-nav{display:flex;gap:9px;align-items:center}
+.part-nav h2{font-size:clamp(23px,4vw,30px);letter-spacing:-.04em;line-height:1.2;margin-right:auto}
+.part-nav button{border:1px solid var(--ring);border-radius:50%;display:grid;place-items:center;background:var(--surface);width:36px;height:36px}
+.part-nav button:enabled:hover{background:var(--yellow);color:var(--dark)}
+.detail-strip{display:block;white-space:pre-wrap;tab-size:2;padding:13px 18px;border-left:4px solid var(--yellow);background:var(--subtle);font:600 16px/1.6 var(--mono)}
+.detail-strip mark,.anatomy button[aria-pressed=true] code{background:var(--yellow);color:var(--dark);border-radius:4px;box-shadow:0 2px 0 #d69916}
+.anatomy ul{padding-left:23px;margin:15px 0}
+.reading .anatomy li{margin:3px 0}
+.anatomy li button{text-align:left;padding:4px;overflow-wrap:anywhere;max-width:100%}
+.anatomy li button:hover code{outline:1px solid var(--blue-text)}
+.study .notes{padding-top:23px}
+.study .notes li p{margin:0}
+.study .reading .quiz h2{font-size:clamp(19px,3vw,22px);margin:6px 0}
+.study .reading .quiz .choices{margin-top:15px}
+.quiz .choices button>span:last-child{white-space:pre-wrap;tab-size:2}
+.quiz .quiz-feedback code,.lesson-heading p code{background:var(--subtle);border-radius:4px;padding:1px 4px;font:500 .9em var(--mono)}
+@media(max-width:710px){
+ .study .lesson-tabs{gap:0}
+ .study .lesson-tabs button{font-size:12px}
+ .detail-strip{padding-inline:10px;font-size:14px}
+ .study .anatomy{margin:24px 0}
+}

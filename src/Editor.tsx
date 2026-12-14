@@ -124,7 +124,7 @@ export default function Editor({lesson, startLine, onChange}: {lesson:Example, s
           view.dispatch({selection:{anchor:at},effects:EditorView.scrollIntoView(at,{y:'center'})})
         }:undefined}
         value={source} onChange={change} theme={dark?'dark':'light'} extensions={extensions}
-        basicSetup={startLine?practiceSetup:setup} minHeight={'id' in lesson?'213px':'0px'}
+        basicSetup={startLine?practiceSetup:setup} minHeight='0px'
         maxHeight={active?"min(480px, 42svh)":"480px"} indentWithTab={false}/>
       <Explain active={active} show={show}/>
       <div className={compare?'output-pair':undefined}>
@@ -132,7 +132,7 @@ export default function Editor({lesson, startLine, onChange}: {lesson:Example, s
         <div><SquareTerminal size={17}/>Original output</div>
         <pre>{lesson.output}</pre>
       </div>}
-      <div className={`output ${success ? "success" : result?.problem ? "problem" : ""}`} role="status">
+      <div className={`output ${!result&&!running?"idle":""} ${success ? "success" : result?.problem ? "problem" : ""}`} role="status">
         <div>{result?.problem ? <CircleAlert size={17}/> : <SquareTerminal size={17}/>}
           {result?.problem?'Error':compare?'Your output':'Output'}
           {success && <span className="run-stamp"><CircleCheck size={16}/>

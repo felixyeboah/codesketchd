@@ -13,6 +13,12 @@ export default function Sketch({lesson,auto=false}:{lesson:Entry, auto?:boolean}
   const [reduced,setReduced] = useState(()=>matchMedia('(prefers-reduced-motion: reduce)').matches)
   const period=duration(lesson), total=period*3
   const [clip,setClip] = useState<{end:number,speed:number}|null>(auto && !reduced ? {end:total,speed:1} : null)
+  const [visible,setVisible]=useState(false)
+  useEffect(()=>{
+    const observer=new IntersectionObserver(([entry])=>setVisible(entry.intersectionRatio>=.35),{threshold:.35})
+    observer.observe(canvas.current!)
+    return ()=>observer.disconnect()
+  },[])
   const playing=clip?.end===total
   const [elapsed,seek]=useState(auto && !reduced ? 0 : 4)
   const current=useRef(elapsed)
@@ -30,7 +36,7 @@ export default function Sketch({lesson,auto=false}:{lesson:Entry, auto?:boolean}
     return ()=>media.removeEventListener('change',change)
   },[])
   useEffect(()=>{
-    if (!clip) return
+    if (!clip || !visible) return
     let handle=0
     const start=performance.now(), from=current.current
     const tick=(now:number)=>{
@@ -41,7 +47,7 @@ export default function Sketch({lesson,auto=false}:{lesson:Entry, auto?:boolean}
     }
     handle=requestAnimationFrame(tick)
     return ()=>cancelAnimationFrame(handle)
-  },[clip])
+  },[clip,visible])
   useEffect(()=>{
     let live=true
     const ctx=canvas.current!.getContext('2d')!

@@ -1,9 +1,9 @@
 import {useState,useEffect,useRef,useMemo} from 'react'
-import {ArrowRight, BookOpen, Bug, Check, ChevronsUp, ChevronDown, CircleHelp, FlaskConical, Lightbulb, Microscope, Play, Sparkles} from 'lucide-react'
+import {ArrowRight, BookOpen, Bug, Check, ChevronsUp, X, CircleHelp, FlaskConical, Lightbulb, Microscope, Play, Sparkles} from 'lucide-react'
 import {useProgress} from '../progress'
 import {Sparks,celebrate} from '../Sparks'
 import Editor from '../Editor'
-import {Words} from '../Sketch'
+import Sketch,{Words} from '../Sketch'
 import type {Entry} from '../course'
 import {termPositions} from '../termPositions'
 import {pythonExperiments} from '../python/course'
@@ -15,6 +15,7 @@ import {Repair} from './Repair'
 import Walkthrough from './Walkthrough'
 import {prepare} from './noteTools'
 import {LineNotes} from './LineNotes'
+import {Anatomy} from './Anatomy'
 import './reading.css'
 
 export function LessonTabs({lesson}:{lesson:Entry}){
@@ -93,15 +94,19 @@ const essentials = {
    ['func','bool','return'], ['func','string','defer'], ['func','map','range']
  ]
 }
-function Vocabulary({lesson:l}:{lesson:Entry}){
-  const {language,terms,href}=useProgress()
+function useWords(l:Entry){
+  const {language,terms}=useProgress()
   const tokens=[...termPositions(l.code,language).keys()]
   const basics=['fn','main','package','import','func','fmt','Println','println!','string','int']
   const rare=tokens.filter(t=>!basics.includes(t)&&/[a-zA-Z]/.test(t))
   const keyTerms=essentials[language][l.chapter]
   const focus=collectionLesson[language]===l.id ? (language==='python'?['list','alias','copy','is','append']:language==='rust'?['Vec','len','capacity','push','pop','Option']:['slice','append','len','cap','copy']):[]
-  const words=[...new Set([...focus,...(l.chapter===0?keyTerms:[]),...keyTerms.filter(k=>tokens.includes(k)),...rare,...keyTerms,...tokens])]
+  return [...new Set([...focus,...(l.chapter===0?keyTerms:[]),...keyTerms.filter(k=>tokens.includes(k)),...rare,...keyTerms,...tokens])]
     .filter(w=>terms.has(w)).slice(0,focus.length||4)
+}
+
+function Vocabulary({words}:{words:string[]}){
+  const {terms,href}=useProgress()
   return <section className="vocabulary">
     <h2>Words to keep</h2>
     <dl>{words.map(word=><div key={word}><dt>{word}</dt><dd>{terms.get(word)}</dd></div>)}</dl>
@@ -109,8 +114,27 @@ function Vocabulary({lesson:l}:{lesson:Entry}){
   </section>
 }
 
+function Quiz({lesson:l,label,literal}:{literal?:boolean,label:string,lesson: Pick<Entry,"answer"|"question"|"why"> & {choices:string[]}}) {
+  const [pick,setPick]=useState<number>()
+  const correct=pick===l.answer
+  return <section className="quiz">
+    <span className="chapter-num">{label}</span>
+    <h2><Words text={l.question}/></h2>
+    <div className="choices">
+      {l.choices.map((text,i)=><button key={text} onClick={e=>{if(i===l.answer && !correct) celebrate(e);setPick(i)}} aria-pressed={pick===i}
+        className={pick===i ? correct?'right':'wrong' : ''}>
+          <span className="letter"><Sparks>{pick===i
+            ? correct ? <Check size={19}/> : <X size={18}/>
+            : String.fromCharCode(65+i)}</Sparks></span>{literal?<span>{text}</span>:<Words text={text}/>}
+      </button>)}
+    </div>
+    <div role="status" className="quiz-feedback">{pick!==undefined && <p key={pick}><strong>{correct?'That’s right! ':'Try again. '}</strong><Words text={l.why}/></p>}</div>
+  </section>
+}
+
 export default function Reading({lesson:l}:{lesson:Entry}){
-  const {language,mascot,href,findLesson}=useProgress()
+  const {language,mascot,href,findLesson,terms}=useProgress()
+  const words=useWords(l)
   const [heading,body,gotcha,puzzle,answer]=readings[language][l.id]
   const variation=experiment(l,language)
   const output=language==='python'?pythonExperiments[l.id][3]:(results[language] as Record<string,string>)[l.id]
@@ -119,16 +143,31 @@ export default function Reading({lesson:l}:{lesson:Entry}){
   const [reveal,setReveal]=useState(false)
   const data=useMemo(()=>prepare(l,language),[l,language])
   const [position,move]=useState<{line?:number,name?:string}>({})
+  const changedLine=l.code.slice(0,l.code.indexOf(variation.before)).split('\n').length
+  const focus=l.id==='2.1'?(language==='go'?6:language==='rust'?2:1):changedLine
+  const correct=(l.chapter+l.index+2)%3
+  const candidates=[l.output===output?'No output':l.output,language==='python'?'Python raises an exception':'The compiler rejects it']
+  candidates.splice(correct,0,output)
+  const word=words.find(w=>data.lines[focus-1].terms.some(t=>t.word===w))??words[l.index%words.length]
+  const meanings=words.filter(w=>w!==word).slice(0,2)
+  const wordIndex=(l.chapter+2*l.index+1)%(meanings.length+1)
+  meanings.splice(wordIndex,0,word)
   return <article className="reading">
+    <div id="watch" tabIndex={-1}>
+      <Editor lesson={l}/>
+      <Anatomy data={data} focus={focus}/>
+      <Sketch lesson={l} auto/>
+      <div className="experiment"><Lightbulb size={23}/><div><h3>Try it yourself</h3><p><Words text={l.task}/></p></div></div>
+    </div>
     <section id="inside" tabIndex={-1}>
       <div className="ink-note"><Microscope/>Under the hood</div>
       <h2><Words text={heading}/></h2>
       <p><Words text={body}/></p>
       <Walkthrough data={data} openNote={line=>move({line})}/>
-      <details className="notes">
-        <summary><BookOpen size={19}/>Read the sketch step by step <ChevronDown size={17}/></summary>
+      <div className="notes">
+        <h3>Three moments to remember</h3>
         <ol>{l.steps.map((step,i)=><li key={i}><strong>{l.labels[i]}</strong><p><Words text={step}/></p></li>)}</ol>
-      </details>
+      </div>
       <aside className="gotcha">
         <img src={mascot} alt=""/><div><h3>Watch out for this</h3><p><Words text={gotcha}/></p></div>
       </aside>
@@ -150,7 +189,7 @@ export default function Reading({lesson:l}:{lesson:Entry}){
       <Repair broken={{code:lab.broken,diagnostic:lab.diagnostic}} fixed={{code:lab.fixed,output:lab.output}} cause={lab.cause}/>
       <p><Words text={lab.takeaway}/></p>
     </section>}
-    <Vocabulary lesson={l}/>
+    <Vocabulary words={words}/>
     <section id="quiz" className="puzzle" tabIndex={-1}>
       <div className="ink-note"><Lightbulb/>Your turn</div>
       <h2><Words text={puzzle}/></h2>
@@ -159,6 +198,15 @@ export default function Reading({lesson:l}:{lesson:Entry}){
       </button>
       {reveal && <p><Words text={answer}/></p>}
     </section>
+    <Quiz label="Quick check · 1 of 3" lesson={l}/>
+    <Quiz literal label="In your own words · 2 of 3" lesson={{
+      question:'Which term fits this description? '+terms.get(word),
+      choices:meanings,answer:wordIndex,why:word+' — '+terms.get(word)
+    }}/>
+    <Quiz literal label="Predict the result · 3 of 3" lesson={{
+      question:'In the original example, replace `'+variation.before+'` with `'+variation.after+'`. What happens?',
+      choices:candidates,answer:correct,why:variation.reason
+    }}/>
     <div className="further">
       {other && other!==l.id && <a href={href('lesson/'+other+(collectionLesson[language]===other?'/memory':'/repair'))}><FlaskConical size={17}/>Chapter lab · {findLesson(other)?.title}<ArrowRight size={16}/></a>}
       <button onClick={()=>window.scrollTo(0,0)}>Back to top <ChevronsUp size={16}/></button>
