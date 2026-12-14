@@ -141,6 +141,6 @@ export function ChapterArt({index,language}: {index: number, language:Language})
         <feDisplacementMap in="SourceGraphic" in2="texture" scale="2.3" xChannelSelector="R" yChannelSelector="G" />
       </filter>
     </defs>
-    <g filter={`url(#${id})`}>{art[language==='rust' ? rustArt[index] : index]}</g>
+    <g filter={`url(#${id})`}>{art[language==='python' ? [0,1,2,10,4,5,3,15][index] : language==='rust' ? rustArt[index] : index]}</g>
   </svg>
 }

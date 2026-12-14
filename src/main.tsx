@@ -12,6 +12,7 @@ import {Back, Save, useCourse, Course, useProgress} from './progress'
 import { Lookup } from './Lookup'
 import './style.css'
 import Picker from './Picker'
+import PythonArt from './PythonArt'
 import Crab from './Crab'
 import {ProjectPath} from './projects/ProjectPath'
 
@@ -60,7 +61,7 @@ function Hero() {
         <p>Start from scratch with hand‑drawn animations, plain English, and real {name} code you can run.</p>
         <div className="actions"><Start/><button className="preview" onClick={()=>setIntro(true)}><span><Play size={16} fill="currentColor"/></span>Watch intro</button></div>
       </div>
-      {language==='rust'?<Crab hero/>:<Illustration/>}
+      {language==='python'?<PythonArt hero/>:language==='rust'?<Crab hero/>:<Illustration/>}
     </div>
     {intro && <Suspense><Intro close={()=>setIntro(false)}/></Suspense>}
   </div>
@@ -158,7 +159,7 @@ function ChapterPage({n}:{n:number}) {
     {lab && <a className="chapter-lab" href={href('lesson/'+lab+(memory?'/memory':'/repair'))}>
       <FlaskConical size={24}/>
       <span><small>{memory?'Memory lab':'Bug hunt'}</small>
-        {memory?(language==='rust'?'Inside a vector':'Inside a slice'):workshops[language][lab].title.replaceAll('`','')}</span>
+        {memory?(language==='python'?'Two names, one list':language==='rust'?'Inside a vector':'Inside a slice'):workshops[language][lab].title.replaceAll('`','')}</span>
       <ArrowRight size={20}/>
     </a>}
     {n+1===chapters.length && <ProjectPath/>}

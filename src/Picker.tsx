@@ -1,14 +1,16 @@
 import {useEffect, useRef, useState} from 'react'
 import {ArrowRight, BookOpen, ChartNoAxesColumn, ChevronRight, Compass, Layers, Moon, Sun, X} from 'lucide-react'
 import Illustration from './Illustration'
+import PythonArt from './PythonArt'
 import Crab from './Crab'
 import {languages} from './languages'
 import {hrefFor, type Language} from './course'
 import {useProgress} from './progress'
 import './picker.css'
 
-const options = ['go','rust'] as const
+const options = ['go','rust','python'] as const
 const descriptions = {
+  python: 'Write your first scripts and turn everyday tasks into small programs.',
   go: 'Build web servers and useful tools with simple, readable code.',
   rust: 'Build fast, reliable programs and see how memory works up close.'
 }
@@ -17,10 +19,10 @@ function Choice({language}:{language:Language}) {
   const {tracks}=useProgress()
   const count=tracks[language].completed.length
   return <a className={'choice '+language} href={hrefFor(language)} aria-label={'Learn '+name}>
-    <div className="scene">{language==='go'? <Illustration/> : <Crab/>}</div>
+    <div className="scene">{language==='go'? <Illustration/> : language==='python'?<PythonArt/>:<Crab/>}</div>
     <div className="choice-info">
       <h2>{name}</h2>
-      <div className="counts"><BookOpen/>{chapters.length} chapters<Layers/>{lessons.length} lessons</div>
+      <div className="counts"><BookOpen/>{chapters.length} chapters<span className="count-dot">·</span><Layers/>{lessons.length} lessons</div>
       <p>{descriptions[language]}</p>
       <div className="learn-link">Learn {name}<ArrowRight size={21}/></div>
       {count>0 && <span className="score">{Math.floor(count/lessons.length*100)}% complete</span>}
@@ -53,13 +55,13 @@ function Guide({progress,close}:{progress:boolean,close:()=>void}) {
         })}
       </> : pick ? <div className="suggestion">
         <img src={languages[pick].mascot} alt=""/>
-        <p>{pick==='go'?'Go keeps the first steps short. Print a greeting, build a few tools, then try making a server that answers requests.':'Rust lets you follow a piece of data from one place to another. Start with a greeting, then learn who owns a value and who can borrow it.'}</p>
+        <p>{pick==='python'?'Python lets you start with one line. Give the café a sign, count the orders and write a program that prints receipts.':pick==='go'?'Go keeps the first steps short. Print a greeting, build a few tools, then try making a server that answers requests.':'Rust lets you follow a piece of data from one place to another. Start with a greeting, then learn who owns a value and who can borrow it.'}</p>
         <a className="button primary" href={hrefFor(pick)}>Learn {languages[pick].name} <ArrowRight size={18}/></a>
         <button onClick={()=>setPick(undefined)}>Choose again</button>
       </div> : <>
         <p>Pick a goal for a suggested starting point.</p>
         {(['Building a web service for an app','Exploring how a computer manages memory','Writing my first program with fewer new rules'] as const).map((label,i)=>
-          <button key={label} className="answer" onClick={()=>setPick(i===1?'rust':'go')}>{label}<ChevronRight size={18}/></button>)}
+          <button key={label} className="answer" onClick={()=>setPick(options[i])}>{label}<ChevronRight size={18}/></button>)}
       </>}
     </div>
   </dialog>
