@@ -75,6 +75,7 @@
 .choice.html-css{--paper:#ece4ff}
 .choice.javascript{--paper:#fff1c2}
 .choice.typescript{--paper:#dceaff}
+.choice.csharp{--paper:#f5e1ff}
 .choice.wide{flex-direction:row;align-items:center;gap:28px;padding:18px 28px}
 .choice.wide .scene{flex:0 0 43%;height:auto;aspect-ratio:1.52}
 .choice.wide .choice-info{flex:1;align-self:stretch;justify-content:center}
@@ -239,6 +240,10 @@ body:has(.guide[open]){overflow:hidden}
 [data-language=typescript] .run{background:#8fc0ff}
 [data-language=typescript] .run:enabled:hover{background:#a8cfff}
 [data-language=typescript] .hero h1{font-size:clamp(42px,5vw,70px)}
+:root[data-language=csharp]{--blue:#9b3dc7;--blue-text:#7c24a8}
+:root[data-language=csharp][data-theme=dark]{--blue:#d396ff;--blue-text:#dfadff}
+[data-language=csharp] .run{background:#dfa8ff}
+[data-language=csharp] .run:enabled:hover{background:#ebc2ff}
 
 @media(prefers-reduced-motion:no-preference){
   .choice,.learn-link svg,.start-nudge button,.pick-chip,.claw,.brush-arm{transition:transform .2s var(--ease-out),box-shadow .2s var(--ease-out)}
@@ -247,13 +252,14 @@ body:has(.guide[open]){overflow:hidden}
   .duck-bob{animation:float 3.4s ease-in-out infinite}
   .duck-eyes{transform-origin:286px 148px;animation:blink 7.1s infinite}
   .owl-eyes{transform-origin:290px 168px;animation:blink 7.8s infinite}
+  .fox-eyes{transform-origin:290px 166px;animation:blink 7.3s infinite}
   .octo-eyes{transform-origin:288px 174px;animation:blink 6.8s infinite}
   .brush-arm{transform-origin:174px 226px}
   .choice:active{transform:translate(3px,4px);box-shadow:1px 1px var(--dark)}
   .start-nudge button:active,.pick-chip:active{transform:translateY(2px);box-shadow:none}
   @media(hover:hover) and (pointer:fine){
     .choice:hover:not(:active){transform:translateY(-5px) rotate(-.45deg);box-shadow:5px 10px var(--dark)}
-    .choice.rust:hover:not(:active),.choice.html-css:hover:not(:active),.choice.typescript:hover:not(:active){transform:translateY(-5px) rotate(.45deg)}
+    .choice.rust:hover:not(:active),.choice.html-css:hover:not(:active),.choice.typescript:hover:not(:active),.choice.csharp:hover:not(:active){transform:translateY(-5px) rotate(.45deg)}
     .choice.wide:hover:not(:active){transform:translateY(-4px);box-shadow:5px 9px var(--dark)}
     .choice:hover .learn-link svg{transform:translateX(4px)}
     .choice:hover .claw{transform:rotate(-13deg)}

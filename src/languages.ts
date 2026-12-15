@@ -11,6 +11,8 @@ import {jsCourse} from './js/course.ts'
 import * as jsTerms from './js/terms.ts'
 import {tsCourse} from './ts/course.ts'
 import * as tsTerms from './ts/terms.ts'
+import {csharpCourse} from './csharp/course.ts'
+import * as csharpTerms from './csharp/terms.ts'
 
 export const languages = {
   python:{
@@ -54,5 +56,12 @@ export const languages = {
     playground:'https://www.typescriptlang.org/play', install:'https://nodejs.org/en/download', setup:'1.3',
     example:'const cups: number = 2', hints:'Try interface, union, or keyof', searchHelp:'“union”, “generic” or “interface”',
     ...tsCourse, ...tsTerms
+  },
+  csharp: {
+    name:'C#',brand:'C#Sketch', mascot:'/fox.svg', file:'Program.cs',
+    docs:'https://learn.microsoft.com/en-us/dotnet/csharp/', reference:'https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/', referenceName:'C# language reference',
+    playground:'https://godbolt.org/', install:'https://dotnet.microsoft.com/en-us/download', setup:'1.3',
+    example:'Console.WriteLine("Hello, C#!");', hints:'Try var, record, or LINQ', searchHelp:'“LINQ”, “record” or “async”',
+    ...csharpCourse, ...csharpTerms
   },
 }

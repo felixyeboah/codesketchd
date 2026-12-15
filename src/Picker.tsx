@@ -6,6 +6,7 @@ import Crab from './Crab'
 import WebArt from './WebArt'
 import JsArt from './JsArt'
 import TsArt from './TsArt'
+import CSharpArt from './CSharpArt'
 import {languages} from './languages'
 import {hrefFor, type Language} from './course'
 import {useProgress} from './progress'
@@ -17,7 +18,7 @@ import {useBeforePaint} from './browserState'
 import './picker.css'
 import {Mascot} from './Mascot'
 
-const options = ['html-css', 'javascript', 'python', 'typescript', 'go', 'rust'] as const
+const options = ['html-css', 'javascript', 'python', 'typescript', 'csharp', 'go', 'rust'] as const
 const PLAN_KEY = 'gosketch-plan'
 
 type SavedPlan = {experience: Experience, goal: Goal}
@@ -38,6 +39,7 @@ function SceneArt({language}: {language: Language}) {
   if (language === 'html-css') return <WebArt/>
   if (language === 'javascript') return <JsArt/>
   if (language === 'typescript') return <TsArt/>
+  if (language === 'csharp') return <CSharpArt/>
   return <Crab/>
 }
 

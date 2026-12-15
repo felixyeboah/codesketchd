@@ -3,6 +3,8 @@ import {pythonExperiments} from '../src/python/course.ts'
 import {webExperiments} from '../src/web/course.ts'
 import {jsExperiments} from '../src/js/course.ts'
 import {tsExperiments} from '../src/ts/course.ts'
+import {csharpExperiments} from '../src/csharp/course.ts'
+import {runCSharp} from '../src/csharp/runtime.ts'
 import {inspectHtmlCss} from '../src/web/preview.ts'
 import {languages} from '../src/languages.ts'
 import {experiment} from '../src/depth/experiments.ts'
@@ -17,7 +19,7 @@ const root=mkdtempSync(join(tmpdir(),'codesketch-'))
 const update=process.argv.includes('--write')
 const outputs={go:{},rust:{}}
 const target='src/depth/results.json'
-const only=process.argv.includes('--python')?'python':process.argv.includes('--web')?'html-css':process.argv.includes('--js')?'javascript':process.argv.includes('--ts')?'typescript':null
+const only=process.argv.includes('--python')?'python':process.argv.includes('--web')?'html-css':process.argv.includes('--js')?'javascript':process.argv.includes('--ts')?'typescript':process.argv.includes('--csharp')?'csharp':null
 try {
   for(const [language,{lessons,file}] of Object.entries(languages)){
     if(only && language!==only)continue
@@ -41,6 +43,12 @@ try {
         execFileSync(tsc,['--noEmit','--strict','--target','es2022','--module','esnext','--skipLibCheck',file],options)
         const output=execFileSync(process.execPath,['--experimental-strip-types',file],options).replace(/\n$/,'')
         assert.equal(output,tsExperiments[l.id][3],l.id)
+        continue
+      }
+      if(language==='csharp'){
+        const res=await runCSharp(code,AbortSignal.timeout(30000))
+        assert(!res.problem,l.id+' '+res.text)
+        assert.equal(res.text.replace(/\n$/,''),csharpExperiments[l.id][3],l.id)
         continue
       }
       if(language==='python'){

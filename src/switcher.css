@@ -69,6 +69,7 @@
 .switcher-icon.javascript{background:#fff1c2}
 .switcher-icon.python{background:#d6f6e5}
 .switcher-icon.typescript{background:#dceaff}
+.switcher-icon.csharp{background:#f3e1ff}
 .switcher-icon.go{background:#d4f4ff}
 .switcher-icon.rust{background:#ffe4d3}
 .switcher-icon img{width:25px;height:25px;display:block}

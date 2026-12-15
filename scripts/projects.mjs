@@ -124,6 +124,27 @@ try {
     assert(res.ok,page+' '+res.problem)
   }
   console.log('html-css',Object.keys(webFiles).length,'static site files packaged and checked')
+  const csFiles=unzipSync(archive('csharp'))
+  for(const name of ['README.md','.gitignore','Cafe.csproj','src/Program.cs','src/Sale.cs','src/MemoryRepo.cs','src/Tests.cs','src/MenuService.cs','src/OrdersService.cs']){
+    assert(csFiles['cafe-csharp/'+name],'Missing cafe-csharp/'+name)
+  }
+  const csHandler=projectFiles('csharp')['src/OrdersService.cs']
+  let csReceipts=[]
+  for(const [read,digit,online,status,body] of [
+    [false,3,true,201,'Order 1: 750 cents'],
+    [false,0,false,400,'Send 1 to 5 cups'],
+    [false,2,false,503,'Menu unavailable'],
+    [true,1,false,200,'Order 1: 750 cents'],
+    [true,2,true,404,'Order not found'],
+    [false,1,true,201,'Order 2: 250 cents'],
+  ]){
+    const result=send({read,digit,online},csReceipts)
+    assert.equal(result.status,status)
+    assert.equal(result.body,body)
+    for(const step of result.trace)assert(csHandler.includes(step.csharp),'csharp missing source for '+step.title)
+    csReceipts=result.rows
+  }
+  console.log('csharp',Object.keys(csFiles).length,'files and API traces checked')
 }finally{
   await vite.close()
   rmSync(root,{recursive:true,force:true})

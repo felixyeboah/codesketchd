@@ -473,4 +473,78 @@ export const courseStories: Record<Language, CourseStoryData> = {
       },
     ],
   },
+
+  csharp: {
+    tagline: 'Expressive, strongly typed, and built for web APIs, apps and games.',
+    whyHeadline: 'Why learn C#?',
+    whyBody: 'C# blends the safety and speed of a compiled, strongly typed language with modern ergonomics like LINQ queries, pattern matching, immutable records and first-class async/await.',
+    history: [
+      {
+        year: '2000',
+        title: 'Anders Hejlsberg designs C# at Microsoft',
+        story: 'Created by Anders Hejlsberg (the mind behind Turbo Pascal, Delphi and later TypeScript) to combine C-family speed with clean, safe object-oriented productivity.',
+        fact: 'The # symbol echoes musical sharp notation—a half-step above C, and visually four plus signs stacked in a 2×2 grid.',
+      },
+      {
+        year: '2016',
+        title: '.NET Core goes open source & cross-platform',
+        story: 'Microsoft rewrote the runtime as open-source .NET Core, bringing blazing-fast C# servers to Linux, macOS, Docker containers and cloud workloads.',
+        fact: 'ASP.NET Core regularly ranks among the fastest web frameworks in independent TechEmpower benchmarks.',
+      },
+      {
+        year: 'Today',
+        title: 'One modern language for APIs, cloud & games',
+        story: 'Modern C# ships with top-level statements, pattern matching, records, nullable reference types and NativeAOT—powering everything from enterprise backends to indie games.',
+        fact: 'Unity—the world’s most popular game engine for indie and mobile games—uses C# as its primary scripting language.',
+      },
+    ],
+    gains: [
+      {
+        title: 'Write crisp, strongly typed code',
+        summary: 'Catch mismatched types, missing switch arms and null bugs at compile time with Roslyn.',
+        example: 'Use `var`, `decimal`, `record` and pattern matching so business rules read cleanly and stay safe.',
+      },
+      {
+        title: 'Query any data fluently with LINQ',
+        summary: 'Filter, transform, sort and group lists or database records with one unified pipeline syntax.',
+        example: 'Replace tangled nested loops with readable `.Where()`, `.OrderBy()` and `.Sum()` chains.',
+      },
+      {
+        title: 'Handle async I/O cleanly',
+        summary: 'Use C#’s pioneering `async`/`await` model and `Task.WhenAll` to keep apps and APIs responsive.',
+        example: 'Run concurrent requests with built-in timeouts via `CancellationTokenSource`.',
+      },
+      {
+        title: 'Ship real .NET projects & services',
+        summary: 'Structure code with interfaces, immutable records, JSON serialization and clean dependency injection.',
+        example: 'Build and run the two-service Sketch Café backend in C# with zero external packages.',
+      },
+    ],
+    uses: [
+      {
+        title: 'Web APIs & cloud backends',
+        summary: 'Build high-throughput REST, GraphQL and gRPC services with ASP.NET Core and Entity Framework.',
+        realWorld: 'Powers Stack Overflow, Microsoft Azure services, Bing and fintech platforms worldwide.',
+        chapters: [6, 7, 10, 11],
+      },
+      {
+        title: '2D & 3D game development',
+        summary: 'Script player movement, physics, inventory systems and AI behaviors with predictable performance.',
+        realWorld: 'Used in Unity and Godot games including Hollow Knight, Cuphead, Ori and Beat Saber.',
+        chapters: [3, 5, 6, 12],
+      },
+      {
+        title: 'Cross-platform desktop & mobile apps',
+        summary: 'Share one C# codebase across Windows, macOS, iOS and Android using .NET MAUI or Avalonia.',
+        realWorld: 'Ideal for developer tools, audio/creative apps and internal enterprise dashboards.',
+        chapters: [7, 8, 9, 11],
+      },
+      {
+        title: 'Data pipelines & developer tooling',
+        summary: 'Parse JSON, process streams and query in-memory collections at near-native compiled speed.',
+        realWorld: 'Drives Roslyn analyzers, MSBuild, NuGet and high-volume financial clearing engines.',
+        chapters: [2, 9, 10, 12],
+      },
+    ],
+  },
 }

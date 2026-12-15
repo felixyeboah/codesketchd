@@ -1,10 +1,10 @@
 # CodeSketch
 
-Learn HTML & CSS, JavaScript, TypeScript, Python, Go and Rust with animated sketches, runnable code and quick challenges. Free, no sign-up: **[codesketchd.vercel.app](https://codesketchd.vercel.app)**
+Learn HTML & CSS, JavaScript, TypeScript, Python, C#, Go and Rust with animated sketches, runnable code and quick challenges. Free, no sign-up: **[codesketchd.vercel.app](https://codesketchd.vercel.app)**
 
-Choose from **6 visual courses** organized from Beginner to Advanced (**340 lessons across 90 chapters**): **WebSketch** (36 HTML & CSS lessons), **JSSketch** (36 JavaScript lessons), **PythonSketch** (45 Python lessons), **TSSketch** (36 TypeScript lessons), **GoSketch** (112 Go lessons) and **RustSketch** (75 Rust lessons). Use the **Learning Steps Planner** on `/` to pick a guided order or **My progress** to resume any course. Each course opens with an interactive History, Why Learn It & What You Can Build card, followed by Beginner, Intermediate and Advanced chapters, visual labs or bug hunts, and a downloadable **Sketch Café** workshop.
+Choose from **7 visual courses** organized from Beginner to Advanced (**376 lessons across 102 chapters**): **WebSketch** (36 HTML & CSS lessons), **JSSketch** (36 JavaScript lessons), **PythonSketch** (45 Python lessons), **TSSketch** (36 TypeScript lessons), **C#Sketch** (36 C# lessons), **GoSketch** (112 Go lessons) and **RustSketch** (75 Rust lessons). Use the **Learning Steps Planner** on `/` to pick a guided order or **My progress** to resume any course. Each course opens with an interactive History, Why Learn It & What You Can Build card, followed by Beginner, Intermediate and Advanced chapters, visual labs or bug hunts, and a downloadable **Sketch Café** workshop.
 
-Sound effects are on by default. Use the speaker beside the theme button to mute them across all six courses. The browser remembers this setting. Code taps, buttons and quiz answers play short sounds generated locally. Typing and automatic playback stay silent.
+Sound effects are on by default. Use the speaker beside the theme button to mute them across all seven courses. The browser remembers this setting. Code taps, buttons and quiz answers play short sounds generated locally. Typing and automatic playback stay silent.
 
 ## Run locally
 

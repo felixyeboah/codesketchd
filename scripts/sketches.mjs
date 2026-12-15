@@ -7,12 +7,14 @@ import {pythonCourse} from '../src/python/course.ts'
 import {webCourse} from '../src/web/course.ts'
 import {jsCourse} from '../src/js/course.ts'
 import {tsCourse} from '../src/ts/course.ts'
+import {csharpCourse} from '../src/csharp/course.ts'
 const web = process.argv.includes('--web')
 const js = process.argv.includes('--js')
 const ts = process.argv.includes('--ts')
+const csharp = process.argv.includes('--csharp')
 const python = process.argv.includes('--python')
 const rust = process.argv.includes('--rust')
-const {lessons} = web ? webCourse : js ? jsCourse : ts ? tsCourse : python ? pythonCourse : rust ? rustCourse : goCourse
+const {lessons} = web ? webCourse : js ? jsCourse : ts ? tsCourse : csharp ? csharpCourse : python ? pythonCourse : rust ? rustCourse : goCourse
 import {draw, duration} from '../src/drawing.ts'
 import {boards} from '../src/boards.ts'
 import {mkdirSync, writeFileSync} from 'node:fs'
@@ -48,7 +50,7 @@ if(process.argv.includes('--check')){
     page.font='11px "DM Sans Variable"'
     page.fillText(l.id,x+4,y+12)
   }
-  writeFileSync(output+(web?'/web-storyboards.png':js?'/js-storyboards.png':ts?'/ts-storyboards.png':python?'/python-storyboards.png':rust?'/rust-storyboards.png':'/storyboards.png'),sheet.toBuffer('image/png'))
+  writeFileSync(output+(web?'/web-storyboards.png':js?'/js-storyboards.png':ts?'/ts-storyboards.png':csharp?'/csharp-storyboards.png':python?'/python-storyboards.png':rust?'/rust-storyboards.png':'/storyboards.png'),sheet.toBuffer('image/png'))
   console.log('Checked and sampled '+lessons.length+' sketches')
 } else {
   const lesson=lessons[0], beat=duration(lesson), fps=24

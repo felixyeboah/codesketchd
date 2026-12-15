@@ -77,8 +77,9 @@ test('every course lives under its own path and old hash links still resolve',()
   assert.equal(legacyPath('#html-css/lesson/1.1'),'/html-css/lesson/1.1')
   assert.equal(legacyPath('#javascript/lesson/1.1'),'/javascript/lesson/1.1')
   assert.equal(legacyPath('#typescript/lesson/1.1'),'/typescript/lesson/1.1')
+  assert.equal(legacyPath('#csharp/lesson/1.1'),'/csharp/lesson/1.1')
   assert.equal(legacyPath('#languages'),'/')
-  for(const language of ['go','rust','python','html-css','javascript','typescript']){
+  for(const language of ['go','rust','python','html-css','javascript','typescript','csharp']){
     assert.equal(parseRoute(hrefFor(language)).page,'home')
     for(const page of ['chapter','lesson','playground','progress','reference','bookmarks','path']){
       assert.deepEqual(parseRoute(hrefFor(language,page+'/1.2')),{language,page,param:'1.2'})
@@ -164,6 +165,8 @@ import {jsCourse} from '../src/js/course.ts'
 import {terms as jsTerms} from '../src/js/terms.ts'
 import {tsCourse} from '../src/ts/course.ts'
 import {terms as tsTerms} from '../src/ts/terms.ts'
+import {csharpCourse} from '../src/csharp/course.ts'
+import {terms as csharpTerms} from '../src/csharp/terms.ts'
 
 test('JavaScript glossary entries match source across all 36 lessons',()=>{
   assert.equal(jsCourse.lessons.length,36)
@@ -197,6 +200,27 @@ test('TypeScript glossary entries match source across all 36 lessons',()=>{
     assert(positions.size>0,lesson.id)
     for(const [word,list] of positions){
       assert(tsTerms.has(word),lesson.id+' '+word)
+      for(const hit of list){
+        const joined=hit.map(span=>lesson.code.slice(span.from,span.to)).join('')
+        assert(joined===word || joined===word.replace(' ',''),lesson.id+' '+word+' vs '+joined)
+      }
+    }
+  }
+})
+
+test('C# glossary entries match source across all 36 lessons',()=>{
+  assert.equal(csharpCourse.lessons.length,36)
+  const sample='using System;\n// Console.WriteLine("skip");\nvar cups = 2;\nConsole.WriteLine($"Tea: {cups}");'
+  const hits=termPositions(sample,'csharp')
+  assert.equal(hits.get('using').length,1)
+  assert.equal(hits.get('var').length,1)
+  assert.equal(hits.get('Console').length,1)
+  assert.equal(hits.get('$""').length,1)
+  for(const lesson of csharpCourse.lessons){
+    const positions=termPositions(lesson.code,'csharp')
+    assert(positions.size>0,lesson.id)
+    for(const [word,list] of positions){
+      assert(csharpTerms.has(word),lesson.id+' '+word)
       for(const hit of list){
         const joined=hit.map(span=>lesson.code.slice(span.from,span.to)).join('')
         assert(joined===word || joined===word.replace(' ',''),lesson.id+' '+word+' vs '+joined)

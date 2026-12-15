@@ -7,7 +7,7 @@ import {defineConfig, type Connect} from 'vite'
 // otherwise the app shell.
 const courseRoutes = (dir?: string): Connect.NextHandleFunction => (req, _res, next) => {
   const path = (req.url?.split('?')[0] ?? '').replace(/\/$/, '')
-  if (/^\/(go|rust|python|html-css|javascript|typescript)(\/|$)/.test(path))
+  if (/^\/(go|rust|python|html-css|javascript|typescript|csharp)(\/|$)/.test(path))
     req.url = dir && existsSync(dir + path + '.html') ? path + '.html' : '/index.html'
   next()
 }

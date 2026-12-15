@@ -27,8 +27,8 @@ export const courseTiers: CourseTier[] = [
     step: '02',
     label: 'Intermediate',
     headline: 'Add static types, servers and real APIs',
-    note: 'Upgrade your JavaScript with TypeScript’s safety net, or build fast, concurrent backend services in Go.',
-    languages: ['typescript', 'go'],
+    note: 'Upgrade JavaScript with TypeScript, build web apps, APIs and games with C#, or ship concurrent backend services in Go.',
+    languages: ['typescript', 'csharp', 'go'],
   },
   {
     id: 'advanced',
@@ -75,6 +75,13 @@ export const courseMeta: Record<Language, {
     highlights: ['Interfaces & unions', 'Generics & narrowing', 'Strict safety'],
     description: 'Add static types to JavaScript so your editor catches bugs before your code ever runs.',
   },
+  csharp: {
+    level: 'intermediate',
+    levelLabel: 'Intermediate',
+    badge: '.NET & games',
+    highlights: ['Records & LINQ', 'Pattern matching', 'Async & .NET'],
+    description: 'Build web APIs, desktop apps and Unity games with modern strongly typed C# and .NET.',
+  },
   go: {
     level: 'intermediate',
     levelLabel: 'Intermediate',
@@ -119,6 +126,11 @@ export const chapterTiers: Record<Language, ChapterTier[]> = {
     {id: 'beginner', label: 'Beginner', note: 'Add type annotations, inference, typed arrays, tuples, interfaces and typed functions.', start: 0, end: 4},
     {id: 'intermediate', label: 'Intermediate', note: 'Master union narrowing, discriminated unions, generics and utility types.', start: 4, end: 8},
     {id: 'advanced', label: 'Advanced', note: 'Enforce class contracts, validate unknown inputs, type async Promises and const patterns.', start: 8, end: 12},
+  ],
+  csharp: [
+    {id: 'beginner', label: 'Beginner', note: 'Write modern top-level C# with strong types, decimal money, switch expressions and methods.', start: 0, end: 4},
+    {id: 'intermediate', label: 'Intermediate', note: 'Master List, Dictionary, value vs reference types, records, interfaces, generics and null safety.', start: 4, end: 8},
+    {id: 'advanced', label: 'Advanced', note: 'Query data with LINQ, serialize JSON, await async Tasks and compose modern C# patterns.', start: 8, end: 12},
   ],
   go: [
     {id: 'beginner', label: 'Beginner', note: 'Learn Go syntax, types, control flow, functions, slices, maps and structs.', start: 0, end: 6},
@@ -174,6 +186,10 @@ const stepReasons: Record<Language, {why: string, milestone: string}> = {
   typescript: {
     why: 'Adds static types, interfaces and union narrowing onto JavaScript so large apps stay bug-free.',
     milestone: 'Ship a strictly typed Sketch Café backend with compiler-checked contracts.',
+  },
+  csharp: {
+    why: 'Combines crisp strong typing, LINQ queries, records and async/await for APIs, apps and Unity games.',
+    milestone: 'Build a tested .NET Sketch Café backend with IRepository and two local HTTP services.',
   },
   go: {
     why: 'Adds static types, fast tooling, HTTP servers and straightforward concurrency.',
@@ -243,9 +259,10 @@ export function recommendPlan(experience: Experience, goal: Goal): LearningPlan 
     if (experience === 'coder') {
       return {
         title: 'Backend & Microservices Path',
-        summary: 'Compare typed Node APIs in TypeScript with Go’s concurrency and Rust’s performance.',
+        summary: 'Compare typed Node APIs in TypeScript with C#/.NET’s rich ecosystem, Go’s concurrency and Rust’s performance.',
         steps: [
           makeStep('typescript'),
+          makeStep('csharp'),
           makeStep('go'),
           makeStep('rust'),
         ],
@@ -253,11 +270,12 @@ export function recommendPlan(experience: Experience, goal: Goal): LearningPlan 
     }
     return {
       title: 'From Basics to Backend APIs',
-      summary: 'Learn programming fundamentals in JavaScript or Python, add TypeScript contracts, then scale up with Go servers.',
+      summary: 'Learn programming fundamentals in JavaScript, add TypeScript contracts, then scale up with C# and Go servers.',
       steps: [
         ...(experience === 'new' ? [makeStep('html-css', 'Understand how browsers talk to servers before building APIs.')] : []),
         makeStep('javascript', 'Learn async/await, JSON and HTTP request handling.'),
         makeStep('typescript', 'Add strict contracts and validation to your APIs.'),
+        makeStep('csharp', 'Build strongly typed .NET services with LINQ, records and async Tasks.'),
         makeStep('go'),
       ],
     }

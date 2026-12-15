@@ -6,6 +6,7 @@ import assert from 'node:assert/strict'
 import {languages} from '../src/languages.ts'
 import {pythonExperiments} from '../src/python/course.ts'
 import {inspectHtmlCss} from '../src/web/preview.ts'
+import {runCSharp} from '../src/csharp/runtime.ts'
 import {cases} from '../src/depth/cases.ts'
 import {variableStories} from '../src/depth/variables.ts'
 import {labs} from '../src/depth/labs.ts'
@@ -13,7 +14,7 @@ import {workshops,readings,chapterLab} from '../src/depth/catalog.ts'
 import {readFileSync} from 'node:fs'
 const results=JSON.parse(readFileSync('src/depth/results.json','utf8'))
 const tsc=resolve('node_modules/.bin/tsc')
-const only=process.argv.includes('--python')?'python':process.argv.includes('--web')?'html-css':process.argv.includes('--js')?'javascript':process.argv.includes('--ts')?'typescript':null
+const only=process.argv.includes('--python')?'python':process.argv.includes('--web')?'html-css':process.argv.includes('--js')?'javascript':process.argv.includes('--ts')?'typescript':process.argv.includes('--csharp')?'csharp':null
 
 // Compile only checked-in lesson sources. Intentionally broken snippets must fail.
 const root=mkdtempSync(join(tmpdir(),'codesketch-'))
@@ -75,6 +76,16 @@ try{
           const run=spawnSync(process.execPath,['--experimental-strip-types',file],options)
           assert.equal(run.status,0,run.stderr)
           if(output!==undefined)assert.equal(run.stdout.trimEnd(),output,code)
+        }
+        continue
+      }
+      if(language==='csharp'){
+        const res=await runCSharp(code,AbortSignal.timeout(30000))
+        if(diagnostic){
+          assert(res.problem && res.text.includes(diagnostic),diagnostic+' vs '+res.text)
+        }else{
+          assert(!res.problem,res.text)
+          if(output!==undefined)assert.equal(res.text.trimEnd(),output,code)
         }
         continue
       }

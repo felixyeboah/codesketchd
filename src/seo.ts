@@ -6,7 +6,7 @@ import {pad, type Entry, type Language} from './course'
 // navigation, and scripts/prerender.mjs writes the same tags into each page.
 export const SITE = 'https://codesketchd.vercel.app'
 export const SITE_NAME = 'CodeSketch'
-export const order = ['html-css', 'javascript', 'python', 'typescript', 'go', 'rust'] as const
+export const order = ['html-css', 'javascript', 'python', 'typescript', 'csharp', 'go', 'rust'] as const
 export const lessonSections = ['variables', 'memory', 'repair', 'lines', 'notes', 'inside', 'compare', 'quiz']
 
 type Crumb = {name: string, path: string}
@@ -27,7 +27,7 @@ export type Meta = {
   card: {eyebrow: string, title: string, note: string}
 }
 
-const isLanguage = (s: string): s is Language => s === 'go' || s === 'rust' || s === 'python' || s === 'html-css' || s === 'javascript' || s === 'typescript'
+const isLanguage = (s: string): s is Language => s === 'go' || s === 'rust' || s === 'python' || s === 'html-css' || s === 'javascript' || s === 'typescript' || s === 'csharp'
 export const plain = (s: string) => s.replace(/[`*_]/g, '').replace(/\s+/g, ' ').trim()
 export function clip(s: string, max = 158) {
   s = plain(s)
@@ -40,11 +40,11 @@ export const url = (path: string) => SITE + path
 const suffix = (name: string) => ' · Learn ' + name + ' · ' + SITE_NAME
 const root = (): Meta => ({
   path: '/', kind: 'root', index: true, sitemap: true, crumbs: [],
-  title: 'CodeSketch · Learn HTML & CSS, JavaScript, TypeScript, Python, Go & Rust',
+  title: 'CodeSketch · Learn HTML & CSS, JS, TS, Python, C#, Go & Rust',
   heading: 'Learn to code visually',
-  description: 'Learn HTML & CSS, JavaScript, TypeScript, Python, Go or Rust visually. Follow animated sketches, run real code in your browser and test yourself.',
-  image: '/og/codesketch.png', imageAlt: 'CodeSketch: learn HTML & CSS, JavaScript, TypeScript, Python, Go or Rust with hand-drawn sketches',
-  card: {eyebrow: 'HTML & CSS · JS · TS · Python · Go · Rust', title: 'Learn to code with sketches', note: 'Animated lessons, runnable code and quick challenges'}
+  description: 'Learn HTML & CSS, JavaScript, TypeScript, Python, C#, Go or Rust visually. Follow animated sketches, run real code in your browser and test yourself.',
+  image: '/og/codesketch.png', imageAlt: 'CodeSketch: learn HTML & CSS, JavaScript, TypeScript, Python, C#, Go or Rust with hand-drawn sketches',
+  card: {eyebrow: 'HTML & CSS · JS · TS · Python · C# · Go · Rust', title: 'Learn to code with sketches', note: 'Animated lessons, runnable code and quick challenges'}
 })
 
 const stageNotes = (language: Language, name: string): Record<string, string> => language === 'html-css' ? {
@@ -53,7 +53,7 @@ const stageNotes = (language: Language, name: string): Record<string, string> =>
   advanced: 'Ship a responsive multi-page café website with CSS Grid, accessible forms, keyboard focus states and reduced-motion polish.'
 } : ({
   beginner: `Set up a real ${name} project from an empty folder. Learn Git, the project layout, dependencies and how to run your first program.`,
-  intermediate: `Save and look up café orders with the repository pattern. Separate business rules from storage with ${language === 'go' || language === 'typescript' ? 'interfaces' : language === 'rust' ? 'traits' : language === 'javascript' ? 'modules and stores' : 'classes'} and add tests in ${name}.`,
+  intermediate: `Save and look up café orders with the repository pattern. Separate business rules from storage with ${language === 'go' || language === 'typescript' || language === 'csharp' ? 'interfaces' : language === 'rust' ? 'traits' : language === 'javascript' ? 'modules and stores' : 'classes'} and add tests in ${name}.`,
   advanced: `Split the café into Menu and Orders services. Learn HTTP APIs, timeouts, retries and when microservices are worth the extra work, in ${name}.`
 })
 
@@ -247,5 +247,5 @@ export function applyMeta(m: Meta) {
 export const notFound: Meta = {
   ...root(), path: '/404', kind: 'page', index: false, sitemap: false,
   title: 'Page not found · ' + SITE_NAME, heading: 'Page not found',
-  description: 'This page doesn’t exist. Pick HTML & CSS, JavaScript, TypeScript, Python, Go or Rust to keep learning.'
+  description: 'This page doesn’t exist. Pick HTML & CSS, JavaScript, TypeScript, Python, C#, Go or Rust to keep learning.'
 }

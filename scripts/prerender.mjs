@@ -24,6 +24,7 @@ try {
     'html-css': (await vite.ssrLoadModule('/src/WebArt.tsx')).default,
     javascript: (await vite.ssrLoadModule('/src/JsArt.tsx')).default,
     typescript: (await vite.ssrLoadModule('/src/TsArt.tsx')).default,
+    csharp: (await vite.ssrLoadModule('/src/CSharpArt.tsx')).default,
   }
   const {SITE, pageMeta, allPaths, privatePaths, headHtml, notFound} = seo
   const {App} = await vite.ssrLoadModule('/src/main.tsx')
@@ -96,16 +97,18 @@ try {
   }
   const page = async (m, path = m.path) => {
     const tags = [fontTag, ...new Set(lazyParts(path).flatMap(k => chunkTags(k)))].join('\n    ')
+    const rendered = await render(path)
     // After the main stylesheet, where the browser would append them, so the cascade is unchanged.
-    return shellFor(path).replace(head, headHtml(m)).replace('</head>', (tags ? '  ' + tags + '\n  ' : '') + '</head>')
-      .replace(body, `<div id="root" data-path="${path}">${await render(path)}</div>${scrollTo(path)}`)
+    // Replacement functions avoid interpreting `$&` (e.g. C# `$&quot;`) as special replace tokens.
+    return shellFor(path).replace(head, () => headHtml(m)).replace('</head>', () => (tags ? '  ' + tags + '\n  ' : '') + '</head>')
+      .replace(body, () => `<div id="root" data-path="${path}">${rendered}</div>${scrollTo(path)}`)
   }
   const file = path => out + (path === '/' ? '/index.html' : path + '.html')
   const write = (name, text) => { mkdirSync(dirname(name), {recursive: true}); writeFileSync(name, text) }
 
   const indexed = allPaths()
   // Deep links into the advanced café open a different tab, so they get their own page.
-  const cafeParts = Object.keys(languages).filter(l => !['html-css', 'javascript', 'typescript'].includes(l)).flatMap(l => ['api', 'build', 'failures'].map(p => `/${l}/projects/advanced/${p}`))
+  const cafeParts = Object.keys(languages).filter(l => !['html-css', 'javascript', 'typescript', 'csharp'].includes(l)).flatMap(l => ['api', 'build', 'failures'].map(p => `/${l}/projects/advanced/${p}`))
   const extra = [...privatePaths(), ...Object.keys(languages).map(l => `/${l}/projects/beginner`), ...cafeParts]
   const titles = new Map()
   for (const path of [...indexed, ...extra]) {
@@ -142,7 +145,7 @@ try {
     return loadImage(Buffer.from(markup))
   }
   const ink = '#182028', muted = '#49515a', bg = '#fffef9'
-  const accent = {go: '#007d99', rust: '#b6431b', python: '#007658', 'html-css': '#5b3cd6', javascript: '#995c00', typescript: '#1d57c9', all: '#007d99'}
+  const accent = {go: '#007d99', rust: '#b6431b', python: '#007658', 'html-css': '#5b3cd6', javascript: '#995c00', typescript: '#1d57c9', csharp: '#7c24a8', all: '#007d99'}
   const notebook = await loadImage(readFileSync('public/notebook.svg'))
   const mascots = Object.fromEntries(await Promise.all(Object.entries(languages).map(async ([l, {mascot}]) => [l, await loadImage(readFileSync('public' + mascot))])))
 
@@ -193,9 +196,13 @@ try {
       ctx.beginPath(); ctx.roundRect(720, 105, 420, 420, 34); ctx.fill(); ctx.stroke()
       ctx.drawImage(await svgImage(createElement(ChapterArt, {index: m.chapter, language}), 380, 288), 740, 171, 380, 288)
     } else if (m.kind === 'root') {
-      const scenes = await Promise.all(['html-css', 'javascript', 'python', 'typescript', 'go', 'rust'].map(l => svgImage(createElement(art[l]), 640, 420)))
-      const coords = [[682, 34], [932, 34], [682, 226], [932, 226], [682, 418], [932, 418]]
-      scenes.forEach((img, i) => ctx.drawImage(img, coords[i][0], coords[i][1], 240, 158))
+      const scenes = await Promise.all(['html-css', 'javascript', 'python', 'typescript', 'csharp', 'go', 'rust'].map(l => svgImage(createElement(art[l]), 640, 420)))
+      const coords = [
+        [672, 58, 160, 105], [844, 58, 160, 105], [1016, 58, 160, 105],
+        [672, 212, 160, 105], [844, 212, 160, 105], [1016, 212, 160, 105],
+        [804, 374, 240, 158],
+      ]
+      scenes.forEach((img, i) => ctx.drawImage(img, coords[i][0], coords[i][1], coords[i][2], coords[i][3]))
     } else {
       ctx.drawImage(await svgImage(createElement(art[language]), 640, 420), 660, 125, 540, 355)
     }
