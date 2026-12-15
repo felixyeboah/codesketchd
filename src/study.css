@@ -46,7 +46,7 @@
 .web-preview{display:block;width:100%;min-height:175px;border:1.5px solid var(--outline);border-radius:11px;background:#fffef9}
 .preview-caption{margin-top:8px;font-size:13px;color:var(--muted)}
 .output .error{color:#ba4426}
-.output-wait{display:grid}
+.output>.output-wait{display:grid;align-items:start;margin:0;font:inherit}
 .output-wait>*{grid-area:1/1}
 .output-ghost{visibility:hidden}
 [data-theme=dark] .output .error{color:#ff9a80}
