@@ -1,6 +1,7 @@
 import React from 'react'
 import {AbsoluteFill, Img, staticFile, useCurrentFrame} from 'remotion'
 import {Cursor, ink, kf, type Lang, out, sans, yellow} from './lib'
+import shots from './shots.json'
 
 // Kinetic headline: words rise in one by one, one word gets the brush
 // underline and the course cursor lands on it.
@@ -36,23 +37,36 @@ export const Headline: React.FC<{words: string[], mark?: number, lang?: Lang, si
   )
 }
 
-// A camera over a 2880×1800 screenshot. x/y is the image point at the
-// centre of the frame, z the zoom (0.667 fits the width).
+// Screenshots of the site (2880 px wide, 2×) and the measured centre of each
+// control a cursor clicks. Both come from scripts/capture.mjs.
+export type ShotName = keyof typeof shots
+type Shots = Record<ShotName, {w: number, h: number, t: Record<string, number[]>}>
+export function pt(shot: ShotName, target: string): [number, number] {
+  const p = (shots as Shots)[shot].t[target]
+  if (!p) throw new Error(`No target "${target}" in ${shot}`)
+  return [p[0], p[1]]
+}
+
+// A camera over a screenshot. x/y is the image point at the centre of the
+// frame, z the zoom (0.667 fits the width).
 export type Cam = {at: number[], x: number[], y: number[], z: number[]}
-export function camAt(frame: number, cam: Cam) {
+export type View = {x: number, y: number, z: number}
+export function camAt(frame: number, cam: Cam): View {
   return {x: kf(frame, cam.at, cam.x), y: kf(frame, cam.at, cam.y), z: kf(frame, cam.at, cam.z)}
 }
-export const toScreen = (c: {x: number, y: number, z: number}, px: number, py: number) => ({x: 960 + (px - c.x) * c.z, y: 540 + (py - c.y) * c.z})
+export const toScreen = (c: View, [px, py]: [number, number]) => ({x: 960 + (px - c.x) * c.z, y: 540 + (py - c.y) * c.z})
 
-export type Layer = {src: string, dy?: number, opacity?: number, clipTop?: number}
-export const Shot: React.FC<{cam: Cam, layers: Layer[], children?: (c: {x: number, y: number, z: number}) => React.ReactNode}> = ({cam, layers, children}) => {
+// Layers share one scroll position, so they line up and can crossfade.
+export type Layer = {src: ShotName, opacity?: number}
+export const Shot: React.FC<{cam: Cam, layers: Layer[], children?: (c: View) => React.ReactNode}> = ({cam, layers, children}) => {
   const f = useCurrentFrame()
   const c = camAt(f, cam)
   return (
     <AbsoluteFill style={{overflow: 'hidden'}}>
-      {layers.map((l, i) => (
-        <Img key={i} src={staticFile('shots/' + l.src)} style={{position: 'absolute', width: 2880 * c.z, height: 1800 * c.z, left: 960 - c.x * c.z, top: 540 - (c.y - (l.dy ?? 0)) * c.z, opacity: l.opacity ?? 1, clipPath: l.clipTop ? `inset(${l.clipTop * c.z}px 0 0 0)` : undefined}} />
-      ))}
+      {layers.map((l, i) => {
+        const {w, h} = (shots as Shots)[l.src]
+        return <Img key={i} src={staticFile(`shots/${l.src}.png`)} style={{position: 'absolute', width: w * c.z, height: h * c.z, left: 960 - c.x * c.z, top: 540 - c.y * c.z, opacity: l.opacity ?? 1}} />
+      })}
       {children?.(c)}
     </AbsoluteFill>
   )

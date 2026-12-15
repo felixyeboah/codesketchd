@@ -7,10 +7,17 @@ export const ink = '#182028'
 export const paper = '#fffef9'
 export const muted = '#49515a'
 export const yellow = '#ffd04f'
+// The seven courses, in the picker's order (Beginner → Intermediate → Advanced).
+// Pill colours start from each mascot's fill, light enough for ink text.
+// HTML & CSS leans blue-violet and C# orchid so the two purples stay apart.
 export const langs = {
+  'html-css': {name: 'HTML & CSS', color: '#a99bff', art: 'art/octopus.svg'},
+  javascript: {name: 'JavaScript', color: '#ffd24c', art: 'art/duck.svg'},
+  python: {name: 'Python', color: '#2bb98d', art: 'art/snake.svg'},
+  typescript: {name: 'TypeScript', color: '#6da8ff', art: 'art/owl.svg'},
+  csharp: {name: 'C#', color: '#d38bf2', art: 'art/fox.svg'},
   go: {name: 'Go', color: '#3fc5e6', art: 'art/gopher.svg'},
   rust: {name: 'Rust', color: '#f5793d', art: 'art/crab.svg'},
-  python: {name: 'Python', color: '#2bb98d', art: 'art/snake.svg'},
 } as const
 export type Lang = keyof typeof langs
 
