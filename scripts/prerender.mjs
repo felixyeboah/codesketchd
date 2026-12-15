@@ -85,8 +85,15 @@ try {
     return template.replace('<html lang="en">', `<html lang="en" data-language="${language}">`)
       .replace('href="/notebook.svg" type="image/svg+xml"', `href="${languages[language].mascot}" type="image/svg+xml"`)
   }
-  // The learning path opens scrolled to the path; scroll while parsing, not after hydration.
-  const scrollTo = path => parseRoute(path).page === 'path' ? `<script>document.getElementById('path')?.scrollIntoView()</script>` : ''
+  // The learning path and lesson deep links (/go/lesson/1.1/quiz, served this page by a rewrite)
+  // open scrolled to their part: scroll while parsing instead of jumping at hydration.
+  const {lessonSections} = await vite.ssrLoadModule('/src/course.ts')
+  const scrollTo = path => {
+    const {page} = parseRoute(path)
+    if (page === 'path') return `<script>document.getElementById('path')?.scrollIntoView()</script>`
+    if (page === 'lesson') return `<script>{const s=location.pathname.split('/')[4];${JSON.stringify(lessonSections)}.includes(s)&&document.getElementById(s)?.scrollIntoView()}</script>`
+    return ''
+  }
   const page = async (m, path = m.path) => {
     const tags = [fontTag, ...new Set(lazyParts(path).flatMap(k => chunkTags(k)))].join('\n    ')
     // After the main stylesheet, where the browser would append them, so the cascade is unchanged.

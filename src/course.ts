@@ -32,6 +32,9 @@ export function hrefFor(language:Language, path='') {
   return '/'+language+(path ? '/'+path : '')
 }
 
+// Parts of a lesson page that a URL can open directly: /go/lesson/1.1/quiz (see vercel.json).
+export const lessonSections = ['variables','memory','repair','lines','notes','inside','compare','quiz']
+
 export function parseRoute(pathname:string) {
   const [first='', ...rest] = pathname.replace(/^\/+|\/+$/g,'').split('/')
   const language:Language = first==='rust'||first==='python'||first==='html-css'||first==='javascript'||first==='typescript' ? first : 'go'

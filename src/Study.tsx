@@ -2,7 +2,8 @@ import { Sparks, celebrate } from './Sparks'
 import {useState,useEffect,lazy} from 'react'
 import {ArrowRight, ArrowLeft, Check, CircleCheck, BookOpen} from 'lucide-react'
 import {Back, Save, useProgress} from './progress'
-import {pad, type Entry} from './course'
+import {pad, lessonSections, type Entry} from './course'
+import {ownsScroll} from './browserState'
 import {Words} from './Sketch'
 import Editor from './Editor'
 import './study.css'
@@ -34,11 +35,12 @@ function Playground({lesson}: {lesson:Entry}) {
 export default function Study({lesson:l,playground,section}: {lesson:Entry,playground:boolean,section?:string}){
   const {done, mark,chapterOrder,chapters,lessons,chapterLessons,href,setup,install,name}=useProgress()
   useEffect(()=>{
-    if(!section || !['variables','memory','repair','lines','notes','inside','compare','quiz'].includes(section))return
+    if(!section || !lessonSections.includes(section))return
+    const scroll=ownsScroll()
     const frame=requestAnimationFrame(()=>{
       const el=document.getElementById(section)
       el?.focus({preventScroll:true})
-      el?.scrollIntoView({block:'start'})
+      if(scroll) el?.scrollIntoView({block:'start'})
     })
     return ()=>cancelAnimationFrame(frame)
   },[section])

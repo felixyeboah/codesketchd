@@ -15,3 +15,10 @@ export function useBrowserValue<T>(read: () => T, fallback: T, deps: DependencyL
 }
 
 export const prefersReducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches
+
+// The page the browser opened owns its own scroll: the reader may already have moved, and
+// a built page scrolls to its section while parsing. Effects that scroll on navigation
+// skip the first page unless it is still at the top. Child effects run before App's,
+// so every component mounted with the first page sees `first` as true.
+export const firstPage = {first: true}
+export const ownsScroll = () => !firstPage.first || !scrollY

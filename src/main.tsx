@@ -10,6 +10,7 @@ import {chapterLab,collectionLesson,workshops} from './depth/workshops'
 import { ChapterArt, paper } from './ChapterArt'
 import Illustration from './Illustration'
 import {Back, Save, useCourse, Course, useProgress} from './progress'
+import {firstPage, ownsScroll} from './browserState'
 import { Lookup } from './Lookup'
 import './style.css'
 import Picker from './Picker'
@@ -260,18 +261,14 @@ export function App({url}: {url?: string}) {
   useEffect(()=>{
     document.documentElement.dataset.theme = progress.dark ? 'dark' : 'light'
   },[progress.dark])
-  // The first page's scroll belongs to the browser (and the path page's inline script):
-  // scrolling again at hydration would yank back a reader who scrolled while it loaded.
-  const opened = useRef(false)
   useEffect(()=>{
     document.documentElement.dataset.language = picker ? '' : language
     document.querySelector('link[rel=icon]')?.setAttribute('href',picker?'/notebook.svg':progress.mascot)
     if (page==='lesson' && lesson) progress.visit(lesson.id)
     if (page==='home' || picker) setQuery('')
-    const first = !opened.current
-    opened.current = true
-    if (page==='path') { if (!first || !scrollY) document.getElementById('path')?.scrollIntoView() }
-    else if (!first) window.scrollTo(0,0)
+    if (page==='path') { if (ownsScroll()) document.getElementById('path')?.scrollIntoView() }
+    else if (!firstPage.first) window.scrollTo(0,0)
+    firstPage.first = false
     applyMeta(meta ?? notFound)
   },[path])
   return <Course.Provider value={progress}>
