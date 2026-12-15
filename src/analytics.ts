@@ -17,8 +17,13 @@ const TOKEN = import.meta.env.VITE_PUBLIC_POSTHOG_PROJECT_TOKEN as string | unde
 const HOST = import.meta.env.VITE_PUBLIC_POSTHOG_HOST as string | undefined
 const production = () => location.hostname === new URL(SITE).hostname
 
-/** Whether there is anything to ask about: a configured project, or a developer testing the prompt. */
-export const canAsk = !!TOKEN || import.meta.env.DEV
+const missing = !TOKEN ? 'VITE_PUBLIC_POSTHOG_PROJECT_TOKEN' : !HOST ? 'VITE_PUBLIC_POSTHOG_HOST' : undefined
+const missingMessage = `${missing} variable required by PostHog is missing or un-configured, this causes events to be silently missed. This error stops appearing once ${missing} is configured`
+
+/** Whether there is anything to ask about. Depends on the build's settings only: the prerender
+ *  runs as a dev build, so anything that differs between dev and production breaks hydration. */
+export const canAsk = !missing
+if (import.meta.env.DEV && missing && typeof window !== 'undefined') console.error(missingMessage)
 
 let client: PostHog | undefined
 let loading: Promise<void> | undefined
@@ -70,12 +75,7 @@ export function track(event: string, props: Props = {}) {
 }
 
 function loadPostHog() {
-  if (!TOKEN || !HOST) {
-    const missing = !TOKEN ? 'VITE_PUBLIC_POSTHOG_PROJECT_TOKEN' : 'VITE_PUBLIC_POSTHOG_HOST'
-    if (import.meta.env.DEV) throw new Error(`${missing} variable required by PostHog is missing or un-configured, this causes events to be silently missed. This error stops appearing once ${missing} is configured`)
-    return
-  }
-  if (!production()) return
+  if (!TOKEN || !HOST || !production()) return
   loading ??= import('posthog-js').then(({default: posthog}) => {
     posthog.init(TOKEN, {
       api_host: HOST,
