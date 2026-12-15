@@ -177,6 +177,7 @@ const rustArt = [0,1,2,3,6,4,5,8,10,9,11,15,19,14,7,16,17]
 const webArt = [0,14,11,13,20,9,21,4,16,5,18,17]
 const jsArt = [0,1,2,3,4,5,18,12,8,10,14,15]
 const tsArt = [0,1,5,9,3,7,19,8,13,10,11,15]
+const csArt = [0,1,2,3,4,5,7,8,18,12,10,15]
 export function ChapterArt({index,language}: {index: number, language:Language}) {
   const id = useId()
   return <svg className="chapter-art" viewBox="0 0 140 106" fill="none" stroke="#18232b" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
@@ -186,6 +187,6 @@ export function ChapterArt({index,language}: {index: number, language:Language})
         <feDisplacementMap in="SourceGraphic" in2="texture" scale="2.3" xChannelSelector="R" yChannelSelector="G" />
       </filter>
     </defs>
-    <g filter={`url(#${id})`}>{art[language==='javascript' ? jsArt[index] : language==='typescript' ? tsArt[index] : language==='html-css' ? webArt[index] : language==='python' ? [0,1,2,10,4,5,3,11,12,18,7,17,16,9,19][index] : language==='rust' ? rustArt[index] : index]}</g>
+    <g filter={`url(#${id})`}>{art[language==='csharp' ? csArt[index] : language==='javascript' ? jsArt[index] : language==='typescript' ? tsArt[index] : language==='html-css' ? webArt[index] : language==='python' ? [0,1,2,10,4,5,3,11,12,18,7,17,16,9,19][index] : language==='rust' ? rustArt[index] : index]}</g>
   </svg>
 }
