@@ -4,6 +4,7 @@ import { ArrowUpRight, ChevronDown, ChevronLeft, ChevronRight, Highlighter } fro
 import {useProgress} from './progress'
 import type {Language} from './course'
 import { termPositions, type Positions } from './termPositions'
+import {Mascot} from './Mascot'
 
 type Selection = {word: string, index: number}
 const select = StateEffect.define<Selection | null>()
@@ -144,7 +145,7 @@ export function Explain({active,show}: Pick<ReturnType<typeof useExplanation>,'a
           </button>)}
         </div>
         <div className="hint" role="status" aria-live="polite" aria-atomic="true">
-          <img src={mascot} alt=""/>
+          <Mascot src={mascot}/>
           {active.word ? <div>
             <strong><code>{active.word}</code><span>{active.lineNumbers.length>1?'Lines':'Line'} {active.lineNumbers.join(' & ')}</span></strong>
             <p>{terms.get(active.word)}</p>

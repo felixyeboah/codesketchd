@@ -5,6 +5,7 @@ import {languages} from './languages'
 import {useProgress} from './progress'
 import {courseTiers} from './roadmap'
 import './switcher.css'
+import {Mascot} from './Mascot'
 
 const preservePages = new Set(['playground', 'reference', 'bookmarks', 'progress', 'path'])
 
@@ -113,7 +114,7 @@ export function LanguageSwitcher({page, param}: {page: string, param?: string}) 
                   onClick={() => setOpen(false)}
                 >
                   <span className={'switcher-icon ' + lang}>
-                    <img src={course.mascot} alt=""/>
+                    <Mascot src={course.mascot}/>
                   </span>
                   <span className="switcher-copy">
                     <strong>{course.name}</strong>

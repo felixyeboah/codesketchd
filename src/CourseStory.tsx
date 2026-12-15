@@ -5,6 +5,7 @@ import {pad} from './course'
 import {courseStories} from './courseStories'
 import {Words} from './Sketch'
 import './courseStory.css'
+import {Mascot} from './Mascot'
 
 type Tab = 'history' | 'why' | 'uses'
 
@@ -51,7 +52,7 @@ export function CourseStory() {
               <p><Words text={beat.story}/></p>
             </div>
             <aside className="fun-fact">
-              <img src={mascot} alt=""/>
+              <Mascot src={mascot}/>
               <div>
                 <strong><Lightbulb size={15}/>Did you know?</strong>
                 <p><Words text={beat.fact}/></p>

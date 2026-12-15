@@ -6,6 +6,7 @@ import type {Frame} from './lineGuide'
 import type {prepare,Rows} from './noteTools'
 import {usePlayback} from './usePlayback'
 import './walkthrough.css'
+import {Mascot} from '../Mascot'
 
 export default function Walkthrough({data,openNote}:{data:ReturnType<typeof prepare>,openNote:(line:number)=>void}){
   const [follow,setFollow]=useState(!!data.trace)
@@ -75,7 +76,7 @@ function Film({lines,frames,start,readLine,openNote}:{lines:Rows,openNote:(line:
     <div className="walk-film" ref={panel}>
       <div className="walk-caption">
         <div className="walk-title">
-          <img src={mascot} alt=""/>
+          <Mascot src={mascot}/>
           <strong>Line {line}</strong>
           <span>{file}</span>
           <span className="walk-count">{index+1} / {frames.length}</span>

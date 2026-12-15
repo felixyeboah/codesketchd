@@ -14,6 +14,7 @@ import {Sparks, celebrate} from './Sparks'
 import {courseMeta, courseTiers, experienceOptions, goalOptions, recommendPlan, type Experience, type Goal, type LevelId} from './roadmap'
 import {useBeforePaint} from './browserState'
 import './picker.css'
+import {Mascot} from './Mascot'
 
 const options = ['html-css', 'javascript', 'python', 'typescript', 'go', 'rust'] as const
 const PLAN_KEY = 'gosketch-plan'
@@ -80,7 +81,7 @@ function ProgressDialog({close}: {close: () => void}) {
         const {completed, resume} = tracks[key]
         return <div className="track" key={key}>
           <a href={hrefFor(key, 'progress')}>
-            <img src={mascot} alt=""/>
+            <Mascot src={mascot}/>
             <strong>{name}</strong>
             <em className={`tier-pill ${courseMeta[key].level}`}>{courseMeta[key].levelLabel}</em>
             <span>{completed.length} / {lessons.length}</span>
@@ -137,7 +138,7 @@ export default function Picker() {
 
   return <>
     <header><div className="wrap bar picker-bar">
-      <a className="brand" href="/"><img src="/notebook.svg" alt=""/>CodeSketch</a>
+      <a className="brand" href="/"><Mascot src="/notebook.svg"/>CodeSketch</a>
       <div className="tools">
         <button className="progress-link" aria-label="My progress" title="My progress" onClick={() => setShowProgress(true)}><ChartNoAxesColumn/><span className="progress-text">My progress</span></button>
         <SoundButton/>
@@ -158,7 +159,7 @@ export default function Picker() {
       <div className="picker-toolbar">
         {activePlan && nextSavedStep ? (
           <div className="saved-banner">
-            <img src={languages[nextSavedStep.language].mascot} alt=""/>
+            <Mascot src={languages[nextSavedStep.language].mascot}/>
             <div>
               <span className="banner-eyebrow"><Sparkles size={14}/>Your saved learning plan · Step {nextSavedIndex} of {activePlan.steps.length}</span>
               <strong>{languages[nextSavedStep.language].name} · {tracks[nextSavedStep.language].resume.title}</strong>
@@ -281,7 +282,7 @@ export default function Picker() {
                 </div>
                 <div className="step-body">
                   <div className="step-top">
-                    <img src={course.mascot} alt=""/>
+                    <Mascot src={course.mascot}/>
                     <div className="step-title">
                       <span className="step-label">Step {idx + 1}</span>
                       <h4>{course.name}</h4>

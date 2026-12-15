@@ -19,6 +19,7 @@ import {ChapterExample} from './ChapterExample'
 import {VariableLab} from './VariableLab'
 import {Anatomy} from './Anatomy'
 import './reading.css'
+import {Mascot} from '../Mascot'
 
 export function LessonTabs({lesson}:{lesson:Entry}){
   const {language}=useProgress()
@@ -205,7 +206,7 @@ export default function Reading({lesson:l}:{lesson:Entry}){
         <ol>{l.steps.map((step,i)=><li key={i}><strong>{l.labels[i]}</strong><p><Words text={step}/></p></li>)}</ol>
       </div>
       <aside className="gotcha">
-        <img src={mascot} alt=""/><div><h3>Watch out for this</h3><p><Words text={gotcha}/></p></div>
+        <Mascot src={mascot}/><div><h3>Watch out for this</h3><p><Words text={gotcha}/></p></div>
       </aside>
     </section>
     {l.id==='2.1' && <VariableLab/>}

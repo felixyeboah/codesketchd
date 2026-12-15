@@ -22,6 +22,7 @@ import {CourseStory} from './CourseStory'
 import {LanguageSwitcher} from './LanguageSwitcher'
 import {chapterTiers} from './roadmap'
 import {ProjectPath} from './projects/ProjectPath'
+import {Mascot} from './Mascot'
 
 const Projects = lazy(()=>import('./projects/Projects'))
 
@@ -33,7 +34,7 @@ function Header({page, param}: {page: string, param?: string}) {
   const percent = completed.length / lessons.length * 100
   const active = ['playground','bookmarks','progress'].includes(page) ? page : 'learn'
   return <header><div className="wrap bar">
-    <div className="course-brand"><a className="brand" href={href()}><img src={mascot} alt=""/>{brand}</a>
+    <div className="course-brand"><a className="brand" href={href()}><Mascot src={mascot}/>{brand}</a>
       <LanguageSwitcher page={page} param={param}/></div>
     <nav>
       <a className={active==='learn'?'active':''} href={href('path')}><BookOpen/>Learn</a>

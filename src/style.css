@@ -32,6 +32,8 @@ a,button,input,select{touch-action:manipulation}
 a:focus-visible,button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--blue-text);outline-offset:4px}
 ::selection{background:#87eaff;color:#17232c}
 svg{flex-shrink:0;display:block}
+/* width/height attributes give images their shape before they load; CSS sets the size. */
+img{height:auto}
 #root{min-height:100vh;display:flex;flex-direction:column}
 main{flex:1}
 .wrap{width:min(1140px,88%);margin-inline:auto}
