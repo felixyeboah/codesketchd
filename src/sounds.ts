@@ -36,6 +36,8 @@ export const sounds = {
   rust:       [[0,56,370,245,.115,0,'wood'],[42,58,698,440,.09,0,'wood'],[92,115,587,880,.095,0,'bell']],
   python:     [[0,152,350,820,.10,.26,'boing'],[102,118,920,560,.08,.12,'sine']],
   'html-css': [[0,88,523,659,.09,0,'wood'],[56,104,659,784,.085,0,'bell'],[114,148,784,1046,.085,.04,'sparkle']],
+  javascript: [[0,76,587,784,.10,.14,'boing'],[52,112,784,1174,.09,.08,'wood']],
+  typescript: [[0,92,392,523,.095,0,'bell'],[66,134,523,784,.09,0,'bell']],
 } satisfies Record<string, Note[]>
 
 export type Sound = keyof typeof sounds
