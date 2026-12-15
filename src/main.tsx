@@ -25,6 +25,8 @@ import {chapterTiers} from './roadmap'
 import {ProjectPath} from './projects/ProjectPath'
 import {Mascot} from './Mascot'
 import {preloadable} from './preloadable'
+import {ConsentPrompt, ConsentSwitch} from './Consent'
+import {setAnalyticsContext, track} from './analytics'
 
 const Projects = preloadable(()=>import('./projects/Projects'))
 const Study = preloadable(() => import('./Study'))
@@ -77,7 +79,7 @@ function Hero() {
           <path fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" d="M65 25Q161 11 279 22"/>
         </svg></span></h1>
         <p>Start from scratch with hand‑drawn animations, plain English, and real {name} code you can run.</p>
-        <div className="actions"><Start/><button className="preview" onClick={()=>setIntro(true)}><span><Play size={16} fill="currentColor"/></span>Watch intro</button></div>
+        <div className="actions"><Start/><button className="preview" onClick={()=>{track('intro_watched');setIntro(true)}}><span><Play size={16} fill="currentColor"/></span>Watch intro</button></div>
       </div>
       {language==='html-css'?<WebArt hero/>:language==='javascript'?<JsArt hero/>:language==='typescript'?<TsArt hero/>:language==='python'?<PythonArt hero/>:language==='rust'?<Crab hero/>:<Illustration/>}
     </div>
@@ -277,6 +279,7 @@ export function App({url}: {url?: string}) {
     if (page==='path') { if (ownsScroll()) document.getElementById('path')?.scrollIntoView() }
     else if (!firstPage.first) window.scrollTo(0,0)
     applyMeta(meta ?? notFound)
+    setAnalyticsContext({language: picker ? undefined : language, page, lesson: page==='lesson' ? lesson?.id : undefined})
   },[path])
   return <Course.Provider value={progress}>
     {!meta ? <NotFound/> : picker ? <Picker/> : <>
@@ -288,7 +291,8 @@ export function App({url}: {url?: string}) {
       page==='chapter' ? <ChapterPage n={chapter}/> :
       <><Hero/><CourseStory key={language}/><LearningPath query={query} setQuery={setQuery}/></>}
     </main>
-    <footer className="wrap"><a href="/"><ArrowLeftRight size={16}/> Switch language</a><a href={href('reference')}>{name} glossary</a><a href={docs} target="_blank" rel="noreferrer">{name} documentation <ArrowUpRight size={15}/></a></footer></>}
+    <footer className="wrap"><a href="/"><ArrowLeftRight size={16}/> Switch language</a><a href={href('reference')}>{name} glossary</a><a href={docs} target="_blank" rel="noreferrer">{name} documentation <ArrowUpRight size={15}/></a><ConsentSwitch/></footer></>}
+    <ConsentPrompt/>
   </Course.Provider>
 }
 

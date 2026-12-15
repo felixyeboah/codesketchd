@@ -44,6 +44,7 @@
     "@vercel/analytics": "2.0.1",
     "fflate": "^0.8.4",
     "lucide-react": "^1.91.0",
+    "posthog-js": "^1.461.0",
     "pyodide": "^314.0.8",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

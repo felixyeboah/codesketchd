@@ -330,3 +330,14 @@ footer a:first-child{font-weight:800;color:var(--ink)}
 .chapter-lab small{display:block;font:700 21px var(--hand);color:#80521a}
 .chapter-lab svg:last-child{margin-left:auto}
 .chapter-lab:hover{background:#ffe8a2}
+/* Usage-stats prompt: floats over the page, so showing or answering it moves nothing. */
+.consent{position:fixed;z-index:40;left:50%;bottom:16px;transform:translateX(-50%);width:min(620px,calc(100% - 32px));display:flex;align-items:center;gap:12px;padding:12px 12px 12px 16px;background:var(--surface);border:1.5px solid var(--outline);border-radius:14px;box-shadow:0 10px 30px #1820281f;animation:consent-in .3s var(--ease-out)}
+.consent p{flex:1;font-size:15px;line-height:1.35}
+.consent button{font-weight:700;font-size:15px;padding:9px 14px;border-radius:9px;white-space:nowrap}
+.consent-no{color:var(--muted)}
+.consent-yes{background:var(--ink);color:var(--bg)}
+.consent-switch{display:flex;align-items:center;gap:6px;color:var(--muted);font:inherit}
+.consent-switch:hover{color:var(--blue-text)}
+@keyframes consent-in{from{opacity:0;transform:translate(-50%,12px)}}
+@media (prefers-reduced-motion:reduce){.consent{animation:none}}
+@media (max-width:560px){.consent{flex-wrap:wrap;gap:8px 10px}.consent p{flex-basis:calc(100% - 30px)}.consent-no{margin-left:auto}}
