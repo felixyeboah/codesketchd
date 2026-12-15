@@ -9,6 +9,7 @@ import {puzzleParts,type Rows,type prepare} from './noteTools'
 import {Rebuild} from './Rebuild'
 import {reasonFor} from './reasons'
 import './lineNotes.css'
+import {Labels} from '../Labels'
 
 type NotePosition={name?:string,line?:number}
 
@@ -44,18 +45,21 @@ function LineNote({row,frame,lesson,name}:{row:Rows[number],frame:Frame,lesson:E
         <p><Words text={change}/></p>
       </div>
     </>}
+    {/* Rebuild comes first: "Try this change" hides while rebuilding, and nothing before it may move. */}
     <div className="line-tools">
-      {!building && <button className="line-action" aria-label={(editing?'Close editor for line ':'Try editing line ')+line}
-        aria-expanded={!!editing} onClick={()=>edit(!editing)}>
-        {editing?<X size={16}/>:<CodeXml size={17}/>}{editing?'Close editor':'Try this change'}
-      </button>}
       {pieces.length>0 && <button className="line-action" aria-label={(building?'Show original line ':'Rebuild line ')+line}
         aria-expanded={building} onClick={e=>{
           const host=e.currentTarget.closest('article')!
           build(!building)
           requestAnimationFrame(()=>{host.focus({preventScroll:true});host.scrollIntoView({block:'start'})})
         }}>
-        {building?<BookOpen size={16}/>:<Puzzle size={16}/>}{building?'Back to the notes':'Rebuild the line'}
+        {building?<BookOpen size={16}/>:<Puzzle size={16}/>}
+        <Labels current={building?'Back to the notes':'Rebuild the line'} all={['Rebuild the line','Back to the notes']}/>
+      </button>}
+      {!building && <button className="line-action" aria-label={(editing?'Close editor for line ':'Try editing line ')+line}
+        aria-expanded={!!editing} onClick={()=>edit(!editing)}>
+        {editing?<X size={17}/>:<CodeXml size={17}/>}
+        <Labels current={editing?'Close editor':'Try this change'} all={['Try this change','Close editor']}/>
       </button>}
     </div>
     {editing!==undefined && <div hidden={!editing||building} className="line-editor">
