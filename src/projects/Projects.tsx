@@ -3,7 +3,7 @@ import {ArrowLeft,ArrowRight,Check,ArrowLeftRight,Square} from 'lucide-react'
 import {hrefFor} from '../course'
 import {Back,useProgress} from '../progress'
 import {Sparks,celebrate} from '../Sparks'
-import {Cup,ProjectSteps,savedStages,stages} from './ProjectPath'
+import {Cup,ProjectSteps,savedStages,stages,stageTitle} from './ProjectPath'
 import {Command,DownloadProject,Explorer} from './Workbench'
 import Counter from './Counter'
 import './projects.css'
@@ -13,6 +13,7 @@ import EggShop from './EggShop'
 import ApiLab from './ApiLab'
 import Failures from './Failures'
 import ServerSetup from './ServerSetup'
+import {htmlCssLessons, WebProjectStage} from './htmlCss'
 
 const lessons=[
   {
@@ -123,7 +124,7 @@ function Files({level}:{level:number}){
   </>
 }
 
-const labels={go:'Go',rust:'Rust',python:'Python'}
+const labels={go:'Go',rust:'Rust',python:'Python','html-css':'HTML & CSS'}
 const parts=[
   {id:'',label:'Why split?'},
   {id:'/api',label:'API lab'},
@@ -133,13 +134,14 @@ const parts=[
 
 export default function Projects({stage,section}:{stage?:string,section?:string}){
   const {language,href,name}=useProgress()
+  const web=language==='html-css'
   const key='gosketch-'+language+'-cafe'
   const [done,setDone]=useState(()=>savedStages(language))
   const level=Math.max(0,stages.findIndex(s=>s.id===stage))
   const {id}=stages[level]
-  const part=level===2?Math.max(0,parts.findIndex(p=>p.id==='/'+section)):0
+  const part=!web && level===2?Math.max(0,parts.findIndex(p=>p.id==='/'+section)):0
   const url=id==='beginner'?'projects':'projects/'+id
-  const {title,intro,task,result}=lessons[level]
+  const {title,intro,task,result}=(web?htmlCssLessons:lessons)[level]
   const completed=done.includes(id)
   const next=stages[level+1]
   function toggle(){
@@ -151,35 +153,36 @@ export default function Projects({stage,section}:{stage?:string,section?:string}
     <div className="cafe-top">
       <Back/>
       <div className="cafe-switch"><ArrowLeftRight size={16}/>Try in
-        {(['go','rust','python'] as const).filter(l=>l!==language).map(l=>
-          <a key={l} href={hrefFor(l,url+parts[part].id)} aria-label={'Try in '+labels[l]}>{labels[l]}</a>)}
+        {(['go','rust','python','html-css'] as const).filter(l=>l!==language).map(l=>
+          <a key={l} href={hrefFor(l,url+(l==='html-css'?'':parts[part].id))} aria-label={'Try in '+labels[l]}>{labels[l]}</a>)}
       </div>
     </div>
     <div className="cafe-title"><Cup/><div><span className="chapter-num">{name} project · Sketch Café</span><h1>{title}</h1></div></div>
     <ProjectSteps current={id} done={done}/>
     <div className="cafe-lesson" key={id+part}>
-      {level===2 && <div className="service-parts" role="navigation" aria-label="Microservices lessons">
+      {!web && level===2 && <div className="service-parts" role="navigation" aria-label="Microservices lessons">
         {parts.map((p,i)=><a key={p.id} aria-current={i===part?'step':undefined} href={href(url+p.id)}><b>{i+1}</b>{p.label}</a>)}
       </div>}
-      {level!==2 && <>
+      {(web || level!==2) && <>
       <p className="project-intro">{intro}</p>
-      <Counter level={level}/></>}
-      {(level!==2||part===2) && <div className="project-download"><DownloadProject/><span>One ZIP for all three stages. {level===0?'Run it on your computer.':'Already started? Reuse your folder.'}</span></div>}
-      {level===0?<Setup/>:level===1?<><Storage/><StorageLab/></>:
+      {!web && <Counter level={level}/>}</>}
+      {(web || level!==2 || part===2) && <div className="project-download"><DownloadProject/><span>One ZIP for all three stages. {level===0?'Run it on your computer.':'Already started? Reuse your folder.'}</span></div>}
+      {web ? <><WebProjectStage level={level}/><h2>Inspect the site files</h2><Explorer level={level}/></> :
+        level===0?<Setup/>:level===1?<><Storage/><StorageLab/></>:
         part===0?<EggShop/>:part===1?<ApiLab/>:part===2?<Services/>:<Failures/>}
-      {(level!==2||part===2)&&<Files level={level}/>}
-      {level===2 && <div className="part-next">
+      {!web && (level!==2||part===2)&&<Files level={level}/>}
+      {!web && level===2 && <div className="part-next">
         {part>0&&<a href={href(url+parts[part-1].id)}><ArrowLeft size={17}/>{parts[part-1].label}</a>}
         {part<3&&<a className="button primary" href={href(url+parts[part+1].id)}>{parts[part+1].label}<ArrowRight size={17}/></a>}
       </div>}
-      {(level!==2||part===3)&&<>
+      {(web || level!==2 || part===3)&&<>
       <div className="cafe-mission">
         <span className="chapter-num">Your challenge</span><h3>{task}</h3>
         <p>Expected result <strong>{result}</strong></p>
         <button data-sound={completed?'back':'finish'} className="button" aria-pressed={completed} onClick={e=>{if(!completed)celebrate(e);toggle()}}><Sparks>{completed?<Check size={18}/>:<Square size={18}/>}</Sparks>{completed?'Stage completed':'Mark stage complete'}</button>
       </div>
       <div className="cafe-end"><span>{done.length} of 3 stages complete</span>
-        <a className="button primary" href={href(next?'projects/'+next.id:'path')}>{next?next.title:'Learning path'}<ArrowRight size={17}/></a></div></>}
+        <a className="button primary" href={href(next?'projects/'+next.id:'path')}>{next?stageTitle(language,next):'Learning path'}<ArrowRight size={17}/></a></div></>}
     </div>
   </div>
 }

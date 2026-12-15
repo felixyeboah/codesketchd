@@ -34,24 +34,33 @@ export function Cup(){
   </svg>
 }
 
+export const webStageTitles: Record<string, string> = {
+  beginner: 'Set up a site',
+  intermediate: 'Tokens & styles',
+  advanced: 'Responsive layout',
+}
+export function stageTitle(language: Language, stage: {id: string, title: string}) {
+  return language === 'html-css' ? webStageTitles[stage.id] ?? stage.title : stage.title
+}
+
 export function ProjectSteps({current,done=[]}:{current?:string,done?:string[]}) {
-  const {href}=useProgress()
-  return <div className="cafe-steps">{stages.map(({id,level,title},i)=>
-    <a key={id} aria-current={current===id?'step':undefined} href={href(id==='beginner'?'projects':'projects/'+id)}>
-      <b>{done.includes(id)?<Check size={17} aria-label="Complete"/>:i+1}</b>
-      <span><small>{level}</small>{title}</span>
+  const {href,language}=useProgress()
+  return <div className="cafe-steps">{stages.map((s,i)=>
+    <a key={s.id} aria-current={current===s.id?'step':undefined} href={href(s.id==='beginner'?'projects':'projects/'+s.id)}>
+      <b>{done.includes(s.id)?<Check size={17} aria-label="Complete"/>:i+1}</b>
+      <span><small>{s.level}</small>{stageTitle(language,s)}</span>
       {!current && <ArrowUpRight size={16}/>}
     </a>)}</div>
 }
 
 export function ProjectPath({term=''}:{term?:string}) {
   const {name,language}=useProgress()
-  const search = ['sketch café cafe projects',name,language==='python'?'python unittest dictionary venv package list':language==='go'?'go mod interface':'cargo trait', ...stages.map(s=>s.level+' '+s.title+' '+s.words)].join(' ').toLowerCase()
+  const search = ['sketch café cafe projects',name,language==='html-css'?'html css website responsive grid flexbox tokens stylesheet':language==='python'?'python unittest dictionary venv package list':language==='go'?'go mod interface':'cargo trait', ...stages.map(s=>s.level+' '+s.title+' '+s.words)].join(' ').toLowerCase()
   if(term && !search.includes(term))return null
   const done=savedStages(language)
   return <section className="project-finish">
     <h2>Put it all together</h2>
-    <p>Ready to build with {name}? Start with a receipt, then turn the café into two services.</p>
+    <p>{language==='html-css'?'Ready to build with HTML & CSS? Start with semantic pages, organize design tokens, and ship a responsive café website.':'Ready to build with '+name+'? Start with a receipt, then turn the café into two services.'}</p>
     <div className="cafe-path dotted">
     <div className="cafe-label"><Cup/><div><span className="chapter-num">{name} project</span><h3>Sketch Café</h3>{done.length>0 && <small>{done.length} of 3 stages complete</small>}</div></div>
     <ProjectSteps done={done}/>

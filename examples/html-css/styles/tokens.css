@@ -1,0 +1,24 @@
+:root {
+  --bg: #fffef9;
+  --surface: #ffffff;
+  --paper: #ece4ff;
+  --ink: #182028;
+  --muted: #4b5560;
+  --accent: #7c5cff;
+  --accent-ink: #ffffff;
+  --yellow: #ffd254;
+  --radius: 14px;
+  --space: 1.25rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #151921;
+    --surface: #1e2430;
+    --paper: #2a2442;
+    --ink: #f3f5f8;
+    --muted: #b3bdc8;
+    --accent: #b49eff;
+    --accent-ink: #151921;
+  }
+}

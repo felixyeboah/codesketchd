@@ -44,7 +44,8 @@ function TicketDesk(){
   const file=language==='python'?'cafe/orders.py':language==='go'?'cmd/orders/main.go':'src/bin/orders.rs'
   const lines=projectFiles(language)[file].split('\n')
   const frame=result?.trace[step]
-  const index=frame?lines.map(line=>line.includes(frame[language])).lastIndexOf(true):-1
+  const key = language==='go'||language==='rust'||language==='python' ? language : 'python'
+  const index=frame?lines.map(line=>line.includes(frame[key])).lastIndexOf(true):-1
   const current=result?.request===draft
   function submit(){
     const response=send(draft,rows)

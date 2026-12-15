@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sketch Café · Fresh Tea &amp; Warm Buns</title>
+  <link rel="stylesheet" href="styles/tokens.css">
+  <link rel="stylesheet" href="styles/layout.css">
+  <link rel="stylesheet" href="styles/components.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap bar">
+      <a class="brand" href="index.html">Sketch Café</a>
+      <nav aria-label="Main navigation">
+        <a href="index.html" aria-current="page">Home</a>
+        <a href="menu.html">Menu</a>
+        <a href="#hours">Hours</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap stack">
+    <section class="hero">
+      <span class="badge">Open daily · 07:00 – 18:00</span>
+      <h1>Warm tea, fresh buns, and quiet corners to draw.</h1>
+      <p>Every cup is brewed to order and served in two minutes flat. Browse today’s counter specials or build your morning tray.</p>
+      <a class="btn" href="menu.html">Explore today’s menu</a>
+    </section>
+
+    <section aria-labelledby="specials-heading">
+      <h2 id="specials-heading">Morning specials</h2>
+      <div class="card-grid">
+        <article class="card">
+          <span class="pill">Popular</span>
+          <h3>Spiced Mint Tea</h3>
+          <p>Fresh mint leaves steeped with ginger and honey.</p>
+          <strong class="price">$2.50</strong>
+        </article>
+        <article class="card">
+          <h3>Cardamom Bun</h3>
+          <p>Warm braided dough dusted with pearl sugar.</p>
+          <strong class="price">$3.00</strong>
+        </article>
+        <article class="card">
+          <h3>Oat Flat White</h3>
+          <p>Double espresso with velvety steamed oat milk.</p>
+          <strong class="price">$3.50</strong>
+        </article>
+      </div>
+    </section>
+
+    <section id="hours" aria-labelledby="hours-heading">
+      <h2 id="hours-heading">Opening hours</h2>
+      <table class="hours-table">
+        <thead>
+          <tr><th scope="col">Days</th><th scope="col">Counter</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Monday – Friday</td><td>07:00 – 18:00</td></tr>
+          <tr><td>Saturday – Sunday</td><td>08:00 – 17:00</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Sketch Café · 14 Paper Mill Lane · Built with semantic HTML &amp; modern CSS.</p>
+    </div>
+  </footer>
+</body>
+</html>

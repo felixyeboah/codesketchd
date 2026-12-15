@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Menu · Sketch Café</title>
+  <link rel="stylesheet" href="styles/tokens.css">
+  <link rel="stylesheet" href="styles/layout.css">
+  <link rel="stylesheet" href="styles/components.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap bar">
+      <a class="brand" href="index.html">Sketch Café</a>
+      <nav aria-label="Main navigation">
+        <a href="index.html">Home</a>
+        <a href="menu.html" aria-current="page">Menu</a>
+        <a href="index.html#hours">Hours</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap stack">
+    <section aria-labelledby="menu-heading">
+      <h1 id="menu-heading">Counter menu</h1>
+      <div class="card-grid">
+        <article class="card">
+          <span class="pill">Hot</span>
+          <h2>House Tea</h2>
+          <p>Assam black tea or fresh mint leaves.</p>
+          <strong class="price">$2.50</strong>
+        </article>
+        <article class="card">
+          <span class="pill">Hot</span>
+          <h2>Filter Coffee</h2>
+          <p>Light-roast pour-over brewed every hour.</p>
+          <strong class="price">$3.00</strong>
+        </article>
+        <article class="card">
+          <span class="pill">Baked</span>
+          <h2>Honey Bun</h2>
+          <p>Soft brioche glazed with wildflower honey.</p>
+          <strong class="price">$3.00</strong>
+        </article>
+      </div>
+    </section>
+
+    <section aria-labelledby="order-heading">
+      <h2 id="order-heading">Pre-order for pickup</h2>
+      <form class="order-form">
+        <div class="field">
+          <label for="customer">Your name</label>
+          <input id="customer" name="customer" type="text" placeholder="Ama" required>
+        </div>
+        <div class="field">
+          <label for="drink">Drink</label>
+          <select id="drink" name="drink">
+            <option value="tea">House Tea ($2.50)</option>
+            <option value="coffee">Filter Coffee ($3.00)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="cups">Cups</label>
+          <input id="cups" name="cups" type="number" min="1" max="5" value="2" required>
+        </div>
+        <button class="btn" type="submit">Reserve pickup tray</button>
+      </form>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p><a href="index.html">Back to Sketch Café home</a></p>
+    </div>
+  </footer>
+</body>
+</html>
