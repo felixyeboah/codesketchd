@@ -9,6 +9,7 @@ import TsArt from './TsArt'
 import {languages} from './languages'
 import {hrefFor, type Language} from './course'
 import {useProgress} from './progress'
+import {track} from './analytics'
 import {SoundButton} from './SoundButton'
 import {Sparks, celebrate} from './Sparks'
 import {courseMeta, courseTiers, experienceOptions, goalOptions, recommendPlan, type Experience, type Goal, type LevelId} from './roadmap'
@@ -120,6 +121,7 @@ export default function Picker() {
   function savePlan(e: React.MouseEvent<HTMLButtonElement>) {
     celebrate(e)
     const next = {experience, goal}
+    track('learning_plan_saved', next)
     setSavedPlan(next)
     try { localStorage.setItem(PLAN_KEY, JSON.stringify(next)) } catch { /* Session only */ }
   }

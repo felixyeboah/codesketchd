@@ -12,6 +12,7 @@ import type { Example } from './depth/labs'
 import { useProgress } from './progress'
 import { buildPreviewDoc, inspectHtmlCss } from './web/preview'
 import {Labels} from './Labels'
+import {track} from './analytics'
 
 const setup = {foldGutter:false, highlightActiveLine:false, highlightActiveLineGutter:false, autocompletion:false, indentOnInput:false}
 const practiceSetup = {...setup,highlightActiveLine:true}
@@ -47,8 +48,18 @@ export default function Editor({lesson, startLine, onChange}: {lesson:Example, s
     setResult(undefined)
     setRunning(false)
   },[lesson.code, onChange])
+  // Measured from Run to the result, whichever way the language produces it.
+  const runStart=useRef(0)
+  useEffect(()=>{
+    if(!result || !runStart.current) return
+    track('code_run',{outcome:result.problem?'error':'success', edited:source!==lesson.code,
+      practice:startLine!==undefined, duration_ms:Math.round(performance.now()-runStart.current)})
+    runStart.current=0
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  },[result])
   async function run() {
     if (running) return
+    runStart.current=performance.now()
     const abort=new AbortController()
     controller.current=abort
     setRunning(true)

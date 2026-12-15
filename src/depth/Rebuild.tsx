@@ -4,6 +4,7 @@ import {Sparks,celebrate} from '../Sparks'
 import {Words} from '../Sketch'
 import {useProgress} from '../progress'
 import {Labels} from '../Labels'
+import {track} from '../analytics'
 
 // Seeded by the pieces, so the built page and the browser deal the same order.
 function shuffle(parts:string[]){
@@ -23,6 +24,7 @@ export function Rebuild({parts,clue}:{parts:string[],clue:string}){
   const [order]=useState(()=>shuffle(parts))
   const [used,setUsed]=useState<number[]>([])
   const [hint,setHint]=useState(false)
+  const [hintUsed,setHintUsed]=useState(false)
   const [miss,setMiss]=useState<number>()
   const next=parts[used.length]?.trim()
   const finished=used.length===parts.length
@@ -50,7 +52,7 @@ export function Rebuild({parts,clue}:{parts:string[],clue:string}){
         data-color={miss===id?'peach':used.includes(id)?'mint':'sky'}
         onClick={e=>{
           if(parts[id].trim()!==next){setMiss(id);return}
-          if(used.length+1===parts.length)celebrate(e)
+          if(used.length+1===parts.length){celebrate(e);track('line_rebuilt',{hinted:hintUsed})}
           place([...used,id])
         }}><Sparks><code>{parts[id].trim()}</code></Sparks></button>)}
     </div>
@@ -59,7 +61,7 @@ export function Rebuild({parts,clue}:{parts:string[],clue:string}){
     <div className="piece-reply" role="status">
       {Object.entries(replies).map(([key,reply])=><div key={key} data-current={key===shown||undefined} aria-hidden={key!==shown||undefined}>{reply}</div>)}
     </div>
-    <button className="line-action" onClick={()=>finished?place([]):setHint(!hint)}>
+    <button className="line-action" onClick={()=>{if(finished){place([]);setHintUsed(false);return}if(!hint){track('hint_used');setHintUsed(true)}setHint(!hint)}}>
       {finished?<RotateCcw size={16}/>:<Lightbulb size={16}/>}
       <Labels current={finished?'Build again':hint?'Hide hint':'Give me a hint'} all={['Give me a hint','Hide hint','Build again']}/>
     </button>

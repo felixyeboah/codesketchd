@@ -5,6 +5,7 @@ import {ArrowRight, ArrowLeft, Check, CircleCheck, BookOpen} from 'lucide-react'
 import {Back, Save, useProgress} from './progress'
 import {pad, lessonSections, type Entry} from './course'
 import {ownsScroll} from './browserState'
+import {track} from './analytics'
 import {Words} from './Sketch'
 import Editor from './Editor'
 import './study.css'
@@ -70,7 +71,7 @@ export default function Study({lesson:l,playground,section}: {lesson:Entry,playg
     </div>
     <div className="lesson-nav">
       {prev && <a href={href('lesson/'+prev.id)} className="previous"><ArrowLeft size={17}/> Previous</a>}
-      <button data-sound={finished?'back':'finish'} className="button outline complete" aria-pressed={finished} onClick={e=>{if(!finished) celebrate(e);mark(l.id)}}>
+      <button data-sound={finished?'back':'finish'} className="button outline complete" aria-pressed={finished} onClick={e=>{if(!finished){celebrate(e);track('lesson_completed',{lesson:l.id,chapter:chapterOrder.indexOf(l.chapter)+1})};mark(l.id)}}>
         <Sparks>{finished?<CircleCheck size={19}/>:<Check size={19}/>}</Sparks><Labels current={finished?'Completed':'Mark complete'} all={['Mark complete','Completed']}/>
       </button>
       <a className="button primary" href={href(next?'lesson/'+next.id:'progress')}>{next?'Next lesson':'My progress'}<ArrowRight size={17}/></a>

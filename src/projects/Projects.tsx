@@ -16,6 +16,7 @@ import ServerSetup from './ServerSetup'
 import {htmlCssLessons, WebProjectStage} from './htmlCss'
 import {NodeProjectStage} from './jsTs'
 import {Labels} from '../Labels'
+import {track} from '../analytics'
 
 const lessons=[
   {
@@ -149,6 +150,7 @@ export default function Projects({stage,section}:{stage?:string,section?:string}
   const completed=done.includes(id)
   const next=stages[level+1]
   function toggle(){
+    if(!completed) track('cafe_stage_completed',{stage:id})
     const updated=completed?done.filter(item=>item!==id):[...done,id]
     setDone(updated)
     try{localStorage.setItem(key,JSON.stringify(updated))}catch{/* Session only */}

@@ -1,6 +1,7 @@
 import {useState} from 'react'
 import {Check,Copy,Download,FileCode2,FolderOpen,Terminal} from 'lucide-react'
 import {useProgress} from '../progress'
+import {track} from '../analytics'
 import {pythonFiles} from './python'
 import {htmlCssFiles} from './htmlCss'
 import {jsFiles, tsFiles} from './jsTs'
@@ -29,6 +30,7 @@ export function Command({label,children}:{label:string,children:string}){
 export function DownloadProject(){
   const {language,name}=useProgress()
   function download(){
+    track('project_downloaded')
     const data=archive(language)
     const url=URL.createObjectURL(new Blob([new Uint8Array(data)],{type:'application/zip'}))
     const link=document.createElement('a')

@@ -1,6 +1,7 @@
 import {useState,useEffect,useRef,useMemo} from 'react'
 import {ArrowRight, BookOpen, Bug, Check, ChevronsUp, X, CircleHelp, FlaskConical, Lightbulb, Microscope, Play, Sparkles} from 'lucide-react'
 import {useProgress} from '../progress'
+import {track} from '../analytics'
 import {Sparks,celebrate} from '../Sparks'
 import Editor from '../Editor'
 import Sketch,{Words} from '../Sketch'
@@ -159,7 +160,7 @@ function Quiz({lesson:l,label,literal,hint}:{hint?:(pick:number)=>string,literal
     <span className="chapter-num">{label}</span>
     <h2><Words text={l.question}/></h2>
     <div className="choices">
-      {l.choices.map((text,i)=><button key={text} data-sound={i===l.answer?'win':'retry'} onClick={e=>{if(i===l.answer && !correct) celebrate(e);setPick(i)}} aria-pressed={pick===i}
+      {l.choices.map((text,i)=><button key={text} data-sound={i===l.answer?'win':'retry'} onClick={e=>{if(i===l.answer && !correct) celebrate(e);if(pick===undefined) track('quiz_answered',{quiz:label,correct:i===l.answer});setPick(i)}} aria-pressed={pick===i}
         className={pick===i ? correct?'right':'wrong' : ''}>
           <span className="letter"><Sparks>{pick===i
             ? correct ? <Check size={19}/> : <X size={18}/>
@@ -233,7 +234,7 @@ export default function Reading({lesson:l}:{lesson:Entry}){
     <section id="quiz" className="puzzle" tabIndex={-1}>
       <div className="ink-note"><Lightbulb/>Your turn</div>
       <h2><Words text={puzzle}/></h2>
-      <button className="button" aria-expanded={reveal} onClick={e=>{if(!reveal) celebrate(e);setReveal(!reveal)}}>
+      <button className="button" aria-expanded={reveal} onClick={e=>{if(!reveal){celebrate(e);track('answer_revealed')};setReveal(!reveal)}}>
         <Sparks><Sparkles size={18}/></Sparks><Labels current={reveal?'Hide answer':'Reveal answer'} all={['Reveal answer','Hide answer']}/>
       </button>
       {reveal && <p><Words text={answer}/></p>}

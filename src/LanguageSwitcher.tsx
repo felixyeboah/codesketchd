@@ -3,6 +3,7 @@ import {ArrowRight, Check, ChevronsUpDown, Compass} from 'lucide-react'
 import {hrefFor, type Language} from './course'
 import {languages} from './languages'
 import {useProgress} from './progress'
+import {track} from './analytics'
 import {courseTiers} from './roadmap'
 import './switcher.css'
 import {Mascot} from './Mascot'
@@ -111,7 +112,7 @@ export function LanguageSwitcher({page, param}: {page: string, param?: string}) 
                   data-switch-item=""
                   data-sound={lang}
                   className={'switcher-item' + (active ? ' current' : '')}
-                  onClick={() => setOpen(false)}
+                  onClick={() => {if (!active) track('language_switched', {from: language, to: lang}); setOpen(false)}}
                 >
                   <span className={'switcher-icon ' + lang}>
                     <Mascot src={course.mascot}/>
