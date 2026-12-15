@@ -32,7 +32,7 @@ main{flex:1}
 .wrap{width:min(1140px,88%);margin-inline:auto}
 .bar,.tools,.brand,nav,nav a,.progress-link,.icon-btn,.actions,.button,.preview,.preview>span,.path-heading,.browse,.views,.views button,.search,.search button,.back,.section-head,.row,.row a,.index,.chapter-banner,.end,footer,footer a{display:flex;align-items:center}
 .bar{height:82px;justify-content:space-between}
-header{border-bottom:1px solid var(--line);background:var(--bg);position:relative;z-index:2}
+header{border-bottom:1px solid var(--line);background:var(--bg);position:relative;z-index:30}
 .brand{font-size:29px;letter-spacing:-1.55px;font-weight:850;gap:8px}
 .brand img{width:48px;transform:rotate(-5deg)}
 nav{gap:36px}

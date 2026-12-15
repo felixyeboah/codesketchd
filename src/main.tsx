@@ -21,6 +21,7 @@ import WebArt from './WebArt'
 import JsArt from './JsArt'
 import TsArt from './TsArt'
 import {CourseStory} from './CourseStory'
+import {LanguageSwitcher} from './LanguageSwitcher'
 import {chapterTiers} from './roadmap'
 import {ProjectPath} from './projects/ProjectPath'
 
@@ -29,13 +30,13 @@ const Projects = lazy(()=>import('./projects/Projects'))
 const Study = lazy(() => import('./Study'))
 const Intro = lazy(() => import('./Intro'))
 
-function Header({page}: {page: string}) {
+function Header({page, param}: {page: string, param?: string}) {
   const {completed, dark, setDark, lessons, mascot, brand, href} = useProgress()
   const percent = completed.length / lessons.length * 100
   const active = ['playground','bookmarks','progress'].includes(page) ? page : 'learn'
   return <header><div className="wrap bar">
     <div className="course-brand"><a className="brand" href={href()}><img src={mascot} alt=""/>{brand}</a>
-      <a className="switch-course" href="/" aria-label="Switch language" title="Switch language"><ArrowLeftRight size={17}/></a></div>
+      <LanguageSwitcher page={page} param={param}/></div>
     <nav>
       <a className={active==='learn'?'active':''} href={href('path')}><BookOpen/>Learn</a>
       <a className={active==='playground'?'active':''} href={href('playground')}><SquareTerminal/>Playground</a>
@@ -272,7 +273,7 @@ function App() {
   },[path])
   return <Course.Provider value={progress}>
     {!meta ? <NotFound/> : picker ? <Picker/> : <>
-    <Header page={page}/>
+    <Header page={page} param={param}/>
     <main>{study ? <Suspense fallback={<div className="wrap subpage">Opening editor…</div>}><Study key={path} lesson={lesson ?? lessons[0]} playground={playground} section={section}/></Suspense> :
       page==='projects' ? <Suspense fallback={<div className="wrap subpage">Opening the café…</div>}><Projects key={language} stage={param} section={section}/></Suspense> :
       page==='reference' ? <div className="wrap narrow subpage"><Back/><Lookup/></div> :

@@ -211,8 +211,7 @@ body:has(.guide[open]){overflow:hidden}
 .track a+a{margin-top:8px;font-size:13.5px;color:var(--blue-text)}
 
 .course-brand{display:flex;gap:12px;align-items:center}
-.switch-course{display:grid;place-items:center;border:1px solid var(--ring);width:34px;height:34px;border-radius:10px}
-.switch-course:hover,.start-nudge button:hover,.pick-chip:hover:not([aria-pressed=true]){background:var(--yellow);color:var(--dark)}
+.start-nudge button:hover,.pick-chip:hover:not([aria-pressed=true]){background:var(--yellow);color:var(--dark)}
 
 /* Per-language theme tokens */
 :root[data-language=rust]{--blue:#f5793d;--blue-text:#b6431b}
@@ -274,7 +273,6 @@ body:has(.guide[open]){overflow:hidden}
   .picker-bar{height:68px}
   .picker-bar .brand img{width:36px}
   .course-brand{gap:6px}
-  .switch-course{width:30px;height:30px}
   .pick-heading{margin-bottom:22px}
   .pick-heading h1{font-size:clamp(32px,9vw,48px)}
   .pick-heading p{font-size:15.5px;margin-top:12px}
