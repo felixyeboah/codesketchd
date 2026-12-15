@@ -242,7 +242,7 @@ export function App({url}: {url?: string}) {
   const playground = page === 'playground'
   const study = playground || (page === 'lesson' && lesson)
   useEffect(()=>{
-    const navigate=()=>startTransition(()=>setPath(route()))
+    const navigate=()=>{ firstPage.first=false; startTransition(()=>setPath(route())) }
     // Same-origin app links update history in place instead of reloading the page.
     const follow=(e:MouseEvent)=>{
       if (e.defaultPrevented || e.button!==0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
@@ -268,7 +268,6 @@ export function App({url}: {url?: string}) {
     if (page==='home' || picker) setQuery('')
     if (page==='path') { if (ownsScroll()) document.getElementById('path')?.scrollIntoView() }
     else if (!firstPage.first) window.scrollTo(0,0)
-    firstPage.first = false
     applyMeta(meta ?? notFound)
   },[path])
   return <Course.Provider value={progress}>
