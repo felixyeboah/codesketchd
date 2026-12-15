@@ -42,8 +42,7 @@ export function Anatomy({data,focus}:{data:ReturnType<typeof prepare>,focus:numb
   const [index,go]=useState(()=>Math.max(0,rows.findIndex(r=>r.row.line===focus)))
   const [piece,select]=useState(0)
   if(!rows.length)return null
-  const {row,note,parts}=rows[index]
-  let end=0
+  const {row,note}=rows[index]
   function visit(i:number){go(i);select(0)}
   return <section className="anatomy" aria-label="Take a line apart">
     <div className="part-nav">
@@ -51,7 +50,24 @@ export function Anatomy({data,focus}:{data:ReturnType<typeof prepare>,focus:numb
       <button disabled={!index} aria-label="Previous line breakdown" onClick={()=>visit(index-1)}><ChevronLeft size={19}/></button>
       <button disabled={index===rows.length-1} aria-label="Next line breakdown" onClick={()=>visit(index+1)}><ChevronRight size={19}/></button>
     </div>
-    <p aria-live="polite"><Words text={note[0]}/></p>
+    <p className="sr-only" aria-live="polite"><Words text={note[0]}/></p>
+    {/* Every line's breakdown shares one grid cell and only the current one shows, so the
+        panel keeps the height of its tallest line and nothing below moves while stepping. */}
+    <div className="anatomy-stage">
+      {rows.map((r,i)=>{
+        const current=i===index
+        return <div key={i} className="anatomy-step" data-current={current||undefined} inert={!current} aria-hidden={!current||undefined}>
+          <Breakdown {...r} piece={current?piece:0} select={select}/>
+        </div>
+      })}
+    </div>
+  </section>
+}
+
+function Breakdown({row,note,parts,piece,select}:{row:Rows[number],note:string[],parts:Part[],piece:number,select:(i:number)=>void}){
+  let end=0
+  return <>
+    <p><Words text={note[0]}/></p>
     <code className="detail-strip">{parts[piece].spans.map(({from,to})=>{
       const before=row.text.slice(end,from)
       end=to
@@ -60,5 +76,5 @@ export function Anatomy({data,focus}:{data:ReturnType<typeof prepare>,focus:numb
     <ul>{parts.map(({word,meaning},i)=><li key={word}>
       <button aria-pressed={piece===i} onClick={()=>select(i)}><code>{word}</code> {meaning}</button>
     </li>)}</ul>
-  </section>
+  </>
 }

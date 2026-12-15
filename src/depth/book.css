@@ -19,6 +19,10 @@
 .detail-strip{display:block;white-space:pre-wrap;tab-size:2;padding:13px 18px;border-left:4px solid var(--yellow);background:var(--subtle);font:600 16px/1.6 var(--mono)}
 .detail-strip mark,.anatomy button[aria-pressed=true] code{background:var(--yellow);color:var(--dark);border-radius:4px;box-shadow:0 2px 0 #d69916}
 .anatomy ul{padding-left:23px;margin:15px 0}
+.anatomy-stage{display:grid}
+.anatomy-step{grid-area:1/1;min-width:0}
+.anatomy-step:not([data-current]){visibility:hidden}
+.part-nav h2{font-variant-numeric:tabular-nums}
 .reading .anatomy li{margin:3px 0}
 .anatomy li button{text-align:left;padding:4px;overflow-wrap:anywhere;max-width:100%}
 .anatomy li button:hover code{outline:1px solid var(--blue-text)}
