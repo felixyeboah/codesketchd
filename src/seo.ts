@@ -224,27 +224,6 @@ export function headHtml(m: Meta) {
   ].join('\n    ')
 }
 
-// Readable markup for crawlers and link previews that skip JavaScript.
-// React replaces it on the first render.
-export function bodyHtml(m: Meta) {
-  const link = (path: string, text: string) => `<a href="${path}">${esc(text)}</a>`
-  const list = (items: string[]) => `<ul>${items.map(i => `<li>${i}</li>`).join('')}</ul>`
-  const out: string[] = []
-  if (m.crumbs.length) out.push(`<nav aria-label="Breadcrumb">${[link('/', SITE_NAME), ...m.crumbs.slice(0, -1).map(c => link(c.path, c.name))].join(' / ')}</nav>`)
-  out.push(`<h1>${esc(m.heading)}</h1>`, `<p>${esc(m.description)}</p>`)
-  const course = m.language && languages[m.language]
-  if (m.kind === 'root') out.push(list(order.map(l => link('/' + l, `Learn ${languages[l].name}: ${languages[l].lessons.length} lessons`))))
-  if (m.kind === 'course' && course) out.push(list(course.chapterOrder.map(n => link(`/${m.language}/chapter/${n + 1}`, `Chapter ${pad(course.chapterOrder.indexOf(n) + 1)}: ${course.chapters[n].title}`))))
-  if (m.kind === 'chapter' && course && m.chapter !== undefined) out.push(list(course.chapterLessons(m.chapter).map(l => link(`/${m.language}/lesson/${l.id}`, `${l.id} ${plain(l.title)}`))))
-  if (m.kind === 'lesson' && course && m.lesson) {
-    const l = m.lesson, i = course.lessons.indexOf(l)
-    const prev = course.lessons[i - 1], next = course.lessons[i + 1]
-    out.push(`<pre><code>${esc(l.code)}</code></pre>`, `<p>${esc(plain(l.task))}</p>`)
-    out.push(`<nav aria-label="Lessons">${[prev && link(`/${m.language}/lesson/${prev.id}`, 'Previous: ' + plain(prev.title)), next && link(`/${m.language}/lesson/${next.id}`, 'Next: ' + plain(next.title))].filter(Boolean).join(' · ')}</nav>`)
-  }
-  return `<div class="wrap narrow subpage prerendered">${out.join('')}</div>`
-}
-
 // Client-side: keep the head in step with the current route.
 export function applyMeta(m: Meta) {
   document.title = m.title
