@@ -1,5 +1,7 @@
 # CodeSketch
 
+Learn Go, Rust and Python with animated sketches, real programs and quick challenges. Free, no sign-up: **[codesketchd.vercel.app](https://codesketchd.vercel.app)**
+
 Choose **GoSketch** for 112 Go lessons across 20 chapters, **RustSketch** for 75 Rust lessons across 17 chapters or **PythonSketch** for 45 Python lessons across 15 chapters. Use **Help me choose** for a recommendation or **My progress** to resume any course. Each lesson has a three-step sketch, editable program, interactive line breakdown, experiment and three self-checks. Each chapter includes a memory lab or bug hunt. The Sketch Café workshops follow the chapter list.
 
 Sound effects are on by default. Use the speaker beside the theme button to mute them across all three courses. The browser remembers this setting. Code taps, buttons and quiz answers play short sounds generated locally. Typing and automatic playback stay silent.
@@ -13,7 +15,7 @@ npm ci
 npm run dev
 ```
 
-For a production preview, run `npm run build` and `npm run preview`. The build in `dist/` can be hosted at the root of a static site. Open the root URL for the language picker. The course URLs end in `#go`, `#rust` and `#python`. Existing Go links such as `#lesson/1.2` still work. Rust links use a prefix, as in `#rust/lesson/1.2`.
+For a production preview, run `npm run build` and `npm run preview`. The build in `dist/` can be hosted at the root of a static site. Every page has its own URL: `/` for the language picker, `/go`, `/rust` and `/python` for each course, and `/go/lesson/1.2` for a lesson. Old links such as `/#lesson/1.2` and `/#rust/lesson/1.2` redirect to their new addresses.
 
 ## Try a lesson
 
@@ -27,24 +29,24 @@ Choose **How it works** for a closer look at the program and a common mistake. I
 
 Scroll to **Line by line** or use the shortcut below the editor. Playback starts when most of the panel is visible. Leaving the section or hiding the tab pauses playback. With reduced motion enabled, press Play to start. Choose any line to stop on it, use the arrow buttons or scrub the timeline. **Unpack line** highlights each term you pick and explains its role.
 
-Open **Line notes** for a self-paced reading of the original program. The player also links straight to the note for the current line. Try `#lesson/2.1/notes` and select `score` to read the four places it appears. In `#rust/lesson/9.1/notes`, follow `songs` as the playlist grows and shrinks. The filter groups occurrences of a name, including Rust format placeholders. A name can refer to different values in different scopes.
+Open **Line notes** for a self-paced reading of the original program. The player also links straight to the note for the current line. Try `/go/lesson/2.1/notes` and select `score` to read the four places it appears. In `/rust/lesson/9.1/notes`, follow `songs` as the playlist grows and shrinks. The filter groups occurrences of a name, including Rust format placeholders. A name can refer to different values in different scopes.
 
 Each note explains the line and explores a change. **Try this change** opens a separate copy of the program at that line. Edit the copy and press **Run** to compare the result with the prediction. **Rebuild the line** hides the original instruction and shuffles its pieces. Pick them in order, undo a choice or ask for a hint. Short lines and comments may have too few pieces for a puzzle.
 
-Every lesson has a guided reading of its original source. Go lessons 3.4 and 9.1, Rust lessons 3.3 and 8.5, and Python lessons 4.2 and 8.3 also offer **Follow the run**. Try `#rust/lesson/8.5/lines` to see a successful conversion and an early return, then switch to **Read in order** to inspect each definition.
+Every lesson has a guided reading of its original source. Go lessons 3.4 and 9.1, Rust lessons 3.3 and 8.5, and Python lessons 4.2 and 8.3 also offer **Follow the run**. Try `/rust/lesson/8.5/lines` to see a successful conversion and an early return, then switch to **Read in order** to inspect each definition.
 
 In any playground, open the example picker to search by lesson number, title or chapter. Use the arrow keys and Enter to select an example or Escape to close the menu.
 
 Each chapter also includes a pair of worked programs. Open **Try both versions** in a lesson, switch between examples and expand **Explain the expected output** to see how the edit affects the result. The pair opens automatically in the final lesson of the chapter. Edits to each version stay separate while you remain on the lesson.
 
-The first variables lesson in each course has an extra walkthrough. Try `#rust/lesson/2.1/variables` to step through an assignment, fix an immutable binding and compare two ways to use the same name.
+The first variables lesson in each course has an extra walkthrough. Try `/rust/lesson/2.1/variables` to step through an assignment, fix an immutable binding and compare two ways to use the same name.
 
-Every chapter links to a lab. In a **Bug hunt**, try the broken program, read the compiler's clue and compare your solution with **Show the fix**. Try the first Go bug hunt at `#lesson/1.1/repair`.
+Every chapter links to a lab. In a **Bug hunt**, try the broken program, read the compiler's clue and compare your solution with **Show the fix**. Try the first Go bug hunt at `/go/lesson/1.1/repair`.
 
-The Python **Memory lab** at `#python/lesson/5.3/memory` lets you share and copy a shopping list. The Go and Rust labs have six-step demos. Press **Play demo** or take control at any step.
+The Python **Memory lab** at `/python/lesson/5.3/memory` lets you share and copy a shopping list. The Go and Rust labs have six-step demos. Press **Play demo** or take control at any step.
 
-- In Rust vectors (`#rust/lesson/9.1/memory`), choose **Borrow first** and try **Push**. Choose **Read first**, then try **Push** again.
-- In Go slices (`#lesson/5.5/memory`), choose **Keep old**, remove the first item and append twice. Watch when the two slices stop sharing storage.
+- In Rust vectors (`/rust/lesson/9.1/memory`), choose **Borrow first** and try **Push**. Choose **Read first**, then try **Push** again.
+- In Go slices (`/go/lesson/5.5/memory`), choose **Keep old**, remove the first item and append twice. Watch when the two slices stop sharing storage.
 
 The diagram doubles capacity up to eight slots to keep the rows readable. Run the accompanying code to see the actual growth pattern for the example.
 
@@ -90,6 +92,24 @@ The curriculum uses the [Go specification](https://go.dev/ref/spec), [Go tutoria
 
 ## Sketch Café
 
-The three-stage workshop is available at `#projects/beginner`, `#rust/projects/beginner` and `#python/projects/beginner`. The project stages are independent of chapter IDs. Completion is saved locally for each language. The interactive sketches simulate the programs in the browser.
+The three-stage workshop is available at `/go/projects`, `/rust/projects` and `/python/projects`. The project stages are independent of chapter IDs. Completion is saved locally for each language. The interactive sketches simulate the programs in the browser.
 
 The source browser and ZIP downloads use the same files in `examples/go`, `examples/rust` and `examples/python`. Run `npm run test:projects` with Go 1.22+, stable Cargo, Python 3 and free loopback ports 8080 and 8081. It unpacks all three archives in a temporary directory, runs their tests, checks the receipt, and verifies successful orders before and after a Menu outage. Cargo needs network access on its first build.
+
+## Contributing
+
+Ideas, fixes and new lessons are welcome.
+
+- Want another language or a feature? [Open an issue](https://github.com/felixyeboah/codesketchd/issues/new) and describe what you would like to learn or see.
+- Found a mistake in a lesson? Open an issue with the lesson URL, or send a pull request.
+- Before a pull request, run `npm run build` and the checks for the language you changed (see [Check and extend the course](#check-and-extend-the-course)).
+
+Every push to `main` deploys to the live site.
+
+## Credits
+
+The Go gopher was designed by [Renée French](https://reneefrench.blogspot.com/) and is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The CodeSketch gopher is an original drawing inspired by it. Ferris the crab is the unofficial Rust mascot and is in the public domain.
+
+## License
+
+[MIT](LICENSE)
