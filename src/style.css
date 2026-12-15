@@ -32,8 +32,9 @@ a,button,input,select{touch-action:manipulation}
 a:focus-visible,button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--blue-text);outline-offset:4px}
 ::selection{background:#87eaff;color:#17232c}
 svg{flex-shrink:0;display:block}
-/* width/height attributes give images their shape before they load; CSS sets the size. */
-img{height:auto}
+/* width/height attributes give images their shape before they load; CSS sets the size.
+   Not shrinking keeps that box in flex rows, where an unloaded image has no minimum width. */
+img{height:auto;flex-shrink:0}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .labels{display:inline-grid;font-variant-numeric:tabular-nums}
 .labels>span{grid-area:1/1}
