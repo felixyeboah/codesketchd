@@ -1,6 +1,7 @@
 import {inject} from '@vercel/analytics'
 import type {PostHog} from 'posthog-js'
 import {SITE} from './seo'
+import {parseRoute} from './course'
 
 // Two layers:
 // - Vercel Web Analytics counts page views for everyone, without cookies or stored IDs.
@@ -21,7 +22,14 @@ export const canAsk = !!TOKEN || import.meta.env.DEV
 
 let client: PostHog | undefined
 let loading: Promise<void> | undefined
-let context: Props = {}
+
+const LANGUAGES = ['go', 'rust', 'python', 'html-css', 'javascript', 'typescript']
+/** Where the learner is, read from the address when each event is sent, so it can never lag a navigation. */
+function where(): Props {
+  const {language, page, param} = parseRoute(location.pathname)
+  if (!LANGUAGES.includes(location.pathname.split('/')[1])) return {page: location.pathname === '/' ? 'languages' : 'not-found'}
+  return {language, page, lesson: page === 'lesson' ? param : undefined}
+}
 const queue: [string, Props][] = []
 
 export function startAnalytics() {
@@ -54,15 +62,9 @@ export function setConsent(allow: boolean) {
   }
 }
 
-/** The page every event belongs to. App sets it on each navigation. */
-export function setAnalyticsContext(next: Props) {
-  context = next
-  client?.register(next)
-}
-
 /** Records a learning action. A no-op until the learner allows analytics. */
 export function track(event: string, props: Props = {}) {
-  if (import.meta.env.DEV) console.debug('[analytics]', event, {...context, ...props})
+  if (import.meta.env.DEV) console.debug('[analytics]', event, {...where(), ...props})
   if (client) client.capture(event, props)
   else if (loading) queue.push([event, props])
 }
@@ -82,10 +84,22 @@ function loadPostHog() {
       capture_exceptions: true,
       // No feature flags here, and without this, opting out still sends the fresh ID to /flags.
       advanced_disable_flags: true,
+      // Clicks, page views and the events below only. Pinned here so a project setting
+      // can't start recording screens (and the code learners type) without a new prompt.
+      disable_session_recording: true,
+      disable_surveys: true,
+      disable_web_experiments: true,
+      disable_product_tours: true,
+      disable_conversations: true,
+      enable_heatmaps: false,
+      capture_dead_clicks: false,
+      before_send: event => {
+        if (event) event.properties = {...event.properties, ...where()}
+        return event
+      },
     })
     // PostHog remembers an earlier opt-out; this only runs once the learner has said yes again.
     if (posthog.has_opted_out_capturing()) posthog.opt_in_capturing()
-    posthog.register(context)
     client = posthog
     for (const [event, props] of queue.splice(0)) posthog.capture(event, props)
   }, () => { loading = undefined })

@@ -338,6 +338,8 @@ footer a:first-child{font-weight:800;color:var(--ink)}
 .consent-yes{background:var(--ink);color:var(--bg)}
 .consent-switch{display:flex;align-items:center;gap:6px;color:var(--muted);font:inherit}
 .consent-switch:hover{color:var(--blue-text)}
+/* Room below the footer while the prompt is up, so it never hides the end of a page. */
+body:has(.consent){padding-bottom:150px}
 @keyframes consent-in{from{opacity:0;transform:translate(-50%,12px)}}
 @media (prefers-reduced-motion:reduce){.consent{animation:none}}
 @media (max-width:560px){.consent{flex-wrap:wrap;gap:8px 10px}.consent p{flex-basis:calc(100% - 30px)}.consent-no{margin-left:auto}}

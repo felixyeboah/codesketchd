@@ -26,7 +26,7 @@ import {ProjectPath} from './projects/ProjectPath'
 import {Mascot} from './Mascot'
 import {preloadable} from './preloadable'
 import {ConsentPrompt, ConsentSwitch} from './Consent'
-import {setAnalyticsContext, track} from './analytics'
+import {track} from './analytics'
 
 const Projects = preloadable(()=>import('./projects/Projects'))
 const Study = preloadable(() => import('./Study'))
@@ -279,7 +279,6 @@ export function App({url}: {url?: string}) {
     if (page==='path') { if (ownsScroll()) document.getElementById('path')?.scrollIntoView() }
     else if (!firstPage.first) window.scrollTo(0,0)
     applyMeta(meta ?? notFound)
-    setAnalyticsContext({language: picker ? undefined : language, page, lesson: page==='lesson' ? lesson?.id : undefined})
   },[path])
   return <Course.Provider value={progress}>
     {!meta ? <NotFound/> : picker ? <Picker/> : <>
