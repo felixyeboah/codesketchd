@@ -1,5 +1,5 @@
 import {useEffect, useRef, useState} from 'react'
-import {ArrowRight, BookOpen, ChartNoAxesColumn, ChevronRight, Compass, Layers, Moon, Sun, X} from 'lucide-react'
+import {ArrowDown, ArrowRight, BookOpen, BookmarkCheck, ChartNoAxesColumn, Check, ChevronRight, Compass, Layers, Moon, RotateCcw, Sparkles, Sun, X} from 'lucide-react'
 import Illustration from './Illustration'
 import PythonArt from './PythonArt'
 import Crab from './Crab'
@@ -8,91 +8,290 @@ import {languages} from './languages'
 import {hrefFor, type Language} from './course'
 import {useProgress} from './progress'
 import {SoundButton} from './SoundButton'
+import {Sparks, celebrate} from './Sparks'
+import {courseMeta, courseTiers, experienceOptions, goalOptions, recommendPlan, type Experience, type Goal, type LevelId} from './roadmap'
 import './picker.css'
 
-const options = ['go','rust','python','html-css'] as const
-const descriptions = {
-  python: 'Write your first scripts and turn everyday tasks into small programs.',
-  go: 'Build web servers and useful tools with simple, readable code.',
-  rust: 'Build fast, reliable programs and see how memory works up close.',
-  'html-css': 'Design real webpages, responsive layouts and polished styles live in your browser.'
+const options = ['html-css', 'python', 'go', 'rust'] as const
+const PLAN_KEY = 'gosketch-plan'
+
+type SavedPlan = {experience: Experience, goal: Goal}
+
+function loadSavedPlan(): SavedPlan | null {
+  try {
+    const raw = JSON.parse(localStorage.getItem(PLAN_KEY) || 'null')
+    if (raw && experienceOptions.some(e => e.id === raw.experience) && goalOptions.some(g => g.id === raw.goal)) {
+      return raw
+    }
+  } catch { /* Private browser storage fallback */ }
+  return null
 }
-function Choice({language}:{language:Language}) {
-  const {name,chapters,lessons}=languages[language]
-  const {tracks}=useProgress()
-  const count=tracks[language].completed.length
-  return <a data-sound={language} className={'choice '+language} href={hrefFor(language)} aria-label={'Learn '+name}>
-    <div className="scene">{language==='go'? <Illustration/> : language==='python'?<PythonArt/>: language==='html-css'?<WebArt/>:<Crab/>}</div>
+
+function SceneArt({language}: {language: Language}) {
+  return language === 'go' ? <Illustration/> : language === 'python' ? <PythonArt/> : language === 'html-css' ? <WebArt/> : <Crab/>
+}
+
+function Choice({language, wide = false}: {language: Language, wide?: boolean}) {
+  const {name, chapters, lessons} = languages[language]
+  const meta = courseMeta[language]
+  const {tracks} = useProgress()
+  const count = tracks[language].completed.length
+  const pct = Math.floor(count / lessons.length * 100)
+  return <a data-sound={language} className={`choice ${language}${wide ? ' wide' : ''}`} href={hrefFor(language)} aria-label={'Learn ' + name}>
+    <div className="scene"><SceneArt language={language}/></div>
     <div className="choice-info">
-      <h2>{name}</h2>
-      <div className="counts"><BookOpen/>{chapters.length} chapters<span className="count-dot">·</span><Layers/>{lessons.length} lessons</div>
-      <p>{descriptions[language]}</p>
-      <div className="learn-link">Learn {name}<ArrowRight size={21}/></div>
-      {count>0 && <span className="score">{Math.floor(count/lessons.length*100)}% complete</span>}
+      <div className="choice-top">
+        <h2>{name}</h2>
+        <div className="counts"><BookOpen/>{chapters.length} chapters<span className="count-dot">·</span><Layers/>{lessons.length} lessons</div>
+      </div>
+      <p>{meta.description}</p>
+      <ul className="choice-tags" aria-label={name + ' topics'}>
+        {meta.highlights.map(tag => <li key={tag}>{tag}</li>)}
+      </ul>
+      <div className="learn-link">{count > 0 ? `Continue ${name}` : `Learn ${name}`}<ArrowRight size={21}/></div>
+      <span className={'score' + (count > 0 ? ' progress-badge' : '')}>{count > 0 ? `${pct}% complete` : meta.badge}</span>
     </div>
   </a>
 }
 
-function Guide({progress,close}:{progress:boolean,close:()=>void}) {
-  const modal=useRef<HTMLDialogElement>(null)
-  const {tracks}=useProgress()
-  const [pick,setPick]=useState<Language>()
-  useEffect(()=>{
-    const el=modal.current!
+function ProgressDialog({close}: {close: () => void}) {
+  const modal = useRef<HTMLDialogElement>(null)
+  const {tracks} = useProgress()
+  useEffect(() => {
+    const el = modal.current!
     el.showModal()
-    return ()=>el.close()
-  },[])
-  return <dialog className="guide" ref={modal} aria-labelledby="guide-heading" onCancel={close} onClick={e=>{if(e.target===e.currentTarget) close()}}>
+    return () => el.close()
+  }, [])
+  return <dialog className="guide" ref={modal} aria-labelledby="guide-heading" onCancel={close} onClick={e => {if (e.target === e.currentTarget) close()}}>
     <div>
       <button aria-label="Close" className="icon-btn" onClick={close}><X size={21}/></button>
-      <h2 id="guide-heading" aria-live="polite">{progress?'My progress':pick?'Try '+languages[pick].name+' first':'What sounds fun to you?'}</h2>
-      {progress ? <>
-        <p>Your place in each course is saved in this browser.</p>
-        {options.map(key=>{
-          const {name,mascot,lessons}=languages[key]
-          const {completed,resume}=tracks[key]
-          return <div className="track" key={key}>
-            <a href={hrefFor(key,'progress')}><img src={mascot} alt=""/>{name}<span>{completed.length} / {lessons.length} complete</span><ChevronRight size={18}/></a>
-            <a href={hrefFor(key,'lesson/'+resume.id)}>{completed.length===lessons.length?'Review':'Up next'} · {resume.title} <ArrowRight size={16}/></a>
-          </div>
-        })}
-      </> : pick ? <div className="suggestion">
-        <img src={languages[pick].mascot} alt=""/>
-        <p>{pick==='html-css'?'HTML & CSS lets you see every edit come alive on screen right away. Start with a café heading, master the box model, and build responsive grids.':pick==='python'?'Python lets you start with one line. Give the café a sign, count the orders and write a program that prints receipts.':pick==='go'?'Go keeps the first steps short. Print a greeting, build a few tools, then try making a server that answers requests.':'Rust lets you follow a piece of data from one place to another. Start with a greeting, then learn who owns a value and who can borrow it.'}</p>
-        <a className="button primary" href={hrefFor(pick)}>Learn {languages[pick].name} <ArrowRight size={18}/></a>
-        <button onClick={()=>setPick(undefined)}>Choose again</button>
-      </div> : <>
-        <p>Pick a goal for a suggested starting point.</p>
-        {(['Building a web service for an app','Exploring how a computer manages memory','Writing my first program with fewer new rules','Designing webpages, layouts and visual styles'] as const).map((label,i)=>
-          <button key={label} className="answer" onClick={()=>setPick(options[i])}>{label}<ChevronRight size={18}/></button>)}
-      </>}
+      <h2 id="guide-heading">My progress</h2>
+      <p>Your place in each course is saved in this browser, ordered from Beginner to Advanced.</p>
+      {options.map(key => {
+        const {name, mascot, lessons} = languages[key]
+        const {completed, resume} = tracks[key]
+        return <div className="track" key={key}>
+          <a href={hrefFor(key, 'progress')}>
+            <img src={mascot} alt=""/>
+            <strong>{name}</strong>
+            <em className={`tier-pill ${courseMeta[key].level}`}>{courseMeta[key].levelLabel}</em>
+            <span>{completed.length} / {lessons.length}</span>
+            <ChevronRight size={18}/>
+          </a>
+          <a href={hrefFor(key, 'lesson/' + resume.id)}>{completed.length === lessons.length ? 'Review' : 'Up next'} · {resume.title} <ArrowRight size={16}/></a>
+        </div>
+      })}
     </div>
   </dialog>
 }
 
-export default function Picker(){
-  const {dark,setDark}=useProgress()
-  const [dialog,setDialog]=useState<'help'|'progress'>()
+export default function Picker() {
+  const {dark, setDark, tracks} = useProgress()
+  const [showProgress, setShowProgress] = useState(false)
+  const [filter, setFilter] = useState<'all' | LevelId>('all')
+  const [savedPlan, setSavedPlan] = useState<SavedPlan | null>(loadSavedPlan)
+  const [experience, setExperience] = useState<Experience>(() => savedPlan?.experience ?? 'new')
+  const [goal, setGoal] = useState<Goal>(() => savedPlan?.goal ?? 'unsure')
+
+  const plan = recommendPlan(experience, goal)
+  const activePlan = savedPlan ? recommendPlan(savedPlan.experience, savedPlan.goal) : null
+  const isSavedCurrent = savedPlan?.experience === experience && savedPlan?.goal === goal
+
+  // Determine the next incomplete step for the active saved plan banner
+  const nextSavedStep = activePlan?.steps.find(s => tracks[s.language].completed.length < languages[s.language].lessons.length) ?? activePlan?.steps[0]
+  const nextSavedIndex = activePlan && nextSavedStep ? activePlan.steps.indexOf(nextSavedStep) + 1 : 1
+
+  function savePlan(e: React.MouseEvent<HTMLButtonElement>) {
+    celebrate(e)
+    const next = {experience, goal}
+    setSavedPlan(next)
+    try { localStorage.setItem(PLAN_KEY, JSON.stringify(next)) } catch { /* Session only */ }
+  }
+
+  function clearPlan() {
+    setSavedPlan(null)
+    try { localStorage.removeItem(PLAN_KEY) } catch { /* Session only */ }
+  }
+
+  function jumpToPlanner() {
+    const el = document.getElementById('planner')
+    el?.scrollIntoView({behavior: 'smooth', block: 'start'})
+  }
+
+  const visibleTiers = filter === 'all' ? courseTiers : courseTiers.filter(t => t.id === filter)
+
   return <>
     <header><div className="wrap bar picker-bar">
       <a className="brand" href="/"><img src="/notebook.svg" alt=""/>CodeSketch</a>
       <div className="tools">
-        <button className="progress-link" aria-label="My progress" title="My progress" onClick={()=>setDialog('progress')}><ChartNoAxesColumn/><span className="progress-text">My progress</span></button>
+        <button className="progress-link" aria-label="My progress" title="My progress" onClick={() => setShowProgress(true)}><ChartNoAxesColumn/><span className="progress-text">My progress</span></button>
         <SoundButton/>
-        <button className="icon-btn" onClick={()=>setDark(!dark)} aria-label={dark?'Use light theme':'Use dark theme'}>{dark?<Sun/>:<Moon/>}</button>
+        <button className="icon-btn" onClick={() => setDark(!dark)} aria-label={dark ? 'Use light theme' : 'Use dark theme'}>{dark ? <Sun/> : <Moon/>}</button>
       </div>
     </div></header>
+
     <main className="picker dotted">
       <div className="pick-heading">
         <h1>Pick your <span>language<svg viewBox="0 0 315 24" aria-hidden="true"><path d="M4 14Q135-10 308 9Q317 11 307 17Q125 5 7 23Q-2 22 4 14M70 20Q144 7 266 19L282 23Q140 14 70 23Z"/></svg></span></h1>
-        <p>Learn to code with animated sketches and hands-on challenges.</p>
-        {[false,true].map(right=><svg key={String(right)} className={'swoop'+(right?' flip':'')} viewBox="0 0 110 78" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+        <p>Start at <strong>Beginner</strong> with HTML &amp; CSS, work up to <strong>Advanced</strong> — or build a step-by-step learning plan below.</p>
+        {[false, true].map(right => <svg key={String(right)} className={'swoop' + (right ? ' flip' : '')} viewBox="0 0 110 78" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
           <path d="M103 10Q70 0 56 20C38 47 84 44 67 23Q44 0 13 67m-6-19 5 22 21-9"/>
         </svg>)}
       </div>
-      <div className="language-pair">{options.map(language=><Choice key={language} language={language}/>)}</div>
-      <div className="need-help"><span>Not sure where to start?</span><button onClick={()=>setDialog('help')}><Compass size={18}/>Help me choose</button></div>
+
+      {/* Quick guidance / active saved plan strip */}
+      <div className="picker-toolbar">
+        {activePlan && nextSavedStep ? (
+          <div className="saved-banner">
+            <img src={languages[nextSavedStep.language].mascot} alt=""/>
+            <div>
+              <span className="banner-eyebrow"><Sparkles size={14}/>Your saved learning plan · Step {nextSavedIndex} of {activePlan.steps.length}</span>
+              <strong>{languages[nextSavedStep.language].name} · {tracks[nextSavedStep.language].resume.title}</strong>
+            </div>
+            <div className="banner-actions">
+              <a className="button primary" href={hrefFor(nextSavedStep.language, 'lesson/' + tracks[nextSavedStep.language].resume.id)}>
+                {tracks[nextSavedStep.language].completed.length > 0 ? 'Continue step' : 'Start Step ' + nextSavedIndex} <ArrowRight size={17}/>
+              </a>
+              <button className="banner-edit" onClick={jumpToPlanner}>Edit plan</button>
+            </div>
+          </div>
+        ) : (
+          <div className="start-nudge">
+            <span>Not sure what to pick?</span>
+            <button onClick={jumpToPlanner}><Compass size={18}/>Set up my learning steps <ArrowDown size={15}/></button>
+          </div>
+        )}
+
+        <div className="level-filters" role="group" aria-label="Filter courses by level">
+          {([
+            {id: 'all', label: 'All levels'},
+            {id: 'beginner', label: 'Beginner'},
+            {id: 'intermediate', label: 'Intermediate'},
+            {id: 'advanced', label: 'Advanced'},
+          ] as const).map(tab => (
+            <button key={tab.id} className={'filter-pill ' + tab.id} aria-pressed={filter === tab.id} onClick={() => setFilter(tab.id)}>
+              {tab.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Beginner -> Intermediate -> Advanced sections */}
+      <div className="level-sections">
+        {visibleTiers.map(tier => (
+          <section key={tier.id} className={'level-section ' + tier.id} aria-labelledby={'tier-' + tier.id}>
+            <div className="tier-head">
+              <span className={'tier-badge ' + tier.id}><b>{tier.step}</b>{tier.label}</span>
+              <div>
+                <h2 id={'tier-' + tier.id}>{tier.headline}</h2>
+                <p>{tier.note}</p>
+              </div>
+            </div>
+            <div className={tier.languages.length === 1 ? 'language-single' : 'language-pair'}>
+              {tier.languages.map(lang => <Choice key={lang} language={lang} wide={tier.languages.length === 1}/>)}
+            </div>
+          </section>
+        ))}
+      </div>
+
+      {/* Interactive Learning Steps Builder */}
+      <section id="planner" className="planner" aria-labelledby="planner-heading">
+        <div className="planner-head">
+          <span className="planner-kicker"><Compass size={16}/>Guided learning roadmap</span>
+          <h2 id="planner-heading">Not sure what to learn? Set up your steps</h2>
+          <p>Pick where you’re starting from and what excites you. We’ll organize the best step-by-step order and track your progress across every course.</p>
+        </div>
+
+        <div className="planner-questions">
+          <div className="planner-group">
+            <h3><span>1</span>Where are you starting from?</h3>
+            <div className="option-row" role="group" aria-label="Your current experience">
+              {experienceOptions.map(opt => (
+                <button key={opt.id} className="pick-chip" aria-pressed={experience === opt.id} onClick={() => setExperience(opt.id)}>
+                  <strong>{opt.label}</strong>
+                  <small>{opt.hint}</small>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="planner-group">
+            <h3><span>2</span>What sounds most exciting?</h3>
+            <div className="option-row" role="group" aria-label="Your learning goal">
+              {goalOptions.map(opt => (
+                <button key={opt.id} className="pick-chip" aria-pressed={goal === opt.id} onClick={() => setGoal(opt.id)}>
+                  <strong>{opt.label}</strong>
+                  <small>{opt.hint}</small>
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div className="roadmap-card" aria-live="polite">
+          <div className="roadmap-header">
+            <div>
+              <span className="roadmap-eyebrow">Your recommended learning steps</span>
+              <h3>{plan.title}</h3>
+              <p>{plan.summary}</p>
+            </div>
+            <div className="roadmap-save">
+              {isSavedCurrent ? (
+                <>
+                  <span className="saved-pill"><BookmarkCheck size={16}/>Saved plan</span>
+                  <button className="clear-plan" onClick={clearPlan}><RotateCcw size={14}/>Reset</button>
+                </>
+              ) : (
+                <button data-sound="win" className="button outline save-plan-btn" onClick={savePlan}>
+                  <Sparks><Sparkles size={16}/></Sparks>Save my learning steps
+                </button>
+              )}
+            </div>
+          </div>
+
+          <ol className="roadmap-steps">
+            {plan.steps.map((step, idx) => {
+              const course = languages[step.language]
+              const meta = courseMeta[step.language]
+              const {completed, resume} = tracks[step.language]
+              const total = course.lessons.length
+              const doneAll = completed.length === total
+              const pct = Math.round(completed.length / total * 100)
+              const firstIncomplete = plan.steps.findIndex(s => tracks[s.language].completed.length < languages[s.language].lessons.length)
+              const isCurrent = idx === (firstIncomplete < 0 ? 0 : firstIncomplete)
+
+              return <li key={step.language} className={'roadmap-step' + (isCurrent ? ' current' : '') + (doneAll ? ' finished' : '')}>
+                <div className="step-rail" aria-hidden="true">
+                  <span className="step-num">{doneAll ? <Check size={17}/> : idx + 1}</span>
+                </div>
+                <div className="step-body">
+                  <div className="step-top">
+                    <img src={course.mascot} alt=""/>
+                    <div className="step-title">
+                      <span className="step-label">Step {idx + 1}</span>
+                      <h4>{course.name}</h4>
+                    </div>
+                    <span className={'tier-pill ' + meta.level}>{meta.levelLabel}</span>
+                    <span className="step-count">{course.chapters.length} chapters · {total} lessons</span>
+                  </div>
+                  <p className="step-why">{step.why}</p>
+                  <p className="step-milestone"><strong>Milestone:</strong> {step.milestone}</p>
+                  <div className="step-foot">
+                    <div className="step-progress">
+                      <div className="step-bar"><i style={{width: pct + '%'}}/></div>
+                      <span>{completed.length} / {total} complete</span>
+                    </div>
+                    <a className={'step-cta ' + (isCurrent ? 'primary' : 'secondary')} href={hrefFor(step.language, 'lesson/' + resume.id)}>
+                      {doneAll ? 'Review' : completed.length > 0 ? 'Continue' : idx === 0 ? 'Start Step 1' : 'Preview step'} <ArrowRight size={16}/>
+                    </a>
+                  </div>
+                </div>
+              </li>
+            })}
+          </ol>
+        </div>
+      </section>
     </main>
-    {dialog && <Guide progress={dialog==='progress'} close={()=>setDialog(undefined)}/>}
+    {showProgress && <ProgressDialog close={() => setShowProgress(false)}/>}
   </>
 }
