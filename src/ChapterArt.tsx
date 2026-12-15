@@ -153,9 +153,28 @@ const art = [
     <path d="M73 60l38 31q12 5 12-10L85 50Z" fill={coral}/>
     <circle cx="57" cy="44" r="36" fill={blue}/><circle cx="57" cy="44" r="29" fill={white}/>
     <path d="M51 33 39 44l11 10m14-21 11 11-11 11M35 79l-8 11m-1-17-13 5"/>
+  </g>,
+  // CSS palette & brush
+  <g>
+    <path d="M24 55C22 24 52 13 80 18C109 23 121 44 108 66C100 79 84 68 78 79C71 92 43 93 31 79Q24 70 24 55Z" fill={white}/>
+    <circle cx="48" cy="42" r="9" fill={coral}/>
+    <circle cx="72" cy="34" r="8" fill={amber}/>
+    <circle cx="92" cy="48" r="8" fill={green}/>
+    <circle cx="50" cy="67" r="7" fill={violet}/>
+    <path d="M84 74L116 24l8 5L92 79Z" fill={amber}/>
+    <path d="M84 74l8 5-12 12Z" fill={blue}/>
+  </g>,
+  // CSS Box Model layers
+  <g transform="rotate(-4 70 53)">
+    <rect x="13" y="12" width="114" height="82" rx="8" fill={amber} strokeDasharray="6 5"/>
+    <rect x="26" y="23" width="88" height="60" rx="6" fill={green}/>
+    <rect x="39" y="34" width="62" height="38" rx="4" fill={blue}/>
+    <rect x="49" y="43" width="42" height="20" rx="3" fill={white}/>
+    <path d="M56 53h28" strokeWidth="2.4"/>
   </g>
 ]
 const rustArt = [0,1,2,3,6,4,5,8,10,9,11,15,19,14,7,16,17]
+const webArt = [0,14,11,13,20,9,21,4,16,5,18,17]
 export function ChapterArt({index,language}: {index: number, language:Language}) {
   const id = useId()
   return <svg className="chapter-art" viewBox="0 0 140 106" fill="none" stroke="#18232b" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
@@ -165,6 +184,6 @@ export function ChapterArt({index,language}: {index: number, language:Language})
         <feDisplacementMap in="SourceGraphic" in2="texture" scale="2.3" xChannelSelector="R" yChannelSelector="G" />
       </filter>
     </defs>
-    <g filter={`url(#${id})`}>{art[language==='python' ? [0,1,2,10,4,5,3,11,12,18,7,17,16,9,19][index] : language==='rust' ? rustArt[index] : index]}</g>
+    <g filter={`url(#${id})`}>{art[language==='html-css' ? webArt[index] : language==='python' ? [0,1,2,10,4,5,3,11,12,18,7,17,16,9,19][index] : language==='rust' ? rustArt[index] : index]}</g>
   </svg>
 }

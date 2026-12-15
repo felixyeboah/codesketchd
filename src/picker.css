@@ -142,28 +142,46 @@ body:has(.guide[open]){overflow:hidden}
 .count-dot{display:none}
 @media(max-width:355px),(min-width:560px) and (max-width:760px){.count-dot{display:inline}}
 .choice.python{--paper:#d6f6e5}
+.choice.html-css{--paper:#ece4ff}
 :root[data-language=python]{--blue:#169e79;--blue-text:#007658}
 :root[data-language=python][data-theme=dark]{--blue:#6adcb5;--blue-text:#74e3bb}
 [data-language=python] .run{background:#7ae1ba}
 [data-language=python] .run:enabled:hover{background:#91ebcb}
 [data-language=python] .hero h1{font-size:clamp(50px,6.3vw,84px)}
-@media(prefers-reduced-motion:no-preference){.snake-face{animation:float 3.2s ease-in-out infinite}}
+:root[data-language=html-css]{--blue:#7c5cff;--blue-text:#5b3cd6}
+:root[data-language=html-css][data-theme=dark]{--blue:#b49eff;--blue-text:#c4b3ff}
+[data-language=html-css] .run{background:#c8b6ff}
+[data-language=html-css] .run:enabled:hover{background:#d7caff}
+[data-language=html-css] .hero h1{font-size:clamp(40px,4.5vw,66px)}
+[data-language=html-css] .hero h1>span:first-child{white-space:nowrap}
+@media(prefers-reduced-motion:no-preference){
+  .snake-face{animation:float 3.2s ease-in-out infinite}
+  .octo-eyes{transform-origin:288px 174px;animation:blink 6.8s infinite}
+  .brush-arm{transform-origin:174px 226px;transition:transform .24s var(--ease-out)}
+  @media(hover:hover) and (pointer:fine){
+    .choice.html-css:hover:not(:active){transform:translateY(-5px) rotate(.55deg)}
+    .choice:hover .brush-arm{transform:rotate(-8deg)}
+  }
+}
 @media(min-width:761px){
- .language-pair{max-width:1170px;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2vw,27px);width:91%}
- .choice{padding:10px clamp(15px,1.7vw,24px) 23px}
+ .language-pair{max-width:980px;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,2.4vw,30px);width:91%}
+ .choice{padding:12px clamp(18px,2vw,28px) 25px}
  .choice-info{flex-direction:column;align-items:flex-start}
  .choice-info p{flex:1;font-size:clamp(15px,1.38vw,18px)}
- .choice-info h2{font-size:clamp(34px,3.2vw,46px)}
- .scene{height:auto;aspect-ratio:1.48}
+ .choice-info h2{font-size:clamp(34px,3.2vw,44px)}
+ .scene{height:auto;aspect-ratio:1.52}
 }
 @media(min-width:560px) and (max-width:760px){
- .language-pair{grid-template-columns:repeat(3,minmax(0,1fr));width:94%;gap:12px}
- .choice{padding:11px 9px 14px}
+ .language-pair{grid-template-columns:repeat(2,minmax(0,1fr));width:92%;gap:16px}
+ .choice{padding:11px 14px 16px}
  .choice h2{font-size:30px}
  .choice p{font-size:14px}
- .choice .counts{font-size:11px}
+ .choice .counts{font-size:12px}
  .counts svg{display:none}
- .counts{gap:3px}
- .learn-link{padding:9px;font-size:14px}
+ .counts{gap:4px}
+ .learn-link{padding:9px 13px;font-size:15px}
 }
-@media(max-width:760px){[data-language=python] .hero h1{font-size:clamp(43px,11vw,74px)}}
+@media(max-width:760px){
+ [data-language=python] .hero h1{font-size:clamp(43px,11vw,74px)}
+ [data-language=html-css] .hero h1{font-size:clamp(38px,9.6vw,66px)}
+}
