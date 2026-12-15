@@ -18,6 +18,7 @@ import Picker from './Picker'
 import PythonArt from './PythonArt'
 import Crab from './Crab'
 import WebArt from './WebArt'
+import {chapterTiers} from './roadmap'
 import {ProjectPath} from './projects/ProjectPath'
 
 const Projects = lazy(()=>import('./projects/Projects'))
@@ -107,7 +108,8 @@ function ChapterLink({n}: {n: number}) {
 }
 
 function LearningPath({query, setQuery}: {query: string, setQuery:(s:string)=>void}) {
-  const {list,setList,terms,chapterOrder,chapters,lessons,name,href,searchHelp} = useProgress()
+  const {list,setList,terms,chapterOrder,chapters,lessons,completed,language,name,href,searchHelp} = useProgress()
+  const tiers = chapterTiers[language]
   const search = useRef<HTMLInputElement>(null)
   useEffect(()=>{
     const focus = (e: KeyboardEvent) => {
@@ -142,7 +144,21 @@ function LearningPath({query, setQuery}: {query: string, setQuery:(s:string)=>vo
     </div>
     {term && definition && <p className="definition"><code>{query.trim()}</code> {definition} <a href={href('reference')}>{name} glossary</a></p>}
     {term ? <><p role="status">{matches.length ? `${matches.length} matching lesson${matches.length===1?'':'s'}` : `No matching chapter lessons. Try ${searchHelp}.`}</p><LessonList items={matches}/></> :
-      <div className={list?'grid listing':'grid'}>{chapterOrder.map(n=><ChapterLink n={n} key={n}/>)}</div>}
+      <div className="path-tiers">
+        {tiers.map((tier, idx) => {
+          const slice = chapterOrder.slice(tier.start, tier.end)
+          const tierLessons = lessons.filter(l => slice.includes(l.chapter))
+          const tierDone = completed.filter(l => slice.includes(l.chapter)).length
+          return <div key={tier.id} className={'path-tier ' + tier.id} id={'tier-' + tier.id}>
+            <div className="path-tier-head">
+              <span className={'tier-pill ' + tier.id}>0{idx + 1} · {tier.label}</span>
+              <p>{tier.note}</p>
+              <span className="path-tier-count">{tierDone > 0 ? `${tierDone} of ${tierLessons.length} lessons done` : `${slice.length} chapters · ${tierLessons.length} lessons`}</span>
+            </div>
+            <div className={list ? 'grid listing' : 'grid'}>{slice.map(n => <ChapterLink n={n} key={n}/>)}</div>
+          </div>
+        })}
+      </div>}
     <ProjectPath term={singular}/>
   </section>
 }
