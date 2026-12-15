@@ -18,6 +18,7 @@ import Picker from './Picker'
 import PythonArt from './PythonArt'
 import Crab from './Crab'
 import WebArt from './WebArt'
+import {CourseStory} from './CourseStory'
 import {chapterTiers} from './roadmap'
 import {ProjectPath} from './projects/ProjectPath'
 
@@ -275,7 +276,7 @@ function App() {
       page==='reference' ? <div className="wrap narrow subpage"><Back/><Lookup/></div> :
       page==='bookmarks'||page==='progress' ? <Library progress={page==='progress'}/> :
       page==='chapter' ? <ChapterPage n={chapter}/> :
-      <><Hero/><LearningPath query={query} setQuery={setQuery}/></>}
+      <><Hero/><CourseStory key={language}/><LearningPath query={query} setQuery={setQuery}/></>}
     </main>
     <footer className="wrap"><a href="/"><ArrowLeftRight size={16}/> Switch language</a><a href={href('reference')}>{name} glossary</a><a href={docs} target="_blank" rel="noreferrer">{name} documentation <ArrowUpRight size={15}/></a></footer></>}
   </Course.Provider>
