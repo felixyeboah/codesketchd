@@ -1,12 +1,12 @@
 import {languages} from './languages'
-import {stages} from './projects/ProjectPath'
+import {stages, stageTitle} from './projects/ProjectPath'
 import {pad, type Entry, type Language} from './course'
 
 // One source of truth for page metadata. The browser updates the head on
 // navigation, and scripts/prerender.mjs writes the same tags into each page.
 export const SITE = 'https://codesketchd.vercel.app'
 export const SITE_NAME = 'CodeSketch'
-export const order = ['go', 'rust', 'python'] as const
+export const order = ['go', 'rust', 'python', 'html-css'] as const
 export const lessonSections = ['variables', 'memory', 'repair', 'lines', 'notes', 'inside', 'compare', 'quiz']
 
 type Crumb = {name: string, path: string}
@@ -27,7 +27,7 @@ export type Meta = {
   card: {eyebrow: string, title: string, note: string}
 }
 
-const isLanguage = (s: string): s is Language => s === 'go' || s === 'rust' || s === 'python'
+const isLanguage = (s: string): s is Language => s === 'go' || s === 'rust' || s === 'python' || s === 'html-css'
 export const plain = (s: string) => s.replace(/[`*_]/g, '').replace(/\s+/g, ' ').trim()
 export function clip(s: string, max = 158) {
   s = plain(s)
@@ -40,14 +40,18 @@ export const url = (path: string) => SITE + path
 const suffix = (name: string) => ' · Learn ' + name + ' · ' + SITE_NAME
 const root = (): Meta => ({
   path: '/', kind: 'root', index: true, sitemap: true, crumbs: [],
-  title: 'CodeSketch · Learn Go, Rust and Python visually',
-  heading: 'Learn Go, Rust or Python visually',
-  description: 'Learn Go, Rust or Python step by step. Follow animated sketches, run real programs and check your understanding with short challenges.',
-  image: '/og/codesketch.png', imageAlt: 'CodeSketch: learn Go, Rust or Python with hand-drawn sketches',
-  card: {eyebrow: 'Go · Rust · Python', title: 'Learn to code with sketches', note: 'Animated lessons, real programs and quick challenges'}
+  title: 'CodeSketch · Learn Go, Rust, Python and HTML & CSS visually',
+  heading: 'Learn Go, Rust, Python or HTML & CSS visually',
+  description: 'Learn Go, Rust, Python or HTML & CSS step by step. Follow animated sketches, run real code in your browser and check understanding with short challenges.',
+  image: '/og/codesketch.png', imageAlt: 'CodeSketch: learn Go, Rust, Python or HTML & CSS with hand-drawn sketches',
+  card: {eyebrow: 'Go · Rust · Python · HTML & CSS', title: 'Learn to code with sketches', note: 'Animated lessons, runnable code and quick challenges'}
 })
 
-const stageNotes = (language: Language, name: string): Record<string, string> => ({
+const stageNotes = (language: Language, name: string): Record<string, string> => language === 'html-css' ? {
+  beginner: 'Set up a real HTML & CSS static website from an empty folder. Learn semantic landmarks, folder layout, Git commits and local browser previews.',
+  intermediate: 'Organize CSS custom properties, dark-mode tokens, layout grids and reusable component stylesheets across multiple HTML pages.',
+  advanced: 'Ship a responsive multi-page café website with CSS Grid, accessible forms, keyboard focus states and reduced-motion polish.'
+} : ({
   beginner: `Set up a real ${name} project from an empty folder. Learn Git, the project layout, dependencies and how to run your first program.`,
   intermediate: `Save and look up café orders with the repository pattern. Separate business rules from storage with ${language === 'go' ? 'interfaces' : language === 'rust' ? 'traits' : 'classes'} and add tests in ${name}.`,
   advanced: `Split the café into Menu and Orders services. Learn HTTP APIs, timeouts, retries and when microservices are worth the extra work, in ${name}.`
@@ -128,10 +132,11 @@ export function pageMeta(pathname: string): Meta | null {
     if (!stage || (section && (stage.id !== 'advanced' || !['api', 'build', 'failures'].includes(section)))) return null
     const path = `/${language}/projects` + (stage.id === 'beginner' ? '' : '/' + stage.id)
     const description = stageNotes(language, name)[stage.id]
+    const label = stageTitle(language, stage)
     return {
-      ...simple(path, `Sketch Café: ${stage.title} in ${name}`, `Sketch Café: ${stage.title}`, description),
-      image: `/og/${language}-cafe-${stage.id}.png`, imageAlt: `Sketch Café ${stage.level.toLowerCase()} ${name} project: ${stage.title}`,
-      card: {eyebrow: `${name} project · ${stage.level}`, title: 'Sketch Café: ' + stage.title, note: description}
+      ...simple(path, `Sketch Café: ${label} in ${name}`, `Sketch Café: ${label}`, description),
+      image: `/og/${language}-cafe-${stage.id}.png`, imageAlt: `Sketch Café ${stage.level.toLowerCase()} ${name} project: ${label}`,
+      card: {eyebrow: `${name} project · ${stage.level}`, title: 'Sketch Café: ' + label, note: description}
     }
   }
   return null
@@ -263,5 +268,5 @@ export function applyMeta(m: Meta) {
 export const notFound: Meta = {
   ...root(), path: '/404', kind: 'page', index: false, sitemap: false,
   title: 'Page not found · ' + SITE_NAME, heading: 'Page not found',
-  description: 'This page doesn’t exist. Pick Go, Rust or Python to keep learning.'
+  description: 'This page doesn’t exist. Pick Go, Rust, Python or HTML & CSS to keep learning.'
 }

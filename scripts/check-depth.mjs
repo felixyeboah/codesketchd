@@ -5,6 +5,7 @@ import {spawnSync} from 'node:child_process'
 import assert from 'node:assert/strict'
 import {languages} from '../src/languages.ts'
 import {pythonExperiments} from '../src/python/course.ts'
+import {inspectHtmlCss} from '../src/web/preview.ts'
 import {cases} from '../src/depth/cases.ts'
 import {variableStories} from '../src/depth/variables.ts'
 import {labs} from '../src/depth/labs.ts'
@@ -18,6 +19,7 @@ const options={cwd:root,encoding:'utf8',timeout:60000,env:{...process.env,GOWORK
 try{
   for(const [language,{file,lessons,chapters,findLesson}] of Object.entries(languages)){
     if(process.argv.includes('--python') && language!=='python')continue
+    if(process.argv.includes('--web') && language!=='html-css')continue
     for(const l of lessons){
       assert.equal(readings[language][l.id].length,5)
       for(const t of readings[language][l.id]) assert(t.trim() && t.split('`').length%2===1,l.id)
@@ -45,6 +47,12 @@ try{
       }
     }
     for(const {code,diagnostic,output} of samples){
+      if(language==='html-css'){
+        const res=inspectHtmlCss(code)
+        if(diagnostic)assert(!res.ok && res.problem?.toLowerCase().includes(diagnostic.toLowerCase()),diagnostic+' vs '+res.problem)
+        else assert(res.ok,res.problem+' '+code)
+        continue
+      }
       writeFileSync(join(root,file),code)
       if(language==='python'){
         const run=spawnSync('python3',['-I',file],options)

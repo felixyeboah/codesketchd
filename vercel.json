@@ -5,7 +5,7 @@
   "cleanUrls": true,
   "trailingSlash": false,
   "rewrites": [
-    {"source": "/:lang(go|rust|python)/lesson/:id/:section(variables|memory|repair|lines|notes|inside|compare|quiz)", "destination": "/:lang/lesson/:id"},
+    {"source": "/:lang(go|rust|python|html-css)/lesson/:id/:section(variables|memory|repair|lines|notes|inside|compare|quiz)", "destination": "/:lang/lesson/:id"},
     {"source": "/:lang(go|rust|python)/projects/advanced/:section(api|build|failures)", "destination": "/:lang/projects/advanced"}
   ],
   "headers": [

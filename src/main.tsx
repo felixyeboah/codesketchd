@@ -17,6 +17,7 @@ import './style.css'
 import Picker from './Picker'
 import PythonArt from './PythonArt'
 import Crab from './Crab'
+import WebArt from './WebArt'
 import {ProjectPath} from './projects/ProjectPath'
 
 const Projects = lazy(()=>import('./projects/Projects'))
@@ -25,11 +26,11 @@ const Study = lazy(() => import('./Study'))
 const Intro = lazy(() => import('./Intro'))
 
 function Header({page}: {page: string}) {
-  const {completed, dark, setDark, lessons, mascot, name, href} = useProgress()
+  const {completed, dark, setDark, lessons, mascot, brand, href} = useProgress()
   const percent = completed.length / lessons.length * 100
   const active = ['playground','bookmarks','progress'].includes(page) ? page : 'learn'
   return <header><div className="wrap bar">
-    <div className="course-brand"><a className="brand" href={href()}><img src={mascot} alt=""/>{name}Sketch</a>
+    <div className="course-brand"><a className="brand" href={href()}><img src={mascot} alt=""/>{brand}</a>
       <a className="switch-course" href="/" aria-label="Switch language" title="Switch language"><ArrowLeftRight size={17}/></a></div>
     <nav>
       <a className={active==='learn'?'active':''} href={href('path')}><BookOpen/>Learn</a>
@@ -65,7 +66,7 @@ function Hero() {
         <p>Start from scratch with hand‑drawn animations, plain English, and real {name} code you can run.</p>
         <div className="actions"><Start/><button className="preview" onClick={()=>setIntro(true)}><span><Play size={16} fill="currentColor"/></span>Watch intro</button></div>
       </div>
-      {language==='python'?<PythonArt hero/>:language==='rust'?<Crab hero/>:<Illustration/>}
+      {language==='html-css'?<WebArt hero/>:language==='python'?<PythonArt hero/>:language==='rust'?<Crab hero/>:<Illustration/>}
     </div>
     {intro && <Suspense><Intro close={()=>setIntro(false)}/></Suspense>}
   </div>
@@ -163,8 +164,8 @@ function ChapterPage({n}:{n:number}) {
     <LessonList items={chapterLessons(n)} showChapter={false}/>
     {lab && <a className="chapter-lab" href={href('lesson/'+lab+(memory?'/memory':'/repair'))}>
       <FlaskConical size={24}/>
-      <span><small>{memory?'Memory lab':'Bug hunt'}</small>
-        {memory?(language==='python'?'Two names, one list':language==='rust'?'Inside a vector':'Inside a slice'):workshops[language][lab].title.replaceAll('`','')}</span>
+      <span><small>{memory?(language==='html-css'?'Box model lab':'Memory lab'):'Bug hunt'}</small>
+        {memory?(language==='html-css'?'Inside a CSS box':language==='python'?'Two names, one list':language==='rust'?'Inside a vector':'Inside a slice'):workshops[language][lab].title.replaceAll('`','')}</span>
       <ArrowRight size={20}/>
     </a>}
     {next===undefined && <ProjectPath/>}
@@ -199,7 +200,7 @@ function Library({progress}: {progress:boolean}) {
 // Shared links from the hash-routing era land on their new paths.
 if (location.pathname==='/' && location.hash.length>1) history.replaceState(null,'',legacyPath(location.hash))
 const route = () => location.pathname
-const appPath = /^\/(?:(?:go|rust|python)(?:\/.*)?)?$/
+const appPath = /^\/(?:(?:go|rust|python|html-css)(?:\/.*)?)?$/
 
 function NotFound() {
   return <main className="wrap narrow subpage"><div className="empty">

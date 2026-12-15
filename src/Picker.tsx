@@ -3,24 +3,26 @@ import {ArrowRight, BookOpen, ChartNoAxesColumn, ChevronRight, Compass, Layers, 
 import Illustration from './Illustration'
 import PythonArt from './PythonArt'
 import Crab from './Crab'
+import WebArt from './WebArt'
 import {languages} from './languages'
 import {hrefFor, type Language} from './course'
 import {useProgress} from './progress'
 import {SoundButton} from './SoundButton'
 import './picker.css'
 
-const options = ['go','rust','python'] as const
+const options = ['go','rust','python','html-css'] as const
 const descriptions = {
   python: 'Write your first scripts and turn everyday tasks into small programs.',
   go: 'Build web servers and useful tools with simple, readable code.',
-  rust: 'Build fast, reliable programs and see how memory works up close.'
+  rust: 'Build fast, reliable programs and see how memory works up close.',
+  'html-css': 'Design real webpages, responsive layouts and polished styles live in your browser.'
 }
 function Choice({language}:{language:Language}) {
   const {name,chapters,lessons}=languages[language]
   const {tracks}=useProgress()
   const count=tracks[language].completed.length
   return <a data-sound={language} className={'choice '+language} href={hrefFor(language)} aria-label={'Learn '+name}>
-    <div className="scene">{language==='go'? <Illustration/> : language==='python'?<PythonArt/>:<Crab/>}</div>
+    <div className="scene">{language==='go'? <Illustration/> : language==='python'?<PythonArt/>: language==='html-css'?<WebArt/>:<Crab/>}</div>
     <div className="choice-info">
       <h2>{name}</h2>
       <div className="counts"><BookOpen/>{chapters.length} chapters<span className="count-dot">·</span><Layers/>{lessons.length} lessons</div>
@@ -56,12 +58,12 @@ function Guide({progress,close}:{progress:boolean,close:()=>void}) {
         })}
       </> : pick ? <div className="suggestion">
         <img src={languages[pick].mascot} alt=""/>
-        <p>{pick==='python'?'Python lets you start with one line. Give the café a sign, count the orders and write a program that prints receipts.':pick==='go'?'Go keeps the first steps short. Print a greeting, build a few tools, then try making a server that answers requests.':'Rust lets you follow a piece of data from one place to another. Start with a greeting, then learn who owns a value and who can borrow it.'}</p>
+        <p>{pick==='html-css'?'HTML & CSS lets you see every edit come alive on screen right away. Start with a café heading, master the box model, and build responsive grids.':pick==='python'?'Python lets you start with one line. Give the café a sign, count the orders and write a program that prints receipts.':pick==='go'?'Go keeps the first steps short. Print a greeting, build a few tools, then try making a server that answers requests.':'Rust lets you follow a piece of data from one place to another. Start with a greeting, then learn who owns a value and who can borrow it.'}</p>
         <a className="button primary" href={hrefFor(pick)}>Learn {languages[pick].name} <ArrowRight size={18}/></a>
         <button onClick={()=>setPick(undefined)}>Choose again</button>
       </div> : <>
         <p>Pick a goal for a suggested starting point.</p>
-        {(['Building a web service for an app','Exploring how a computer manages memory','Writing my first program with fewer new rules'] as const).map((label,i)=>
+        {(['Building a web service for an app','Exploring how a computer manages memory','Writing my first program with fewer new rules','Designing webpages, layouts and visual styles'] as const).map((label,i)=>
           <button key={label} className="answer" onClick={()=>setPick(options[i])}>{label}<ChevronRight size={18}/></button>)}
       </>}
     </div>

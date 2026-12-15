@@ -74,8 +74,9 @@ test('every course lives under its own path and old hash links still resolve',()
   assert.equal(legacyPath('#lesson/1.2'),'/go/lesson/1.2')
   assert.equal(legacyPath('#rust/chapter/3'),'/rust/chapter/3')
   assert.equal(legacyPath('#python'),'/python')
+  assert.equal(legacyPath('#html-css/lesson/1.1'),'/html-css/lesson/1.1')
   assert.equal(legacyPath('#languages'),'/')
-  for(const language of ['go','rust','python']){
+  for(const language of ['go','rust','python','html-css']){
     assert.equal(parseRoute(hrefFor(language)).page,'home')
     for(const page of ['chapter','lesson','playground','progress','reference','bookmarks','path']){
       assert.deepEqual(parseRoute(hrefFor(language,page+'/1.2')),{language,page,param:'1.2'})
@@ -128,6 +129,31 @@ test('Python glossary entries match source and distinguish floor division from a
     for(const [word,hits] of positions){
       assert(pythonTerms.has(word),lesson.id+' '+word)
       for(const hit of hits)assert.equal(hit.map(span=>lesson.code.slice(span.from,span.to)).join(''),word)
+    }
+  }
+})
+
+import {webCourse} from '../src/web/course.ts'
+import {terms as webTerms} from '../src/web/terms.ts'
+
+test('HTML & CSS glossary entries match source tags, attributes, properties and comments',()=>{
+  const code='<!-- banner -->\n<style>\n/* card */\n.card { display: flex; gap: 1rem; }\n</style>\n<h1 class="card">Hello!</h1>'
+  const hits=termPositions(code,'html-css')
+  assert.equal(hits.get('<!-- -->').length,1)
+  assert.equal(hits.get('/* */').length,1)
+  assert.equal(hits.get('display').length,1)
+  assert.equal(hits.get('flex').length,1)
+  assert.equal(hits.get('h1').length,2)
+  assert.equal(hits.get('class').length,1)
+  for(const lesson of webCourse.lessons){
+    const positions=termPositions(lesson.code,'html-css')
+    assert(positions.size>0,lesson.id)
+    for(const [word,list] of positions){
+      assert(webTerms.has(word),lesson.id+' '+word)
+      for(const hit of list){
+        const joined=hit.map(span=>lesson.code.slice(span.from,span.to)).join('')
+        assert(joined===word || joined===word.replace(' ',''),lesson.id+' '+word+' vs '+joined)
+      }
     }
   }
 })

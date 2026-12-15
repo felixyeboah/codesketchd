@@ -20,6 +20,7 @@ try {
     go: (await vite.ssrLoadModule('/src/Illustration.tsx')).default,
     rust: (await vite.ssrLoadModule('/src/Crab.tsx')).default,
     python: (await vite.ssrLoadModule('/src/PythonArt.tsx')).default,
+    'html-css': (await vite.ssrLoadModule('/src/WebArt.tsx')).default,
   }
   const {SITE, pageMeta, allPaths, privatePaths, headHtml, bodyHtml, notFound} = seo
 
@@ -73,7 +74,7 @@ try {
     return loadImage(Buffer.from(markup))
   }
   const ink = '#182028', muted = '#49515a', bg = '#fffef9'
-  const accent = {go: '#007d99', rust: '#b6431b', python: '#007658', all: '#007d99'}
+  const accent = {go: '#007d99', rust: '#b6431b', python: '#007658', 'html-css': '#5b3cd6', all: '#007d99'}
   const notebook = await loadImage(readFileSync('public/notebook.svg'))
   const mascots = Object.fromEntries(await Promise.all(Object.entries(languages).map(async ([l, {mascot}]) => [l, await loadImage(readFileSync('public' + mascot))])))
 
@@ -124,10 +125,11 @@ try {
       ctx.beginPath(); ctx.roundRect(720, 105, 420, 420, 34); ctx.fill(); ctx.stroke()
       ctx.drawImage(await svgImage(createElement(ChapterArt, {index: m.chapter, language}), 380, 288), 740, 171, 380, 288)
     } else if (m.kind === 'root') {
-      const scenes = await Promise.all(['go', 'rust', 'python'].map(l => svgImage(createElement(art[l]), 640, 420)))
-      ctx.drawImage(scenes[1], 790, 40, 380, 250)
-      ctx.drawImage(scenes[2], 690, 350, 320, 210)
-      ctx.drawImage(scenes[0], 940, 330, 270, 178)
+      const scenes = await Promise.all(['go', 'rust', 'python', 'html-css'].map(l => svgImage(createElement(art[l]), 640, 420)))
+      ctx.drawImage(scenes[0], 680, 62, 265, 174)
+      ctx.drawImage(scenes[1], 925, 52, 265, 174)
+      ctx.drawImage(scenes[2], 675, 340, 265, 174)
+      ctx.drawImage(scenes[3], 925, 336, 265, 174)
     } else {
       ctx.drawImage(await svgImage(createElement(art[language]), 640, 420), 660, 125, 540, 355)
     }

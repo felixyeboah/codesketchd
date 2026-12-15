@@ -7,9 +7,12 @@ import assert from 'node:assert/strict'
 import { goCourse } from '../src/course.ts'
 import { rustCourse } from '../src/rust/course.ts'
 import {pythonCourse} from '../src/python/course.ts'
+import {webCourse} from '../src/web/course.ts'
+import {inspectHtmlCss} from '../src/web/preview.ts'
+const web = process.argv.includes('--web')
 const python = process.argv.includes('--python')
 const rust = process.argv.includes('--rust')
-const {lessons, chapters} = python ? pythonCourse : rust ? rustCourse : goCourse
+const {lessons, chapters} = web ? webCourse : python ? pythonCourse : rust ? rustCourse : goCourse
 
 const dir = mkdtempSync(join(tmpdir(), 'gosketch-'))
 const ids = new Set()
@@ -27,7 +30,12 @@ try {
       for (const key of ['idea', 'task', 'question', 'why', 'title']) assert(l[key].trim())
       const options = { cwd: dir, encoding: 'utf8', timeout: 60000 }
       let out
-      if (python) {
+      if (web) {
+        const res = inspectHtmlCss(l.code)
+        assert(res.ok, res.problem)
+        assert(l.output.trim())
+        out = l.output
+      } else if (python) {
         writeFileSync(join(dir,'main.py'),l.code)
         out = execFileSync('python3',['-I','main.py'],options)
       } else if (rust) {
@@ -46,7 +54,7 @@ try {
       process.exitCode = 1
     }
   }
-  console.log(`Checked ${ids.size} ${python?"Python":rust?"Rust":"Go"} programs in ${chapters.length} chapters`)
+  console.log(`Checked ${ids.size} ${web?"HTML & CSS":python?"Python":rust?"Rust":"Go"} programs in ${chapters.length} chapters`)
 } finally {
   rmSync(dir, {recursive: true, force: true})
 }
