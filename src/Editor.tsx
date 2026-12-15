@@ -181,8 +181,9 @@ export default function Editor({lesson, startLine, onChange}: {lesson:Example, s
           : <pre className={result.problem?'error':''}>{result.text}</pre>)
           : <div className="output-wait">
               <p>{running?(language==='python'?'Starting Python in your browser…':'Compiling…'):(web?'Press Run to render your HTML & CSS preview here.':'Run the code to see the output here.')}</p>
-              {/* The expected output, invisible, holds the space the result will fill. */}
-              {!web && lesson.output && <pre className="output-ghost" aria-hidden="true">{lesson.output}</pre>}
+              {/* The expected output, invisible, holds the space the result will fill
+                  (one line when the example has none, such as a bug to fix). */}
+              {!web && <pre className="output-ghost" aria-hidden="true">{lesson.output ?? ' '}</pre>}
             </div>}
       </div>
       </div>
