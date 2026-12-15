@@ -3,6 +3,7 @@ import CodeMirror from '@uiw/react-codemirror'
 import { EditorView } from '@codemirror/view'
 import { html } from '@codemirror/lang-html'
 import { javascript } from '@codemirror/lang-javascript'
+import { csharp } from '@replit/codemirror-lang-csharp'
 import { rust } from '@codemirror/lang-rust'
 import { python } from '@codemirror/lang-python'
 import { go } from '@codemirror/lang-go'
@@ -28,7 +29,7 @@ export default function Editor({lesson, startLine, onChange}: {lesson:Example, s
   const {dark,language,name,file,playground} = useProgress()
   const web = language==='html-css'
   const extensions=useMemo(()=>[
-    web?html():language==='javascript'?javascript():language==='typescript'?javascript({typescript:true}):language==='python'?python():language==='rust'?rust():go(), extension, EditorView.lineWrapping,
+    web?html():language==='javascript'?javascript():language==='typescript'?javascript({typescript:true}):language==='csharp'?csharp():language==='python'?python():language==='rust'?rust():go(), extension, EditorView.lineWrapping,
     EditorView.contentAttributes.of({'aria-label':name+' code'})
   ],[web,language,name,extension])
   const [source,setSource] = useState(lesson.code)
@@ -89,6 +90,12 @@ export default function Editor({lesson, startLine, onChange}: {lesson:Example, s
       if (language==='javascript' || language==='typescript') {
         const {runJavaScript, runTypeScript}=await import('./js/runtime')
         const res=language==='javascript'?await runJavaScript(source,abort.signal):await runTypeScript(source,abort.signal)
+        if(!abort.signal.aborted)setResult(res)
+        return
+      }
+      if (language==='csharp') {
+        const {runCSharp}=await import('./csharp/runtime')
+        const res=await runCSharp(source,abort.signal)
         if(!abort.signal.aborted)setResult(res)
         return
       }
@@ -199,6 +206,6 @@ export default function Editor({lesson, startLine, onChange}: {lesson:Example, s
       </div>
       </div>
     </div>
-    {web?<p className="privacy">HTML &amp; CSS renders directly inside a sandboxed preview in your browser. No scripts run.</p>:language==='javascript'||language==='typescript'?<p className="privacy">{name} runs locally inside an isolated browser worker with no network access.</p>:language==='python'?<p className="privacy">Python runs in your browser. The first run loads the interpreter. Use values in the code instead of keyboard input.</p>:<p className="privacy">Run sends your code to the <a target="_blank" rel="noreferrer" href={playground}>{name} Playground</a>. Leave out private data.</p>}
+    {web?<p className="privacy">HTML &amp; CSS renders directly inside a sandboxed preview in your browser. No scripts run.</p>:language==='javascript'||language==='typescript'?<p className="privacy">{name} runs locally inside an isolated browser worker with no network access.</p>:language==='python'?<p className="privacy">Python runs in your browser. The first run loads the interpreter. Use values in the code instead of keyboard input.</p>:language==='csharp'?<p className="privacy">Run sends your code to <a target="_blank" rel="noreferrer" href={playground}>Compiler Explorer</a> (.NET 10). Leave out private data.</p>:<p className="privacy">Run sends your code to the <a target="_blank" rel="noreferrer" href={playground}>{name} Playground</a>. Leave out private data.</p>}
   </section>
 }

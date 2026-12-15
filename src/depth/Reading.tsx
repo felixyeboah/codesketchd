@@ -110,6 +110,12 @@ const essentials = {
    ['<>','extends','keyof','undefined'], ['Record','Partial','Pick','Omit'], ['class','implements','private','readonly'],
    ['null','unknown','typeof','Map'], ['Promise','async','await','void'], ['as','typeof','const','interface'],
  ],
+ csharp:[
+   ['using','System','Console','WriteLine'], ['int','string','var','decimal'], ['if','else','switch','=>'],
+   ['for','foreach','return','=>'], ['List','Dictionary','Add','TryGetValue'], ['class','record','with','struct'],
+   ['interface','where','Func','Action'], ['null','??','?.','try'], ['Where','Select','OrderBy','ToList'],
+   ['StringBuilder','JsonSerializer','using','StringReader'], ['async','await','Task','WhenAll'], ['var','this','static','record'],
+ ],
  python:[
    ['print','interpreter','()','""'], ['variable','=','int','str'], ['if','else','elif','>='],
    ['for','range','while','in'], ['list','tuple','append','alias'], ['dict','set','get','len'],
@@ -139,7 +145,7 @@ function useWords(l:Entry){
   const basics=['fn','main','package','import','func','fmt','Println','println!','string','int']
   const rare=tokens.filter(t=>!basics.includes(t)&&/[a-zA-Z]/.test(t))
   const keyTerms=essentials[language][l.chapter]??[]
-  const focus=collectionLesson[language]===l.id ? (language==='html-css'?['padding','border','margin','box-sizing','border-box']:language==='javascript'?['[]','...','push','===','const']:language==='typescript'?['|','typeof','null','string','number']:language==='python'?['list','alias','copy','is','append']:language==='rust'?['Vec','len','capacity','push','pop','Option']:['slice','append','len','cap','copy']):[]
+  const focus=collectionLesson[language]===l.id ? (language==='html-css'?['padding','border','margin','box-sizing','border-box']:language==='javascript'?['[]','...','push','===','const']:language==='typescript'?['|','typeof','null','string','number']:language==='csharp'?['struct','class','record','with','List']:language==='python'?['list','alias','copy','is','append']:language==='rust'?['Vec','len','capacity','push','pop','Option']:['slice','append','len','cap','copy']):[]
   return [...new Set([...focus,...(l.chapter===0?keyTerms:[]),...keyTerms.filter(k=>tokens.includes(k)),...rare,...keyTerms,...tokens])]
     .filter(w=>terms.has(w)).slice(0,focus.length||4)
 }
@@ -183,7 +189,7 @@ export default function Reading({lesson:l}:{lesson:Entry}){
   const data=useMemo(()=>prepare(l,language),[l,language])
   const [position,move]=useState<{line?:number,name?:string}>({})
   const changedLine=l.code.slice(0,l.code.indexOf(variation.before)).split('\n').length
-  const focus=l.id==='2.1'?(language==='go'?6:language==='rust'?2:1):changedLine
+  const focus=l.id==='2.1'?(language==='go'?6:language==='csharp'?3:language==='rust'?2:1):changedLine
   const correct=(l.chapter+l.index+2)%3
   const candidates=[l.output===output?'No output':l.output,language==='html-css'?'The browser renders nothing':language==='javascript'?'JavaScript throws an error':language==='python'?'Python raises an exception':'The compiler rejects it']
   candidates.splice(correct,0,output)

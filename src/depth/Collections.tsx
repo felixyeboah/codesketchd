@@ -4,6 +4,7 @@ import {ListLab} from '../python/ListLab'
 import {BoxModelLab} from '../web/BoxModelLab'
 import {RefLab} from '../js/RefLab'
 import {NarrowLab} from '../ts/NarrowLab'
+import {ValueRefLab} from '../csharp/ValueRefLab'
 import {Memory} from './Memory'
 import {labs} from './labs'
 import {Repair} from './Repair'
@@ -14,6 +15,7 @@ export function Collections(){
   if(language==='html-css')return <BoxModelLab/>
   if(language==='javascript')return <RefLab/>
   if(language==='typescript')return <NarrowLab/>
+  if(language==='csharp')return <ValueRefLab/>
   if(language==='python')return <ListLab/>
   const samples=labs[language]
   return <>

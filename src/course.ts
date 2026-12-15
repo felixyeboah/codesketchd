@@ -6,7 +6,7 @@ import { advanced } from './advanced.ts'
 import { applied } from './applied.ts'
 import type { Chapter, Lesson, Trio } from './types'
 
-export type Language = 'go' | 'rust' | 'python' | 'html-css' | 'javascript' | 'typescript'
+export type Language = 'go' | 'rust' | 'python' | 'html-css' | 'javascript' | 'typescript' | 'csharp'
 export type Entry = Lesson & Partial<Pick<ExtraLesson,"notes"|"reading"|"experiment">> & { chapter: number, index: number, id: string, board?: Trio }
 
 // Chapter indexes are permanent URL and progress keys. A new topic can
@@ -37,7 +37,7 @@ export const lessonSections = ['variables','memory','repair','lines','notes','in
 
 export function parseRoute(pathname:string) {
   const [first='', ...rest] = pathname.replace(/^\/+|\/+$/g,'').split('/')
-  const language:Language = first==='rust'||first==='python'||first==='html-css'||first==='javascript'||first==='typescript' ? first : 'go'
+  const language:Language = first==='rust'||first==='python'||first==='html-css'||first==='javascript'||first==='typescript'||first==='csharp' ? first : 'go'
   const [page='home', param, section] = first ? rest : ['languages']
   return {language, page, param, ...(section ? {section} : {})}
 }
@@ -46,5 +46,5 @@ export function parseRoute(pathname:string) {
 export function legacyPath(hash:string) {
   const route = hash.replace(/^#\/?/,'')
   if (!route || route==='languages') return '/'
-  return /^(go|rust|python|html-css|javascript|typescript)(\/|$)/.test(route) ? '/'+route : '/go/'+route
+  return /^(go|rust|python|html-css|javascript|typescript|csharp)(\/|$)/.test(route) ? '/'+route : '/go/'+route
 }

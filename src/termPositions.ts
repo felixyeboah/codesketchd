@@ -1,8 +1,10 @@
 import { htmlLanguage } from '@codemirror/lang-html'
 import { javascriptLanguage, typescriptLanguage } from '@codemirror/lang-javascript'
+import { csharpLanguage } from '@replit/codemirror-lang-csharp'
 import { terms as webTerms } from './web/terms.ts'
 import { terms as jsTerms } from './js/terms.ts'
 import { terms as tsTerms } from './ts/terms.ts'
+import { terms as csharpTerms } from './csharp/terms.ts'
 import { pythonLanguage } from '@codemirror/lang-python'
 import { terms as pythonTerms } from './python/terms.ts'
 import { goLanguage } from '@codemirror/lang-go'
@@ -24,7 +26,8 @@ export function termPositions(source: string, language:Language='go'): Positions
   const web = language==='html-css'
   const js = language==='javascript'
   const ts = language==='typescript'
-  const terms = web ? webTerms : js ? jsTerms : ts ? tsTerms : language==='python' ? pythonTerms : rust ? rustTerms : goTerms
+  const cs = language==='csharp'
+  const terms = web ? webTerms : js ? jsTerms : ts ? tsTerms : cs ? csharpTerms : language==='python' ? pythonTerms : rust ? rustTerms : goTerms
   const positions: Positions = new Map()
   const open = new Map<string, Occurrence[]>()
   function add(term: string, ...spans: Span[]) {
@@ -36,7 +39,7 @@ export function termPositions(source: string, language:Language='go'): Positions
   // The Rust grammar omits some punctuation between named nodes, including
   // method dots and range operators. Only inspect gaps outside literals.
   let last=0
-  const parser = web ? htmlLanguage.parser : js ? javascriptLanguage.parser : ts ? typescriptLanguage.parser : language==='python' ? pythonLanguage.parser : rust ? rustLanguage.parser : goLanguage.parser
+  const parser = web ? htmlLanguage.parser : js ? javascriptLanguage.parser : ts ? typescriptLanguage.parser : cs ? csharpLanguage.parser : language==='python' ? pythonLanguage.parser : rust ? rustLanguage.parser : goLanguage.parser
   parser.parse(source).iterate({enter(node) {
     const {from, to, name} = node
     if (from === to || from<last) return
@@ -111,6 +114,22 @@ export function termPositions(source: string, language:Language='go'): Positions
       last = to
       if (source[from] === '`' && to > from + 1 && source[to - 1] === '`') {
         add('``', {from, to: from + 1}, {from: to - 1, to})
+      }
+      return false
+    }
+    if (cs && name === 'InterpolatedRegularString') {
+      last = to
+      if (source.startsWith('$"', from) && to > from + 2 && source[to - 1] === '"') {
+        add('$""', {from, to: from + 2}, {from: to - 1, to})
+      }
+      return false
+    }
+    if (cs && (name === 'StringLiteral' || name === 'CharacterLiteral' || name === 'VerbatimString')) {
+      last = to
+      const startQuote = source[from] === '@' ? from + 1 : from
+      const quote = source[startQuote]
+      if ((quote === '"' || quote === "'") && to > startQuote + 1 && source[to - 1] === quote) {
+        add(quote + quote, {from: startQuote, to: startQuote + 1}, {from: to - 1, to})
       }
       return false
     }

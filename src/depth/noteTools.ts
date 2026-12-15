@@ -1,6 +1,7 @@
 import {highlightCode, classHighlighter} from '@lezer/highlight'
 import {htmlLanguage} from '@codemirror/lang-html'
 import {javascriptLanguage, typescriptLanguage} from '@codemirror/lang-javascript'
+import {csharpLanguage} from '@replit/codemirror-lang-csharp'
 import {pythonLanguage} from '@codemirror/lang-python'
 import {linesPython} from '../python/course.ts'
 import {goLanguage} from '@codemirror/lang-go'
@@ -31,10 +32,10 @@ export function puzzleParts(text:string, starts:number[]){
 }
 
 export function prepare(lesson:Entry,language:Language){
-  const notes=language==='html-css'||language==='javascript'||language==='typescript'?{}:language==='python'?linesPython:language==='rust'?linesRust:lesson.chapter<8?linesGoFirst:linesGoLast
+  const notes=language==='html-css'||language==='javascript'||language==='typescript'||language==='csharp'?{}:language==='python'?linesPython:language==='rust'?linesRust:lesson.chapter<8?linesGoFirst:linesGoLast
   const frames=guide(lesson,language,notes)
   const code=lesson.code
-  const parser=language==='html-css'?htmlLanguage.parser:language==='javascript'?javascriptLanguage.parser:language==='typescript'?typescriptLanguage.parser:language==='python'?pythonLanguage.parser:language==='rust'?rustLanguage.parser:goLanguage.parser
+  const parser=language==='html-css'?htmlLanguage.parser:language==='javascript'?javascriptLanguage.parser:language==='typescript'?typescriptLanguage.parser:language==='csharp'?csharpLanguage.parser:language==='python'?pythonLanguage.parser:language==='rust'?rustLanguage.parser:goLanguage.parser
   const tree=parser.parse(code)
   const rows:Piece[][]=[[]]
   highlightCode(code,tree,classHighlighter,(text,style)=>rows.at(-1)!.push({text,style}),()=>rows.push([]))
@@ -57,7 +58,7 @@ export function prepare(lesson:Entry,language:Language){
   const defined=new Set<string>()
   let i=0
   tree.iterate({enter(node){
-    const literal=['String','Char','Rune','RawString','AttributeValue'].includes(node.name)
+    const literal=['String','Char','Rune','RawString','AttributeValue','StringLiteral','CharacterLiteral','VerbatimString'].includes(node.name)
     if(!literal && node.node.firstChild)return
     while(lines[i+1]?.from<=node.from)i++
     const row=lines[i]
@@ -101,8 +102,8 @@ export function prepare(lesson:Entry,language:Language){
       }
       return
     }
-    if(['DefName','BoundIdentifier','VariableDefinition','TypeDefinition'].includes(node.name))defined.add(token)
-    if(['DefName','BoundIdentifier','VariableDefinition','TypeDefinition','VariableName','Identifier','FieldName','FieldIdentifier','PropertyName','PropertyDefinition','TypeName','TypeIdentifier'].includes(node.name))
+    if(['DefName','BoundIdentifier','VariableDefinition','TypeDefinition','ParamName'].includes(node.name))defined.add(token)
+    if(['DefName','BoundIdentifier','VariableDefinition','TypeDefinition','ParamName','VariableName','Identifier','Ident','FieldName','FieldIdentifier','PropertyName','PropertyDefinition','TypeName','TypeIdentifier'].includes(node.name))
       mark(token,at)
   }})
   const repeated=[...occurrences].filter(([,hits])=>hits.size>1)

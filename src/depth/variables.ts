@@ -1,6 +1,7 @@
 import {webVariableStory} from '../web/labs.ts'
 import {jsVariableStory} from '../js/labs.ts'
 import {tsVariableStory} from '../ts/labs.ts'
+import {csharpVariableStory} from '../csharp/labs.ts'
 // These are complete programs. The same samples feed the editors and the
 // local compiler checks, including the errors we want learners to recognize.
 const rs=(body:string)=>'fn main() {\n    '+body.replaceAll('\n','\n    ')+'\n}'
@@ -76,4 +77,5 @@ export const variableStories={
  'html-css': webVariableStory,
  javascript: jsVariableStory,
  typescript: tsVariableStory,
+ csharp: csharpVariableStory,
 }
