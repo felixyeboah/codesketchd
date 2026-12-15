@@ -5,14 +5,18 @@ import type {Language} from '../course.ts'
 
 import {pythonLabs} from '../python/labs.ts'
 import {webLabs} from '../web/labs.ts'
+import {jsLabs} from '../js/labs.ts'
+import {tsLabs} from '../ts/labs.ts'
 import {goBugs,rustBugs,pythonBugs} from '../more/bugs.ts'
 export const workshops:Record<Language,Record<string,Workshop>>={
   python:{...pythonLabs,...pythonBugs},
   go:{...earlyLabs,...laterLabs,...goBugs},
   rust:{...rustLabs,...rustBugs},
   'html-css':webLabs,
+  javascript:jsLabs,
+  typescript:tsLabs,
 }
-export const collectionLesson:Record<Language,string>={python:'5.3',go:'5.5',rust:'9.1','html-css':'7.1'}
+export const collectionLesson:Record<Language,string>={python:'5.3',go:'5.5',rust:'9.1','html-css':'7.1',javascript:'5.3',typescript:'5.3'}
 export function chapterLab(language:Language,chapter:number) {
   return [collectionLesson[language],...Object.keys(workshops[language])].find(id=>id.startsWith(chapter+'.'))
 }

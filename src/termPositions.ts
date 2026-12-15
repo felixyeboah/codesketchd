@@ -1,5 +1,8 @@
 import { htmlLanguage } from '@codemirror/lang-html'
+import { javascriptLanguage, typescriptLanguage } from '@codemirror/lang-javascript'
 import { terms as webTerms } from './web/terms.ts'
+import { terms as jsTerms } from './js/terms.ts'
+import { terms as tsTerms } from './ts/terms.ts'
 import { pythonLanguage } from '@codemirror/lang-python'
 import { terms as pythonTerms } from './python/terms.ts'
 import { goLanguage } from '@codemirror/lang-go'
@@ -19,7 +22,9 @@ const pairs = new Map([['(', ')'], ['[', ']'], ['{', '}']])
 export function termPositions(source: string, language:Language='go'): Positions {
   const rust = language==='rust'
   const web = language==='html-css'
-  const terms = web ? webTerms : language==='python' ? pythonTerms : rust ? rustTerms : goTerms
+  const js = language==='javascript'
+  const ts = language==='typescript'
+  const terms = web ? webTerms : js ? jsTerms : ts ? tsTerms : language==='python' ? pythonTerms : rust ? rustTerms : goTerms
   const positions: Positions = new Map()
   const open = new Map<string, Occurrence[]>()
   function add(term: string, ...spans: Span[]) {
@@ -31,7 +36,7 @@ export function termPositions(source: string, language:Language='go'): Positions
   // The Rust grammar omits some punctuation between named nodes, including
   // method dots and range operators. Only inspect gaps outside literals.
   let last=0
-  const parser = web ? htmlLanguage.parser : language==='python' ? pythonLanguage.parser : rust ? rustLanguage.parser : goLanguage.parser
+  const parser = web ? htmlLanguage.parser : js ? javascriptLanguage.parser : ts ? typescriptLanguage.parser : language==='python' ? pythonLanguage.parser : rust ? rustLanguage.parser : goLanguage.parser
   parser.parse(source).iterate({enter(node) {
     const {from, to, name} = node
     if (from === to || from<last) return
@@ -101,6 +106,13 @@ export function termPositions(source: string, language:Language='go'): Positions
         add(token,{from:start,to:start+token.length})
       }
       last=from
+    }
+    if ((js || ts) && name === 'TemplateString') {
+      last = to
+      if (source[from] === '`' && to > from + 1 && source[to - 1] === '`') {
+        add('``', {from, to: from + 1}, {from: to - 1, to})
+      }
+      return false
     }
     if (name === 'String' || name === 'Char' || name === 'Rune' || name === 'RawString') {
       last=to
