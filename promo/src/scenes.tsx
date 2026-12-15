@@ -209,7 +209,7 @@ export const Outro: React.FC<{duration: number}> = ({duration}) => {
           </div>
           <div style={{position: 'relative', marginTop: 56, fontFamily: mono, fontWeight: 600, fontSize: 40, color: muted, opacity: url}}>
             <span style={{position: 'absolute', inset: '30px -8px -2px', background: yellow, opacity: 0.6, borderRadius: 6, scale: `${url} 1`, transformOrigin: 'left'}} />
-            <span style={{position: 'relative'}}>codesketch-eight.vercel.app</span>
+            <span style={{position: 'relative'}}>codesketchd.vercel.app</span>
           </div>
         </AbsoluteFill>
         {meet('go', [-200, 200], [330, 300], 70)}
