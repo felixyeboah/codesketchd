@@ -1,4 +1,5 @@
 import {boards} from "./boards.ts"
+import {hand} from './hand'
 import type {Lesson, Trio} from './types'
 
 export function duration(l:Lesson){
@@ -15,7 +16,7 @@ export function draw(c:CanvasRenderingContext2D,lesson:Lesson & {chapter:number,
   c.textAlign='center'
   const ink='#17232c', white='#fffefa', blue='#67d9ef',yellow='#ffd462',mint='#92e5b0',coral='#ff937e'
   function text(s:string,x:number,y:number,size=25,maxWidth=164){
-    c.font=`700 ${size}px "Caveat Variable", sans-serif`
+    c.font=`700 ${size}px ${hand}`
     c.fillStyle=ink
     c.fillText(s,x,y,maxWidth)
   }

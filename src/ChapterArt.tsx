@@ -1,5 +1,6 @@
 import { useId } from 'react'
 import type { Language } from './course'
+import {hand} from './hand'
 
 export const paper = ['#e2f6fd', '#fff3d1', '#e1f7ea', '#f0e9ff', '#ffe9df', '#e3f7f5', '#e5eeff', '#ffebf1']
 const blue = '#58d5f3', amber = '#ffcc52', coral = '#ff896c', green = '#79db9f', violet = '#bba0ff', white = '#fffefa'
@@ -55,7 +56,7 @@ const art = [
     <path d="M10 54L43 57m-8 -9 9 9 -10 7M98 58l31 3m-7 -8 8 8 -9 7"/>
     <path d="M51 22V7L66 9L66 24Z" fill={amber}/>
     <path d="M8 53l-3 0m75 -36 6 -11m1 14 12 -8M43 89h20m-26 5h13m52 -29 -5 8m9 -7 -7 11" strokeWidth="2"/>
-    <text x="50" y="71" fontFamily="Caveat Variable" fontWeight="700" fontSize="26" strokeWidth=".8" fill="#17232c">f(x)</text>
+    <text x="50" y="71" fontFamily={hand} fontWeight="700" fontSize="26" strokeWidth=".8" fill="#17232c">f(x)</text>
   </g>,
   <g transform="rotate(-8 70 50)">
     <path d="M11 35H128V73H10Z" fill={white}/>

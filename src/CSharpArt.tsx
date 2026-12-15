@@ -1,3 +1,4 @@
+import {hand} from './hand'
 /** A clever plum-purple fox sketching modern C# in a notebook with a # badge. */
 export default function CSharpArt({hero=false}:{hero?:boolean}) {
   return <svg className={hero?'hero-art cs-art':'cs-art'} viewBox="0 0 640 420" fill="none" stroke="#17232c" strokeWidth="4.2" strokeLinecap="round" strokeLinejoin="round" role="img" aria-label="A purple fox with a # badge, a pencil and a notebook says Hello, C#!">
@@ -63,12 +64,12 @@ export default function CSharpArt({hero=false}:{hero?:boolean}) {
       <path d="M148 352L194 298H404L452 352Q378 346 300 372Q222 346 148 352Z" fill="#7c24a8"/>
       <path d="M154 345L198 292Q250 282 300 308Q350 282 400 292L444 345Q376 338 300 364Q224 338 154 345Z" fill="#fffefa"/>
       <path d="M300 362V308M212 312h58m-58 13h44m-44 13h50" strokeWidth="3"/>
-      <text x="370" y="338" textAnchor="middle" fill="#7c24a8" stroke="none" fontFamily="Caveat Variable" fontSize="48" fontWeight="750">.cs</text>
+      <text x="370" y="338" textAnchor="middle" fill="#7c24a8" stroke="none" fontFamily={hand} fontSize="48" fontWeight="750">.cs</text>
     </g>
     {/* Speech bubble */}
     <g className="bubble" transform="rotate(-5 496 86)">
       <path fill="#fffefa" strokeWidth="3.8" d="M396 76C392 34 448 24 516 30C594 38 602 116 524 124Q476 128 448 121L416 144L426 115Q400 104 396 76Z"/>
-      <text x="494" y="90" textAnchor="middle" fill="#17232c" stroke="none" fontFamily="Caveat Variable" fontSize="39" fontWeight="750">Hello, C#!</text>
+      <text x="494" y="90" textAnchor="middle" fill="#17232c" stroke="none" fontFamily={hand} fontSize="39" fontWeight="750">Hello, C#!</text>
     </g>
     {/* Sparkles & doodles */}
     <use href="#cs-glint" x="80" y="128"/>

@@ -56,7 +56,9 @@ export default function Sketch({lesson,auto=false}:{lesson:Entry, auto?:boolean}
     const ctx=canvas.current!.getContext('2d')!
     const paint=()=>draw(ctx,lesson,reduced ? step*period+4 : elapsed)
     paint()
-    if(document.fonts.status==='loading') document.fonts.ready.then(()=>{if(live)paint()})
+    // A canvas never swaps fonts by itself: repaint once its lettering face has loaded.
+    const lettering='700 25px "Caveat Sketch"'
+    if(!document.fonts.check(lettering)) document.fonts.load(lettering).then(()=>{if(live)paint()},()=>{})
     return ()=>{live=false}
   },[elapsed,step,lesson,period,reduced])
   function move(to:number,pointer:boolean){

@@ -1,3 +1,4 @@
+import {hand} from './hand'
 /** Original ink drawing. Hatching stays attached to each surface. */
 export default function Illustration() {
   return <svg className="hero-art" viewBox="0 0 640 420" fill="none" stroke="#17232c" strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round" role="img" aria-label="A blue gopher coding on a laptop and saying Hello, Go!">
@@ -92,7 +93,7 @@ export default function Illustration() {
     <g className="bubble">
       <path d="M412 103C384 65 421 28 501 28Q579 28 587 69C596 120 535 146 457 132Q435 152 405 155Q424 138 424 117Z" fill="#fffefa" strokeWidth="3.5"/>
       <path d="M411 82Q400 54 452 40M574 94Q571 103 552 112" strokeWidth="1.6"/>
-      <text x="493" y="94" transform="rotate(-5 493 94)" textAnchor="middle" strokeWidth=".45" fill="#17232c" fontFamily="Caveat Variable" fontSize="47" fontWeight="700">Hello, Go!</text>
+      <text x="493" y="94" transform="rotate(-5 493 94)" textAnchor="middle" strokeWidth=".45" fill="#17232c" fontFamily={hand} fontSize="47" fontWeight="700">Hello, Go!</text>
     </g>
     <g stroke="var(--ink)">
       <path d="M115 148q-13 -3-25 -15m21 27 -38 -2m43 13 -14 7" strokeWidth="4"/>

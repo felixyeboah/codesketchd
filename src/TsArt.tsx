@@ -1,3 +1,4 @@
+import {hand} from './hand'
 /** A wise royal-blue owl wearing spectacles and writing TypeScript in a notebook. */
 export default function TsArt({hero=false}:{hero?:boolean}) {
   return <svg className={hero?'hero-art ts-art':'ts-art'} viewBox="0 0 640 420" fill="none" stroke="#17232c" strokeWidth="4.2" strokeLinecap="round" strokeLinejoin="round" role="img" aria-label="A blue owl with spectacles, a pencil and a notebook says Hello, TS!">
@@ -61,12 +62,12 @@ export default function TsArt({hero=false}:{hero?:boolean}) {
       <path d="M148 352L194 298H404L452 352Q378 346 300 372Q222 346 148 352Z" fill="#2f6feb"/>
       <path d="M154 345L198 292Q250 282 300 308Q350 282 400 292L444 345Q376 338 300 364Q224 338 154 345Z" fill="#fffefa"/>
       <path d="M300 362V308M212 312h58m-58 13h44m-44 13h50" strokeWidth="3"/>
-      <text x="370" y="338" textAnchor="middle" fill="#1d57c9" stroke="none" fontFamily="Caveat Variable" fontSize="48" fontWeight="750">.ts</text>
+      <text x="370" y="338" textAnchor="middle" fill="#1d57c9" stroke="none" fontFamily={hand} fontSize="48" fontWeight="750">.ts</text>
     </g>
     {/* Speech bubble */}
     <g className="bubble" transform="rotate(-5 498 86)">
       <path fill="#fffefa" strokeWidth="3.8" d="M402 76C398 34 452 24 514 30C590 38 596 116 522 124Q476 128 450 121L418 144L428 115Q404 104 402 76Z"/>
-      <text x="498" y="91" textAnchor="middle" fill="#17232c" stroke="none" fontFamily="Caveat Variable" fontSize="42" fontWeight="750">Hello, TS!</text>
+      <text x="498" y="91" textAnchor="middle" fill="#17232c" stroke="none" fontFamily={hand} fontSize="42" fontWeight="750">Hello, TS!</text>
     </g>
     {/* Sparkles & doodles */}
     <use href="#ts-glint" x="80" y="128"/>

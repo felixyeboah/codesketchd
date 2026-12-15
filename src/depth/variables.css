@@ -2,7 +2,7 @@
 .scoreboard>p{padding:18px 22px;min-height:86px;font-size:17px;line-height:1.5}
 .scoreboard .dotted{display:flex;align-items:center;justify-content:center;gap:6%;padding:22px 8px 40px}
 .scoreboard .dotted svg{width:38%;max-width:232px}
-.scoreboard text{text-anchor:middle;font:700 27px var(--hand);fill:currentColor;stroke:none}
+.scoreboard text{text-anchor:middle;font:700 27px var(--drawn);fill:currentColor;stroke:none}
 .scoreboard .tally{font-size:56px}
 .scoreboard .dotted>div{padding:12px 8px;border:2px solid var(--outline);background:var(--surface);border-radius:4px 8px 3px 6px;box-shadow:2px 2px var(--outline)}
 .scoreboard .dotted button{display:block;text-align:left;padding:9px 6px;font:550 clamp(13px,2.2vw,16px) var(--mono);width:100%}

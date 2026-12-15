@@ -1,3 +1,4 @@
+import {hand} from './hand'
 /** A cheerful golden rubber duck sketching JavaScript in an open notebook. */
 export default function JsArt({hero=false}:{hero?:boolean}) {
   return <svg className={hero?'hero-art js-art':'js-art'} viewBox="0 0 640 420" fill="none" stroke="#17232c" strokeWidth="4.2" strokeLinecap="round" strokeLinejoin="round" role="img" aria-label="A golden rubber duck with a pencil and open notebook says Hello, JS!">
@@ -59,12 +60,12 @@ export default function JsArt({hero=false}:{hero?:boolean}) {
       <path d="M164 352L210 298H422L470 352Q394 346 316 372Q238 346 164 352Z" fill="#3a90e8"/>
       <path d="M170 345L214 292Q266 282 316 308Q366 282 416 292L462 345Q392 338 316 364Q240 338 170 345Z" fill="#fffefa"/>
       <path d="M316 362V308M226 312h58m-58 13h48m-48 13h36" strokeWidth="3"/>
-      <text x="386" y="338" textAnchor="middle" fill="#b86b00" stroke="none" fontFamily="Caveat Variable" fontSize="48" fontWeight="750">.js</text>
+      <text x="386" y="338" textAnchor="middle" fill="#b86b00" stroke="none" fontFamily={hand} fontSize="48" fontWeight="750">.js</text>
     </g>
     {/* Speech bubble */}
     <g className="bubble" transform="rotate(-5 504 86)">
       <path fill="#fffefa" strokeWidth="3.8" d="M408 76C404 34 458 24 520 30C596 38 602 116 528 124Q482 128 456 121L424 144L434 115Q410 104 408 76Z"/>
-      <text x="504" y="91" textAnchor="middle" fill="#17232c" stroke="none" fontFamily="Caveat Variable" fontSize="42" fontWeight="750">Hello, JS!</text>
+      <text x="504" y="91" textAnchor="middle" fill="#17232c" stroke="none" fontFamily={hand} fontSize="42" fontWeight="750">Hello, JS!</text>
     </g>
     {/* Margin sparkles & doodles */}
     <use href="#js-glint" x="82" y="132"/>

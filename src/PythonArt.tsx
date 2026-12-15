@@ -1,9 +1,10 @@
+import {hand} from './hand'
 export default function PythonArt({hero=false}:{hero?:boolean}){
   return <svg className={hero?'hero-art snake':'snake'} viewBox="0 0 640 420" fill="none" stroke="#17232c" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" role="img" aria-label="A green snake with a notebook greets Python learners">
     <ellipse cx="320" cy="370" rx="242" ry="21" fill="#142b3a" stroke="none" opacity=".13"/>
     <g transform="rotate(-6 457 115)">
       <path fill="#fffefa" d="M363 78Q385 31 483 46C603 54 582 159 444 155L399 179 409 150Q338 133 363 78Z"/>
-      <text x="458" y="119" textAnchor="middle" fill="#182028" stroke="none" fontFamily="Caveat Variable" fontSize="39" fontWeight="750">Hello, Python!</text>
+      <text x="458" y="119" textAnchor="middle" fill="#182028" stroke="none" fontFamily={hand} fontSize="39" fontWeight="750">Hello, Python!</text>
     </g>
     <path fill="#61cb9f" d="M253 299C328 195 465 346 543 215Q560 187 563 236C577 369 370 371 253 348Z"/>
     <path d="M519 243q23 6 34 36m-78-16q20 23 17 46" stroke="#238767" strokeWidth="15"/>
@@ -29,7 +30,7 @@ export default function PythonArt({hero=false}:{hero?:boolean}){
       <path fill="#439ddb" d="M177 279H515V378L366 383 178 373Z"/>
       <path fill="#fffefa" d="M183 257Q264 235 348 280 444 230 509 250V362Q424 347 349 379 251 342 183 360Z"/>
       <path d="m348 280 1 97m-145-85q50-8 109 10m-104 15q51-5 93 8" strokeWidth="4"/>
-      <text x="424" y="324" fill="#20755c" stroke="none" textAnchor="middle" fontFamily="Caveat Variable" fontSize="55" fontWeight="700">.py</text>
+      <text x="424" y="324" fill="#20755c" stroke="none" textAnchor="middle" fontFamily={hand} fontSize="55" fontWeight="700">.py</text>
     </g>
     <g strokeWidth="2.5">
       <path d="M74 376q239 7 503-1m-421 8 131 3m91-1 149-3M102 383l28-1m403-13 54 2"/>

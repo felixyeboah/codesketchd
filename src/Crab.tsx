@@ -1,3 +1,4 @@
+import {hand} from './hand'
 /** A crab annotating a notebook with a pencil tucked in its claw. */
 export default function Crab({hero=false}:{hero?:boolean}) {
   return <svg className={hero?'hero-art crab':'crab'} viewBox="0 0 640 420" fill="none" stroke="#17232c" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" role="img" aria-label="An orange crab with a pencil, a notebook and a stack of books says Hello, Rust!">
@@ -70,7 +71,7 @@ export default function Crab({hero=false}:{hero?:boolean}) {
     <path d="M231 339l-10 27 13-4 10 8 6-28Z" fill="#ffce46" strokeWidth="3"/>
     <g className="bubble" transform="rotate(-4 211 61)">
       <path d="M137 94C91 64 124 12 214 12S335 61 289 93Q265 109 250 105L264 128L221 108Q172 111 137 94Z" fill="#fffefa" strokeWidth="3.6"/>
-      <text x="211" y="76" transform="rotate(-4 211 76)" fontSize="43" fontFamily="Caveat Variable" textAnchor="middle" strokeWidth=".5" fontWeight="700" fill="#17232c">Hello, Rust!</text>
+      <text x="211" y="76" transform="rotate(-4 211 76)" fontSize="43" fontFamily={hand} textAnchor="middle" strokeWidth=".5" fontWeight="700" fill="#17232c">Hello, Rust!</text>
     </g>
     <use href="#glint" x="81" y="65"/><use href="#glint" x="437" y="93"/><use href="#glint" x="560" y="245"/>
     <path d="M372 51q14-33 35-14t-11 27q-15 1-6-10t22-3q39 29 80-14m-10-4 14-1-1 16" stroke="var(--ink)" strokeDasharray="6 7" strokeWidth="2.6"/>

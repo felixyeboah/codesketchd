@@ -1,3 +1,4 @@
+import {hand} from './hand'
 /** A lavender octopus sketching tags and painting styles in an open notebook. */
 export default function WebArt({hero=false}:{hero?:boolean}) {
   return <svg className={hero?'hero-art web-art':'web-art'} viewBox="0 0 640 420" fill="none" stroke="#17232c" strokeWidth="4.2" strokeLinecap="round" strokeLinejoin="round" role="img" aria-label="A lavender octopus with a paintbrush and sketchbook says Hello, Web!">
@@ -72,7 +73,7 @@ export default function WebArt({hero=false}:{hero?:boolean}) {
       <path d="M150 345L196 292Q248 282 298 308Q348 282 398 292L444 345Q374 338 298 364Q222 338 150 345Z" fill="#fffefa"/>
       <path d="M298 362V308" strokeWidth="3.2"/>
       {/* Left page: HTML tag </> */}
-      <text x="234" y="338" textAnchor="middle" fill="#6b4de6" stroke="none" fontFamily="Caveat Variable" fontSize="42" fontWeight="750">&lt;/&gt;</text>
+      <text x="234" y="338" textAnchor="middle" fill="#6b4de6" stroke="none" fontFamily={hand} fontSize="42" fontWeight="750">&lt;/&gt;</text>
       {/* Right page: CSS swatches + braces */}
       <rect x="316" y="308" width="22" height="16" rx="4" fill="#ff896c" strokeWidth="2.4"/>
       <rect x="344" y="308" width="22" height="16" rx="4" fill="#ffd254" strokeWidth="2.4"/>
@@ -82,7 +83,7 @@ export default function WebArt({hero=false}:{hero?:boolean}) {
     {/* Speech bubble */}
     <g className="bubble" transform="rotate(-5 496 86)">
       <path fill="#fffefa" strokeWidth="3.8" d="M392 76C388 32 448 22 516 28C598 36 604 118 524 126Q476 130 450 123L418 145L427 116Q394 105 392 76Z"/>
-      <text x="494" y="90" textAnchor="middle" fill="#17232c" stroke="none" fontFamily="Caveat Variable" fontSize="39" fontWeight="750">Hello, Web!</text>
+      <text x="494" y="90" textAnchor="middle" fill="#17232c" stroke="none" fontFamily={hand} fontSize="39" fontWeight="750">Hello, Web!</text>
     </g>
     {/* Margin doodles & sparkles */}
     <use href="#web-glint" x="78" y="218"/>
