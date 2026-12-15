@@ -1,54 +1,21 @@
-# Remotion video
+# CodeSketch promo
 
-<p align="center">
-  <a href="https://github.com/remotion-dev/logo">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://github.com/remotion-dev/logo/raw/main/animated-logo-banner-dark.apng">
-      <img alt="Animated Remotion Logo" src="https://github.com/remotion-dev/logo/raw/main/animated-logo-banner-light.gif">
-    </picture>
-  </a>
-</p>
+A 57-second Remotion video: kinetic headlines between camera moves over real
+screenshots of the site, with course cursors clicking through each feature.
 
-Welcome to your Remotion project!
+## Refresh after UI changes
 
-## Commands
+1. Build and serve the site from the repo root:
+   `npm run build && npx vite preview` (http://localhost:4173)
+2. Capture the screenshots and click targets:
+   `node scripts/capture.mjs [base-url]`
+   This writes `public/shots/*.png` (1440 px wide at 2×) and `src/shots.json`,
+   the centre of every control a cursor clicks. Set `CHROME_PATH` if Playwright
+   can't find a Chromium.
+3. Preview with `npm run dev`, then render:
+   `npx remotion render CodeSketchPromo out/codesketch-promo.mp4`
 
-**Install Dependencies**
-
-```console
-npm i --loglevel=error
-```
-
-**Start Preview**
-
-```console
-npm run dev
-```
-
-**Render video**
-
-```console
-npx remotion render
-```
-
-**Upgrade Remotion**
-
-```console
-npx remotion upgrade
-```
-
-## Docs
-
-Get started with Remotion by reading the [fundamentals page](https://www.remotion.dev/docs/the-fundamentals).
-
-## Help
-
-We provide help on our [Discord server](https://discord.gg/6VzzNDwUwV).
-
-## Issues
-
-Found an issue with Remotion? [File an issue here](https://github.com/remotion-dev/remotion/issues/new).
-
-## License
-
-Note that for some entities a company license is needed. [Read the terms here](https://github.com/remotion-dev/remotion/blob/main/LICENSE.md).
+Scenes read every cursor target from `src/shots.json`, so a layout shift only
+needs a recapture. A new scene or a moved section needs its camera keyframes
+in `src/scenes.tsx` checked. Scene durations live in `src/Promo.tsx`; start
+times and sound cues follow from them.
