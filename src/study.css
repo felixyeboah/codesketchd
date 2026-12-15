@@ -31,7 +31,9 @@
 /* Static stand-in for the editor until CodeMirror mounts. These rules copy the metrics
    of CodeMirror's base theme, which its script injects at runtime. */
 .cm-host:has(.cm-editor:not(.cm-static))>.cm-static{display:none}
-.cm-static{display:flex;flex-direction:column;overflow:hidden}
+/* Never the scroll anchor: it vanishes when the editor mounts in its place, and the browser
+   would "correct" the scroll of a reader whose screen starts inside it. */
+.cm-static{display:flex;flex-direction:column;overflow:hidden;overflow-anchor:none}
 .cm-static .cm-scroller{display:flex;align-items:flex-start;min-height:100%}
 .cm-static .cm-gutters{flex-shrink:0;display:flex;min-height:100%}
 .cm-static .cm-gutter{display:flex;flex-direction:column;flex-shrink:0}
