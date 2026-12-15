@@ -3,7 +3,7 @@ import {Volume2,VolumeX} from 'lucide-react'
 import {useProgress} from './progress'
 import {play,silence,sounds,type Sound} from './sounds'
 
-const codeSounds:Sound[]=['pop','pluck','bubble','line']
+const codeSounds:Sound[]=['pop','pluck','bubble','wood','boing','line']
 let codeIndex=0
 function clickSound(event:MouseEvent){
   const target=event.target
@@ -20,6 +20,8 @@ function clickSound(event:MouseEvent){
     return
   }
   if(!control)return
+  if(control.matches('.story-tabs button,.timeline-years button,.filter-pill'))return play('flip')
+  if(control.matches('.pick-chip,.gain-card,.use-card'))return play('unlock')
   if(control.matches('.run,.preview,.primary,.walk-play:has(.lucide-play),.round:has(.lucide-play)'))return play('run')
   if(control.matches('.reset,.back,.previous') || control.querySelector('.lucide-rotate-ccw,.lucide-undo-2'))return play('rewind')
   if(control.matches('.save,.solution,[download]'))return play('chime')
