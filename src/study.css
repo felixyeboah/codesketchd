@@ -46,6 +46,9 @@
 .web-preview{display:block;width:100%;min-height:175px;border:1.5px solid var(--outline);border-radius:11px;background:#fffef9}
 .preview-caption{margin-top:8px;font-size:13px;color:var(--muted)}
 .output .error{color:#ba4426}
+.output-wait{display:grid}
+.output-wait>*{grid-area:1/1}
+.output-ghost{visibility:hidden}
 [data-theme=dark] .output .error{color:#ff9a80}
 .privacy{margin:10px 0 0 3px;font-size:13px}
 .privacy a,.text-link{color:var(--blue-text);text-decoration:underline;text-underline-offset:3px}
@@ -179,6 +182,7 @@
 .run-stamp{
   display:inline-flex;align-items:center;gap:5px;color:#176443;background:#d9f6e5;
   font-size:13px;padding:3px 9px;border-radius:7px;transform:rotate(-1deg);margin-left:auto;
+  margin-block:-3px; /* its padding overhangs instead of making the heading row taller */
 }
 .problem>div{color:#b33a1d}
 [data-theme=dark] .problem>div{color:#ffaf91}

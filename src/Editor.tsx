@@ -179,7 +179,11 @@ export default function Editor({lesson, startLine, onChange}: {lesson:Example, s
         {result ? (result.html
           ? <><iframe className="web-preview" sandbox="" srcDoc={result.html} title="Live HTML and CSS preview"/>{result.text && <p className="preview-caption">{result.text}</p>}</>
           : <pre className={result.problem?'error':''}>{result.text}</pre>)
-          : <p>{running?(language==='python'?'Starting Python in your browser…':'Compiling…'):(web?'Press Run to render your HTML & CSS preview here.':'Run the code to see the output here.')}</p>}
+          : <div className="output-wait">
+              <p>{running?(language==='python'?'Starting Python in your browser…':'Compiling…'):(web?'Press Run to render your HTML & CSS preview here.':'Run the code to see the output here.')}</p>
+              {/* The expected output, invisible, holds the space the result will fill. */}
+              {!web && lesson.output && <pre className="output-ghost" aria-hidden="true">{lesson.output}</pre>}
+            </div>}
       </div>
       </div>
     </div>
