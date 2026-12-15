@@ -1,0 +1,12 @@
+{
+  "name": "cafe-javascript",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node src/cafe.mjs",
+    "test": "node --test",
+    "menu": "node src/menu.mjs",
+    "orders": "node src/orders.mjs"
+  }
+}

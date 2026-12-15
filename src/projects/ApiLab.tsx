@@ -41,10 +41,10 @@ function TicketDesk(){
   const rows=result?.rows??[]
   const {read,digit,online}=draft
   const path=read?'/orders/'+digit:'/orders'
-  const file=language==='python'?'cafe/orders.py':language==='go'?'cmd/orders/main.go':'src/bin/orders.rs'
+  const file=language==='javascript'?'src/orders.mjs':language==='typescript'?'src/orders.ts':language==='python'?'cafe/orders.py':language==='go'?'cmd/orders/main.go':'src/bin/orders.rs'
   const lines=projectFiles(language)[file].split('\n')
   const frame=result?.trace[step]
-  const key = language==='go'||language==='rust'||language==='python' ? language : 'python'
+  const key = language==='go'||language==='rust'||language==='python'||language==='javascript'||language==='typescript' ? language : 'python'
   const index=frame?lines.map(line=>line.includes(frame[key])).lastIndexOf(true):-1
   const current=result?.request===draft
   function submit(){

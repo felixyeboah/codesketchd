@@ -1,0 +1,12 @@
+{
+  "name": "cafe-typescript",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node --experimental-strip-types src/cafe.ts",
+    "test": "node --experimental-strip-types --test",
+    "menu": "node --experimental-strip-types src/menu.ts",
+    "orders": "node --experimental-strip-types src/orders.ts"
+  }
+}

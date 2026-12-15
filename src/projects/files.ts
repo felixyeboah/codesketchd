@@ -8,7 +8,9 @@ const sources = import.meta.glob<string>([
   '../../examples/rust/{Cargo.toml,Cargo.lock,src/*.rs,src/bin/*.rs,tests/*.rs}',
   '../../examples/python/{cafe/*.py,tests/*.py}',
   '../../examples/html-css/{*.html,styles/*.css}',
-  '../../examples/{go,rust,python,html-css}/{.gitignore,README.md}',
+  '../../examples/javascript/{package.json,src/*.mjs,tests/*.mjs}',
+  '../../examples/typescript/{package.json,tsconfig.json,src/*.ts,tests/*.ts}',
+  '../../examples/{go,rust,python,html-css,javascript,typescript}/{.gitignore,README.md}',
 ], {eager:true,query:'?raw',import:'default'})
 
 export function projectFiles(language:Language) {
