@@ -5,6 +5,7 @@ import {track} from '../analytics'
 import {pythonFiles} from './python'
 import {htmlCssFiles} from './htmlCss'
 import {jsFiles, tsFiles} from './jsTs'
+import {csharpFiles} from './csharp'
 import {archive,projectFiles} from './files'
 
 function CopyText({text,label}:{text:string,label:string}){
@@ -46,7 +47,7 @@ export function Explorer({level}:{level:number}){
   const {language}=useProgress()
   const go=language==='go'
   const files=projectFiles(language)
-  const items=language==='html-css'?[...htmlCssFiles]:language==='javascript'?[...jsFiles]:language==='typescript'?[...tsFiles]:language==='python'?[...pythonFiles]:go?[
+  const items=language==='html-css'?[...htmlCssFiles]:language==='javascript'?[...jsFiles]:language==='typescript'?[...tsFiles]:language==='csharp'?[...csharpFiles]:language==='python'?[...pythonFiles]:go?[
     ['cmd/cafe/main.go','Start here. Go builds this main package as a command. Printf fills the two %d slots in order, first with the cup count and then with the total.'],
     ['go.mod','This module path gives local packages their import prefix. The go directive sets the minimum Go version. The café only uses the standard library.'],
     ['internal/orders/orders.go','The code that places an order defines the interface it needs. Place knows how to calculate the total. It delegates storage to the supplied repository and returns the new ID.'],
@@ -65,7 +66,7 @@ export function Explorer({level}:{level:number}){
     ['Cargo.lock','Cargo records the exact dependency versions chosen for this application. Commit this file so another developer can reproduce the build with cargo build --locked.'],
   ]
   items.push(
-    ['.gitignore',language==='html-css'?'Ignore OS thumbnails and editor artifacts like .DS_Store, while committing every HTML page and CSS stylesheet.':language==='javascript'||language==='typescript'?'Ignore node_modules, build artifacts and local .env secrets while keeping package.json, source modules and tests in Git.':language==='python'?'Keep the source files in Git. Python can recreate its bytecode cache, and each developer can set up a fresh virtual environment. Neither belongs in a commit.':go?'The slash at the front means the rule starts at the repository root. Ignore built executables in bin. Keep the source in cmd so anyone can build them again.':'Cargo writes build products to target. Ignore that directory but keep src/bin, where the programs are written, and Cargo.lock, which records the chosen dependency versions.'],
+    ['.gitignore',language==='html-css'?'Ignore OS thumbnails and editor artifacts like .DS_Store, while committing every HTML page and CSS stylesheet.':language==='javascript'||language==='typescript'?'Ignore node_modules, build artifacts and local .env secrets while keeping package.json, source modules and tests in Git.':language==='csharp'?'Ignore .NET build folders (bin/ and obj/) while keeping Cafe.csproj, src/ files and README.md in Git.':language==='python'?'Keep the source files in Git. Python can recreate its bytecode cache, and each developer can set up a fresh virtual environment. Neither belongs in a commit.':go?'The slash at the front means the rule starts at the repository root. Ignore built executables in bin. Keep the source in cmd so anyone can build them again.':'Cargo writes build products to target. Ignore that directory but keep src/bin, where the programs are written, and Cargo.lock, which records the chosen dependency versions.'],
     ['README.md','This is the first file a teammate should open. It lists the tools, commands, ports and expected replies. Try following it in a fresh folder. If you need a step from memory, that step belongs here.'],
   )
   const [selected,select]=useState(Math.min([0,2,language==='html-css'?4:6][level],items.length-1))

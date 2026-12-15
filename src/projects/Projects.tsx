@@ -15,6 +15,7 @@ import Failures from './Failures'
 import ServerSetup from './ServerSetup'
 import {htmlCssLessons, WebProjectStage} from './htmlCss'
 import {NodeProjectStage} from './jsTs'
+import {CSharpProjectStage} from './csharp'
 import {Labels} from '../Labels'
 import {track} from '../analytics'
 
@@ -127,7 +128,7 @@ function Files({level}:{level:number}){
   </>
 }
 
-const labels={go:'Go',rust:'Rust',python:'Python','html-css':'HTML & CSS',javascript:'JavaScript',typescript:'TypeScript'}
+const labels={go:'Go',rust:'Rust',python:'Python','html-css':'HTML & CSS',javascript:'JavaScript',typescript:'TypeScript',csharp:'C#'}
 const parts=[
   {id:'',label:'Why split?'},
   {id:'/api',label:'API lab'},
@@ -139,7 +140,8 @@ export default function Projects({stage,section}:{stage?:string,section?:string}
   const {language,href,name}=useProgress()
   const web=language==='html-css'
   const nodeLang=language==='javascript'||language==='typescript'
-  const simple=web||nodeLang
+  const csharp=language==='csharp'
+  const simple=web||nodeLang||csharp
   const key='gosketch-'+language+'-cafe'
   const [done,setDone]=useBrowserValue(()=>savedStages(language),[] as string[])
   const level=Math.max(0,stages.findIndex(s=>s.id===stage))
@@ -159,8 +161,8 @@ export default function Projects({stage,section}:{stage?:string,section?:string}
     <div className="cafe-top">
       <Back/>
       <div className="cafe-switch"><ArrowLeftRight size={16}/>Try in
-        {(['html-css','javascript','python','typescript','go','rust'] as const).filter(l=>l!==language).map(l=>
-          <a key={l} href={hrefFor(l,url+(l==='html-css'||l==='javascript'||l==='typescript'?'':parts[part].id))} aria-label={'Try in '+labels[l]}>{labels[l]}</a>)}
+        {(['html-css','javascript','python','typescript','csharp','go','rust'] as const).filter(l=>l!==language).map(l=>
+          <a key={l} href={hrefFor(l,url+(l==='html-css'||l==='javascript'||l==='typescript'||l==='csharp'?'':parts[part].id))} aria-label={'Try in '+labels[l]}>{labels[l]}</a>)}
       </div>
     </div>
     <div className="cafe-title"><Cup/><div><span className="chapter-num">{name} project · Sketch Café</span><h1>{title}</h1></div></div>
@@ -175,6 +177,7 @@ export default function Projects({stage,section}:{stage?:string,section?:string}
       {(simple || level!==2 || part===2) && <div className="project-download"><DownloadProject/><span>One ZIP for all three stages. {level===0?'Run it on your computer.':'Already started? Reuse your folder.'}</span></div>}
       {web ? <><WebProjectStage level={level}/><h2>Inspect the site files</h2><Explorer level={level}/></> :
         nodeLang ? <><NodeProjectStage level={level} ts={language==='typescript'}/><h2>Inspect the project files</h2><Explorer level={level}/></> :
+        csharp ? <><CSharpProjectStage level={level}/><h2>Inspect the project files</h2><Explorer level={level}/></> :
         level===0?<Setup/>:level===1?<><Storage/><StorageLab/></>:
         part===0?<EggShop/>:part===1?<ApiLab/>:part===2?<Services/>:<Failures/>}
       {!simple && (level!==2||part===2)&&<Files level={level}/>}

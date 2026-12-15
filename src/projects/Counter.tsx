@@ -28,13 +28,13 @@ function Receipt({storage}:{storage:boolean}){
       <strong>Find a receipt</strong>
       <div className="slip-ids">{Array.from({length:rows.length+1},(_,i)=>
         <button key={i} aria-pressed={i+1===id} onClick={()=>lookup(i+1)}>#{i+1}</button>)}</div>
-      <output>{amount ? 'Order '+id+' · '+amount+' cents' : (language==='go'?'found = false':'None')+' · No receipt yet'}</output>
+      <output>{amount ? 'Order '+id+' · '+amount+' cents' : (language==='go'?'found = false':language==='csharp'?'null':'None')+' · No receipt yet'}</output>
       <small>Order {id} lives at index {id-1}. {rows.length} saved.</small>
       <button onClick={()=>{save([]);lookup(1)}}><RotateCcw size={14}/> Clear memory</button>
     </div>:<div className="paper-slip">
       <strong>Sketch Café</strong>
       <output>{cups} × 250 = {cups*250} cents</output>
-      <code>{language==='python'?'cups = ':language==='go'?'cups := ':'let cups = '}{cups}{language==='rust'?';':''}</code>
+      <code>{language==='python'?'cups = ':language==='go'?'cups := ':language==='csharp'?'int cups = ':'let cups = '}{cups}{language==='rust'||language==='csharp'?';':''}</code>
       <small>Change the number of cups. Which part of the calculation stays the same?</small>
     </div>}
   </div>

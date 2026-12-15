@@ -10,7 +10,8 @@ const sources = import.meta.glob<string>([
   '../../examples/html-css/{*.html,styles/*.css}',
   '../../examples/javascript/{package.json,src/*.mjs,tests/*.mjs}',
   '../../examples/typescript/{package.json,tsconfig.json,src/*.ts,tests/*.ts}',
-  '../../examples/{go,rust,python,html-css,javascript,typescript}/{.gitignore,README.md}',
+  '../../examples/csharp/{Cafe.csproj,src/*.cs}',
+  '../../examples/{go,rust,python,html-css,javascript,typescript,csharp}/{.gitignore,README.md}',
 ], {eager:true,query:'?raw',import:'default'})
 
 export function projectFiles(language:Language) {
