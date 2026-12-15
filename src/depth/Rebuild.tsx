@@ -4,10 +4,13 @@ import {Sparks,celebrate} from '../Sparks'
 import {Words} from '../Sketch'
 import {useProgress} from '../progress'
 
+// Seeded by the pieces, so the built page and the browser deal the same order.
 function shuffle(parts:string[]){
   const order=parts.map((_,i)=>i)
+  let seed=[...parts.join('')].reduce((h,c)=>Math.imul(h^c.charCodeAt(0),16777619)>>>0,2166136261)
+  const random=()=>((seed=Math.imul(seed^seed>>>15,seed|1)+0x6d2b79f5>>>0)%1e6)/1e6
   for(let i=order.length-1;i>0;i--){
-    const j=Math.floor(Math.random()*(i+1))
+    const j=Math.floor(random()*(i+1))
     ;[order[i],order[j]]=[order[j],order[i]]
   }
   if(order.every((id,i)=>parts[id].trim()===parts[i].trim()))order.reverse()

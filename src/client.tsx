@@ -1,0 +1,19 @@
+import {createRoot, hydrateRoot} from 'react-dom/client'
+import {legacyPath} from './course'
+import {startAnalytics} from './analytics'
+import {App} from './main'
+
+// Shared links from the hash-routing era land on their new paths.
+if (location.pathname==='/' && location.hash.length>1) history.replaceState(null,'',legacyPath(location.hash))
+
+// Built pages already contain this route's markup: adopt it instead of replacing it,
+// so nothing on screen moves when the script arrives. The dev server sends an empty root.
+const root = document.getElementById('root')!
+const built = root.dataset.path === location.pathname
+  // Lesson section links (/lesson/1.2/quiz) are served the lesson page; only the scroll target differs.
+  || (!!root.dataset.path?.includes('/lesson/') && location.pathname.startsWith(root.dataset.path + '/'))
+  // Every unknown address shows the same not-found page.
+  || root.dataset.path === '/404'
+if (built) hydrateRoot(root, <App/>)
+else { root.textContent = ''; createRoot(root).render(<App/>) }
+startAnalytics()

@@ -12,6 +12,7 @@ import {useProgress} from './progress'
 import {SoundButton} from './SoundButton'
 import {Sparks, celebrate} from './Sparks'
 import {courseMeta, courseTiers, experienceOptions, goalOptions, recommendPlan, type Experience, type Goal, type LevelId} from './roadmap'
+import {useBeforePaint} from './browserState'
 import './picker.css'
 
 const options = ['html-css', 'javascript', 'python', 'typescript', 'go', 'rust'] as const
@@ -96,9 +97,16 @@ export default function Picker() {
   const {dark, setDark, tracks} = useProgress()
   const [showProgress, setShowProgress] = useState(false)
   const [filter, setFilter] = useState<'all' | LevelId>('all')
-  const [savedPlan, setSavedPlan] = useState<SavedPlan | null>(loadSavedPlan)
-  const [experience, setExperience] = useState<Experience>(() => savedPlan?.experience ?? 'new')
-  const [goal, setGoal] = useState<Goal>(() => savedPlan?.goal ?? 'unsure')
+  const [savedPlan, setSavedPlan] = useState<SavedPlan | null>(null)
+  const [experience, setExperience] = useState<Experience>('new')
+  const [goal, setGoal] = useState<Goal>('unsure')
+  useBeforePaint(() => {
+    const saved = loadSavedPlan()
+    if (!saved) return
+    setSavedPlan(saved)
+    setExperience(saved.experience)
+    setGoal(saved.goal)
+  }, [])
 
   const plan = recommendPlan(experience, goal)
   const activePlan = savedPlan ? recommendPlan(savedPlan.experience, savedPlan.goal) : null

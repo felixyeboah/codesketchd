@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict'
-import {readFileSync, writeFileSync, mkdirSync} from 'node:fs'
+import {readFileSync, writeFileSync, mkdirSync, rmSync, existsSync} from 'node:fs'
 import {dirname} from 'node:path'
 import {execSync} from 'node:child_process'
 import {createElement} from 'react'
 import {renderToStaticMarkup} from 'react-dom/server'
+import {prerenderToNodeStream} from 'react-dom/static'
 import {createServer} from 'vite'
 import {createCanvas, GlobalFonts, loadImage} from '@napi-rs/canvas'
 
@@ -24,7 +25,20 @@ try {
     javascript: (await vite.ssrLoadModule('/src/JsArt.tsx')).default,
     typescript: (await vite.ssrLoadModule('/src/TsArt.tsx')).default,
   }
-  const {SITE, pageMeta, allPaths, privatePaths, headHtml, bodyHtml, notFound} = seo
+  const {SITE, pageMeta, allPaths, privatePaths, headHtml, notFound} = seo
+  const {App} = await vite.ssrLoadModule('/src/main.tsx')
+  // The page body is the app itself, rendered for this URL with lazy parts resolved,
+  // so the browser adopts it as is and nothing on screen is replaced when scripts load.
+  const render = async path => {
+    const {prelude} = await prerenderToNodeStream(createElement(App, {url: path}), {
+      // Large sections would otherwise ship as a fallback plus a script that swaps them in later.
+      progressiveChunkSize: Infinity,
+      onError: e => { throw e },
+    })
+    let html = ''
+    for await (const chunk of prelude) html += chunk
+    return html
+  }
 
   // Pages
   // Keep the untouched shell from `vite build` so this script can run again on its own.
@@ -36,12 +50,41 @@ try {
   const body = '<div id="root"></div>'
   assert.match(template, head, 'index.html lost its seo markers')
   assert(template.includes(body))
-  const page = m => template.replace(head, headHtml(m)).replace(body, `<div id="root">${bodyHtml(m)}</div>`)
+  // Lazy parts are already rendered into the page, so their styles must be in its head
+  // (not fetched later by their script) and their scripts preloaded for hydration.
+  // Kept beside the shell copy so this script can run again on its own; not deployed.
+  const manifestCache = 'node_modules/.cache/codesketch-manifest.json'
+  if (existsSync(out + '/.vite/manifest.json')) writeFileSync(manifestCache, readFileSync(out + '/.vite/manifest.json'))
+  const manifest = JSON.parse(readFileSync(manifestCache, 'utf8'))
+  const chunkTags = (key, seen = new Set()) => {
+    const chunk = manifest[key]
+    if (!chunk || chunk.isEntry || seen.has(key)) return []
+    seen.add(key)
+    return [...(chunk.imports ?? []).flatMap(k => chunkTags(k, seen)),
+      ...(chunk.css ?? []).map(f => `<link rel="stylesheet" crossorigin href="/${f}">`),
+      `<link rel="modulepreload" crossorigin href="/${chunk.file}">`]
+  }
+  const {parseRoute} = await vite.ssrLoadModule('/src/course.ts')
+  const lazyParts = path => {
+    const {page} = parseRoute(path)
+    if (page === 'playground') return ['src/Study.tsx', 'src/ExamplePicker.tsx']
+    if (page === 'lesson') return ['src/Study.tsx']
+    if (page === 'projects') return ['src/projects/Projects.tsx']
+    return []
+  }
+  const page = async (m, path = m.path) => {
+    const tags = [...new Set(lazyParts(path).flatMap(k => chunkTags(k)))].join('\n    ')
+    // After the main stylesheet, where the browser would append them, so the cascade is unchanged.
+    return template.replace(head, headHtml(m)).replace('</head>', (tags ? '  ' + tags + '\n  ' : '') + '</head>')
+      .replace(body, `<div id="root" data-path="${path}">${await render(path)}</div>`)
+  }
   const file = path => out + (path === '/' ? '/index.html' : path + '.html')
   const write = (name, text) => { mkdirSync(dirname(name), {recursive: true}); writeFileSync(name, text) }
 
   const indexed = allPaths()
-  const extra = [...privatePaths(), ...Object.keys(languages).map(l => `/${l}/projects/beginner`)]
+  // Deep links into the advanced café open a different tab, so they get their own page.
+  const cafeParts = Object.keys(languages).filter(l => !['html-css', 'javascript', 'typescript'].includes(l)).flatMap(l => ['api', 'build', 'failures'].map(p => `/${l}/projects/advanced/${p}`))
+  const extra = [...privatePaths(), ...Object.keys(languages).map(l => `/${l}/projects/beginner`), ...cafeParts]
   const titles = new Map()
   for (const path of [...indexed, ...extra]) {
     const m = pageMeta(path)
@@ -52,9 +95,10 @@ try {
       titles.set(m.title, path)
       assert(m.description.length >= 50 && m.description.length <= 160, `Description length ${m.description.length}: ${path}`)
     }
-    write(file(path), page(m))
+    write(file(path), await page(m, path))
   }
-  write(out + '/404.html', page(notFound))
+  write(out + '/404.html', await page(notFound, '/404'))
+  rmSync(out + '/.vite', {recursive: true, force: true})
 
   // Sitemap and robots
   // Hosted builds may not have Git history; fall back to the build date.

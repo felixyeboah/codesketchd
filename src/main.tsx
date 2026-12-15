@@ -1,12 +1,10 @@
-import {startAnalytics} from './analytics'
 import {SoundButton} from './SoundButton'
-import { useState, useEffect, useRef, lazy, Suspense, type CSSProperties } from 'react'
-import { createRoot } from 'react-dom/client'
+import { useState, useEffect, useRef, lazy, Suspense, startTransition, type CSSProperties } from 'react'
 import { ArrowRight, ArrowUpRight, ArrowLeftRight, FlaskConical, BookOpen, Bookmark, ChartNoAxesColumn, Check, ChevronRight, LayoutGrid, List, Moon, Play, Search, SquareTerminal, Sun, X } from 'lucide-react'
 import '@fontsource-variable/dm-sans'
 import '@fontsource-variable/caveat'
 import '@fontsource-variable/jetbrains-mono'
-import { parseRoute, legacyPath, pad, type Entry } from './course'
+import { parseRoute, pad, type Entry } from './course'
 import { pageMeta, applyMeta, notFound } from './seo'
 import {chapterLab,collectionLesson,workshops} from './depth/workshops'
 import { ChapterArt, paper } from './ChapterArt'
@@ -217,8 +215,6 @@ function Library({progress}: {progress:boolean}) {
   </div>
 }
 
-// Shared links from the hash-routing era land on their new paths.
-if (location.pathname==='/' && location.hash.length>1) history.replaceState(null,'',legacyPath(location.hash))
 const route = () => location.pathname
 const appPath = /^\/(?:(?:go|rust|python|html-css|javascript|typescript)(?:\/.*)?)?$/
 
@@ -230,8 +226,9 @@ function NotFound() {
   </div></main>
 }
 
-function App() {
-  const [path,setPath] = useState(route)
+export function App({url}: {url?: string}) {
+  // The build renders each page from its URL; the browser reads its own.
+  const [path,setPath] = useState(()=>url ?? route())
   const [query,setQuery] = useState('')
   const meta = pageMeta(path)
   const {language,page,param,section}=parseRoute(path)
@@ -243,7 +240,7 @@ function App() {
   const playground = page === 'playground'
   const study = playground || (page === 'lesson' && lesson)
   useEffect(()=>{
-    const navigate=()=>setPath(route())
+    const navigate=()=>startTransition(()=>setPath(route()))
     // Same-origin app links update history in place instead of reloading the page.
     const follow=(e:MouseEvent)=>{
       if (e.defaultPrevented || e.button!==0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
@@ -285,5 +282,3 @@ function App() {
   </Course.Provider>
 }
 
-createRoot(document.getElementById('root')!).render(<App/>)
-startAnalytics()

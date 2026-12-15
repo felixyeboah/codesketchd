@@ -1,6 +1,7 @@
 import {ArrowUpRight, Check} from 'lucide-react'
 import type {Language} from '../course'
 import {useProgress} from '../progress'
+import {useBrowserValue} from '../browserState'
 import './path.css'
 
 export const stages = [
@@ -57,7 +58,7 @@ export function ProjectPath({term=''}:{term?:string}) {
   const {name,language}=useProgress()
   const search = ['sketch café cafe projects',name,language==='html-css'?'html css website responsive grid flexbox tokens stylesheet':language==='javascript'?'javascript node esm http fetch test promise':language==='typescript'?'typescript tsconfig interface node http strict types':language==='python'?'python unittest dictionary venv package list':language==='go'?'go mod interface':'cargo trait', ...stages.map(s=>s.level+' '+s.title+' '+s.words)].join(' ').toLowerCase()
   if(term && !search.includes(term))return null
-  const done=savedStages(language)
+  const [done]=useBrowserValue(()=>savedStages(language),[] as string[],[language])
   return <section className="project-finish">
     <h2>Put it all together</h2>
     <p>{language==='html-css'?'Ready to build with HTML & CSS? Start with semantic pages, organize design tokens, and ship a responsive café website.':'Ready to build with '+name+'? Start with a receipt, then turn the café into two services.'}</p>

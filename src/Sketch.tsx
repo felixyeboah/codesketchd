@@ -2,6 +2,7 @@ import {useEffect, useRef, useState} from 'react'
 import {Play, Pause, ChevronLeft, ChevronRight, RotateCcw} from 'lucide-react'
 import type {Entry} from './course'
 import {draw, duration} from './drawing'
+import {useBrowserValue,prefersReducedMotion,useBeforePaint} from './browserState'
 import './sketch.css'
 
 export function Words({text}:{text:string}) {
@@ -10,7 +11,7 @@ export function Words({text}:{text:string}) {
 
 export default function Sketch({lesson,auto=false}:{lesson:Entry, auto?:boolean}){
   const canvas = useRef<HTMLCanvasElement>(null)
-  const [reduced,setReduced] = useState(()=>matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const [reduced,setReduced] = useBrowserValue(prefersReducedMotion,false)
   const period=duration(lesson), total=period*3
   const [clip,setClip] = useState<{end:number,speed:number}|null>(auto && !reduced ? {end:total,speed:1} : null)
   const [visible,setVisible]=useState(false)
@@ -29,6 +30,8 @@ export default function Sketch({lesson,auto=false}:{lesson:Entry, auto?:boolean}
     current.current=time
     seek(time)
   }
+  // Reduced motion is known only in the browser: skip autoplay before painting.
+  useBeforePaint(()=>{ if(auto && prefersReducedMotion()){ setClip(null); jump(4) } },[])
   useEffect(()=>{
     const media=matchMedia('(prefers-reduced-motion: reduce)')
     const change=()=>{setReduced(media.matches);setClip(null)}

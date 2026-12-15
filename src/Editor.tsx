@@ -140,6 +140,17 @@ export default function Editor({lesson, startLine, onChange}: {lesson:Example, s
         <button className="run" disabled={running} onClick={run}>{running?<LoaderCircle size={16}/>:<Play size={14} fill="currentColor"/>}{running?'Running':'Run'}</button>
       </div>
       {copied && <span className="copy-feedback" role="status">{copied}</span>}
+      <div className="cm-host">
+      {/* CodeMirror builds its editor in the browser. Until then this copy of the code,
+          laid out with the editor's own classes, holds exactly the space the editor takes. */}
+      <div className="cm-editor cm-static" aria-hidden="true" style={{maxHeight:active?'min(480px, 42svh)':'480px'}}>
+        <div className="cm-scroller">
+          <div className="cm-gutters"><div className="cm-gutter cm-lineNumbers">
+            {source.split('\n').map((_,i)=><div className="cm-gutterElement" key={i}>{i+1}</div>)}
+          </div></div>
+          <div className="cm-content">{source.split('\n').map((line,i)=><div className="cm-line" key={i}>{line || <br/>}</div>)}</div>
+        </div>
+      </div>
       <CodeMirror ref={editor} onUpdate={update}
         onCreateEditor={startLine?view=>{
           const at=view.state.doc.line(startLine).to
@@ -148,6 +159,7 @@ export default function Editor({lesson, startLine, onChange}: {lesson:Example, s
         value={source} onChange={change} theme={dark?'dark':'light'} extensions={extensions}
         basicSetup={startLine?practiceSetup:setup} minHeight='0px'
         maxHeight={active?"min(480px, 42svh)":"480px"} indentWithTab={false}/>
+      </div>
       <Explain active={active} show={show}/>
       <div className={compare?'output-pair':undefined}>
       {compare && <div className="output">

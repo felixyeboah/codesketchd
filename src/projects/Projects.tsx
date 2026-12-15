@@ -1,7 +1,7 @@
-import {useState} from 'react'
 import {ArrowLeft,ArrowRight,Check,ArrowLeftRight,Square} from 'lucide-react'
 import {hrefFor} from '../course'
 import {Back,useProgress} from '../progress'
+import {useBrowserValue} from '../browserState'
 import {Sparks,celebrate} from '../Sparks'
 import {Cup,ProjectSteps,savedStages,stages,stageTitle} from './ProjectPath'
 import {Command,DownloadProject,Explorer} from './Workbench'
@@ -139,7 +139,7 @@ export default function Projects({stage,section}:{stage?:string,section?:string}
   const nodeLang=language==='javascript'||language==='typescript'
   const simple=web||nodeLang
   const key='gosketch-'+language+'-cafe'
-  const [done,setDone]=useState(()=>savedStages(language))
+  const [done,setDone]=useBrowserValue(()=>savedStages(language),[] as string[])
   const level=Math.max(0,stages.findIndex(s=>s.id===stage))
   const {id}=stages[level]
   const part=!simple && level===2?Math.max(0,parts.findIndex(p=>p.id==='/'+section)):0

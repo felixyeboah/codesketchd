@@ -13,6 +13,8 @@ const courseRoutes = (dir?: string): Connect.NextHandleFunction => (req, _res, n
 }
 
 export default defineConfig({
+  // The prerender step reads this to link each page's lazy styles and scripts in its HTML.
+  build: {manifest: true},
   plugins: [{
     name: 'course-routes',
     configureServer: server => { server.middlewares.use(courseRoutes()) },

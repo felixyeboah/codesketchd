@@ -118,7 +118,7 @@ export function pageMeta(pathname: string): Meta | null {
       card: {eyebrow: `${name} · Lesson ${l.id}`, title: plain(l.title), note: plain(l.idea)}
     }
   }
-  if (section) return null
+  if (section && page !== 'projects') return null
   if (page === 'playground' && !param) return simple(`/${language}/playground`, name + ' playground', name + ' playground',
     `Write and run ${name} code, or open any of the ${lessons.length} lesson programs and change it to see what happens.`)
   if (page === 'reference' && !param) return simple(`/${language}/reference`, name + ' glossary', name + ' glossary',

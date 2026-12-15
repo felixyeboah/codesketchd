@@ -1,16 +1,20 @@
 import { Sparks, celebrate } from './Sparks'
-import {useState, useEffect, createContext, useContext, type ReactNode} from 'react'
+import {useEffect, useRef, createContext, useContext, type ReactNode} from 'react'
 import {ArrowLeft, Bookmark} from 'lucide-react'
 import {hrefFor, type Language, type Entry} from './course'
 import {languages} from './languages'
+import {useBrowserValue} from './browserState'
 
 function useLocal<T>(key: string, fallback: T) {
   const name = 'gosketch-' + key
-  const [val, set] = useState<T>(() => {
+  const [val, set] = useBrowserValue<T>(() => {
     try { return JSON.parse(localStorage.getItem(name) || 'null') ?? fallback }
     catch { return fallback }
-  })
+  }, fallback)
+  // The first run holds the build-time default, not a choice: don't overwrite storage with it.
+  const loaded = useRef(false)
   useEffect(() => {
+    if (!loaded.current) { loaded.current = true; return }
     try { localStorage.setItem(name, JSON.stringify(val)) } catch { /* Keep session state in private browsers. */ }
   }, [name,val])
   return [val,set] as const
