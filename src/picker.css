@@ -40,7 +40,7 @@
 .filter-pill.advanced[aria-pressed=true]{background:#ffe4d3;color:var(--dark);border-color:var(--dark)}
 
 /* Beginner -> Intermediate -> Advanced sections */
-.level-sections{max-width:980px;width:91%;margin:0 auto;display:grid;gap:42px;text-align:left}
+.level-sections{max-width:1080px;width:91%;margin:0 auto;display:grid;gap:42px;text-align:left}
 .tier-head{display:flex;align-items:flex-start;gap:16px;margin-bottom:18px;flex-wrap:wrap}
 .tier-badge{
   display:inline-flex;align-items:center;gap:8px;padding:6px 14px 6px 8px;
@@ -57,6 +57,11 @@
 .tier-head h2{font-size:clamp(22px,2.2vw,27px);letter-spacing:-.7px;line-height:1.2}
 .tier-head p{margin:4px 0 0;font-size:15.5px;color:var(--muted);line-height:1.45;max-width:66ch}
 
+.language-trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.language-trio .choice{padding:36px 20px 22px}
+.language-trio .score{top:10px;right:12px}
+.language-trio .choice h2{font-size:clamp(26px,2.3vw,33px);letter-spacing:-1.3px}
+.language-trio .choice p{font-size:15.2px}
 .language-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px}
 .language-single{display:grid;grid-template-columns:1fr}
 .choice{
@@ -68,6 +73,8 @@
 .choice.rust{--paper:#ffe4d3}
 .choice.python{--paper:#d6f6e5}
 .choice.html-css{--paper:#ece4ff}
+.choice.javascript{--paper:#fff1c2}
+.choice.typescript{--paper:#dceaff}
 .choice.wide{flex-direction:row;align-items:center;gap:28px;padding:18px 28px}
 .choice.wide .scene{flex:0 0 43%;height:auto;aspect-ratio:1.52}
 .choice.wide .choice-info{flex:1;align-self:stretch;justify-content:center}
@@ -223,18 +230,31 @@ body:has(.guide[open]){overflow:hidden}
 [data-language=html-css] .run:enabled:hover{background:#d7caff}
 [data-language=html-css] .hero h1{font-size:clamp(40px,4.5vw,66px)}
 [data-language=html-css] .hero h1>span:first-child{white-space:nowrap}
+:root[data-language=javascript]{--blue:#c97a00;--blue-text:#995c00}
+:root[data-language=javascript][data-theme=dark]{--blue:#ffcb57;--blue-text:#ffd67a}
+[data-language=javascript] .run{background:#ffd24c}
+[data-language=javascript] .run:enabled:hover{background:#ffdf78}
+[data-language=javascript] .hero h1{font-size:clamp(42px,5vw,70px)}
+:root[data-language=typescript]{--blue:#2f6feb;--blue-text:#1d57c9}
+:root[data-language=typescript][data-theme=dark]{--blue:#79b2ff;--blue-text:#9ac5ff}
+[data-language=typescript] .run{background:#8fc0ff}
+[data-language=typescript] .run:enabled:hover{background:#a8cfff}
+[data-language=typescript] .hero h1{font-size:clamp(42px,5vw,70px)}
 
 @media(prefers-reduced-motion:no-preference){
   .choice,.learn-link svg,.start-nudge button,.pick-chip,.claw,.brush-arm{transition:transform .2s var(--ease-out),box-shadow .2s var(--ease-out)}
   .claw{transform-origin:103px 225px}
   .snake-face{animation:float 3.2s ease-in-out infinite}
+  .duck-bob{animation:float 3.4s ease-in-out infinite}
+  .duck-eyes{transform-origin:286px 148px;animation:blink 7.1s infinite}
+  .owl-eyes{transform-origin:290px 168px;animation:blink 7.8s infinite}
   .octo-eyes{transform-origin:288px 174px;animation:blink 6.8s infinite}
   .brush-arm{transform-origin:174px 226px}
   .choice:active{transform:translate(3px,4px);box-shadow:1px 1px var(--dark)}
   .start-nudge button:active,.pick-chip:active{transform:translateY(2px);box-shadow:none}
   @media(hover:hover) and (pointer:fine){
     .choice:hover:not(:active){transform:translateY(-5px) rotate(-.45deg);box-shadow:5px 10px var(--dark)}
-    .choice.rust:hover:not(:active),.choice.html-css:hover:not(:active){transform:translateY(-5px) rotate(.45deg)}
+    .choice.rust:hover:not(:active),.choice.html-css:hover:not(:active),.choice.typescript:hover:not(:active){transform:translateY(-5px) rotate(.45deg)}
     .choice.wide:hover:not(:active){transform:translateY(-4px);box-shadow:5px 9px var(--dark)}
     .choice:hover .learn-link svg{transform:translateX(4px)}
     .choice:hover .claw{transform:rotate(-13deg)}
@@ -246,6 +266,7 @@ body:has(.guide[open]){overflow:hidden}
 .count-dot{display:none}
 @media(max-width:960px){
   .swoop{display:none}
+  .language-trio{grid-template-columns:repeat(2,minmax(0,1fr))}
   .choice.wide{gap:20px;padding:16px 22px}
   .choice.wide .scene{flex:0 0 40%}
 }
@@ -258,10 +279,10 @@ body:has(.guide[open]){overflow:hidden}
   .pick-heading h1{font-size:clamp(32px,9vw,48px)}
   .pick-heading p{font-size:15.5px;margin-top:12px}
   .picker{padding-top:26px}
-  .language-pair{grid-template-columns:1fr;gap:20px}
+  .language-pair,.language-trio{grid-template-columns:1fr;gap:20px}
   .choice,.choice.wide{flex-direction:column;padding:14px 18px 20px;border-radius:19px;box-shadow:3px 4px var(--dark);gap:12px}
   .choice.wide .scene,.scene{flex:none;width:100%;height:clamp(145px,38vw,200px);aspect-ratio:auto}
-  .choice h2{font-size:32px}
+  .choice h2,.language-trio .choice h2{font-size:32px}
   .planner{padding:20px 16px;border-radius:20px;margin-top:44px}
   .roadmap-card{padding:16px}
   .roadmap-step{grid-template-columns:28px minmax(0,1fr);gap:10px}
@@ -271,7 +292,7 @@ body:has(.guide[open]){overflow:hidden}
   .step-count{margin-left:0;width:100%}
   .guide>div{padding:20px}
   [data-language=python] .hero h1{font-size:clamp(43px,11vw,74px)}
-  [data-language=html-css] .hero h1{font-size:clamp(34px,8.5vw,58px)}
+  [data-language=html-css] .hero h1,[data-language=javascript] .hero h1,[data-language=typescript] .hero h1{font-size:clamp(34px,8.5vw,58px)}
 }
 @media(max-width:420px){
   .course-brand .brand,.picker-bar .brand{font-size:21px}

@@ -18,6 +18,8 @@ import Picker from './Picker'
 import PythonArt from './PythonArt'
 import Crab from './Crab'
 import WebArt from './WebArt'
+import JsArt from './JsArt'
+import TsArt from './TsArt'
 import {CourseStory} from './CourseStory'
 import {chapterTiers} from './roadmap'
 import {ProjectPath} from './projects/ProjectPath'
@@ -68,7 +70,7 @@ function Hero() {
         <p>Start from scratch with hand‑drawn animations, plain English, and real {name} code you can run.</p>
         <div className="actions"><Start/><button className="preview" onClick={()=>setIntro(true)}><span><Play size={16} fill="currentColor"/></span>Watch intro</button></div>
       </div>
-      {language==='html-css'?<WebArt hero/>:language==='python'?<PythonArt hero/>:language==='rust'?<Crab hero/>:<Illustration/>}
+      {language==='html-css'?<WebArt hero/>:language==='javascript'?<JsArt hero/>:language==='typescript'?<TsArt hero/>:language==='python'?<PythonArt hero/>:language==='rust'?<Crab hero/>:<Illustration/>}
     </div>
     {intro && <Suspense><Intro close={()=>setIntro(false)}/></Suspense>}
   </div>
@@ -181,8 +183,8 @@ function ChapterPage({n}:{n:number}) {
     <LessonList items={chapterLessons(n)} showChapter={false}/>
     {lab && <a className="chapter-lab" href={href('lesson/'+lab+(memory?'/memory':'/repair'))}>
       <FlaskConical size={24}/>
-      <span><small>{memory?(language==='html-css'?'Box model lab':'Memory lab'):'Bug hunt'}</small>
-        {memory?(language==='html-css'?'Inside a CSS box':language==='python'?'Two names, one list':language==='rust'?'Inside a vector':'Inside a slice'):workshops[language][lab].title.replaceAll('`','')}</span>
+      <span><small>{memory?(language==='html-css'?'Box model lab':language==='typescript'?'Narrowing lab':'Memory lab'):'Bug hunt'}</small>
+        {memory?(language==='html-css'?'Inside a CSS box':language==='javascript'?'Two variables, one array':language==='typescript'?'Watch TypeScript narrow a union':language==='python'?'Two names, one list':language==='rust'?'Inside a vector':'Inside a slice'):workshops[language][lab].title.replaceAll('`','')}</span>
       <ArrowRight size={20}/>
     </a>}
     {next===undefined && <ProjectPath/>}
@@ -217,7 +219,7 @@ function Library({progress}: {progress:boolean}) {
 // Shared links from the hash-routing era land on their new paths.
 if (location.pathname==='/' && location.hash.length>1) history.replaceState(null,'',legacyPath(location.hash))
 const route = () => location.pathname
-const appPath = /^\/(?:(?:go|rust|python|html-css)(?:\/.*)?)?$/
+const appPath = /^\/(?:(?:go|rust|python|html-css|javascript|typescript)(?:\/.*)?)?$/
 
 function NotFound() {
   return <main className="wrap narrow subpage"><div className="empty">

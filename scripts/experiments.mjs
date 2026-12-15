@@ -1,23 +1,26 @@
 // Run only repository-authored examples. Browser edits never reach this script.
 import {pythonExperiments} from '../src/python/course.ts'
 import {webExperiments} from '../src/web/course.ts'
+import {jsExperiments} from '../src/js/course.ts'
+import {tsExperiments} from '../src/ts/course.ts'
 import {inspectHtmlCss} from '../src/web/preview.ts'
 import {languages} from '../src/languages.ts'
 import {experiment} from '../src/depth/experiments.ts'
 import {mkdtempSync,writeFileSync,readFileSync,rmSync} from 'node:fs'
-import {join} from 'node:path'
+import {join,resolve} from 'node:path'
 import {tmpdir} from 'node:os'
 import {execFileSync} from 'node:child_process'
 import assert from 'node:assert/strict'
 
+const tsc=resolve('node_modules/.bin/tsc')
 const root=mkdtempSync(join(tmpdir(),'codesketch-'))
 const update=process.argv.includes('--write')
 const outputs={go:{},rust:{}}
 const target='src/depth/results.json'
+const only=process.argv.includes('--python')?'python':process.argv.includes('--web')?'html-css':process.argv.includes('--js')?'javascript':process.argv.includes('--ts')?'typescript':null
 try {
   for(const [language,{lessons,file}] of Object.entries(languages)){
-    if(process.argv.includes('--python') && language!=='python')continue
-    if(process.argv.includes('--web') && language!=='html-css')continue
+    if(only && language!==only)continue
     const options={cwd:root,encoding:'utf8',timeout:60000,env:{...process.env,GOWORK:'off',GOPROXY:'off',CGO_ENABLED:'0'}}
     for(const l of lessons){
       const {code}=experiment(l,language)
@@ -29,6 +32,17 @@ try {
         continue
       }
       writeFileSync(join(root,file),code)
+      if(language==='javascript'){
+        const output=execFileSync(process.execPath,[file],options).replace(/\n$/,'')
+        assert.equal(output,jsExperiments[l.id][3],l.id)
+        continue
+      }
+      if(language==='typescript'){
+        execFileSync(tsc,['--noEmit','--strict','--target','es2022','--module','esnext','--skipLibCheck',file],options)
+        const output=execFileSync(process.execPath,['--experimental-strip-types',file],options).replace(/\n$/,'')
+        assert.equal(output,tsExperiments[l.id][3],l.id)
+        continue
+      }
       if(language==='python'){
         const output=execFileSync('python3',['-I',file],options).replace(/\n$/,'')
         assert.equal(output,pythonExperiments[l.id][3],l.id)
@@ -45,7 +59,7 @@ try {
     }
     console.log('Checked',lessons.length,language,'experiments')
   }
-  if(!process.exitCode && !process.argv.includes('--python') && !process.argv.includes('--web')){
+  if(!process.exitCode && !only){
     if(update) writeFileSync(target,JSON.stringify(outputs,null,2)+'\n')
     else assert.deepEqual(outputs,JSON.parse(readFileSync(target,'utf8')))
   }

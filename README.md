@@ -1,10 +1,10 @@
 # CodeSketch
 
-Learn Go, Rust, Python and HTML & CSS with animated sketches, runnable code and quick challenges. Free, no sign-up: **[codesketchd.vercel.app](https://codesketchd.vercel.app)**
+Learn HTML & CSS, JavaScript, TypeScript, Python, Go and Rust with animated sketches, runnable code and quick challenges. Free, no sign-up: **[codesketchd.vercel.app](https://codesketchd.vercel.app)**
 
-Choose **GoSketch** for 112 Go lessons across 20 chapters, **RustSketch** for 75 Rust lessons across 17 chapters, **PythonSketch** for 45 Python lessons across 15 chapters or **WebSketch** for 36 HTML & CSS lessons across 12 chapters. Use **Help me choose** for a recommendation or **My progress** to resume any course. Each lesson has a three-step sketch, editable code, interactive line breakdown, experiment and three self-checks. Each chapter includes a visual lab or bug hunt. The Sketch Café workshops follow the chapter list.
+Choose from **6 visual courses** organized from Beginner to Advanced (**340 lessons across 90 chapters**): **WebSketch** (36 HTML & CSS lessons), **JSSketch** (36 JavaScript lessons), **PythonSketch** (45 Python lessons), **TSSketch** (36 TypeScript lessons), **GoSketch** (112 Go lessons) and **RustSketch** (75 Rust lessons). Use the **Learning Steps Planner** on `/` to pick a guided order or **My progress** to resume any course. Each course opens with an interactive History, Why Learn It & What You Can Build card, followed by Beginner, Intermediate and Advanced chapters, visual labs or bug hunts, and a downloadable **Sketch Café** workshop.
 
-Sound effects are on by default. Use the speaker beside the theme button to mute them across all four courses. The browser remembers this setting. Code taps, buttons and quiz answers play short sounds generated locally. Typing and automatic playback stay silent.
+Sound effects are on by default. Use the speaker beside the theme button to mute them across all six courses. The browser remembers this setting. Code taps, buttons and quiz answers play short sounds generated locally. Typing and automatic playback stay silent.
 
 ## Run locally
 
@@ -56,6 +56,8 @@ Bookmarks, completion records, the last visited lesson and display preferences s
 
 HTML & CSS renders locally inside a sandboxed `<iframe>` (`sandbox=""`) with scripts disabled, so edits preview immediately without sending markup anywhere.
 
+JavaScript and TypeScript run locally in an isolated Blob Web Worker with network APIs (`fetch`, `WebSocket`, `XMLHttpRequest`, `importScripts`) removed, a 5-second timeout and a 30,000-character output cap. TypeScript runs static syntax and primitive type checks before stripping types with Sucrase inside the browser.
+
 Python runs locally in a fresh [Pyodide worker](https://pyodide.org/en/stable/usage/webworker.html) inside an isolated frame. The first run fetches the interpreter and standard library from the site. Subsequent runs reuse the assets. The editor stops after 20 seconds and limits output to 30,000 characters. Use fixed inputs in the editor. Run the downloadable HTTP services on your computer.
 
 For Go and Rust, pressing **Run** submits the displayed source to the [Go Playground](https://go.dev/play/) or [Rust Playground](https://play.rust-lang.org/) over HTTPS according to the selected course. Use public example code. Execution requires internet access and follows the Playground’s limits. Each lesson has a known example output that can be displayed when that service is unreachable. The app labels this fallback and never substitutes it for edited code.
@@ -64,6 +66,8 @@ The illustrations explain the original lesson. They do not attempt to trace arbi
 
 ## Check and extend the course
 
+- `npm run test:js` checks all 36 JavaScript lessons, experiments, readings, chapter pairs and bug hunts using Node.js. `npm run sketches:js` writes [the JavaScript contact sheet](media/js-storyboards.png).
+- `npm run test:ts` checks all 36 TypeScript lessons, experiments, readings, chapter pairs and bug hunts using strict `tsc --noEmit` and Node's native TypeScript runner. `npm run sketches:ts` writes [the TypeScript contact sheet](media/ts-storyboards.png).
 - `npm run test:web` checks the 36 HTML & CSS lessons, experiments, readings, chapter pairs and bug hunts. `npm run sketches:web` writes [the HTML & CSS contact sheet](media/web-storyboards.png).
 - `npm run test:python` checks the 45 Python lessons, experiments, explanations and bug hunts using Python 3. `npm run sketches:python` writes [the Python contact sheet](media/python-storyboards.png).
 - `npm run test:terms` checks highlight positions and punctuation pairs across all three courses and verifies routing without running example programs.

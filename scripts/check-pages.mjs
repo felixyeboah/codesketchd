@@ -18,7 +18,7 @@ try{
   for(const [language,{lessons,chapterOrder,chapters}] of Object.entries(languages)){
     assert.deepEqual([...new Set(lessons.map(l=>l.chapter))],chapterOrder)
     assert.equal(chapterOrder.length,chapters.length)
-    if(language!=='python' && language!=='html-css')assert.match(chapters[chapterOrder.at(-1)].title,/projects/i)
+    if(language==='go' || language==='rust')assert.match(chapters[chapterOrder.at(-1)].title,/projects/i)
     for(const lesson of lessons){
       const html=renderToStaticMarkup(createElement(LessonPage,{language,lesson}))
       const key=language+' '+lesson.id

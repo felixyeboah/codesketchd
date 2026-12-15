@@ -1,5 +1,5 @@
 import {mkdtempSync,writeFileSync,rmSync} from 'node:fs'
-import {join} from 'node:path'
+import {join,resolve} from 'node:path'
 import {tmpdir} from 'node:os'
 import {spawnSync} from 'node:child_process'
 import assert from 'node:assert/strict'
@@ -12,14 +12,15 @@ import {labs} from '../src/depth/labs.ts'
 import {workshops,readings,chapterLab} from '../src/depth/catalog.ts'
 import {readFileSync} from 'node:fs'
 const results=JSON.parse(readFileSync('src/depth/results.json','utf8'))
+const tsc=resolve('node_modules/.bin/tsc')
+const only=process.argv.includes('--python')?'python':process.argv.includes('--web')?'html-css':process.argv.includes('--js')?'javascript':process.argv.includes('--ts')?'typescript':null
 
 // Compile only checked-in lesson sources. Intentionally broken snippets must fail.
 const root=mkdtempSync(join(tmpdir(),'codesketch-'))
 const options={cwd:root,encoding:'utf8',timeout:60000,env:{...process.env,GOWORK:'off',GOPROXY:'off',CGO_ENABLED:'0'}}
 try{
   for(const [language,{file,lessons,chapters,findLesson}] of Object.entries(languages)){
-    if(process.argv.includes('--python') && language!=='python')continue
-    if(process.argv.includes('--web') && language!=='html-css')continue
+    if(only && language!==only)continue
     for(const l of lessons){
       assert.equal(readings[language][l.id].length,5)
       for(const t of readings[language][l.id]) assert(t.trim() && t.split('`').length%2===1,l.id)
@@ -54,6 +55,29 @@ try{
         continue
       }
       writeFileSync(join(root,file),code)
+      if(language==='javascript'){
+        const run=spawnSync(process.execPath,[file],options)
+        const text=(run.stdout||'')+(run.stderr||'')
+        if(diagnostic)assert(run.status>0 && text.includes(diagnostic),diagnostic+' vs '+text)
+        else{
+          assert.equal(run.status,0,run.stderr)
+          if(output!==undefined)assert.equal(run.stdout.trimEnd(),output,code)
+        }
+        continue
+      }
+      if(language==='typescript'){
+        const compiled=spawnSync(tsc,['--noEmit','--strict','--target','es2022','--module','esnext','--skipLibCheck',file],options)
+        const text=(compiled.stdout||'')+(compiled.stderr||'')
+        if(diagnostic){
+          assert(compiled.status>0 && text.includes(diagnostic),diagnostic+' vs '+text)
+        }else{
+          assert.equal(compiled.status,0,text)
+          const run=spawnSync(process.execPath,['--experimental-strip-types',file],options)
+          assert.equal(run.status,0,run.stderr)
+          if(output!==undefined)assert.equal(run.stdout.trimEnd(),output,code)
+        }
+        continue
+      }
       if(language==='python'){
         const run=spawnSync('python3',['-I',file],options)
         if(diagnostic)assert(run.status>0 && run.stderr.includes(diagnostic),run.stderr)

@@ -75,8 +75,10 @@ test('every course lives under its own path and old hash links still resolve',()
   assert.equal(legacyPath('#rust/chapter/3'),'/rust/chapter/3')
   assert.equal(legacyPath('#python'),'/python')
   assert.equal(legacyPath('#html-css/lesson/1.1'),'/html-css/lesson/1.1')
+  assert.equal(legacyPath('#javascript/lesson/1.1'),'/javascript/lesson/1.1')
+  assert.equal(legacyPath('#typescript/lesson/1.1'),'/typescript/lesson/1.1')
   assert.equal(legacyPath('#languages'),'/')
-  for(const language of ['go','rust','python','html-css']){
+  for(const language of ['go','rust','python','html-css','javascript','typescript']){
     assert.equal(parseRoute(hrefFor(language)).page,'home')
     for(const page of ['chapter','lesson','playground','progress','reference','bookmarks','path']){
       assert.deepEqual(parseRoute(hrefFor(language,page+'/1.2')),{language,page,param:'1.2'})
@@ -150,6 +152,51 @@ test('HTML & CSS glossary entries match source tags, attributes, properties and 
     assert(positions.size>0,lesson.id)
     for(const [word,list] of positions){
       assert(webTerms.has(word),lesson.id+' '+word)
+      for(const hit of list){
+        const joined=hit.map(span=>lesson.code.slice(span.from,span.to)).join('')
+        assert(joined===word || joined===word.replace(' ',''),lesson.id+' '+word+' vs '+joined)
+      }
+    }
+  }
+})
+
+import {jsCourse} from '../src/js/course.ts'
+import {terms as jsTerms} from '../src/js/terms.ts'
+import {tsCourse} from '../src/ts/course.ts'
+import {terms as tsTerms} from '../src/ts/terms.ts'
+
+test('JavaScript glossary entries match source across all 36 lessons',()=>{
+  assert.equal(jsCourse.lessons.length,36)
+  const sample='// console.log("skip")\nconst msg = `cups: ${2}`\nconsole.log(msg)'
+  const hits=termPositions(sample,'javascript')
+  assert.equal(hits.get('console').length,1)
+  assert.equal(hits.get('const').length,1)
+  assert.equal(hits.get('``').length,1)
+  for(const lesson of jsCourse.lessons){
+    const positions=termPositions(lesson.code,'javascript')
+    assert(positions.size>0,lesson.id)
+    for(const [word,list] of positions){
+      assert(jsTerms.has(word),lesson.id+' '+word)
+      for(const hit of list){
+        const joined=hit.map(span=>lesson.code.slice(span.from,span.to)).join('')
+        assert(joined===word || joined===word.replace(' ',''),lesson.id+' '+word+' vs '+joined)
+      }
+    }
+  }
+})
+
+test('TypeScript glossary entries match source across all 36 lessons',()=>{
+  assert.equal(tsCourse.lessons.length,36)
+  const sample='interface Cup { name: string }\nconst cup: Cup = { name: "Tea" }\nconsole.log(cup.name)'
+  const hits=termPositions(sample,'typescript')
+  assert.equal(hits.get('interface').length,1)
+  assert.equal(hits.get('string').length,1)
+  assert.equal(hits.get('const').length,1)
+  for(const lesson of tsCourse.lessons){
+    const positions=termPositions(lesson.code,'typescript')
+    assert(positions.size>0,lesson.id)
+    for(const [word,list] of positions){
+      assert(tsTerms.has(word),lesson.id+' '+word)
       for(const hit of list){
         const joined=hit.map(span=>lesson.code.slice(span.from,span.to)).join('')
         assert(joined===word || joined===word.replace(' ',''),lesson.id+' '+word+' vs '+joined)

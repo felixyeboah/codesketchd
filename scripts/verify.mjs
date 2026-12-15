@@ -1,18 +1,23 @@
 // Only run the repository's reviewed course examples. Browser edits never reach this script.
 import { mkdtempSync, writeFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
 import { execFileSync } from 'node:child_process'
 import assert from 'node:assert/strict'
 import { goCourse } from '../src/course.ts'
 import { rustCourse } from '../src/rust/course.ts'
 import {pythonCourse} from '../src/python/course.ts'
 import {webCourse} from '../src/web/course.ts'
+import {jsCourse} from '../src/js/course.ts'
+import {tsCourse} from '../src/ts/course.ts'
 import {inspectHtmlCss} from '../src/web/preview.ts'
 const web = process.argv.includes('--web')
+const js = process.argv.includes('--js')
+const ts = process.argv.includes('--ts')
 const python = process.argv.includes('--python')
 const rust = process.argv.includes('--rust')
-const {lessons, chapters} = web ? webCourse : python ? pythonCourse : rust ? rustCourse : goCourse
+const tsc = resolve('node_modules/.bin/tsc')
+const {lessons, chapters} = web ? webCourse : js ? jsCourse : ts ? tsCourse : python ? pythonCourse : rust ? rustCourse : goCourse
 
 const dir = mkdtempSync(join(tmpdir(), 'gosketch-'))
 const ids = new Set()
@@ -35,6 +40,13 @@ try {
         assert(res.ok, res.problem)
         assert(l.output.trim())
         out = l.output
+      } else if (js) {
+        writeFileSync(join(dir, 'main.js'), l.code)
+        out = execFileSync(process.execPath, ['main.js'], options)
+      } else if (ts) {
+        writeFileSync(join(dir, 'main.ts'), l.code)
+        execFileSync(tsc, ['--noEmit', '--strict', '--target', 'es2022', '--module', 'esnext', '--skipLibCheck', 'main.ts'], options)
+        out = execFileSync(process.execPath, ['--experimental-strip-types', 'main.ts'], options)
       } else if (python) {
         writeFileSync(join(dir,'main.py'),l.code)
         out = execFileSync('python3',['-I','main.py'],options)
@@ -54,7 +66,7 @@ try {
       process.exitCode = 1
     }
   }
-  console.log(`Checked ${ids.size} ${web?"HTML & CSS":python?"Python":rust?"Rust":"Go"} programs in ${chapters.length} chapters`)
+  console.log(`Checked ${ids.size} ${web?"HTML & CSS":js?"JavaScript":ts?"TypeScript":python?"Python":rust?"Rust":"Go"} programs in ${chapters.length} chapters`)
 } finally {
   rmSync(dir, {recursive: true, force: true})
 }

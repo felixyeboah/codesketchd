@@ -19,16 +19,16 @@ export const courseTiers: CourseTier[] = [
     step: '01',
     label: 'Beginner',
     headline: 'Start here — no coding background needed',
-    note: 'Begin with HTML & CSS to see visual results on your very first line, then learn core programming logic with Python.',
-    languages: ['html-css', 'python'],
+    note: 'Begin visually with HTML & CSS, make pages interactive with JavaScript, or learn clean programming logic with Python.',
+    languages: ['html-css', 'javascript', 'python'],
   },
   {
     id: 'intermediate',
     step: '02',
     label: 'Intermediate',
-    headline: 'Build real servers, APIs and tools',
-    note: 'Take your fundamentals further with types, clean project structure, HTTP APIs and concurrency in Go.',
-    languages: ['go'],
+    headline: 'Add static types, servers and real APIs',
+    note: 'Upgrade your JavaScript with TypeScript’s safety net, or build fast, concurrent backend services in Go.',
+    languages: ['typescript', 'go'],
   },
   {
     id: 'advanced',
@@ -54,12 +54,26 @@ export const courseMeta: Record<Language, {
     highlights: ['Live browser preview', 'Box model & Grid', 'Zero setup'],
     description: 'Design real webpages, responsive layouts and polished styles live in your browser.',
   },
+  javascript: {
+    level: 'beginner',
+    levelLabel: 'Beginner',
+    badge: 'Web logic',
+    highlights: ['Runs in browser', 'Arrays & closures', 'Async & Promises'],
+    description: 'Make webpages interactive and build full-stack apps with the language of the web.',
+  },
   python: {
     level: 'beginner',
     levelLabel: 'Beginner',
     badge: 'First code',
     highlights: ['Plain-English syntax', 'Runs in browser', 'Data & scripts'],
     description: 'Write your first scripts and turn everyday tasks into clean, readable programs.',
+  },
+  typescript: {
+    level: 'intermediate',
+    levelLabel: 'Intermediate',
+    badge: 'Typed JS',
+    highlights: ['Interfaces & unions', 'Generics & narrowing', 'Strict safety'],
+    description: 'Add static types to JavaScript so your editor catches bugs before your code ever runs.',
   },
   go: {
     level: 'intermediate',
@@ -85,17 +99,26 @@ export interface ChapterTier {
   end: number
 }
 
-// Slices of chapterOrder (reading order) for each course's Learning Path.
 export const chapterTiers: Record<Language, ChapterTier[]> = {
   'html-css': [
     {id: 'beginner', label: 'Beginner', note: 'Structure real webpages with semantic HTML, links, lists, tables and forms.', start: 0, end: 4},
     {id: 'intermediate', label: 'Intermediate', note: 'Style pages with CSS rules, typography, colors, the box model and Flexbox.', start: 4, end: 8},
     {id: 'advanced', label: 'Advanced', note: 'Build responsive CSS Grids, layered layouts, animations and accessible interfaces.', start: 8, end: 12},
   ],
+  javascript: [
+    {id: 'beginner', label: 'Beginner', note: 'Learn console output, let/const, strict equality, loops and arrow functions.', start: 0, end: 4},
+    {id: 'intermediate', label: 'Intermediate', note: 'Master arrays, map/filter/reduce, objects, spread copies, Maps, Sets and JSON.', start: 4, end: 8},
+    {id: 'advanced', label: 'Advanced', note: 'Dive into closures, classes, error handling, async/await Promises and clean architecture.', start: 8, end: 12},
+  ],
   python: [
     {id: 'beginner', label: 'Beginner', note: 'Write your first scripts with variables, decisions, loops and lists.', start: 0, end: 5},
     {id: 'intermediate', label: 'Intermediate', note: 'Organize code using dictionaries, functions, error handling, classes and text tools.', start: 5, end: 10},
     {id: 'advanced', label: 'Advanced', note: 'Work with decorators, generators, files, structured objects and automated tests.', start: 10, end: 15},
+  ],
+  typescript: [
+    {id: 'beginner', label: 'Beginner', note: 'Add type annotations, inference, typed arrays, tuples, interfaces and typed functions.', start: 0, end: 4},
+    {id: 'intermediate', label: 'Intermediate', note: 'Master union narrowing, discriminated unions, generics and utility types.', start: 4, end: 8},
+    {id: 'advanced', label: 'Advanced', note: 'Enforce class contracts, validate unknown inputs, type async Promises and const patterns.', start: 8, end: 12},
   ],
   go: [
     {id: 'beginner', label: 'Beginner', note: 'Learn Go syntax, types, control flow, functions, slices, maps and structs.', start: 0, end: 6},
@@ -117,10 +140,10 @@ export const experienceOptions: {id: Experience, label: string, hint: string}[] 
 
 export const goalOptions: {id: Goal, label: string, hint: string}[] = [
   {id: 'unsure', label: 'Not sure — guide me!', hint: 'Give me the smoothest order'},
-  {id: 'websites', label: 'Websites & visual UI', hint: 'Pages, layouts and styling'},
-  {id: 'apps', label: 'Scripts & everyday apps', hint: 'Logic, automation and tools'},
-  {id: 'backend', label: 'Web servers & APIs', hint: 'Backends and microservices'},
-  {id: 'systems', label: 'Systems & memory', hint: 'Performance and safety'},
+  {id: 'websites', label: 'Websites & visual UI', hint: 'Pages, interactivity & React'},
+  {id: 'apps', label: 'Scripts & everyday apps', hint: 'Logic, automation & tools'},
+  {id: 'backend', label: 'Web servers & APIs', hint: 'Backends & microservices'},
+  {id: 'systems', label: 'Systems & memory', hint: 'Performance & safety'},
 ]
 
 export interface RoadmapStep {
@@ -140,9 +163,17 @@ const stepReasons: Record<Language, {why: string, milestone: string}> = {
     why: 'Instant visual feedback in your browser with zero setup—ideal for building confidence fast.',
     milestone: 'Finish with a responsive, dark-mode-ready Sketch Café website.',
   },
+  javascript: {
+    why: 'Turns static webpages into interactive apps and teaches functions, arrays, objects and async code.',
+    milestone: 'Run interactive JS in the browser and build a Node.js café backend.',
+  },
   python: {
     why: 'Clean, readable syntax lets you focus on logic, loops, functions and problem solving.',
     milestone: 'Build scripts, parse data and run a working café receipt app.',
+  },
+  typescript: {
+    why: 'Adds static types, interfaces and union narrowing onto JavaScript so large apps stay bug-free.',
+    milestone: 'Ship a strictly typed Sketch Café backend with compiler-checked contracts.',
   },
   go: {
     why: 'Adds static types, fast tooling, HTTP servers and straightforward concurrency.',
@@ -164,21 +195,22 @@ export function recommendPlan(experience: Experience, goal: Goal): LearningPlan 
   if (goal === 'websites') {
     if (experience === 'coder') {
       return {
-        title: 'Frontend & Full-Stack Web Path',
-        summary: 'Sharpen modern semantic HTML, Flexbox, Grid and CSS architecture, then pair your pages with a fast Go API.',
+        title: 'Modern Frontend & TypeScript Path',
+        summary: 'Sharpen semantic HTML & CSS layouts, then master strict TypeScript for scalable web apps.',
         steps: [
-          makeStep('html-css', 'Master semantic markup, the box model, Flexbox, CSS Grid and accessible design tokens.'),
-          makeStep('go', 'Pair your frontend skills with clean HTTP APIs and backend services.'),
+          makeStep('html-css', 'Master semantic markup, Flexbox, CSS Grid and accessible design tokens.'),
+          makeStep('typescript', 'Write rock-solid typed UI logic, discriminated unions and generic helpers.'),
+          makeStep('go', 'Optional: pair your frontend with a fast compiled Go API.'),
         ],
       }
     }
     return {
-      title: 'Web Designer to Developer Path',
-      summary: 'Start visually with HTML & CSS right in your browser, then add Python for programming logic and Go for web backends.',
+      title: 'Complete Web Developer Path',
+      summary: 'The classic web trio from scratch: structure & style with HTML & CSS, add interactivity in JavaScript, then scale safely with TypeScript.',
       steps: [
         makeStep('html-css'),
-        makeStep('python', 'Add programming fundamentals—variables, logic, functions and data—once pages feel natural.'),
-        makeStep('go', 'Step up to building the web servers that power real websites.'),
+        makeStep('javascript'),
+        makeStep('typescript'),
       ],
     }
   }
@@ -187,21 +219,22 @@ export function recommendPlan(experience: Experience, goal: Goal): LearningPlan 
     if (experience === 'new') {
       return {
         title: 'Friendly First-Coder Path',
-        summary: 'Get a quick visual win with HTML & CSS, then dive into Python to turn everyday tasks into real programs.',
+        summary: 'Start visually with HTML & CSS, build programming habits in Python and JavaScript, then add TypeScript safety.',
         steps: [
-          makeStep('html-css', 'Learn how tags, structure and files work visually before tackling programming logic.'),
+          makeStep('html-css', 'Get quick visual wins while learning how files and code structure work.'),
           makeStep('python'),
-          makeStep('go', 'Level up to compiled tools and web APIs once Python clicks.'),
+          makeStep('javascript'),
+          makeStep('typescript'),
         ],
       }
     }
     return {
-      title: 'Scripts & Practical Tools Path',
-      summary: 'Jump straight into Python to build scripts and small apps, then expand to compiled Go tools and Rust reliability.',
+      title: 'Full-Stack Scripts & Apps Path',
+      summary: 'Combine Python for fast automation with JavaScript and TypeScript for interactive apps.',
       steps: [
         makeStep('python'),
-        makeStep('go'),
-        makeStep('rust'),
+        makeStep('javascript'),
+        makeStep('typescript'),
       ],
     }
   }
@@ -210,19 +243,21 @@ export function recommendPlan(experience: Experience, goal: Goal): LearningPlan 
     if (experience === 'coder') {
       return {
         title: 'Backend & Microservices Path',
-        summary: 'Start with Go for HTTP APIs and concurrency, then add Rust for high-throughput, memory-safe services.',
+        summary: 'Compare typed Node APIs in TypeScript with Go’s concurrency and Rust’s performance.',
         steps: [
+          makeStep('typescript'),
           makeStep('go'),
           makeStep('rust'),
         ],
       }
     }
     return {
-      title: 'From Basics to Backend Services',
-      summary: 'Build rock-solid programming habits in Python first, then step up to Go servers and microservices.',
+      title: 'From Basics to Backend APIs',
+      summary: 'Learn programming fundamentals in JavaScript or Python, add TypeScript contracts, then scale up with Go servers.',
       steps: [
-        ...(experience === 'new' ? [makeStep('html-css', 'Understand how browsers and webpages work before building servers for them.')] : []),
-        makeStep('python', 'Learn variables, loops, functions and HTTP fundamentals in an approachable language.'),
+        ...(experience === 'new' ? [makeStep('html-css', 'Understand how browsers talk to servers before building APIs.')] : []),
+        makeStep('javascript', 'Learn async/await, JSON and HTTP request handling.'),
+        makeStep('typescript', 'Add strict contracts and validation to your APIs.'),
         makeStep('go'),
       ],
     }
@@ -235,40 +270,40 @@ export function recommendPlan(experience: Experience, goal: Goal): LearningPlan 
         summary: 'Jump right into Rust to master ownership, borrowing, traits and fearless concurrency.',
         steps: [
           makeStep('rust'),
-          makeStep('go', 'Optionally compare Rust’s ownership model with Go’s garbage-collected concurrency.'),
+          makeStep('go', 'Compare Rust’s ownership model with Go’s garbage-collected concurrency.'),
         ],
       }
     }
     return {
       title: 'Stepped Path to Systems Programming',
-      summary: 'Build programming fluency with Python and typed Go first so Rust’s ownership rules click immediately.',
+      summary: 'Build fluency with Python and statically typed Go first so Rust’s ownership rules click immediately.',
       steps: [
-        ...(experience === 'new' ? [makeStep('html-css', 'Start with zero-setup visual wins to get comfortable reading and editing code.')] : []),
-        makeStep('python', 'Build comfort with loops, functions and data structures before adding types.'),
+        ...(experience === 'new' ? [makeStep('html-css', 'Build initial confidence with zero-setup visual lessons.')] : []),
+        makeStep('python', 'Get comfortable with loops, functions and data structures.'),
         makeStep('go', 'Bridge into static types, pointers and compiled binaries.'),
         makeStep('rust'),
       ],
     }
   }
 
-  // Default: 'unsure' — complete beginner-to-advanced guided roadmap!
   if (experience === 'coder') {
     return {
-      title: 'Full-Stack to Systems Roadmap',
-      summary: 'Refresh modern CSS layouts if needed, then level up through Go web services and Rust systems programming.',
+      title: 'TypeScript → Go → Rust Upgrade Path',
+      summary: 'Level up through strict TypeScript, cloud-native Go services and systems-level Rust.',
       steps: [
+        makeStep('typescript'),
         makeStep('go'),
         makeStep('rust'),
-        makeStep('html-css', 'Round out your toolkit with modern Flexbox, CSS Grid and accessible UI polish.'),
       ],
     }
   }
   return {
     title: 'Complete Beginner → Advanced Roadmap',
-    summary: 'The smoothest four-step progression across CodeSketch: start visually with HTML & CSS, learn logic in Python, build servers in Go, and master memory in Rust.',
+    summary: 'The smoothest progression across CodeSketch: start visually with HTML & CSS, add JavaScript logic, upgrade to TypeScript, build servers in Go, and master Rust.',
     steps: [
       makeStep('html-css'),
-      makeStep('python'),
+      makeStep('javascript'),
+      makeStep('typescript'),
       makeStep('go'),
       makeStep('rust'),
     ],

@@ -21,6 +21,8 @@ try {
     rust: (await vite.ssrLoadModule('/src/Crab.tsx')).default,
     python: (await vite.ssrLoadModule('/src/PythonArt.tsx')).default,
     'html-css': (await vite.ssrLoadModule('/src/WebArt.tsx')).default,
+    javascript: (await vite.ssrLoadModule('/src/JsArt.tsx')).default,
+    typescript: (await vite.ssrLoadModule('/src/TsArt.tsx')).default,
   }
   const {SITE, pageMeta, allPaths, privatePaths, headHtml, bodyHtml, notFound} = seo
 
@@ -74,7 +76,7 @@ try {
     return loadImage(Buffer.from(markup))
   }
   const ink = '#182028', muted = '#49515a', bg = '#fffef9'
-  const accent = {go: '#007d99', rust: '#b6431b', python: '#007658', 'html-css': '#5b3cd6', all: '#007d99'}
+  const accent = {go: '#007d99', rust: '#b6431b', python: '#007658', 'html-css': '#5b3cd6', javascript: '#995c00', typescript: '#1d57c9', all: '#007d99'}
   const notebook = await loadImage(readFileSync('public/notebook.svg'))
   const mascots = Object.fromEntries(await Promise.all(Object.entries(languages).map(async ([l, {mascot}]) => [l, await loadImage(readFileSync('public' + mascot))])))
 
@@ -125,11 +127,9 @@ try {
       ctx.beginPath(); ctx.roundRect(720, 105, 420, 420, 34); ctx.fill(); ctx.stroke()
       ctx.drawImage(await svgImage(createElement(ChapterArt, {index: m.chapter, language}), 380, 288), 740, 171, 380, 288)
     } else if (m.kind === 'root') {
-      const scenes = await Promise.all(['go', 'rust', 'python', 'html-css'].map(l => svgImage(createElement(art[l]), 640, 420)))
-      ctx.drawImage(scenes[0], 680, 62, 265, 174)
-      ctx.drawImage(scenes[1], 925, 52, 265, 174)
-      ctx.drawImage(scenes[2], 675, 340, 265, 174)
-      ctx.drawImage(scenes[3], 925, 336, 265, 174)
+      const scenes = await Promise.all(['html-css', 'javascript', 'python', 'typescript', 'go', 'rust'].map(l => svgImage(createElement(art[l]), 640, 420)))
+      const coords = [[682, 34], [932, 34], [682, 226], [932, 226], [682, 418], [932, 418]]
+      scenes.forEach((img, i) => ctx.drawImage(img, coords[i][0], coords[i][1], 240, 158))
     } else {
       ctx.drawImage(await svgImage(createElement(art[language]), 640, 420), 660, 125, 540, 355)
     }

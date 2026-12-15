@@ -7,6 +7,10 @@ import {pythonCourse} from './python/course.ts'
 import * as pythonTerms from './python/terms.ts'
 import {webCourse} from './web/course.ts'
 import * as webTerms from './web/terms.ts'
+import {jsCourse} from './js/course.ts'
+import * as jsTerms from './js/terms.ts'
+import {tsCourse} from './ts/course.ts'
+import * as tsTerms from './ts/terms.ts'
 
 export const languages = {
   python:{
@@ -36,5 +40,19 @@ export const languages = {
     playground:'', install:'https://developer.mozilla.org/en-US/docs/Learn_web_development/Getting_started/Environment_setup/Installing_software', setup:'1.3',
     example:'<h1>Hello, Web!</h1>', hints:'Try flex, grid, or padding', searchHelp:'“flex”, “grid” or “box model”',
     ...webCourse, ...webTerms
+  },
+  javascript: {
+    name:'JavaScript',brand:'JSSketch', mascot:'/duck.svg', file:'main.js',
+    docs:'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide', reference:'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference', referenceName:'MDN JavaScript reference',
+    playground:'', install:'https://nodejs.org/en/download', setup:'1.3',
+    example:'console.log("Hello, JS!")', hints:'Try const, =>, or async', searchHelp:'“array”, “closure” or “async”',
+    ...jsCourse, ...jsTerms
+  },
+  typescript: {
+    name:'TypeScript',brand:'TSSketch', mascot:'/owl.svg', file:'main.ts',
+    docs:'https://www.typescriptlang.org/docs/handbook/intro.html', reference:'https://www.typescriptlang.org/docs/handbook/2/everyday-types.html', referenceName:'TypeScript Handbook',
+    playground:'https://www.typescriptlang.org/play', install:'https://nodejs.org/en/download', setup:'1.3',
+    example:'const cups: number = 2', hints:'Try interface, union, or keyof', searchHelp:'“union”, “generic” or “interface”',
+    ...tsCourse, ...tsTerms
   },
 }

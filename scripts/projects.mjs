@@ -5,27 +5,27 @@ import {execFileSync,spawn} from 'node:child_process'
 import {once} from 'node:events'
 import {mkdirSync,writeFileSync,mkdtempSync,rmSync} from 'node:fs'
 import {tmpdir} from 'node:os'
-import {join,dirname} from 'node:path'
+import {join,dirname,resolve} from 'node:path'
 import {setTimeout as sleep} from 'node:timers/promises'
 import assert from 'node:assert/strict'
 
+const tsc = resolve('node_modules/.bin/tsc')
+const only = process.argv.includes('--js-ts') ? ['javascript','typescript'] : ['go','rust','python','javascript','typescript']
 const root = mkdtempSync(join(tmpdir(),'codesketch-'))
 const vite = await createServer({server:{middlewareMode:true,hmr:false},appType:'custom'})
 const url = 'http://127.0.0.1:8080/orders'
-async function start(path,port,pythonDir) {
-  const child = pythonDir
-    ? spawn('python3',['-m','cafe.'+path],{cwd:pythonDir,stdio:'inherit'})
-    : spawn(path,{stdio:'inherit'})
+async function start(cmd,args,port,cwd) {
+  const child = spawn(cmd,args,{cwd,stdio:'inherit'})
   for(let i=0;i<100;i++){
     await sleep(50)
-    if(child.exitCode!==null)throw Error('Failed to start '+path+' on port '+port)
+    if(child.exitCode!==null)throw Error('Failed to start '+cmd+' '+args.join(' ')+' on port '+port)
     try {
       await fetch('http://127.0.0.1:'+port+'/ready',{signal:AbortSignal.timeout(500)})
       return child
     } catch {}
   }
   child.kill()
-  throw Error('Timed out waiting for '+path)
+  throw Error('Timed out waiting for '+cmd+' '+args.join(' '))
 }
 async function stop(child){
   if(!child || child.exitCode!==null || child.signalCode!==null)return
@@ -42,9 +42,9 @@ async function order(status,body,quantity,id) {
 try {
   const {send}=await vite.ssrLoadModule('/src/projects/api.ts')
   const {archive,projectFiles}=await vite.ssrLoadModule('/src/projects/files.ts')
-  for(const lang of ['go','rust','python']){
-    const python=lang==='python'
-    const handler=projectFiles(lang)[python?'cafe/orders.py':lang==='go'?'cmd/orders/main.go':'src/bin/orders.rs']
+  for(const lang of only){
+    const python=lang==='python', js=lang==='javascript', ts=lang==='typescript'
+    const handler=projectFiles(lang)[js?'src/orders.mjs':ts?'src/orders.ts':python?'cafe/orders.py':lang==='go'?'cmd/orders/main.go':'src/bin/orders.rs']
     const simulation=[
       [false,3,true,201,'Order 1: 750 cents'],
       [false,0,false,400,'Send 1 to 5 cups'],
@@ -71,7 +71,12 @@ try {
     for(const name of ['README.md','.gitignore'])assert(files['cafe-'+lang+'/'+name])
     const run=(tool,...args)=>execFileSync(tool,args,{cwd,encoding:'utf8',env:{...process.env,CARGO_TARGET_DIR:join(cwd,'target')}})
     const bin=join(cwd,lang==='go'?'bin':'target/debug')
-    if(python){
+    if(js){
+      run(process.execPath,'--test','tests/orders.test.mjs')
+    }else if(ts){
+      run(tsc,'--ignoreConfig','--noEmit','--strict','--target','es2022','--module','nodenext','--moduleResolution','nodenext','--allowImportingTsExtensions','--skipLibCheck','src/cafe.ts','src/sale.ts','src/memory.ts')
+      run(process.execPath,'--experimental-strip-types','--test','tests/orders.test.ts')
+    }else if(python){
       run('python3','-m','unittest','discover','-s','tests','-v')
     }else if(lang==='go'){
       run('go','test','./...')
@@ -80,8 +85,9 @@ try {
       run('cargo','test','--locked','--quiet')
       run('cargo','build','--locked','--bins','--quiet')
     }
-    assert.equal((python?run('python3','-m','cafe'):run(join(bin,'cafe'))).trim(),'2 teas for 500 cents')
-    const launch=(name,port)=>python?start(name,port,cwd):start(join(bin,name),port)
+    const cliOut=js?run(process.execPath,'src/cafe.mjs'):ts?run(process.execPath,'--experimental-strip-types','src/cafe.ts'):python?run('python3','-m','cafe'):run(join(bin,'cafe'))
+    assert.equal(cliOut.trim(),'2 teas for 500 cents')
+    const launch=(name,port)=>js?start(process.execPath,['src/'+name+'.mjs'],port,cwd):ts?start(process.execPath,['--experimental-strip-types','src/'+name+'.ts'],port,cwd):python?start('python3',['-m','cafe.'+name],port,cwd):start(join(bin,name),[],port,cwd)
     let menu,orders
     try{
       menu=await launch('menu',8081)

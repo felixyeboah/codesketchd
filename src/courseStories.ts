@@ -104,6 +104,154 @@ export const courseStories: Record<Language, CourseStoryData> = {
     ],
   },
 
+  javascript: {
+    tagline: 'The language that makes the web come alive—and runs everywhere.',
+    whyHeadline: 'Why learn JavaScript?',
+    whyBody: 'JavaScript is built into every web browser on Earth and powers Node.js servers too. Learning it lets you turn static HTML & CSS into interactive apps, APIs and full-stack products with one language.',
+    history: [
+      {
+        year: '1995',
+        title: 'Created in 10 days for the web browser',
+        story: 'Brendan Eich built JavaScript at Netscape so webpages could react to clicks, validate forms and update live without reloading.',
+        fact: 'Despite the name, JavaScript isn’t related to Java—it was renamed from LiveScript during the 1995 web boom!',
+      },
+      {
+        year: '2009–2015',
+        title: 'Node.js & ES6 modernize everything',
+        story: 'Node.js brought JavaScript to servers, and ES6 (2015) added `const`/`let`, arrow functions, classes, Promises and modules.',
+        fact: 'JavaScript’s npm registry grew into the largest collection of open-source packages in the world.',
+      },
+      {
+        year: 'Today',
+        title: 'From browsers to servers & mobile apps',
+        story: 'Modern JavaScript runs web UIs, edge functions, REST APIs, CLI tools and cross-platform mobile and desktop apps.',
+        fact: 'Every time you click Run in CodeSketch, JavaScript powers the editor, sound effects and live UI!',
+      },
+    ],
+    gains: [
+      {
+        title: 'Bring webpages to life',
+        summary: 'Respond to data, transform lists with `.map`/`.filter`/`.reduce`, and manage state cleanly.',
+        example: 'You’ll turn raw JSON responses into formatted café menus, filtered searches and live totals.',
+      },
+      {
+        title: 'Understand references & closures',
+        summary: 'Know why copying arrays with `[...arr]` matters and how closures keep private state safely.',
+        example: 'Avoid accidental shared-array bugs and build clean factory functions and callbacks.',
+      },
+      {
+        title: 'Write calm async code',
+        summary: 'Use `Promise`, `async`/`await` and `Promise.all` to fetch data and handle failures gracefully.',
+        example: 'Fetch a price from another service with timeouts and recover cleanly with `try`/`catch`.',
+      },
+      {
+        title: 'Ship real Node.js services',
+        summary: 'Build zero-dependency Node scripts, `node:test` suites and HTTP microservices.',
+        example: 'Finish with the two-service Sketch Café backend running locally on Node.js.',
+      },
+    ],
+    uses: [
+      {
+        title: 'Interactive websites & React apps',
+        summary: 'Build dynamic interfaces, animations, forms and single-page web applications.',
+        realWorld: 'Powers React, Vue, Svelte, Next.js and almost every site you visit daily.',
+        chapters: [1, 4, 6, 7],
+      },
+      {
+        title: 'Node.js APIs & edge workers',
+        summary: 'Run fast HTTP servers, webhooks and serverless functions using the exact same language.',
+        realWorld: 'Used by Netflix, PayPal, Vercel, Cloudflare Workers and LinkedIn.',
+        chapters: [8, 10, 11, 12],
+      },
+      {
+        title: 'Mobile & desktop apps',
+        summary: 'Share JavaScript logic across iOS, Android, macOS and Windows apps.',
+        realWorld: 'Powers React Native, Expo, VS Code, Discord and Notion.',
+        chapters: [5, 7, 9, 11],
+      },
+      {
+        title: 'Browser extensions & automation',
+        summary: 'Customize browsers, automate repetitive tasks and script developer workflows.',
+        realWorld: 'Drives Chrome extensions, Playwright tests and CLI tooling.',
+        chapters: [2, 3, 8, 10],
+      },
+    ],
+  },
+
+  typescript: {
+    tagline: 'JavaScript with superpowers—catch bugs before your code ever runs.',
+    whyHeadline: 'Why learn TypeScript?',
+    whyBody: 'TypeScript adds a clean, optional-to-learn static type system right on top of JavaScript. Your editor autocompletes every field, flags typos immediately, and makes refactoring large codebases fearless.',
+    history: [
+      {
+        year: '2012',
+        title: 'Microsoft launches TypeScript',
+        story: 'Anders Hejlsberg’s team built TypeScript as a strict superset of JavaScript so large web teams could scale safely without leaving the JS ecosystem.',
+        fact: 'Every valid JavaScript program is already valid TypeScript—you can adopt types one file at a time.',
+      },
+      {
+        year: '2016–2020',
+        title: 'Strict null checks & union narrowing',
+        story: 'TypeScript 2.0 introduced `strictNullChecks` and discriminated unions, wiping out huge categories of “cannot read property of undefined” bugs.',
+        fact: 'CodeSketch itself is written in strict TypeScript—every lesson, route and glossary is type-checked at build time!',
+      },
+      {
+        year: 'Today',
+        title: 'The default language of modern web teams',
+        story: 'From frontend frameworks to Node.js, Deno and Bun backends, TypeScript is now the industry standard for reliable full-stack JavaScript.',
+        fact: 'Node 22+ can even run clean erasable TypeScript files directly out of the box!',
+      },
+    ],
+    gains: [
+      {
+        title: 'Catch typos & null bugs instantly',
+        summary: 'Let the compiler verify shapes, optional properties and missing switch cases before shipping.',
+        example: 'If you misspell `order.price` or forget `"closed"` in a union, TypeScript points straight to the line.',
+      },
+      {
+        title: 'Design expressive interfaces & unions',
+        summary: 'Model real domain states with `interface`, `readonly`, literal unions and discriminated `Result` types.',
+        example: 'Represent success and error outcomes cleanly without fragile runtime guesswork.',
+      },
+      {
+        title: 'Master generics & utility types',
+        summary: 'Write reusable typed helpers with `<T>`, `keyof`, `Record`, `Partial`, `Pick` and `Omit`.',
+        example: 'Build one type-safe `first<T>()` or `Repository` interface that works across your whole app.',
+      },
+      {
+        title: 'Architect typed full-stack apps',
+        summary: 'Share contracts across classes, `unknown` validators, async APIs and Node microservices.',
+        example: 'Finish with a strict, zero-dependency TypeScript Sketch Café backend and `node:test` suite.',
+      },
+    ],
+    uses: [
+      {
+        title: 'Production React & Next.js apps',
+        summary: 'Type component props, hooks, API payloads and state machines with full editor autocomplete.',
+        realWorld: 'Standard across Vercel, Stripe, Linear, Shopify and Airbnb web apps.',
+        chapters: [1, 3, 5, 8],
+      },
+      {
+        title: 'Type-safe APIs & Node backends',
+        summary: 'Enforce repository contracts, validate `unknown` requests and share types end to end.',
+        realWorld: 'Powers tRPC, Hono, Prisma, Fastify and Cloudflare Workers.',
+        chapters: [6, 9, 10, 11],
+      },
+      {
+        title: 'Design systems & open-source libraries',
+        summary: 'Give library users rock-solid autocomplete, generic helpers and safe refactors.',
+        realWorld: 'Used by Vite, CodeMirror, Tailwind tooling and Radix/Base UI.',
+        chapters: [4, 7, 8, 12],
+      },
+      {
+        title: 'Full-stack monorepos',
+        summary: 'Keep database models, backend routes and frontend UI locked in sync from one source of truth.',
+        realWorld: 'Adopted by startups and enterprise teams shipping web + mobile together.',
+        chapters: [3, 9, 11, 12],
+      },
+    ],
+  },
+
   python: {
     tagline: 'Readable, versatile, and built so humans can think clearly.',
     whyHeadline: 'Why learn Python?',

@@ -4,6 +4,8 @@ import Illustration from './Illustration'
 import PythonArt from './PythonArt'
 import Crab from './Crab'
 import WebArt from './WebArt'
+import JsArt from './JsArt'
+import TsArt from './TsArt'
 import {languages} from './languages'
 import {hrefFor, type Language} from './course'
 import {useProgress} from './progress'
@@ -12,7 +14,7 @@ import {Sparks, celebrate} from './Sparks'
 import {courseMeta, courseTiers, experienceOptions, goalOptions, recommendPlan, type Experience, type Goal, type LevelId} from './roadmap'
 import './picker.css'
 
-const options = ['html-css', 'python', 'go', 'rust'] as const
+const options = ['html-css', 'javascript', 'python', 'typescript', 'go', 'rust'] as const
 const PLAN_KEY = 'gosketch-plan'
 
 type SavedPlan = {experience: Experience, goal: Goal}
@@ -28,7 +30,12 @@ function loadSavedPlan(): SavedPlan | null {
 }
 
 function SceneArt({language}: {language: Language}) {
-  return language === 'go' ? <Illustration/> : language === 'python' ? <PythonArt/> : language === 'html-css' ? <WebArt/> : <Crab/>
+  if (language === 'go') return <Illustration/>
+  if (language === 'python') return <PythonArt/>
+  if (language === 'html-css') return <WebArt/>
+  if (language === 'javascript') return <JsArt/>
+  if (language === 'typescript') return <TsArt/>
+  return <Crab/>
 }
 
 function Choice({language, wide = false}: {language: Language, wide?: boolean}) {
@@ -133,7 +140,7 @@ export default function Picker() {
     <main className="picker dotted">
       <div className="pick-heading">
         <h1>Pick your <span>language<svg viewBox="0 0 315 24" aria-hidden="true"><path d="M4 14Q135-10 308 9Q317 11 307 17Q125 5 7 23Q-2 22 4 14M70 20Q144 7 266 19L282 23Q140 14 70 23Z"/></svg></span></h1>
-        <p>Start at <strong>Beginner</strong> with HTML &amp; CSS, work up to <strong>Advanced</strong> — or build a step-by-step learning plan below.</p>
+        <p>Start at <strong>Beginner</strong> with HTML &amp; CSS, JavaScript or Python, work up to <strong>Advanced</strong> — or build a step-by-step learning plan below.</p>
         {[false, true].map(right => <svg key={String(right)} className={'swoop' + (right ? ' flip' : '')} viewBox="0 0 110 78" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
           <path d="M103 10Q70 0 56 20C38 47 84 44 67 23Q44 0 13 67m-6-19 5 22 21-9"/>
         </svg>)}
@@ -187,7 +194,7 @@ export default function Picker() {
                 <p>{tier.note}</p>
               </div>
             </div>
-            <div className={tier.languages.length === 1 ? 'language-single' : 'language-pair'}>
+            <div className={tier.languages.length === 1 ? 'language-single' : tier.languages.length === 3 ? 'language-trio' : 'language-pair'}>
               {tier.languages.map(lang => <Choice key={lang} language={lang} wide={tier.languages.length === 1}/>)}
             </div>
           </section>
