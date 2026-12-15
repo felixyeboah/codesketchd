@@ -31,6 +31,8 @@
 .output>div{font-size:15px;font-weight:700;gap:8px;margin-bottom:9px}
 .output p,.privacy{font-size:14px;color:var(--muted)}
 .output pre{font:500 14px/1.65 var(--mono);white-space:pre-wrap;word-break:break-word;max-height:300px;overflow:auto;margin:0}
+.web-preview{display:block;width:100%;min-height:175px;border:1.5px solid var(--outline);border-radius:11px;background:#fffef9}
+.preview-caption{margin-top:8px;font-size:13px;color:var(--muted)}
 .output .error{color:#ba4426}
 [data-theme=dark] .output .error{color:#ff9a80}
 .privacy{margin:10px 0 0 3px;font-size:13px}

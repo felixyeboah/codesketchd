@@ -1,17 +1,19 @@
 import { useCallback, useMemo, useEffect, useRef, useState } from 'react'
 import CodeMirror from '@uiw/react-codemirror'
 import { EditorView } from '@codemirror/view'
+import { html } from '@codemirror/lang-html'
 import { rust } from '@codemirror/lang-rust'
 import { python } from '@codemirror/lang-python'
 import { go } from '@codemirror/lang-go'
-import { Play, RotateCcw, Copy, Check, LoaderCircle, SquareTerminal, CircleCheck, CircleAlert } from 'lucide-react'
+import { Play, RotateCcw, Copy, Check, LoaderCircle, SquareTerminal, CircleCheck, CircleAlert, Globe } from 'lucide-react'
 import { Explain, useExplanation } from './Explain'
 import type { Example } from './depth/labs'
 import { useProgress } from './progress'
+import { buildPreviewDoc, inspectHtmlCss } from './web/preview'
 
 const setup = {foldGutter:false, highlightActiveLine:false, highlightActiveLineGutter:false, autocompletion:false, indentOnInput:false}
 const practiceSetup = {...setup,highlightActiveLine:true}
-type Output = {text: string, problem?:boolean, example?:boolean}
+type Output = {text: string, html?:string, problem?:boolean, example?:boolean}
 interface Result {
   Errors: string
   Events: { Message: string, Kind: string }[] | null
@@ -21,10 +23,11 @@ interface Result {
 export default function Editor({lesson, startLine, onChange}: {lesson:Example, startLine?:number, onChange?:(changed:boolean)=>void}) {
   const {editor, extension, update, active, show} = useExplanation()
   const {dark,language,name,file,playground} = useProgress()
+  const web = language==='html-css'
   const extensions=useMemo(()=>[
-    language==='python'?python():language==='rust'?rust():go(), extension, EditorView.lineWrapping,
+    web?html():language==='python'?python():language==='rust'?rust():go(), extension, EditorView.lineWrapping,
     EditorView.contentAttributes.of({'aria-label':name+' code'})
-  ],[language,name,extension])
+  ],[web,language,name,extension])
   const [source,setSource] = useState(lesson.code)
   const [result,setResult] = useState<Output>()
   const [running,setRunning] = useState(false)
@@ -58,6 +61,18 @@ export default function Editor({lesson, startLine, onChange}: {lesson:Example, s
     },{once:true})
     const timer=setTimeout(()=>abort.abort('timeout'),20000)
     try {
+      if (web) {
+        const check = inspectHtmlCss(source)
+        if (!check.ok) {
+          setResult({text: check.problem ?? 'Check your HTML and CSS syntax.', problem: true})
+          return
+        }
+        setResult({
+          text: source === lesson.code && lesson.output ? lesson.output : 'Preview rendered.',
+          html: buildPreviewDoc(source)
+        })
+        return
+      }
       if (language==='python') {
         const {runPython}=await import('./python/runtime')
         const result=await runPython(source,abort.signal)
@@ -129,22 +144,25 @@ export default function Editor({lesson, startLine, onChange}: {lesson:Example, s
       <Explain active={active} show={show}/>
       <div className={compare?'output-pair':undefined}>
       {compare && <div className="output">
-        <div><SquareTerminal size={17}/>Original output</div>
-        <pre>{lesson.output}</pre>
+        <div>{web?<Globe size={17}/>:<SquareTerminal size={17}/>}{web?'Original preview':'Original output'}</div>
+        {web ? <iframe className="web-preview" sandbox="" srcDoc={buildPreviewDoc(lesson.code)} title="Original HTML and CSS preview"/> : <pre>{lesson.output}</pre>}
       </div>}
       <div className={`output ${!result&&!running?"idle":""} ${success ? "success" : result?.problem ? "problem" : ""}`} role="status">
-        <div>{result?.problem ? <CircleAlert size={17}/> : <SquareTerminal size={17}/>}
-          {result?.problem?'Error':compare?'Your output':'Output'}
+        <div>{result?.problem ? <CircleAlert size={17}/> : web ? <Globe size={17}/> : <SquareTerminal size={17}/>}
+          {result?.problem?'Error':compare?(web?'Your preview':'Your output'):(web?'Live preview':'Output')}
           {success && <span className="run-stamp"><CircleCheck size={16}/>
             {compare && source!==lesson.code
-              ? result.text.replace(/\r?\n$/,'')===lesson.output?'Same output':'Output changed'
-              :'Ran successfully'}
+              ? (web ? 'Preview updated' : result.text.replace(/\r?\n$/,'')===lesson.output?'Same output':'Output changed')
+              : (web ? 'Rendered preview' : 'Ran successfully')}
           </span>}
         </div>
-        {result?<pre className={result.problem?'error':''}>{result.text}</pre>:<p>{running?(language==='python'?'Starting Python in your browser…':'Compiling…'):'Run the code to see the output here.'}</p>}
+        {result ? (result.html
+          ? <><iframe className="web-preview" sandbox="" srcDoc={result.html} title="Live HTML and CSS preview"/>{result.text && <p className="preview-caption">{result.text}</p>}</>
+          : <pre className={result.problem?'error':''}>{result.text}</pre>)
+          : <p>{running?(language==='python'?'Starting Python in your browser…':'Compiling…'):(web?'Press Run to render your HTML & CSS preview here.':'Run the code to see the output here.')}</p>}
       </div>
       </div>
     </div>
-    {language==='python'?<p className="privacy">Python runs in your browser. The first run loads the interpreter. Use values in the code instead of keyboard input.</p>:<p className="privacy">Run sends your code to the <a target="_blank" rel="noreferrer" href={playground}>{name} Playground</a>. Leave out private data.</p>}
+    {web?<p className="privacy">HTML &amp; CSS renders directly inside a sandboxed preview in your browser. No scripts run.</p>:language==='python'?<p className="privacy">Python runs in your browser. The first run loads the interpreter. Use values in the code instead of keyboard input.</p>:<p className="privacy">Run sends your code to the <a target="_blank" rel="noreferrer" href={playground}>{name} Playground</a>. Leave out private data.</p>}
   </section>
 }

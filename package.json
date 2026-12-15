@@ -19,11 +19,14 @@
     "test:lines": "node --experimental-strip-types --test scripts/lines.test.mjs",
     "test:projects": "node scripts/projects.mjs",
     "test:python": "node --experimental-strip-types scripts/verify.mjs --python && node --experimental-strip-types scripts/experiments.mjs --python && node --experimental-strip-types scripts/check-depth.mjs --python",
-    "sketches:python": "node --experimental-strip-types scripts/sketches.mjs --check --python"
+    "sketches:python": "node --experimental-strip-types scripts/sketches.mjs --check --python",
+    "test:web": "node --experimental-strip-types scripts/verify.mjs --web && node --experimental-strip-types scripts/experiments.mjs --web && node --experimental-strip-types scripts/check-depth.mjs --web",
+    "sketches:web": "node --experimental-strip-types scripts/sketches.mjs --check --web"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
     "@codemirror/lang-go": "^6.0.1",
+    "@codemirror/lang-html": "^6.4.12",
     "@codemirror/lang-python": "^6.2.1",
     "@codemirror/lang-rust": "^6.0.2",
     "@codemirror/language": "^6.13.1",

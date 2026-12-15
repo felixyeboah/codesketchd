@@ -24,14 +24,14 @@ export function LessonTabs({lesson}:{lesson:Entry}){
   const {language}=useProgress()
   const [active,setActive]=useState('watch')
   const bar=useRef<HTMLDivElement>(null)
-  const short:Record<string,string>={watch:'Sketch',variables:'Values',inside:'Why',notes:'Notes',compare:'Try it',memory:'Memory',repair:'Debug',quiz:'Quiz'}
+  const short:Record<string,string>={watch:'Sketch',variables:language==='html-css'?'Attrs':'Values',inside:'Why',notes:'Notes',compare:'Try it',memory:language==='html-css'?'Box':'Memory',repair:'Debug',quiz:'Quiz'}
   const links=[
     {id:'watch',text:'Watch & run',icon:Play},
     {id:'inside',text:'How it works',icon:Microscope},
-    ...(lesson.id==='2.1'?[{id:'variables',text:'Variables',icon:Sparkles}]:[]),
+    ...(lesson.id==='2.1'?[{id:'variables',text:language==='html-css'?'Attributes':'Variables',icon:Sparkles}]:[]),
     {id:'notes',text:'Line notes',icon:BookOpen},
     {id:'compare',text:'Experiment',icon:FlaskConical},
-    ...(collectionLesson[language]===lesson.id ? [{id:'memory',text:'Memory lab',icon:Sparkles}] :
+    ...(collectionLesson[language]===lesson.id ? [{id:'memory',text:language==='html-css'?'Box lab':'Memory lab',icon:Sparkles}] :
       workshops[language][lesson.id] ? [{id:'repair',text:'Bug hunt',icon:Bug}]:[]),
     {id:'quiz',text:'Quiz',icon:CircleHelp}
   ]
@@ -89,6 +89,12 @@ function Guess({original,changed,reason}:{original:string,changed:string,reason:
 }
 
 const essentials = {
+ 'html-css':[
+   ['h1','p','<>','<!DOCTYPE html>'], ['class','id','href','alt'], ['ul','li','header','main'],
+   ['table','form','label','input'], ['style','color','background','.'], ['hsl','font-size','line-height','rem'],
+   ['padding','border','margin','box-sizing'], ['display','flex','gap','justify-content'], ['grid','grid-template-columns','fr','repeat'],
+   ['position','relative','absolute','z-index'], ['@media','hover','focus-visible','var'], ['transition','transform','@keyframes','outline'],
+ ],
  python:[
    ['print','interpreter','()','""'], ['variable','=','int','str'], ['if','else','elif','>='],
    ['for','range','while','in'], ['list','tuple','append','alias'], ['dict','set','get','len'],
@@ -118,7 +124,7 @@ function useWords(l:Entry){
   const basics=['fn','main','package','import','func','fmt','Println','println!','string','int']
   const rare=tokens.filter(t=>!basics.includes(t)&&/[a-zA-Z]/.test(t))
   const keyTerms=essentials[language][l.chapter]??[]
-  const focus=collectionLesson[language]===l.id ? (language==='python'?['list','alias','copy','is','append']:language==='rust'?['Vec','len','capacity','push','pop','Option']:['slice','append','len','cap','copy']):[]
+  const focus=collectionLesson[language]===l.id ? (language==='html-css'?['padding','border','margin','box-sizing','border-box']:language==='python'?['list','alias','copy','is','append']:language==='rust'?['Vec','len','capacity','push','pop','Option']:['slice','append','len','cap','copy']):[]
   return [...new Set([...focus,...(l.chapter===0?keyTerms:[]),...keyTerms.filter(k=>tokens.includes(k)),...rare,...keyTerms,...tokens])]
     .filter(w=>terms.has(w)).slice(0,focus.length||4)
 }
@@ -155,7 +161,7 @@ export default function Reading({lesson:l}:{lesson:Entry}){
   const words=useWords(l)
   const [heading,body,gotcha,puzzle,answer]=readings[language][l.id]
   const variation=experiment(l,language)
-  const output=l.experiment?.[3]??(language==='python'?pythonExperiments[l.id][3]:(results[language] as Record<string,string>)[l.id])
+  const output=l.experiment?.[3]??(language==='python'?pythonExperiments[l.id][3]:language==='go'||language==='rust'?(results[language] as Record<string,string>)[l.id]:'')
   const lab=workshops[language][l.id]
   const other=chapterLab(language,l.chapter+1)
   const [reveal,setReveal]=useState(false)
@@ -164,7 +170,7 @@ export default function Reading({lesson:l}:{lesson:Entry}){
   const changedLine=l.code.slice(0,l.code.indexOf(variation.before)).split('\n').length
   const focus=l.id==='2.1'?(language==='go'?6:language==='rust'?2:1):changedLine
   const correct=(l.chapter+l.index+2)%3
-  const candidates=[l.output===output?'No output':l.output,language==='python'?'Python raises an exception':'The compiler rejects it']
+  const candidates=[l.output===output?'No output':l.output,language==='html-css'?'The browser renders nothing':language==='python'?'Python raises an exception':'The compiler rejects it']
   candidates.splice(correct,0,output)
   const word=words.find(w=>data.lines[focus-1].terms.some(t=>t.word===w))??words[l.index%words.length]
   const meanings=words.filter(w=>w!==word).slice(0,2)

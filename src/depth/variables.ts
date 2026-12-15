@@ -1,3 +1,4 @@
+import {webVariableStory} from '../web/labs.ts'
 // These are complete programs. The same samples feed the editors and the
 // local compiler checks, including the errors we want learners to recognize.
 const rs=(body:string)=>'fn main() {\n    '+body.replaceAll('\n','\n    ')+'\n}'
@@ -69,5 +70,6 @@ export const variableStories={
    lastIntro:'Now keep the actual order on a list. The cook and the cashier can have two names for one list. A change to its contents can be seen through either name.',
    last:{code:'order = ["egg"]\ncashier = order\norder.append("tea")\nprint(cashier)\norder = ["toast"]\nprint(cashier)',output:"['egg', 'tea']\n['egg', 'tea']"},
    takeaway:'`append` changes the shared list. The later assignment points order at a new list and leaves cashier on the old one. Try `cashier = order.copy()` on the second line. Now the cashier gets a separate list before the tea arrives.'
- }
+ },
+ 'html-css': webVariableStory
 }

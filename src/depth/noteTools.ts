@@ -1,4 +1,5 @@
 import {highlightCode, classHighlighter} from '@lezer/highlight'
+import {htmlLanguage} from '@codemirror/lang-html'
 import {pythonLanguage} from '@codemirror/lang-python'
 import {linesPython} from '../python/course.ts'
 import {goLanguage} from '@codemirror/lang-go'
@@ -18,7 +19,8 @@ export type Mark={word:string,from:number,to:number}
 // are placed. Long instructions use chunks to keep the game manageable.
 export function puzzleParts(text:string, starts:number[]){
   const first=text.search(/\S/)
-  if(first<0||text.trimStart().startsWith('//'))return []
+  const trimmed=text.trimStart()
+  if(first<0||trimmed.startsWith('//')||trimmed.startsWith('<!--')||trimmed.startsWith('/*'))return []
   const offsets=[first,...starts.filter(i=>i>first),text.length]
   const size=Math.ceil((offsets.length-1)/8)
   const parts:string[]=[]
@@ -28,10 +30,10 @@ export function puzzleParts(text:string, starts:number[]){
 }
 
 export function prepare(lesson:Entry,language:Language){
-  const notes=language==='python'?linesPython:language==='rust'?linesRust:lesson.chapter<8?linesGoFirst:linesGoLast
+  const notes=language==='html-css'?{}:language==='python'?linesPython:language==='rust'?linesRust:lesson.chapter<8?linesGoFirst:linesGoLast
   const frames=guide(lesson,language,notes)
   const code=lesson.code
-  const parser=language==='python'?pythonLanguage.parser:language==='rust'?rustLanguage.parser:goLanguage.parser
+  const parser=language==='html-css'?htmlLanguage.parser:language==='python'?pythonLanguage.parser:language==='rust'?rustLanguage.parser:goLanguage.parser
   const tree=parser.parse(code)
   const rows:Piece[][]=[[]]
   highlightCode(code,tree,classHighlighter,(text,style)=>rows.at(-1)!.push({text,style}),()=>rows.push([]))
@@ -54,7 +56,7 @@ export function prepare(lesson:Entry,language:Language){
   const defined=new Set<string>()
   let i=0
   tree.iterate({enter(node){
-    const literal=['String','Char','Rune','RawString'].includes(node.name)
+    const literal=['String','Char','Rune','RawString','AttributeValue'].includes(node.name)
     if(!literal && node.node.firstChild)return
     while(lines[i+1]?.from<=node.from)i++
     const row=lines[i]
@@ -62,20 +64,41 @@ export function prepare(lesson:Entry,language:Language){
     const at=node.from-row.from
     if(!token.trim())return
     if(language==='python'&&node.name==='VariableName'&&node.node.parent?.name==='AssignStatement')defined.add(token)
-    row.starts.push(at)
+    if(at>=0 && at<row.text.length)row.starts.push(at)
     function mark(word:string,from:number){
-      if(word==='_')return
+      if(word==='_' || from<0 || from+word.length>row.text.length)return
       const hits=occurrences.get(word)??new Set()
       hits.add(row.line)
       occurrences.set(word,hits)
       row.marks.push({word,from,to:from+word.length})
     }
     if(literal){
+      if(language==='html-css' && node.name==='AttributeValue'){
+        const attr=node.node.parent?.getChild('AttributeName')
+        const attrName=attr ? code.slice(attr.from,attr.to) : ''
+        if(attrName==='class' || attrName==='id' || attrName==='for'){
+          const inner=token.slice(1,-1)
+          for(const hit of inner.matchAll(/[a-zA-Z_-][\w-]*/g)){
+            defined.add(hit[0])
+            mark(hit[0],at+1+hit.index)
+          }
+        }
+        return false
+      }
       if(language==='rust'&&node.node.parent?.name==='ParenthesizedTokens'){
         for(const hit of token.matchAll(/(?<!\{)\{([a-zA-Z_]\w*)(?=[:}])/g))mark(hit[1],at+hit.index+1)
       }
       if(language==='go' && token==='"fmt"' && node.node.parent?.name==='ImportSpec')mark('fmt',at+1)
       return false
+    }
+    if(language==='html-css'){
+      if(['ClassName','IdName','VariableName'].includes(node.name)){
+        defined.add(token)
+        mark(token,at)
+      } else if(node.name==='TagName'){
+        mark(token,at)
+      }
+      return
     }
     if(['DefName','BoundIdentifier'].includes(node.name))defined.add(token)
     if(['DefName','BoundIdentifier','VariableName','Identifier','FieldName','FieldIdentifier','TypeName','TypeIdentifier'].includes(node.name))

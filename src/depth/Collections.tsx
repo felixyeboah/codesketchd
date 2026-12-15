@@ -1,6 +1,7 @@
 import {useProgress} from '../progress'
 import Editor from '../Editor'
 import {ListLab} from '../python/ListLab'
+import {BoxModelLab} from '../web/BoxModelLab'
 import {Memory} from './Memory'
 import {labs} from './labs'
 import {Repair} from './Repair'
@@ -8,6 +9,7 @@ import {Repair} from './Repair'
 export function Collections(){
   const {language}=useProgress()
   const rust=language==='rust'
+  if(language==='html-css')return <BoxModelLab/>
   if(language==='python')return <ListLab/>
   const samples=labs[language]
   return <>

@@ -1,3 +1,5 @@
+import { htmlLanguage } from '@codemirror/lang-html'
+import { terms as webTerms } from './web/terms.ts'
 import { pythonLanguage } from '@codemirror/lang-python'
 import { terms as pythonTerms } from './python/terms.ts'
 import { goLanguage } from '@codemirror/lang-go'
@@ -16,7 +18,8 @@ const pairs = new Map([['(', ')'], ['[', ']'], ['{', '}']])
 // A pair is one occurrence with two marks, even when its contents span several lines.
 export function termPositions(source: string, language:Language='go'): Positions {
   const rust = language==='rust'
-  const terms = language==='python'?pythonTerms:rust ? rustTerms : goTerms
+  const web = language==='html-css'
+  const terms = web ? webTerms : language==='python' ? pythonTerms : rust ? rustTerms : goTerms
   const positions: Positions = new Map()
   const open = new Map<string, Occurrence[]>()
   function add(term: string, ...spans: Span[]) {
@@ -28,10 +31,68 @@ export function termPositions(source: string, language:Language='go'): Positions
   // The Rust grammar omits some punctuation between named nodes, including
   // method dots and range operators. Only inspect gaps outside literals.
   let last=0
-  const parser = language==='python'?pythonLanguage.parser:rust ? rustLanguage.parser : goLanguage.parser
+  const parser = web ? htmlLanguage.parser : language==='python' ? pythonLanguage.parser : rust ? rustLanguage.parser : goLanguage.parser
   parser.parse(source).iterate({enter(node) {
     const {from, to, name} = node
     if (from === to || from<last) return
+    if (web) {
+      if (name === 'Text') { last = to; return false }
+      if (name === 'DoctypeDecl') {
+        last = to
+        if (terms.has('<!DOCTYPE html>')) add('<!DOCTYPE html>', {from, to})
+        return false
+      }
+      if (name === 'Comment') {
+        last = to
+        if (source.startsWith('<!--', from) && source.endsWith('-->', to)) {
+          add('<!-- -->', {from, to: from + 4}, {from: to - 3, to})
+        } else if (source.startsWith('/*', from) && source.endsWith('*/', to)) {
+          add('/* */', {from, to: from + 2}, {from: to - 2, to})
+        }
+        return false
+      }
+      if (name === 'AttributeValue') {
+        last = to
+        const quote = source[from]
+        if ((quote === '"' || quote === "'") && to > from + 1 && source[to - 1] === quote && terms.has(quote + quote)) {
+          add(quote + quote, {from, to: from + 1}, {from: to - 1, to})
+        }
+        return false
+      }
+      if (node.node.firstChild) return
+      last = to
+      const value = source.slice(from, to)
+      if (name === 'StartTag' && node.node.parent?.name === 'OpenTag') {
+        const stack = open.get('>') ?? []
+        stack.push(add('<>', {from, to}))
+        open.set('>', stack)
+        return
+      }
+      if (name === 'EndTag' && node.node.parent?.name === 'OpenTag') {
+        open.get('>')?.pop()?.push({from, to})
+        return
+      }
+      if (name === 'StartCloseTag' && terms.has('</')) {
+        add('</', {from, to})
+        return
+      }
+      if (name === 'ColorLiteral') {
+        if (source[from] === '#' && terms.has('#')) add('#', {from, to: from + 1})
+        return
+      }
+      if (name === 'ClassName' || name === 'IdName' || name === 'VariableName' || name === 'NumberLiteral') return
+      const close = pairs.get(value)
+      if (close && terms.has(value + close)) {
+        const stack = open.get(close) ?? []
+        stack.push(add(value + close, {from, to}))
+        open.set(close, stack)
+      } else if (open.has(value)) {
+        open.get(value)?.pop()?.push({from, to})
+      } else if (terms.has(value)) {
+        add(value, {from, to})
+      }
+      return
+    }
     if (rust && from>last) {
       const gap=source.slice(last,from)
       const token=gap.trim()
