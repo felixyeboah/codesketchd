@@ -24,11 +24,19 @@ import {LanguageSwitcher} from './LanguageSwitcher'
 import {chapterTiers} from './roadmap'
 import {ProjectPath} from './projects/ProjectPath'
 import {Mascot} from './Mascot'
+import {preloadable} from './preloadable'
 
-const Projects = lazy(()=>import('./projects/Projects'))
-
-const Study = lazy(() => import('./Study'))
+const Projects = preloadable(()=>import('./projects/Projects'))
+const Study = preloadable(() => import('./Study'))
 const Intro = lazy(() => import('./Intro'))
+
+// The parts a page renders on arrival, fetched before a built page hydrates.
+export function preloadParts(path: string) {
+  const {page} = parseRoute(path)
+  if (page === 'lesson') return Study.preload()
+  if (page === 'playground') return Study.preload().then(m => m.preloadPlayground())
+  if (page === 'projects') return Projects.preload()
+}
 
 function Header({page, param}: {page: string, param?: string}) {
   const {completed, dark, setDark, lessons, mascot, brand, href} = useProgress()

@@ -1,5 +1,6 @@
 import { Sparks, celebrate } from './Sparks'
-import {useState,useEffect,lazy} from 'react'
+import {useState,useEffect} from 'react'
+import {preloadable} from './preloadable'
 import {ArrowRight, ArrowLeft, Check, CircleCheck, BookOpen} from 'lucide-react'
 import {Back, Save, useProgress} from './progress'
 import {pad, lessonSections, type Entry} from './course'
@@ -11,7 +12,8 @@ import Reading, {LessonTabs} from './depth/Reading'
 import './depth/book.css'
 import {Labels} from './Labels'
 
-const ExamplePicker=lazy(()=>import('./ExamplePicker'))
+const ExamplePicker=preloadable(()=>import('./ExamplePicker'))
+export const preloadPlayground=()=>ExamplePicker.preload()
 
 function Playground({lesson}: {lesson:Entry}) {
   const {name,href}=useProgress()

@@ -1,7 +1,7 @@
 import {createRoot, hydrateRoot} from 'react-dom/client'
 import {legacyPath} from './course'
 import {startAnalytics} from './analytics'
-import {App} from './main'
+import {App, preloadParts} from './main'
 
 // Shared links from the hash-routing era land on their new paths.
 if (location.pathname==='/' && location.hash.length>1) history.replaceState(null,'',legacyPath(location.hash))
@@ -14,6 +14,9 @@ const built = root.dataset.path === location.pathname
   || (!!root.dataset.path?.includes('/lesson/') && location.pathname.startsWith(root.dataset.path + '/'))
   // Every unknown address shows the same not-found page.
   || root.dataset.path === '/404'
-if (built) hydrateRoot(root, <App/>)
+// Its lazy parts load first (their files are preloaded in the head), so hydration covers the
+// whole page at once and no part can fall back to its loading placeholder.
+const hydrate = () => hydrateRoot(root, <App/>)
+if (built) Promise.resolve(preloadParts(location.pathname)).then(hydrate, hydrate)
 else { root.textContent = ''; createRoot(root).render(<App/>) }
 startAnalytics()
