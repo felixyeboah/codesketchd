@@ -2,6 +2,7 @@ import {useState} from 'react'
 import {ArrowRight,Check,RotateCcw,Store,Smartphone} from 'lucide-react'
 import {celebrate,Sparks} from '../Sparks'
 import './labs.css'
+import {Labels} from '../Labels'
 
 export function Question({prompt,choices}:{prompt:string,choices:[label:string,why:string,correct?:boolean][]}){
   const [pick,choose]=useState<number>()
@@ -53,9 +54,9 @@ export default function EggShop(){
       </div>
       <div className="breakfast-path">{mode===0?'Paper list  ·  App copy':mode===1?'Orders calls price()':<>Orders <ArrowRight size={19}/>{open?'Menu':'Menu offline'}</>}</div>
       <div className="lab-options">
-        <button className="primary" onClick={()=>setPrice(price===100?150:100)}>Set {mode===0?'counter':'egg'} price to {price===100?150:100}¢</button>
+        <button className="primary" onClick={()=>setPrice(price===100?150:100)}><Labels current={`Set ${mode===0?'counter':'egg'} price to ${price===100?150:100}¢`} all={[`Set ${mode===0?'counter':'egg'} price to 100¢`,`Set ${mode===0?'counter':'egg'} price to 150¢`]}/></button>
         {mode===0 && <button disabled={!stale} onClick={()=>update(price)}>Update app copy</button>}
-        {mode===2 && <button onClick={()=>toggle(!open)}>{open?'Stop':'Restart'} Menu</button>}
+        {mode===2 && <button onClick={()=>toggle(!open)}><Labels current={open?'Stop Menu':'Restart Menu'} all={['Stop Menu','Restart Menu']}/></button>}
         <button aria-label="Reset egg shop" onClick={reset}><RotateCcw size={17}/></button>
       </div>
       <output key={mode+description[mode]}>{description[mode]}</output>

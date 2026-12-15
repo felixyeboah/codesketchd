@@ -34,6 +34,9 @@ a:focus-visible,button:focus-visible,select:focus-visible,summary:focus-visible{
 svg{flex-shrink:0;display:block}
 /* width/height attributes give images their shape before they load; CSS sets the size. */
 img{height:auto}
+.labels{display:inline-grid;font-variant-numeric:tabular-nums}
+.labels>span{grid-area:1/1}
+.labels>span:not([data-current]){visibility:hidden}
 #root{min-height:100vh;display:flex;flex-direction:column}
 main{flex:1}
 .wrap{width:min(1140px,88%);margin-inline:auto}

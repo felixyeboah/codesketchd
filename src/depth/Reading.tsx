@@ -20,6 +20,7 @@ import {VariableLab} from './VariableLab'
 import {Anatomy} from './Anatomy'
 import './reading.css'
 import {Mascot} from '../Mascot'
+import {Labels} from '../Labels'
 
 export function LessonTabs({lesson}:{lesson:Entry}){
   const {language}=useProgress()
@@ -233,7 +234,7 @@ export default function Reading({lesson:l}:{lesson:Entry}){
       <div className="ink-note"><Lightbulb/>Your turn</div>
       <h2><Words text={puzzle}/></h2>
       <button className="button" aria-expanded={reveal} onClick={e=>{if(!reveal) celebrate(e);setReveal(!reveal)}}>
-        <Sparks><Sparkles size={18}/></Sparks>{reveal?'Hide answer':'Reveal answer'}
+        <Sparks><Sparkles size={18}/></Sparks><Labels current={reveal?'Hide answer':'Reveal answer'} all={['Reveal answer','Hide answer']}/>
       </button>
       {reveal && <p><Words text={answer}/></p>}
     </section>

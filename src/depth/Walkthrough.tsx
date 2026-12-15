@@ -4,9 +4,10 @@ import {useProgress} from '../progress'
 import {Words} from '../Sketch'
 import type {Frame} from './lineGuide'
 import type {prepare,Rows} from './noteTools'
-import {usePlayback} from './usePlayback'
+import {usePlayback,speeds} from './usePlayback'
 import './walkthrough.css'
 import {Mascot} from '../Mascot'
+import {Labels} from '../Labels'
 
 export default function Walkthrough({data,openNote}:{data:ReturnType<typeof prepare>,openNote:(line:number)=>void}){
   const [follow,setFollow]=useState(!!data.trace)
@@ -125,15 +126,15 @@ function Film({lines,frames,start,readLine,openNote}:{lines:Rows,openNote:(line:
             onChange={event=>seek(event.currentTarget.valueAsNumber)}/>
         </div>
         <button className="walk-speed" title="Change playback speed" aria-label={'Playback speed '+speed+' times'}
-          onClick={cycleSpeed}>{speed}×</button>
+          onClick={cycleSpeed}><Labels current={speed+'×'} all={speeds.map(s=>s+'×')}/></button>
         <button aria-label="Previous line step" disabled={!index} onClick={()=>seek(index-1)}><ChevronLeft size={21}/></button>
         <button aria-label="Next line step" disabled={index===frames.length-1} onClick={()=>seek(index+1)}><ChevronRight size={21}/></button>
       </div>
     </div>
     <div className="walk-links">
-      <button className="walk-unpack" onClick={()=>{pause();openNote(line)}}><BookOpen size={16}/>Read line {line} in depth</button>
+      <button className="walk-unpack" onClick={()=>{pause();openNote(line)}}><BookOpen size={16}/><Labels current={`Read line ${line} in depth`} all={[`Read line ${lines.length} in depth`]}/></button>
       {words.length>0 && <button className="walk-unpack" aria-expanded={details} onClick={()=>{pause();expand(!details)}}>
-      <Search size={16}/>{details?'Hide details':'Unpack line '+line}
+      <Search size={16}/><Labels current={details?'Hide details':'Unpack line '+line} all={['Hide details','Unpack line '+lines.length]}/>
     </button>}
     </div>
     {details && words.length>0 && <LineDetails key={line} row={lines[line-1]}/>}

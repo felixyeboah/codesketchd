@@ -11,6 +11,7 @@ import { Explain, useExplanation } from './Explain'
 import type { Example } from './depth/labs'
 import { useProgress } from './progress'
 import { buildPreviewDoc, inspectHtmlCss } from './web/preview'
+import {Labels} from './Labels'
 
 const setup = {foldGutter:false, highlightActiveLine:false, highlightActiveLineGutter:false, autocompletion:false, indentOnInput:false}
 const practiceSetup = {...setup,highlightActiveLine:true}
@@ -137,7 +138,7 @@ export default function Editor({lesson, startLine, onChange}: {lesson:Example, s
         <span>{file}</span>
         <button className="icon-btn reset" aria-label="Reset code" title="Reset code" onClick={()=>change(lesson.code)}><RotateCcw size={17}/></button>
         <button data-sound="copy" className="icon-btn" aria-label="Copy code" title="Copy code" onClick={copy}>{copied==='Copied'?<Check size={17}/>:<Copy size={17}/>}</button>
-        <button className="run" disabled={running} onClick={run}>{running?<LoaderCircle size={16}/>:<Play size={14} fill="currentColor"/>}{running?'Running':'Run'}</button>
+        <button className="run" disabled={running} onClick={run}><span className="run-icon">{running?<LoaderCircle size={16}/>:<Play size={14} fill="currentColor"/>}</span><Labels current={running?'Running':'Run'} all={['Run','Running']}/></button>
       </div>
       {copied && <span className="copy-feedback" role="status">{copied}</span>}
       <div className="cm-host">

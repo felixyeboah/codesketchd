@@ -3,6 +3,7 @@ import {Check, Lightbulb, RotateCcw, Undo2} from 'lucide-react'
 import {Sparks,celebrate} from '../Sparks'
 import {Words} from '../Sketch'
 import {useProgress} from '../progress'
+import {Labels} from '../Labels'
 
 // Seeded by the pieces, so the built page and the browser deal the same order.
 function shuffle(parts:string[]){
@@ -55,7 +56,7 @@ export function Rebuild({parts,clue}:{parts:string[],clue:string}){
     </div>
     <button className="line-action" onClick={()=>finished?place([]):setHint(!hint)}>
       {finished?<RotateCcw size={16}/>:<Lightbulb size={16}/>}
-      {finished?'Build again':hint?'Hide hint':'Give me a hint'}
+      <Labels current={finished?'Build again':hint?'Hide hint':'Give me a hint'} all={['Give me a hint','Hide hint','Build again']}/>
     </button>
   </div>
 }

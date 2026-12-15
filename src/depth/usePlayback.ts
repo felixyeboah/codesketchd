@@ -3,7 +3,7 @@ import type {Frame} from './lineGuide'
 import {useBeforePaint} from '../browserState'
 
 const motion='(prefers-reduced-motion: reduce)'
-const speeds=[1.25,1.5,2,0.75,1]
+export const speeds=[1.25,1.5,2,0.75,1]
 export function usePlayback(frames:Frame[],start?:number){
   const panel=useRef<HTMLDivElement>(null)
   const progress=useRef<HTMLSpanElement>(null)

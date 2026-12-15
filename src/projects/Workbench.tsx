@@ -15,7 +15,7 @@ function CopyText({text,label}:{text:string,label:string}){
     }catch{ show('Select text to copy') }
     setTimeout(()=>show(''),2200)
   }
-  return <button aria-label={'Copy '+label} onClick={copy}><span aria-live="polite">{status}</span>
+  return <button aria-label={'Copy '+label} onClick={copy}><span className="copy-status" aria-live="polite">{status}</span>
     {status==='Copied'?<Check size={16}/>:<Copy size={16}/>}</button>
 }
 

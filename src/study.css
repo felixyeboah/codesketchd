@@ -18,6 +18,8 @@
   padding:7px 17px;border-radius:9px;font-weight:700;font-size:14px;gap:8px;margin-left:8px
 }
 .run:disabled{opacity:1;box-shadow:none}
+/* Play and the spinner differ in size; a fixed box keeps the label still when they swap. */
+.run-icon{width:16px;height:16px;display:grid;place-items:center}
 .run:disabled svg{animation:spin 1s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 .copy-feedback{position:absolute;top:54px;right:10px;padding:5px 10px;background:var(--ink);color:var(--bg);z-index:1;border-radius:8px}
@@ -115,6 +117,7 @@
 .explain-toggle svg:first-child{color:var(--ink);fill:var(--yellow)}
 .explain-toggle[aria-expanded=true] svg:last-child{transform:rotate(180deg)}
 .match-nav{font-size:13px;color:var(--muted);font-weight:650;font-variant-numeric:tabular-nums;gap:4px}
+.match-nav span{min-width:6ch;text-align:center}
 .match-nav button{
   display:grid;place-items:center;min-width:30px;height:30px;border:1px solid var(--ring);
   border-radius:50%;background:var(--surface);color:var(--ink)

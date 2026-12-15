@@ -15,6 +15,7 @@ import Failures from './Failures'
 import ServerSetup from './ServerSetup'
 import {htmlCssLessons, WebProjectStage} from './htmlCss'
 import {NodeProjectStage} from './jsTs'
+import {Labels} from '../Labels'
 
 const lessons=[
   {
@@ -183,7 +184,7 @@ export default function Projects({stage,section}:{stage?:string,section?:string}
       <div className="cafe-mission">
         <span className="chapter-num">Your challenge</span><h3>{task}</h3>
         <p>Expected result <strong>{result}</strong></p>
-        <button data-sound={completed?'back':'finish'} className="button" aria-pressed={completed} onClick={e=>{if(!completed)celebrate(e);toggle()}}><Sparks>{completed?<Check size={18}/>:<Square size={18}/>}</Sparks>{completed?'Stage completed':'Mark stage complete'}</button>
+        <button data-sound={completed?'back':'finish'} className="button" aria-pressed={completed} onClick={e=>{if(!completed)celebrate(e);toggle()}}><Sparks>{completed?<Check size={18}/>:<Square size={18}/>}</Sparks><Labels current={completed?'Stage completed':'Mark stage complete'} all={['Mark stage complete','Stage completed']}/></button>
       </div>
       <div className="cafe-end"><span>{done.length} of 3 stages complete</span>
         <a className="button primary" href={href(next?'projects/'+next.id:'path')}>{next?stageTitle(language,next):'Learning path'}<ArrowRight size={17}/></a></div></>}

@@ -44,7 +44,10 @@
 .project-download span{line-height:1.4;flex:1;min-width:190px}
 .project-code,.cafe-explorer{border:1.5px solid var(--outline);border-radius:13px;margin:18px 0;overflow:hidden;background:var(--surface)}
 .project-code>div{padding:9px 15px;background:var(--subtle);font-size:14px;font-weight:700;line-height:1.4}
-.project-code button{margin-left:auto;gap:5px;min-height:29px;min-width:26px;justify-content:center}
+.project-code button{margin-left:auto;gap:5px;min-height:29px;min-width:26px;justify-content:center;position:relative}
+/* The confirmation floats beside the button, like the editor's, so the button never resizes. */
+.copy-status:empty{display:none}
+.copy-status{position:absolute;right:calc(100% + 6px);top:50%;translate:0 -50%;white-space:nowrap;padding:3px 9px;border-radius:7px;background:var(--ink);color:var(--bg);font-size:13px;font-weight:650;z-index:1}
 .project-code pre{margin:0;padding:16px;overflow:auto;max-height:390px;font:500 14px/1.75 var(--mono);tab-size:3}
 .preview-tabs{margin-left:auto;display:flex;gap:6px}
 .preview-tabs button{margin-left:0;padding:4px 10px;border-radius:7px;border:1px solid var(--ring);background:var(--surface);font:600 12.5px var(--mono)}

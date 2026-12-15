@@ -4,6 +4,7 @@ import {Wrench, Bug, Undo2} from 'lucide-react'
 import {Words} from '../Sketch'
 import Editor from '../Editor'
 import type {Example} from './labs'
+import {Labels} from '../Labels'
 
 export function Repair({broken,fixed,cause}:{broken:Example,fixed:Example,cause:string}){
   const {language}=useProgress()
@@ -13,7 +14,7 @@ export function Repair({broken,fixed,cause}:{broken:Example,fixed:Example,cause:
     <Editor lesson={broken}/>
     <p className="body-copy"><Words text={cause}/></p>
     <button className="button solution" aria-expanded={solved} onClick={()=>setSolved(!solved)}>
-      {solved?<Undo2 size={18}/>:<Wrench size={18}/>}{solved?'Hide the fix':'Show the fix'}
+      {solved?<Undo2 size={18}/>:<Wrench size={18}/>}<Labels current={solved?'Hide the fix':'Show the fix'} all={['Show the fix','Hide the fix']}/>
     </button>
     <div hidden={!solved}><Editor lesson={fixed}/></div>
   </div>

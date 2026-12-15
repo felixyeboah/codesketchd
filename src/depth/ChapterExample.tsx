@@ -5,6 +5,7 @@ import type {Entry} from '../course'
 import {Words} from '../Sketch'
 import Editor from '../Editor'
 import {cases} from './cases'
+import {Labels} from '../Labels'
 
 export function ChapterExample({lesson}:{lesson:Entry}){
   const {language,chapters}=useProgress()
@@ -18,7 +19,7 @@ export function ChapterExample({lesson}:{lesson:Entry}){
     <h2><span>{example.title}</span></h2>
     <p><Words text={example.question}/></p>
     <button className="case-open" aria-expanded={open} onClick={()=>{setVisited(true);setOpen(!open)}}>
-      {open?'Close example':'Try both versions'}<ChevronDown size={18}/>
+      <Labels current={open?'Close example':'Try both versions'} all={['Try both versions','Close example']}/><ChevronDown size={18}/>
     </button>
     {visited && <div hidden={!open}>
       <div role="group" aria-label="Choose a version" className="case-options">
