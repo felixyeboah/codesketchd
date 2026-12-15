@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import {readFileSync, writeFileSync, mkdirSync, rmSync, existsSync} from 'node:fs'
+import {readFileSync, writeFileSync, mkdirSync, rmSync, existsSync, readdirSync} from 'node:fs'
 import {dirname} from 'node:path'
 import {execSync} from 'node:child_process'
 import {createElement} from 'react'
@@ -72,8 +72,12 @@ try {
     if (page === 'projects') return ['src/projects/Projects.tsx']
     return []
   }
+  // Body text font: fetched alongside the stylesheet instead of after it is parsed.
+  const bodyFont = readdirSync(out + '/assets').find(f => /^dm-sans-latin-wght-normal-.*\.woff2$/.test(f))
+  assert(bodyFont, 'DM Sans latin font missing from the build')
+  const fontTag = `<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/${bodyFont}">`
   const page = async (m, path = m.path) => {
-    const tags = [...new Set(lazyParts(path).flatMap(k => chunkTags(k)))].join('\n    ')
+    const tags = [fontTag, ...new Set(lazyParts(path).flatMap(k => chunkTags(k)))].join('\n    ')
     // After the main stylesheet, where the browser would append them, so the cascade is unchanged.
     return template.replace(head, headHtml(m)).replace('</head>', (tags ? '  ' + tags + '\n  ' : '') + '</head>')
       .replace(body, `<div id="root" data-path="${path}">${await render(path)}</div>`)
