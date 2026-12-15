@@ -50,6 +50,7 @@ try {
   const body = '<div id="root"></div>'
   assert.match(template, head, 'index.html lost its seo markers')
   assert(template.includes(body))
+  assert(template.includes('<html lang="en">') && template.includes('href="/notebook.svg" type="image/svg+xml"'), 'index.html changed its <html> tag or icon link')
   // Lazy parts are already rendered into the page, so their styles must be in its head
   // (not fetched later by their script) and their scripts preloaded for hydration.
   // Kept beside the shell copy so this script can run again on its own; not deployed.
@@ -76,11 +77,21 @@ try {
   const bodyFont = readdirSync(out + '/assets').find(f => /^dm-sans-latin-wght-normal-.*\.woff2$/.test(f))
   assert(bodyFont, 'DM Sans latin font missing from the build')
   const fontTag = `<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/${bodyFont}">`
+  // What App sets on <html> after it starts, written into the page so styles that depend
+  // on it (course colours, hero sizes) apply from the first paint instead of at hydration.
+  const shellFor = path => {
+    const {language, page} = parseRoute(path)
+    if (page === 'languages') return template
+    return template.replace('<html lang="en">', `<html lang="en" data-language="${language}">`)
+      .replace('href="/notebook.svg" type="image/svg+xml"', `href="${languages[language].mascot}" type="image/svg+xml"`)
+  }
+  // The learning path opens scrolled to the path; scroll while parsing, not after hydration.
+  const scrollTo = path => parseRoute(path).page === 'path' ? `<script>document.getElementById('path')?.scrollIntoView()</script>` : ''
   const page = async (m, path = m.path) => {
     const tags = [fontTag, ...new Set(lazyParts(path).flatMap(k => chunkTags(k)))].join('\n    ')
     // After the main stylesheet, where the browser would append them, so the cascade is unchanged.
-    return template.replace(head, headHtml(m)).replace('</head>', (tags ? '  ' + tags + '\n  ' : '') + '</head>')
-      .replace(body, `<div id="root" data-path="${path}">${await render(path)}</div>`)
+    return shellFor(path).replace(head, headHtml(m)).replace('</head>', (tags ? '  ' + tags + '\n  ' : '') + '</head>')
+      .replace(body, `<div id="root" data-path="${path}">${await render(path)}</div>${scrollTo(path)}`)
   }
   const file = path => out + (path === '/' ? '/index.html' : path + '.html')
   const write = (name, text) => { mkdirSync(dirname(name), {recursive: true}); writeFileSync(name, text) }
