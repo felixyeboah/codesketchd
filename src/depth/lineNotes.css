@@ -1,4 +1,4 @@
-.walk-links,.line-heading,.follow-name,.line-tools,.line-action,.note-index,.note-index button,.show-setup,.note-end,.built-line,.piece-reply{
+.walk-links,.line-heading,.follow-name,.line-tools,.line-action,.note-index,.note-index button,.show-setup,.note-end,.built-line{
   display:flex;align-items:center;gap:9px
 }
 .walk-links,.note-index,.show-setup,.note-end{justify-content:space-between}
@@ -47,7 +47,9 @@
 .built-line{justify-content:space-between;padding:10px 13px;gap:5px}
 .built-line button{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--subtle)}
 .built-line>code>span,.piece-reply svg{color:var(--blue-text)}
-.piece-reply{font-size:16px;gap:6px}
+.piece-reply{font-size:16px;display:grid}
+.piece-reply>div{grid-area:1/1;display:flex;align-items:center;gap:6px}
+.piece-reply>:not([data-current]){visibility:hidden}
 .piece-reply code{font-size:.9em;background:var(--surface);padding:1px 4px}
 @media(hover:hover) and (pointer:fine){
   .follow-name button:hover{background:var(--yellow);color:var(--dark)}

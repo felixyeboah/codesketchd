@@ -1,4 +1,4 @@
-import {useState} from 'react'
+import {useState, type ReactNode} from 'react'
 import {Check, Lightbulb, RotateCcw, Undo2} from 'lucide-react'
 import {Sparks,celebrate} from '../Sparks'
 import {Words} from '../Sketch'
@@ -28,6 +28,12 @@ export function Rebuild({parts,clue}:{parts:string[],clue:string}){
   const finished=used.length===parts.length
   const text=parts.slice(0,used.length).join('')
   const meaning=terms.get(next)
+  const replies:Record<string,ReactNode>=finished?{done:<><Check size={18}/><strong>You rebuilt the line!</strong></>}:{
+    pick:<span>Pick the next piece · {used.length} of {parts.length} placed</span>,
+    hint:<span>Next comes <code>{next}</code>. {meaning}</span>,
+    ...(miss!==undefined && {miss:<span><code>{parts[miss].trim()}</code> comes later. {meaning??'Try another piece or reveal a hint.'}</span>}),
+  }
+  const shown=finished?'done':hint?'hint':miss!==undefined?'miss':'pick'
   function place(indices:number[]){
     setUsed(indices)
     setMiss(undefined)
@@ -48,11 +54,10 @@ export function Rebuild({parts,clue}:{parts:string[],clue:string}){
           place([...used,id])
         }}><Sparks><code>{parts[id].trim()}</code></Sparks></button>)}
     </div>
+    {/* Every reply this step can give shares one cell, so the box keeps the tallest one's
+        height and the hint button under it stays put when the reply changes. */}
     <div className="piece-reply" role="status">
-      {finished?<><Check size={18}/><strong>You rebuilt the line!</strong></>:
-        hint?<span>Next comes <code>{next}</code>. {meaning}</span>:
-        miss!==undefined?<span><code>{parts[miss].trim()}</code> comes later. {meaning??'Try another piece or reveal a hint.'}</span>:
-        <span>Pick the next piece · {used.length} of {parts.length} placed</span>}
+      {Object.entries(replies).map(([key,reply])=><div key={key} data-current={key===shown||undefined} aria-hidden={key!==shown||undefined}>{reply}</div>)}
     </div>
     <button className="line-action" onClick={()=>finished?place([]):setHint(!hint)}>
       {finished?<RotateCcw size={16}/>:<Lightbulb size={16}/>}
