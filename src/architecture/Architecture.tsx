@@ -1,7 +1,8 @@
-import {useEffect, useState} from 'react'
+import {useEffect, useState, type CSSProperties} from 'react'
 import {AlertTriangle, ArrowLeft, ArrowRight, BookOpen, Check, CheckCircle2, Clock, Compass, Layers, Lightbulb, Moon, Scale, Sun} from 'lucide-react'
 import {archTiers, archTopics, findArchTopic, type ArchTopic} from './topics'
 import ArchHeroArt from './ArchHeroArt'
+import {ModuleArt, archPaper} from './ModuleArt'
 import {TopicSimulator} from './Simulators'
 import {Mascot} from '../Mascot'
 import {SoundButton} from '../SoundButton'
@@ -95,17 +96,17 @@ export default function Architecture({topicId}: {topicId?: string}) {
         <section className="hero dotted">
           <div className="wrap hero-inner">
             <div className="hero-copy">
-              <span className="arch-eyebrow"><Compass size={15}/>Visual Systems Architecture</span>
-              <h1>How real software <span>scales</span>,<br/><span className="under">in plain English.<svg viewBox="0 0 330 28" aria-hidden="true">
+              <span className="arch-eyebrow"><Compass size={15}/>8 visual modules · Interactive labs</span>
+              <h1>Learn <span>Systems</span>,<br/><span className="under">visually.<svg viewBox="0 0 330 28" aria-hidden="true">
                 <path fill="currentColor" d="M4 17Q100 -3 211 3Q305 6 325 16Q331 21 320 21Q213 8 89 16L8 25Q-2 24 4 17Z"/>
                 <path fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" d="M65 25Q161 11 279 22"/>
               </svg></span></h1>
-              <p>Learn load balancers, databases, caching, queues, microservices, and circuit breakers with everyday analogies, real latency numbers, and interactive simulators anyone can understand.</p>
+              <p>Understand load balancers, databases, caches, queues and circuit breakers with hand-drawn diagrams, everyday analogies and live simulators.</p>
               <div className="actions">
                 <a className="button primary" href={`/architecture/${archTopics.find(t => !done.includes(t.id))?.id ?? archTopics[0].id}`}>
                   {done.length > 0 ? 'Continue guide' : 'Start Module 01'} <ArrowRight size={20}/>
                 </a>
-                <a className="button outline" href="/">All coding courses</a>
+                <a className="button outline" href="/">All courses</a>
               </div>
             </div>
             <ArchHeroArt/>
@@ -136,13 +137,19 @@ export default function Architecture({topicId}: {topicId?: string}) {
               <div className="arch-topic-grid">
                 {list.map(item => {
                   const finished = done.includes(item.id)
-                  return <a key={item.id} href={`/architecture/${item.id}`} className={`arch-topic-card ${finished ? 'done' : ''}`}>
+                  const topicIdx = archTopics.indexOf(item)
+                  return <a key={item.id} href={`/architecture/${item.id}`} style={{'--wash': archPaper[topicIdx % archPaper.length]} as CSSProperties} className={`arch-topic-card ${finished ? 'done' : ''}`}>
                     <div className="arch-topic-top">
                       <span className="arch-step-num">{finished ? <Check size={16}/> : item.step}</span>
                       <span className="arch-read-time"><Clock size={14}/>{item.readTime}</span>
                     </div>
-                    <h3>{item.title}</h3>
-                    <p>{item.subtitle}</p>
+                    <div className="arch-topic-main">
+                      <div>
+                        <h3>{item.title}</h3>
+                        <p>{item.subtitle}</p>
+                      </div>
+                      <ModuleArt id={item.id}/>
+                    </div>
                     <div className="arch-topic-foot">
                       <span>Interactive simulator + quiz</span>
                       <ArrowRight size={17}/>
@@ -161,10 +168,13 @@ export default function Architecture({topicId}: {topicId?: string}) {
           <span className="arch-read-time"><Clock size={14}/>{topic.readTime} read · Module {topic.step} of 08</span>
         </div>
 
-        <div className="arch-lesson-head">
-          <span className="arch-tier-pill">{topic.tierLabel} · Module {topic.step}</span>
-          <h1>{topic.title}</h1>
-          <p className="arch-lead">{topic.subtitle}</p>
+        <div className="arch-lesson-banner" style={{'--wash': archPaper[Math.max(0, idx) % archPaper.length]} as CSSProperties}>
+          <div className="arch-lesson-head">
+            <span className="arch-tier-pill">{topic.tierLabel} · Module {topic.step}</span>
+            <h1>{topic.title}</h1>
+            <p className="arch-lead">{topic.subtitle}</p>
+          </div>
+          <ModuleArt id={topic.id}/>
         </div>
 
         <aside className="arch-analogy">

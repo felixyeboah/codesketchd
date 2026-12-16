@@ -207,7 +207,7 @@ try {
       ]
       scenes.forEach((img, i) => ctx.drawImage(img, coords[i][0], coords[i][1], coords[i][2], coords[i][3]))
     } else if (m.path.startsWith('/architecture')) {
-      ctx.drawImage(await svgImage(createElement(art.arch), 640, 400), 650, 125, 540, 338)
+      ctx.drawImage(await svgImage(createElement(art.arch), 680, 440), 650, 118, 540, 350)
     } else {
       ctx.drawImage(await svgImage(createElement(art[language]), 640, 420), 660, 125, 540, 355)
     }

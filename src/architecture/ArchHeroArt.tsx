@@ -1,110 +1,126 @@
 import {hand} from '../hand'
 
-/** Hand-drawn systems architecture blueprint: Client -> LB -> App Servers -> Cache & DB. */
+/** Hand-drawn systems architecture blueprint: Users -> LB -> App Servers -> Cache / DB / Queue. */
 export default function ArchHeroArt({compact = false}: {compact?: boolean}) {
   return <svg
     className={compact ? 'arch-card-art' : 'hero-art arch-hero-art'}
-    viewBox="0 0 640 400"
+    viewBox="0 0 680 440"
     fill="none"
     stroke="#17232c"
-    strokeWidth="3.6"
+    strokeWidth="3.4"
     strokeLinecap="round"
     strokeLinejoin="round"
     role="img"
-    aria-label="A hand-drawn systems architecture diagram showing Users connecting through a Load Balancer to App Servers, a fast Cache, a Queue, and a Database"
+    aria-label="A hand-drawn systems architecture blueprint showing Users connecting through a Load Balancer to two App Servers, a fast Cache, a Database, and an async Queue"
   >
     <defs>
-      <pattern id="arch-hatch" width="7" height="7" patternTransform="rotate(35)" patternUnits="userSpaceOnUse">
-        <path d="M2 0v7" stroke="#17232c" strokeWidth="1.2" opacity=".28"/>
+      <pattern id="arch-dots" width="18" height="18" patternUnits="userSpaceOnUse">
+        <circle cx="2" cy="2" r="1.2" fill="#17232c" opacity=".14"/>
       </pattern>
       <marker id="arch-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-        <path d="M1 1.5L8.5 5L1 8.5" fill="none" stroke="#17232c" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"/>
+        <path d="M1.2 1.6L8.4 5L1.2 8.4" fill="none" stroke="#17232c" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round"/>
       </marker>
     </defs>
 
-    {/* Subtle blueprint paper frame */}
-    <rect x="20" y="22" width="600" height="356" rx="22" fill="#fffef9" strokeWidth="3.8"/>
-    <path d="M20 62H620" stroke="#17232c" strokeWidth="2.2" strokeDasharray="6 6" opacity=".35"/>
-    <circle cx="46" cy="42" r="6" fill="#ff8f73" strokeWidth="2.2"/>
-    <circle cx="68" cy="42" r="6" fill="#ffd254" strokeWidth="2.2"/>
-    <circle cx="90" cy="42" r="6" fill="#7be0a5" strokeWidth="2.2"/>
-    <text x="114" y="48" fill="#17232c" stroke="none" fontFamily={hand} fontSize="24" fontWeight="700">system-blueprint.sketch</text>
+    {/* Offset sketchbook shadow */}
+    <rect x="26" y="28" width="636" height="394" rx="24" fill="#17232c" opacity=".12" stroke="none"/>
 
-    {/* Users / Browser */}
-    <g transform="translate(46 152)">
-      <rect x="0" y="0" width="96" height="86" rx="14" fill="#d9f4ff"/>
+    {/* Main blueprint window */}
+    <rect x="16" y="18" width="636" height="394" rx="24" fill="#fffef9" strokeWidth="3.6"/>
+    <rect x="18" y="62" width="632" height="348" rx="22" fill="url(#arch-dots)" stroke="none"/>
+
+    {/* Window titlebar */}
+    <path d="M16 62H652" stroke="#17232c" strokeWidth="2.2" strokeDasharray="6 6" opacity=".32"/>
+    <circle cx="44" cy="40" r="6.5" fill="#ff8f73" strokeWidth="2.2"/>
+    <circle cx="67" cy="40" r="6.5" fill="#ffd254" strokeWidth="2.2"/>
+    <circle cx="90" cy="40" r="6.5" fill="#7be0a5" strokeWidth="2.2"/>
+    <text x="114" y="47" fill="#17232c" stroke="none" fontFamily={hand} fontSize="25" fontWeight="700">systems-blueprint.sketch</text>
+    <rect x="518" y="27" width="114" height="26" rx="13" fill="#e1f7ea" strokeWidth="2"/>
+    <circle cx="534" cy="40" r="4.5" fill="#22a85b" stroke="none"/>
+    <text x="583" y="45" textAnchor="middle" fill="#124d2b" stroke="none" fontFamily={hand} fontSize="18" fontWeight="700">99.95% live</text>
+
+    {/* Column 1: Users */}
+    <g transform="translate(40 158)">
+      <rect x="4" y="5" width="96" height="84" rx="15" fill="#17232c" opacity=".09" stroke="none"/>
+      <rect x="0" y="0" width="96" height="84" rx="15" fill="#d9f4ff"/>
       <path d="M0 24H96" strokeWidth="2.4"/>
-      <circle cx="48" cy="48" r="10" fill="#fffef9" strokeWidth="2.6"/>
-      <path d="M30 72c4-11 32-11 36 0" fill="#fffef9" strokeWidth="2.6"/>
-      <text x="48" y="108" textAnchor="middle" fill="#17232c" stroke="none" fontFamily={hand} fontSize="24" fontWeight="700">Users</text>
+      <circle cx="48" cy="46" r="10" fill="#fffef9" strokeWidth="2.6"/>
+      <path d="M30 70c4-11 32-11 36 0" fill="#fffef9" strokeWidth="2.6"/>
+      <text x="48" y="109" textAnchor="middle" fill="#17232c" stroke="none" fontFamily={hand} fontSize="24" fontWeight="700">Users</text>
     </g>
 
-    {/* Arrow: Users -> Load Balancer */}
-    <path d="M148 195H188" strokeWidth="3.2" markerEnd="url(#arch-arrow)"/>
+    {/* Arrow: Users -> LB */}
+    <path d="M142 200H180" strokeWidth="3" markerEnd="url(#arch-arrow)"/>
 
-    {/* Load Balancer */}
-    <g transform="translate(194 140)">
-      <rect x="0" y="0" width="94" height="110" rx="16" fill="#ffdf73"/>
-      <path d="M16 55h22l18-24h22M38 55l18 24h22" strokeWidth="3"/>
-      <circle cx="20" cy="55" r="5" fill="#17232c"/>
-      <circle cx="76" cy="31" r="5" fill="#17232c"/>
-      <circle cx="76" cy="79" r="5" fill="#17232c"/>
-      <text x="47" y="132" textAnchor="middle" fill="#17232c" stroke="none" fontFamily={hand} fontSize="23" fontWeight="700">Load Balancer</text>
+    {/* Column 2: Load Balancer */}
+    <g transform="translate(186 144)">
+      <rect x="4" y="5" width="100" height="112" rx="16" fill="#17232c" opacity=".09" stroke="none"/>
+      <rect x="0" y="0" width="100" height="112" rx="16" fill="#ffdf73"/>
+      <path d="M18 56h22l18-24h24M40 56l18 24h24" strokeWidth="3"/>
+      <circle cx="20" cy="56" r="5" fill="#17232c"/>
+      <circle cx="80" cy="32" r="5" fill="#17232c"/>
+      <circle cx="80" cy="80" r="5" fill="#17232c"/>
+      <text x="50" y="136" textAnchor="middle" fill="#17232c" stroke="none" fontFamily={hand} fontSize="23" fontWeight="700">Load Balancer</text>
     </g>
 
     {/* Arrows: LB -> App Servers */}
-    <path d="M292 172L334 134" strokeWidth="3" markerEnd="url(#arch-arrow)"/>
-    <path d="M292 218L334 256" strokeWidth="3" markerEnd="url(#arch-arrow)"/>
+    <path d="M292 174L334 140" strokeWidth="2.8" markerEnd="url(#arch-arrow)"/>
+    <path d="M292 224L334 258" strokeWidth="2.8" markerEnd="url(#arch-arrow)"/>
 
-    {/* App Server 1 */}
-    <g transform="translate(340 94)">
-      <rect x="0" y="0" width="102" height="74" rx="14" fill="#dff8e8"/>
-      <path d="M16 24h70M16 40h46M16 54h56" strokeWidth="2.8"/>
-      <circle cx="82" cy="40" r="5" fill="#32b86d" stroke="none"/>
-      <text x="51" y="-8" textAnchor="middle" fill="#17232c" stroke="none" fontFamily={hand} fontSize="22" fontWeight="700">App Servers</text>
+    {/* Column 3: App Servers */}
+    <text x="394" y="96" textAnchor="middle" fill="#17232c" stroke="none" fontFamily={hand} fontSize="23" fontWeight="700">App Servers</text>
+    <g transform="translate(340 106)">
+      <rect x="4" y="5" width="108" height="72" rx="14" fill="#17232c" opacity=".09" stroke="none"/>
+      <rect x="0" y="0" width="108" height="72" rx="14" fill="#dff8e8"/>
+      <path d="M16 24h56M16 40h42M16 54h52" strokeWidth="2.6"/>
+      <circle cx="88" cy="24" r="5.5" fill="#27b364" stroke="none"/>
+      <text x="88" y="56" textAnchor="middle" fill="#14522e" stroke="none" fontFamily={hand} fontSize="18" fontWeight="700">#1</text>
     </g>
-
-    {/* App Server 2 */}
-    <g transform="translate(340 220)">
-      <rect x="0" y="0" width="102" height="74" rx="14" fill="#dff8e8"/>
-      <path d="M16 24h70M16 40h46M16 54h56" strokeWidth="2.8"/>
-      <circle cx="82" cy="40" r="5" fill="#32b86d" stroke="none"/>
+    <g transform="translate(340 218)">
+      <rect x="4" y="5" width="108" height="72" rx="14" fill="#17232c" opacity=".09" stroke="none"/>
+      <rect x="0" y="0" width="108" height="72" rx="14" fill="#dff8e8"/>
+      <path d="M16 24h56M16 40h42M16 54h52" strokeWidth="2.6"/>
+      <circle cx="88" cy="24" r="5.5" fill="#27b364" stroke="none"/>
+      <text x="88" y="56" textAnchor="middle" fill="#14522e" stroke="none" fontFamily={hand} fontSize="18" fontWeight="700">#2</text>
     </g>
 
     {/* Arrows: App -> Cache / DB / Queue */}
-    <path d="M446 124L492 110" strokeWidth="2.8" markerEnd="url(#arch-arrow)"/>
-    <path d="M446 146L492 192" strokeWidth="2.8" strokeDasharray="6 5" markerEnd="url(#arch-arrow)"/>
-    <path d="M446 252L492 214" strokeWidth="2.8" markerEnd="url(#arch-arrow)"/>
-    <path d="M446 270L492 296" strokeWidth="2.8" strokeDasharray="6 5" markerEnd="url(#arch-arrow)"/>
+    <path d="M454 134L498 118" strokeWidth="2.6" markerEnd="url(#arch-arrow)"/>
+    <path d="M454 156L498 198" strokeWidth="2.6" strokeDasharray="6 5" markerEnd="url(#arch-arrow)"/>
+    <path d="M454 248L498 218" strokeWidth="2.6" markerEnd="url(#arch-arrow)"/>
+    <path d="M454 268L498 302" strokeWidth="2.6" strokeDasharray="6 5" markerEnd="url(#arch-arrow)"/>
 
-    {/* Cache (fast lightning pill) */}
-    <g transform="translate(498 76)">
-      <rect x="0" y="0" width="96" height="58" rx="14" fill="#ffe2d6"/>
-      <path d="M26 14l-10 17h12l-6 15 16-20H26l6-12Z" fill="#ff9f43" strokeWidth="2.4"/>
-      <text x="64" y="36" textAnchor="middle" fill="#17232c" stroke="none" fontFamily={hand} fontSize="24" fontWeight="700">Cache</text>
+    {/* Column 4: Cache */}
+    <g transform="translate(504 82)">
+      <rect x="3" y="4" width="124" height="62" rx="14" fill="#17232c" opacity=".09" stroke="none"/>
+      <rect x="0" y="0" width="124" height="62" rx="14" fill="#ffe4d6"/>
+      <path d="M26 15l-9 17h11l-5 15 15-20H27l5-12Z" fill="#ff9f43" strokeWidth="2.2"/>
+      <text x="80" y="30" textAnchor="middle" fill="#17232c" stroke="none" fontFamily={hand} fontSize="24" fontWeight="700">Cache</text>
+      <text x="80" y="50" textAnchor="middle" fill="#8c3b14" stroke="none" fontFamily={hand} fontSize="17" fontWeight="700">~2 ms RAM</text>
     </g>
 
-    {/* Database cylinder */}
-    <g transform="translate(498 160)">
-      <path d="M6 18v54c0 10 84 10 84 0V18" fill="#e6dcff"/>
-      <ellipse cx="48" cy="18" rx="42" ry="12" fill="#f3eeff"/>
-      <path d="M6 38c0 10 84 10 84 0M6 56c0 10 84 10 84 0" strokeWidth="2.4"/>
-      <text x="48" y="102" textAnchor="middle" fill="#17232c" stroke="none" fontFamily={hand} fontSize="23" fontWeight="700">Database</text>
+    {/* Column 4: Database */}
+    <g transform="translate(504 166)">
+      <path d="M16 16v52c0 9 92 9 92 0V16" fill="#e6dcff"/>
+      <ellipse cx="62" cy="16" rx="46" ry="11" fill="#f4efff"/>
+      <path d="M16 35c0 9 92 9 92 0M16 52c0 9 92 9 92 0" strokeWidth="2.2"/>
+      <text x="62" y="96" textAnchor="middle" fill="#17232c" stroke="none" fontFamily={hand} fontSize="22" fontWeight="700">Database</text>
     </g>
 
-    {/* Queue */}
-    <g transform="translate(498 280)">
-      <rect x="0" y="0" width="96" height="52" rx="12" fill="#dceeff"/>
-      <rect x="12" y="12" width="18" height="28" rx="4" fill="#fffef9" strokeWidth="2.4"/>
-      <rect x="38" y="12" width="18" height="28" rx="4" fill="#fffef9" strokeWidth="2.4"/>
-      <rect x="64" y="12" width="18" height="28" rx="4" fill="#ffd254" strokeWidth="2.4"/>
-      <text x="48" y="72" textAnchor="middle" fill="#17232c" stroke="none" fontFamily={hand} fontSize="23" fontWeight="700">Queue</text>
+    {/* Column 4: Queue */}
+    <g transform="translate(504 282)">
+      <rect x="3" y="4" width="124" height="54" rx="13" fill="#17232c" opacity=".09" stroke="none"/>
+      <rect x="0" y="0" width="124" height="54" rx="13" fill="#dceeff"/>
+      <rect x="14" y="13" width="24" height="28" rx="5" fill="#fffef9" strokeWidth="2.2"/>
+      <rect x="50" y="13" width="24" height="28" rx="5" fill="#fffef9" strokeWidth="2.2"/>
+      <rect x="86" y="13" width="24" height="28" rx="5" fill="#ffd254" strokeWidth="2.2"/>
+      <text x="62" y="76" textAnchor="middle" fill="#17232c" stroke="none" fontFamily={hand} fontSize="22" fontWeight="700">Async Queue</text>
     </g>
 
-    {/* Latency callout note */}
-    <g transform="translate(46 312)">
-      <rect x="0" y="0" width="244" height="44" rx="12" fill="#fff6d6" strokeWidth="2.4" strokeDasharray="5 4"/>
-      <text x="122" y="29" textAnchor="middle" fill="#17232c" stroke="none" fontFamily={hand} fontSize="22" fontWeight="700">Cache: 2ms · DB: 40ms · Queue: async</text>
+    {/* Bottom-left legend pill (generous width, zero overflow) */}
+    <g transform="translate(40 344)">
+      <rect x="0" y="0" width="388" height="44" rx="13" fill="#fff8d6" strokeWidth="2.2" strokeDasharray="6 5"/>
+      <text x="194" y="29" textAnchor="middle" fill="#17232c" stroke="none" fontFamily={hand} fontSize="21" fontWeight="700">Cache: 2 ms  ·  DB: 40 ms  ·  Queue: async</text>
     </g>
   </svg>
 }
