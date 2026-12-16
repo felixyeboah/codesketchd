@@ -66,7 +66,7 @@
 .arch-topic-card:hover{transform:translateY(-3px);box-shadow:5px 8px 0 var(--dark)}
 .arch-topic-card:active{transform:translate(2px,3px);box-shadow:1px 1px 0 var(--dark)}
 .arch-topic-card.done{box-shadow:4px 5px 0 #1c8a4c}
-.arch-topic-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.arch-topic-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .arch-topic-main{display:grid;grid-template-columns:1fr 122px;gap:16px;align-items:center;flex:1}
 .arch-mod-art{width:122px;height:auto;display:block;flex-shrink:0}
 .arch-step-num{

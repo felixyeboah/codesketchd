@@ -168,7 +168,7 @@ export default function Databases({topicId, lessonParam}: {topicId?: string, les
                   return <a key={item.id} href={`/databases/${item.id}`} style={{'--wash': item.paper} as CSSProperties} className={`arch-topic-card ${countDone === lessons.length ? 'done' : ''}`}>
                     <div className="arch-topic-top">
                       <span className="arch-step-num">{countDone === lessons.length ? <Check size={16}/> : item.step}</span>
-                      <span className="arch-read-time"><BookOpen size={14}/>{lessons.length} lessons · {countDone > 0 ? `${countDone}/${lessons.length} done` : item.categoryLabel}</span>
+                      <span className="arch-read-time"><BookOpen size={14}/>{lessons.length} lessons · {countDone > 0 ? `${countDone}/${lessons.length} done` : item.category === 'relational' ? 'Relational' : 'NoSQL'}</span>
                     </div>
                     <div className="arch-topic-main db-card-main">
                       <div>
