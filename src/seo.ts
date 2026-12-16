@@ -1,4 +1,5 @@
 import {languages} from './languages'
+import {archTopics, findArchTopic} from './architecture/topics'
 import {stages, stageTitle} from './projects/ProjectPath'
 import {pad, type Entry, type Language} from './course'
 
@@ -6,7 +7,7 @@ import {pad, type Entry, type Language} from './course'
 // navigation, and scripts/prerender.mjs writes the same tags into each page.
 export const SITE = 'https://codesketchd.vercel.app'
 export const SITE_NAME = 'CodeSketch'
-export const order = ['html-css', 'javascript', 'python', 'typescript', 'csharp', 'go', 'rust'] as const
+export const order = ['html-css', 'javascript', 'python', 'typescript', 'csharp', 'go', 'rust', 'cpp', 'zig'] as const
 export const lessonSections = ['variables', 'memory', 'repair', 'lines', 'notes', 'inside', 'compare', 'quiz']
 
 type Crumb = {name: string, path: string}
@@ -27,7 +28,7 @@ export type Meta = {
   card: {eyebrow: string, title: string, note: string}
 }
 
-const isLanguage = (s: string): s is Language => s === 'go' || s === 'rust' || s === 'python' || s === 'html-css' || s === 'javascript' || s === 'typescript' || s === 'csharp'
+const isLanguage = (s: string): s is Language => s === 'go' || s === 'rust' || s === 'python' || s === 'html-css' || s === 'javascript' || s === 'typescript' || s === 'csharp' || s === 'cpp' || s === 'zig'
 export const plain = (s: string) => s.replace(/[`*_]/g, '').replace(/\s+/g, ' ').trim()
 export function clip(s: string, max = 158) {
   s = plain(s)
@@ -40,11 +41,11 @@ export const url = (path: string) => SITE + path
 const suffix = (name: string) => ' · Learn ' + name + ' · ' + SITE_NAME
 const root = (): Meta => ({
   path: '/', kind: 'root', index: true, sitemap: true, crumbs: [],
-  title: 'CodeSketch · Learn HTML & CSS, JS, TS, Python, C#, Go & Rust',
+  title: 'CodeSketch · Learn HTML & CSS, JS, TS, Python, C#, Go, Rust, C++ & Zig',
   heading: 'Learn to code visually',
-  description: 'Learn HTML & CSS, JavaScript, TypeScript, Python, C#, Go or Rust visually. Follow animated sketches, run real code in your browser and test yourself.',
-  image: '/og/codesketch.png', imageAlt: 'CodeSketch: learn HTML & CSS, JavaScript, TypeScript, Python, C#, Go or Rust with hand-drawn sketches',
-  card: {eyebrow: 'HTML & CSS · JS · TS · Python · C# · Go · Rust', title: 'Learn to code with sketches', note: 'Animated lessons, runnable code and quick challenges'}
+  description: 'Learn HTML & CSS, JavaScript, TypeScript, Python, C#, Go, Rust, C++ or Zig visually. Follow animated sketches, run real code in your browser and test yourself.',
+  image: '/og/codesketch.png', imageAlt: 'CodeSketch: learn HTML & CSS, JavaScript, TypeScript, Python, C#, Go, Rust, C++ or Zig with hand-drawn sketches',
+  card: {eyebrow: 'HTML & CSS · JS · TS · Python · C# · Go · Rust · C++ · Zig', title: 'Learn to code with sketches', note: 'Animated lessons, runnable code and quick challenges'}
 })
 
 const stageNotes = (language: Language, name: string): Record<string, string> => language === 'html-css' ? {
@@ -61,6 +62,30 @@ const stageNotes = (language: Language, name: string): Record<string, string> =>
 export function pageMeta(pathname: string): Meta | null {
   const parts = pathname.replace(/^\/+|\/+$/g, '').split('/').filter(Boolean)
   if (!parts.length) return root()
+  if (parts[0] === 'architecture') {
+    if (parts.length === 1) {
+      return {
+        path: '/architecture', kind: 'page', index: true, sitemap: true,
+        crumbs: [{name: 'Systems Architecture', path: '/architecture'}],
+        title: 'Systems Architecture visually · ' + SITE_NAME,
+        heading: 'Systems Architecture',
+        description: 'Learn load balancers, databases, caching, message queues, microservices and circuit breakers in plain English with interactive simulators.',
+        image: '/og/architecture.png', imageAlt: 'Systems Architecture guide on CodeSketch',
+        card: {eyebrow: '8 visual modules · Interactive labs', title: 'Systems Architecture', note: 'DNS, Load Balancers, Databases, Caching, Queues & Resilience'},
+      }
+    }
+    const topic = parts.length === 2 ? findArchTopic(parts[1]) : undefined
+    if (!topic) return null
+    return {
+      path: '/architecture/' + topic.id, kind: 'page', index: true, sitemap: true,
+      crumbs: [{name: 'Systems Architecture', path: '/architecture'}, {name: topic.shortTitle, path: '/architecture/' + topic.id}],
+      title: topic.title + ' · Systems Architecture · ' + SITE_NAME,
+      heading: topic.title,
+      description: clip(topic.subtitle + ' ' + topic.summary),
+      image: '/og/architecture.png', imageAlt: topic.title + ' — Systems Architecture on CodeSketch',
+      card: {eyebrow: `Systems Architecture · Module ${topic.step}`, title: topic.shortTitle, note: topic.subtitle},
+    }
+  }
   const [language, page, param, section, ...extra] = parts
   if (!isLanguage(language) || extra.length) return null
   const course = languages[language]
@@ -144,7 +169,7 @@ export function pageMeta(pathname: string): Meta | null {
 
 // Every indexable page, in sitemap order.
 export function allPaths() {
-  const paths = ['/']
+  const paths = ['/', '/architecture', ...archTopics.map(t => '/architecture/' + t.id)]
   for (const language of order) {
     const {chapterOrder, chapterLessons} = languages[language]
     paths.push('/' + language)
@@ -247,5 +272,5 @@ export function applyMeta(m: Meta) {
 export const notFound: Meta = {
   ...root(), path: '/404', kind: 'page', index: false, sitemap: false,
   title: 'Page not found · ' + SITE_NAME, heading: 'Page not found',
-  description: 'This page doesn’t exist. Pick HTML & CSS, JavaScript, TypeScript, Python, C#, Go or Rust to keep learning.'
+  description: 'This page doesn’t exist. Pick HTML & CSS, JavaScript, TypeScript, Python, C#, Go, Rust, C++ or Zig to keep learning.'
 }

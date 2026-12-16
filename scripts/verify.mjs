@@ -12,15 +12,21 @@ import {jsCourse} from '../src/js/course.ts'
 import {tsCourse} from '../src/ts/course.ts'
 import {csharpCourse} from '../src/csharp/course.ts'
 import {runCSharp} from '../src/csharp/runtime.ts'
+import {cppCourse} from '../src/cpp/course.ts'
+import {runCpp} from '../src/cpp/runtime.ts'
+import {zigCourse} from '../src/zig/course.ts'
+import {runZig} from '../src/zig/runtime.ts'
 import {inspectHtmlCss} from '../src/web/preview.ts'
 const web = process.argv.includes('--web')
 const js = process.argv.includes('--js')
 const ts = process.argv.includes('--ts')
 const csharp = process.argv.includes('--csharp')
+const cpp = process.argv.includes('--cpp')
+const zig = process.argv.includes('--zig')
 const python = process.argv.includes('--python')
 const rust = process.argv.includes('--rust')
 const tsc = resolve('node_modules/.bin/tsc')
-const {lessons, chapters} = web ? webCourse : js ? jsCourse : ts ? tsCourse : csharp ? csharpCourse : python ? pythonCourse : rust ? rustCourse : goCourse
+const {lessons, chapters} = web ? webCourse : js ? jsCourse : ts ? tsCourse : csharp ? csharpCourse : cpp ? cppCourse : zig ? zigCourse : python ? pythonCourse : rust ? rustCourse : goCourse
 
 const dir = mkdtempSync(join(tmpdir(), 'gosketch-'))
 const ids = new Set()
@@ -54,6 +60,14 @@ try {
         const res = await runCSharp(l.code, AbortSignal.timeout(30000))
         assert(!res.problem, res.text)
         out = res.text
+      } else if (cpp) {
+        const res = await runCpp(l.code, AbortSignal.timeout(30000))
+        assert(!res.problem, res.text)
+        out = res.text
+      } else if (zig) {
+        const res = await runZig(l.code, AbortSignal.timeout(30000))
+        assert(!res.problem, res.text)
+        out = res.text
       } else if (python) {
         writeFileSync(join(dir,'main.py'),l.code)
         out = execFileSync('python3',['-I','main.py'],options)
@@ -73,7 +87,7 @@ try {
       process.exitCode = 1
     }
   }
-  console.log(`Checked ${ids.size} ${web?"HTML & CSS":js?"JavaScript":ts?"TypeScript":csharp?"C#":python?"Python":rust?"Rust":"Go"} programs in ${chapters.length} chapters`)
+  console.log(`Checked ${ids.size} ${web?"HTML & CSS":js?"JavaScript":ts?"TypeScript":csharp?"C#":cpp?"C++":zig?"Zig":python?"Python":rust?"Rust":"Go"} programs in ${chapters.length} chapters`)
 } finally {
   rmSync(dir, {recursive: true, force: true})
 }

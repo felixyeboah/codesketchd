@@ -7,6 +7,11 @@ import WebArt from './WebArt'
 import JsArt from './JsArt'
 import TsArt from './TsArt'
 import CSharpArt from './CSharpArt'
+import CppArt from './CppArt'
+import ZigArt from './ZigArt'
+import ArchHeroArt from './architecture/ArchHeroArt'
+import {archTopics} from './architecture/topics'
+import './architecture/architecture.css'
 import {languages} from './languages'
 import {hrefFor, type Language} from './course'
 import {useProgress} from './progress'
@@ -18,7 +23,7 @@ import {useBeforePaint} from './browserState'
 import './picker.css'
 import {Mascot} from './Mascot'
 
-const options = ['html-css', 'javascript', 'python', 'typescript', 'csharp', 'go', 'rust'] as const
+const options = ['html-css', 'javascript', 'python', 'typescript', 'csharp', 'go', 'rust', 'cpp', 'zig'] as const
 const PLAN_KEY = 'gosketch-plan'
 
 type SavedPlan = {experience: Experience, goal: Goal}
@@ -40,6 +45,8 @@ function SceneArt({language}: {language: Language}) {
   if (language === 'javascript') return <JsArt/>
   if (language === 'typescript') return <TsArt/>
   if (language === 'csharp') return <CSharpArt/>
+  if (language === 'cpp') return <CppArt/>
+  if (language === 'zig') return <ZigArt/>
   return <Crab/>
 }
 
@@ -213,6 +220,30 @@ export default function Picker() {
           </section>
         ))}
       </div>
+
+      {/* Systems Architecture section */}
+      <section className="level-section architecture" aria-labelledby="tier-architecture">
+        <div className="tier-head">
+          <span className="tier-badge advanced"><b>04</b>Architecture</span>
+          <div>
+            <h2 id="tier-architecture">Systems Architecture — how real apps scale</h2>
+            <p>Understand DNS, CDNs, load balancers, database indexes, caching, queues, microservices, and circuit breakers in plain English.</p>
+          </div>
+        </div>
+        <div className="arch-picker-banner">
+          <div>
+            <h3>From one click to millions of users, sketched step by step</h3>
+            <p>8 detailed visual guides with everyday analogies, real latency numbers, trade-off tables, and interactive simulators you can test right in your browser—no prior systems background required.</p>
+            <div className="arch-picker-pills" aria-label="Systems Architecture modules">
+              {archTopics.map(t => (
+                <a key={t.id} href={`/architecture/${t.id}`}>{t.step} · {t.shortTitle}</a>
+              ))}
+            </div>
+            <a className="button primary" href="/architecture">Explore Systems Architecture <ArrowRight size={20}/></a>
+          </div>
+          <ArchHeroArt compact/>
+        </div>
+      </section>
 
       {/* Interactive Learning Steps Builder */}
       <section id="planner" className="planner" aria-labelledby="planner-heading">

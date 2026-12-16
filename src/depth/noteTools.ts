@@ -2,6 +2,7 @@ import {highlightCode, classHighlighter} from '@lezer/highlight'
 import {htmlLanguage} from '@codemirror/lang-html'
 import {javascriptLanguage, typescriptLanguage} from '@codemirror/lang-javascript'
 import {csharpLanguage} from '@replit/codemirror-lang-csharp'
+import {cppLanguage} from '@codemirror/lang-cpp'
 import {pythonLanguage} from '@codemirror/lang-python'
 import {linesPython} from '../python/course.ts'
 import {goLanguage} from '@codemirror/lang-go'
@@ -32,10 +33,10 @@ export function puzzleParts(text:string, starts:number[]){
 }
 
 export function prepare(lesson:Entry,language:Language){
-  const notes=language==='html-css'||language==='javascript'||language==='typescript'||language==='csharp'?{}:language==='python'?linesPython:language==='rust'?linesRust:lesson.chapter<8?linesGoFirst:linesGoLast
+  const notes=language==='html-css'||language==='javascript'||language==='typescript'||language==='csharp'||language==='cpp'||language==='zig'?{}:language==='python'?linesPython:language==='rust'?linesRust:lesson.chapter<8?linesGoFirst:linesGoLast
   const frames=guide(lesson,language,notes)
   const code=lesson.code
-  const parser=language==='html-css'?htmlLanguage.parser:language==='javascript'?javascriptLanguage.parser:language==='typescript'?typescriptLanguage.parser:language==='csharp'?csharpLanguage.parser:language==='python'?pythonLanguage.parser:language==='rust'?rustLanguage.parser:goLanguage.parser
+  const parser=language==='html-css'?htmlLanguage.parser:language==='javascript'?javascriptLanguage.parser:language==='typescript'?typescriptLanguage.parser:language==='csharp'?csharpLanguage.parser:language==='cpp'?cppLanguage.parser:language==='python'?pythonLanguage.parser:language==='rust'||language==='zig'?rustLanguage.parser:goLanguage.parser
   const tree=parser.parse(code)
   const rows:Piece[][]=[[]]
   highlightCode(code,tree,classHighlighter,(text,style)=>rows.at(-1)!.push({text,style}),()=>rows.push([]))

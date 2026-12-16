@@ -145,6 +145,16 @@ try {
     csReceipts=result.rows
   }
   console.log('csharp',Object.keys(csFiles).length,'files and API traces checked')
+  const cppFiles=unzipSync(archive('cpp'))
+  for(const name of ['README.md','.gitignore','CMakeLists.txt','src/main.cpp','src/sale.hpp','src/memory_repo.hpp','src/tests.hpp','src/menu_service.hpp','src/orders_service.hpp']){
+    assert(cppFiles['cafe-cpp/'+name],'Missing cafe-cpp/'+name)
+  }
+  console.log('cpp',Object.keys(cppFiles).length,'files packaged and checked')
+  const zigFiles=unzipSync(archive('zig'))
+  for(const name of ['README.md','.gitignore','build.zig','src/main.zig','src/sale.zig','src/memory_repo.zig','src/tests.zig','src/menu_service.zig','src/orders_service.zig']){
+    assert(zigFiles['cafe-zig/'+name],'Missing cafe-zig/'+name)
+  }
+  console.log('zig',Object.keys(zigFiles).length,'files packaged and checked')
 }finally{
   await vite.close()
   rmSync(root,{recursive:true,force:true})

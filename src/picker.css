@@ -76,6 +76,8 @@
 .choice.javascript{--paper:#fff1c2}
 .choice.typescript{--paper:#dceaff}
 .choice.csharp{--paper:#f5e1ff}
+.choice.cpp{--paper:#dce8ff}
+.choice.zig{--paper:#fff0cc}
 .choice.wide{flex-direction:row;align-items:center;gap:28px;padding:18px 28px}
 .choice.wide .scene{flex:0 0 43%;height:auto;aspect-ratio:1.52}
 .choice.wide .choice-info{flex:1;align-self:stretch;justify-content:center}
@@ -246,6 +248,14 @@ body:has(.guide[open]){overflow:hidden}
 :root[data-language=csharp][data-theme=dark]{--blue:#d396ff;--blue-text:#dfadff}
 [data-language=csharp] .run{background:#dfa8ff}
 [data-language=csharp] .run:enabled:hover{background:#ebc2ff}
+:root[data-language=cpp]{--blue:#2f6bc4;--blue-text:#1d4f9c}
+:root[data-language=cpp][data-theme=dark]{--blue:#89b8ff;--blue-text:#a8ccff}
+[data-language=cpp] .run{background:#9ac4ff}
+[data-language=cpp] .run:enabled:hover{background:#b4d4ff}
+:root[data-language=zig]{--blue:#d48414;--blue-text:#9e5f06}
+:root[data-language=zig][data-theme=dark]{--blue:#ffca6b;--blue-text:#ffd98f}
+[data-language=zig] .run{background:#ffd778}
+[data-language=zig] .run:enabled:hover{background:#ffe39e}
 
 @media(prefers-reduced-motion:no-preference){
   .choice,.learn-link svg,.start-nudge button,.pick-chip,.claw,.brush-arm{transition:transform .2s var(--ease-out),box-shadow .2s var(--ease-out)}
@@ -261,7 +271,7 @@ body:has(.guide[open]){overflow:hidden}
   .start-nudge button:active,.pick-chip:active{transform:translateY(2px);box-shadow:none}
   @media(hover:hover) and (pointer:fine){
     .choice:hover:not(:active){transform:translateY(-5px) rotate(-.45deg);box-shadow:5px 10px var(--dark)}
-    .choice.rust:hover:not(:active),.choice.html-css:hover:not(:active),.choice.typescript:hover:not(:active),.choice.csharp:hover:not(:active){transform:translateY(-5px) rotate(.45deg)}
+    .choice.rust:hover:not(:active),.choice.html-css:hover:not(:active),.choice.typescript:hover:not(:active),.choice.csharp:hover:not(:active),.choice.cpp:hover:not(:active),.choice.zig:hover:not(:active){transform:translateY(-5px) rotate(.45deg)}
     .choice.wide:hover:not(:active){transform:translateY(-4px);box-shadow:5px 9px var(--dark)}
     .choice:hover .learn-link svg{transform:translateX(4px)}
     .choice:hover .claw{transform:rotate(-13deg)}

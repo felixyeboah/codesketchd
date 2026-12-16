@@ -5,6 +5,10 @@ import {jsExperiments} from '../src/js/course.ts'
 import {tsExperiments} from '../src/ts/course.ts'
 import {csharpExperiments} from '../src/csharp/course.ts'
 import {runCSharp} from '../src/csharp/runtime.ts'
+import {cppExperiments} from '../src/cpp/course.ts'
+import {runCpp} from '../src/cpp/runtime.ts'
+import {zigExperiments} from '../src/zig/course.ts'
+import {runZig} from '../src/zig/runtime.ts'
 import {inspectHtmlCss} from '../src/web/preview.ts'
 import {languages} from '../src/languages.ts'
 import {experiment} from '../src/depth/experiments.ts'
@@ -19,7 +23,7 @@ const root=mkdtempSync(join(tmpdir(),'codesketch-'))
 const update=process.argv.includes('--write')
 const outputs={go:{},rust:{}}
 const target='src/depth/results.json'
-const only=process.argv.includes('--python')?'python':process.argv.includes('--web')?'html-css':process.argv.includes('--js')?'javascript':process.argv.includes('--ts')?'typescript':process.argv.includes('--csharp')?'csharp':null
+const only=process.argv.includes('--python')?'python':process.argv.includes('--web')?'html-css':process.argv.includes('--js')?'javascript':process.argv.includes('--ts')?'typescript':process.argv.includes('--csharp')?'csharp':process.argv.includes('--cpp')?'cpp':process.argv.includes('--zig')?'zig':null
 try {
   for(const [language,{lessons,file}] of Object.entries(languages)){
     if(only && language!==only)continue
@@ -49,6 +53,18 @@ try {
         const res=await runCSharp(code,AbortSignal.timeout(30000))
         assert(!res.problem,l.id+' '+res.text)
         assert.equal(res.text.replace(/\n$/,''),csharpExperiments[l.id][3],l.id)
+        continue
+      }
+      if(language==='cpp'){
+        const res=await runCpp(code,AbortSignal.timeout(30000))
+        assert(!res.problem,l.id+' '+res.text)
+        assert.equal(res.text.replace(/\n$/,''),cppExperiments[l.id][3],l.id)
+        continue
+      }
+      if(language==='zig'){
+        const res=await runZig(code,AbortSignal.timeout(30000))
+        assert(!res.problem,l.id+' '+res.text)
+        assert.equal(res.text.replace(/\n$/,''),zigExperiments[l.id][3],l.id)
         continue
       }
       if(language==='python'){

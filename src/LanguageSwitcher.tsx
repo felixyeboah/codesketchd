@@ -134,6 +134,17 @@ export function LanguageSwitcher({page, param}: {page: string, param?: string}) 
       </div>
 
       <a
+        href="/architecture"
+        role="menuitem"
+        data-switch-item=""
+        className="switcher-footer"
+        onClick={() => setOpen(false)}
+      >
+        <Compass size={16}/>
+        <span>Systems Architecture guide</span>
+        <ArrowRight size={15}/>
+      </a>
+      <a
         href="/"
         role="menuitem"
         data-switch-item=""

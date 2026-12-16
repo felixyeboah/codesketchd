@@ -56,7 +56,7 @@ export function ProjectSteps({current,done=[]}:{current?:string,done?:string[]})
 
 export function ProjectPath({term=''}:{term?:string}) {
   const {name,language}=useProgress()
-  const search = ['sketch café cafe projects',name,language==='html-css'?'html css website responsive grid flexbox tokens stylesheet':language==='javascript'?'javascript node esm http fetch test promise':language==='typescript'?'typescript tsconfig interface node http strict types':language==='csharp'?'csharp c# dotnet csproj interface linq record http async':language==='python'?'python unittest dictionary venv package list':language==='go'?'go mod interface':'cargo trait', ...stages.map(s=>s.level+' '+s.title+' '+s.words)].join(' ').toLowerCase()
+  const search = ['sketch café cafe projects',name,language==='html-css'?'html css website responsive grid flexbox tokens stylesheet':language==='javascript'?'javascript node esm http fetch test promise':language==='typescript'?'typescript tsconfig interface node http strict types':language==='csharp'?'csharp c# dotnet csproj interface linq record http async':language==='cpp'?'cpp c++ cmake vector optional unique_ptr raii socket http':language==='zig'?'zig build allocator arraylist comptime defer error union socket http':language==='python'?'python unittest dictionary venv package list':language==='go'?'go mod interface':'cargo trait', ...stages.map(s=>s.level+' '+s.title+' '+s.words)].join(' ').toLowerCase()
   if(term && !search.includes(term))return null
   const [done]=useBrowserValue(()=>savedStages(language),[] as string[],[language])
   return <section className="project-finish">

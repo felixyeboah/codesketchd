@@ -1,5 +1,5 @@
 import {boards} from "./boards.ts"
-import {hand} from './hand'
+import {hand} from './hand.ts'
 import type {Lesson, Trio} from './types'
 
 export function duration(l:Lesson){

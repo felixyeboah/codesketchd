@@ -547,4 +547,152 @@ export const courseStories: Record<Language, CourseStoryData> = {
       },
     ],
   },
+
+  cpp: {
+    tagline: 'Zero-overhead abstractions, RAII, and the engine behind high-performance software.',
+    whyHeadline: 'Why learn C++?',
+    whyBody: 'Modern C++23 combines direct hardware control with clean, expressive abstractions like RAII, smart pointers, ranges and concepts. It powers game engines, browsers, databases and AI runtimes.',
+    history: [
+      {
+        year: '1979',
+        title: 'C with Classes at Bell Labs',
+        story: 'Bjarne Stroustrup added classes and strong type checking to C so engineers could write high-level simulations without paying a runtime speed penalty.',
+        fact: 'The name C++ is a play on C’s increment operator `++`, meaning “one step beyond C”.',
+      },
+      {
+        year: '2011',
+        title: 'Modern C++11 changes everything',
+        story: 'Move semantics, `auto`, lambdas and `std::unique_ptr` replaced manual `new`/`delete` with automatic RAII ownership.',
+        fact: 'Modern C++ code rarely writes raw `delete`—smart pointers and containers clean up deterministically.',
+      },
+      {
+        year: 'Today',
+        title: 'C++20/23 with concepts, ranges & expected',
+        story: 'C++20 and C++23 brought readable template constraints (`concept`), lazy `std::views` pipelines and `std::expected` for typed error handling.',
+        fact: 'Unreal Engine, Chromium, LLVM, SQLite/ClickHouse and PyTorch’s C++ core are built in C++.',
+      },
+    ],
+    gains: [
+      {
+        title: 'Think clearly about stack vs heap',
+        summary: 'Control value copies, `const&` borrows, move semantics and deterministic RAII lifetimes.',
+        example: 'Write classes and `std::unique_ptr` handles that release resources automatically on scope exit.',
+      },
+      {
+        title: 'Write modern, expressive C++23',
+        summary: 'Use `std::vector`, `std::string_view`, `std::optional`, `std::expected` and `std::views` ranges.',
+        example: 'Filter and transform collections cleanly without raw pointer arithmetic or manual loops.',
+      },
+      {
+        title: 'Build zero-overhead generic code',
+        summary: 'Write templates constrained by C++20 `concept`s so the compiler produces fast specialized code.',
+        example: 'Combine compile-time templates with `std::variant` and `virtual` interfaces when needed.',
+      },
+      {
+        title: 'Ship native C++ binaries',
+        summary: 'Structure header/source modules with CMake, protect shared state with `std::mutex` and build TCP services.',
+        example: 'Compile and test the zero-dependency C++23 Sketch Café backend locally.',
+      },
+    ],
+    uses: [
+      {
+        title: 'Game engines & real-time 3D',
+        summary: 'Drive 60–240 FPS physics, shaders and audio with deterministic memory and zero garbage-collection pauses.',
+        realWorld: 'Powers Unreal Engine, Godot, Frostbite and nearly every AAA game studio.',
+        chapters: [2, 5, 7, 8],
+      },
+      {
+        title: 'AI runtimes & high-frequency compute',
+        summary: 'Execute tensor kernels, CUDA bridges and low-latency trading engines at peak CPU/GPU throughput.',
+        realWorld: 'Underlies PyTorch (libtorch), TensorFlow, llama.cpp and ONNX Runtime.',
+        chapters: [4, 9, 10, 12],
+      },
+      {
+        title: 'Browsers, compilers & databases',
+        summary: 'Parse, optimize and index gigabytes of data with fine-grained cache locality.',
+        realWorld: 'Powers Chromium/V8, LLVM/Clang, ClickHouse, DuckDB and RocksDB.',
+        chapters: [5, 6, 8, 11],
+      },
+      {
+        title: 'Embedded & robotics systems',
+        summary: 'Run deterministic firmware on drones, audio DSPs and industrial controllers.',
+        realWorld: 'Used in SpaceX flight software, autonomous vehicles and embedded audio synths.',
+        chapters: [2, 7, 11, 12],
+      },
+    ],
+  },
+
+  zig: {
+    tagline: 'No hidden control flow, no hidden allocations—just clear, fast systems code.',
+    whyHeadline: 'Why learn Zig?',
+    whyBody: 'Zig strips away preprocessor macros, hidden memory allocations and mysterious runtime behavior. Every allocator is passed explicitly, `defer` keeps cleanup next to setup, and `comptime` replaces complex template languages.',
+    history: [
+      {
+        year: '2016',
+        title: 'Created by Andrew Kelley',
+        story: 'Andrew Kelley started Zig to build a systems language as simple and transparent as C, but with safety checks, error unions and a built-in build system.',
+        fact: 'Zig ships with a full C/C++ cross-compiler (`zig cc`) out of the box.',
+      },
+      {
+        year: '2020',
+        title: 'Comptime & explicit allocators shine',
+        story: 'Instead of adding a separate macro or generics language, Zig let regular Zig code run at compile time with `comptime`.',
+        fact: 'Zig’s `std.testing.allocator` automatically fails any unit test that leaks even a single byte.',
+      },
+      {
+        year: 'Today',
+        title: 'Powering next-gen developer tools',
+        story: 'Teams choose Zig for blazing-fast runtimes, terminals, databases and drop-in C library replacements.',
+        fact: 'Bun (JavaScript runtime), Ghostty (terminal), TigerBeetle (financial DB) and Mach are built in Zig.',
+      },
+    ],
+    gains: [
+      {
+        title: 'Control memory explicitly',
+        summary: 'Pass `std.mem.Allocator` into data structures, pair resources with `defer`, and catch leaks automatically.',
+        example: 'Swap `FixedBufferAllocator`, `ArenaAllocator` and `GeneralPurposeAllocator` with one line.',
+      },
+      {
+        title: 'Handle null and errors cleanly',
+        summary: 'Replace null-pointer crashes and error codes with optionals (`?T`) and error unions (`!T`).',
+        example: 'Use `orelse`, `try`, `catch` and `errdefer` so failure paths are always explicit and readable.',
+      },
+      {
+        title: 'Write generics with comptime',
+        summary: 'Use the exact same Zig syntax at compile time to build generic functions, data structures and reflection.',
+        example: 'Implement a reusable `Stack(T)` and inspect struct fields with `@typeInfo` and `inline for`.',
+      },
+      {
+        title: 'Build & test with one toolchain',
+        summary: 'Use `zig build`, built-in `test` blocks and `packed struct` bitfields with zero external dependencies.',
+        example: 'Compile, leak-test and run the Sketch Café Zig backend and TCP services locally.',
+      },
+    ],
+    uses: [
+      {
+        title: 'Ultra-fast developer tools & runtimes',
+        summary: 'Start in milliseconds with tiny native binaries and direct OS system calls.',
+        realWorld: 'Powers Bun, Ghostty, ZLS and high-speed build/bundling tools.',
+        chapters: [1, 5, 10, 11],
+      },
+      {
+        title: 'Databases & mission-critical servers',
+        summary: 'Pre-allocate fixed memory pools with deterministic latency and zero GC pauses.',
+        realWorld: 'Powers TigerBeetle’s distributed financial accounting database.',
+        chapters: [6, 8, 9, 12],
+      },
+      {
+        title: 'Game engines & graphics',
+        summary: 'Interoperate directly with C libraries like SDL, Vulkan and WebGPU without wrapper boilerplate.',
+        realWorld: 'Used in the Mach engine, indie games and custom WebAssembly graphics tools.',
+        chapters: [2, 6, 9, 12],
+      },
+      {
+        title: 'Embedded & OS kernels',
+        summary: 'Use `packed struct` hardware registers and freestanding builds with zero hidden runtime.',
+        realWorld: 'Ideal for microcontrollers, bootloaders, audio DSP and WebAssembly modules.',
+        chapters: [2, 9, 11, 12],
+      },
+    ],
+  },
 }

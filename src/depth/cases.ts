@@ -3,6 +3,8 @@ import {webCases} from '../web/labs.ts'
 import {jsCases} from '../js/labs.ts'
 import {tsCases} from '../ts/labs.ts'
 import {csharpCases} from '../csharp/labs.ts'
+import {cppCases} from '../cpp/labs.ts'
+import {zigCases} from '../zig/labs.ts'
 
 // Cases use permanent chapter IDs so changing the reading order never moves
 // an example to another topic. Each pair differs in just one place.
@@ -24,6 +26,8 @@ export const cases:Record<Language,Record<number,ReturnType<typeof pair>>>={
  javascript:jsCases,
  typescript:tsCases,
  csharp:csharpCases,
+ cpp:cppCases,
+ zig:zigCases,
  python:{
   1:pair('The ticket printer','The printer receives two pieces of text. Where does the space between them come from?',
     'print("Table", "07")','Table 07','A comma separates the arguments in your code. The space comes from the default separator that print puts between them.',

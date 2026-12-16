@@ -48,7 +48,9 @@ export function useCourse(language:Language) {
   const javascript = useTrack('javascript')
   const typescript = useTrack('typescript')
   const csharp = useTrack('csharp')
-  const tracks = {go, rust, python, 'html-css': web, javascript, typescript, csharp}
+  const cpp = useTrack('cpp')
+  const zig = useTrack('zig')
+  const tracks = {go, rust, python, 'html-css': web, javascript, typescript, csharp, cpp, zig}
   return {
     ...languages[language], ...tracks[language], language, tracks, soundOn, setSoundOn, dark, setDark, list, setList,
     href:(path='')=>hrefFor(language,path)

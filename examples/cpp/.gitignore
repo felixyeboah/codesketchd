@@ -1,0 +1,4 @@
+build/
+cafe
+*.o
+.DS_Store

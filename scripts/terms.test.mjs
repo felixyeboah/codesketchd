@@ -78,8 +78,10 @@ test('every course lives under its own path and old hash links still resolve',()
   assert.equal(legacyPath('#javascript/lesson/1.1'),'/javascript/lesson/1.1')
   assert.equal(legacyPath('#typescript/lesson/1.1'),'/typescript/lesson/1.1')
   assert.equal(legacyPath('#csharp/lesson/1.1'),'/csharp/lesson/1.1')
+  assert.equal(legacyPath('#cpp/lesson/1.1'),'/cpp/lesson/1.1')
+  assert.equal(legacyPath('#zig/lesson/1.1'),'/zig/lesson/1.1')
   assert.equal(legacyPath('#languages'),'/')
-  for(const language of ['go','rust','python','html-css','javascript','typescript','csharp']){
+  for(const language of ['go','rust','python','html-css','javascript','typescript','csharp','cpp','zig']){
     assert.equal(parseRoute(hrefFor(language)).page,'home')
     for(const page of ['chapter','lesson','playground','progress','reference','bookmarks','path']){
       assert.deepEqual(parseRoute(hrefFor(language,page+'/1.2')),{language,page,param:'1.2'})
@@ -167,6 +169,10 @@ import {tsCourse} from '../src/ts/course.ts'
 import {terms as tsTerms} from '../src/ts/terms.ts'
 import {csharpCourse} from '../src/csharp/course.ts'
 import {terms as csharpTerms} from '../src/csharp/terms.ts'
+import {cppCourse} from '../src/cpp/course.ts'
+import {terms as cppTerms} from '../src/cpp/terms.ts'
+import {zigCourse} from '../src/zig/course.ts'
+import {terms as zigTerms} from '../src/zig/terms.ts'
 
 test('JavaScript glossary entries match source across all 36 lessons',()=>{
   assert.equal(jsCourse.lessons.length,36)
@@ -221,6 +227,36 @@ test('C# glossary entries match source across all 36 lessons',()=>{
     assert(positions.size>0,lesson.id)
     for(const [word,list] of positions){
       assert(csharpTerms.has(word),lesson.id+' '+word)
+      for(const hit of list){
+        const joined=hit.map(span=>lesson.code.slice(span.from,span.to)).join('')
+        assert(joined===word || joined===word.replace(' ',''),lesson.id+' '+word+' vs '+joined)
+      }
+    }
+  }
+})
+
+test('C++ glossary entries match source across all 36 lessons',()=>{
+  assert.equal(cppCourse.lessons.length,36)
+  for(const lesson of cppCourse.lessons){
+    const positions=termPositions(lesson.code,'cpp')
+    assert(positions.size>0,lesson.id)
+    for(const [word,list] of positions){
+      assert(cppTerms.has(word),lesson.id+' '+word)
+      for(const hit of list){
+        const joined=hit.map(span=>lesson.code.slice(span.from,span.to)).join('')
+        assert(joined===word || joined===word.replace(' ',''),lesson.id+' '+word+' vs '+joined)
+      }
+    }
+  }
+})
+
+test('Zig glossary entries match source across all 36 lessons',()=>{
+  assert.equal(zigCourse.lessons.length,36)
+  for(const lesson of zigCourse.lessons){
+    const positions=termPositions(lesson.code,'zig')
+    assert(positions.size>0,lesson.id)
+    for(const [word,list] of positions){
+      assert(zigTerms.has(word),lesson.id+' '+word)
       for(const hit of list){
         const joined=hit.map(span=>lesson.code.slice(span.from,span.to)).join('')
         assert(joined===word || joined===word.replace(' ',''),lesson.id+' '+word+' vs '+joined)

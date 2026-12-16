@@ -72,6 +72,8 @@
 .switcher-icon.csharp{background:#f3e1ff}
 .switcher-icon.go{background:#d4f4ff}
 .switcher-icon.rust{background:#ffe4d3}
+.switcher-icon.cpp{background:#dce8ff}
+.switcher-icon.zig{background:#fff0cc}
 .switcher-icon img{width:25px;height:25px;display:block}
 
 .switcher-copy{display:flex;flex-direction:column;min-width:0;flex:1;line-height:1.25}

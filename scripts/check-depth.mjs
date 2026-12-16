@@ -7,6 +7,8 @@ import {languages} from '../src/languages.ts'
 import {pythonExperiments} from '../src/python/course.ts'
 import {inspectHtmlCss} from '../src/web/preview.ts'
 import {runCSharp} from '../src/csharp/runtime.ts'
+import {runCpp} from '../src/cpp/runtime.ts'
+import {runZig} from '../src/zig/runtime.ts'
 import {cases} from '../src/depth/cases.ts'
 import {variableStories} from '../src/depth/variables.ts'
 import {labs} from '../src/depth/labs.ts'
@@ -14,7 +16,7 @@ import {workshops,readings,chapterLab} from '../src/depth/catalog.ts'
 import {readFileSync} from 'node:fs'
 const results=JSON.parse(readFileSync('src/depth/results.json','utf8'))
 const tsc=resolve('node_modules/.bin/tsc')
-const only=process.argv.includes('--python')?'python':process.argv.includes('--web')?'html-css':process.argv.includes('--js')?'javascript':process.argv.includes('--ts')?'typescript':process.argv.includes('--csharp')?'csharp':null
+const only=process.argv.includes('--python')?'python':process.argv.includes('--web')?'html-css':process.argv.includes('--js')?'javascript':process.argv.includes('--ts')?'typescript':process.argv.includes('--csharp')?'csharp':process.argv.includes('--cpp')?'cpp':process.argv.includes('--zig')?'zig':null
 
 // Compile only checked-in lesson sources. Intentionally broken snippets must fail.
 const root=mkdtempSync(join(tmpdir(),'codesketch-'))
@@ -79,8 +81,8 @@ try{
         }
         continue
       }
-      if(language==='csharp'){
-        const res=await runCSharp(code,AbortSignal.timeout(30000))
+      if(language==='csharp' || language==='cpp' || language==='zig'){
+        const res=language==='csharp'?await runCSharp(code,AbortSignal.timeout(30000)):language==='cpp'?await runCpp(code,AbortSignal.timeout(30000)):await runZig(code,AbortSignal.timeout(30000))
         if(diagnostic){
           assert(res.problem && res.text.includes(diagnostic),diagnostic+' vs '+res.text)
         }else{

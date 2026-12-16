@@ -20,6 +20,8 @@ import WebArt from './WebArt'
 import JsArt from './JsArt'
 import TsArt from './TsArt'
 import CSharpArt from './CSharpArt'
+import CppArt from './CppArt'
+import ZigArt from './ZigArt'
 import {CourseStory} from './CourseStory'
 import {LanguageSwitcher} from './LanguageSwitcher'
 import {chapterTiers} from './roadmap'
@@ -31,6 +33,7 @@ import {track} from './analytics'
 
 const Projects = preloadable(()=>import('./projects/Projects'))
 const Study = preloadable(() => import('./Study'))
+const Architecture = preloadable(() => import('./architecture/Architecture'))
 const Intro = lazy(() => import('./Intro'))
 
 // The parts a page renders on arrival, fetched before a built page hydrates.
@@ -39,6 +42,7 @@ export function preloadParts(path: string) {
   if (page === 'lesson') return Study.preload()
   if (page === 'playground') return Study.preload().then(m => m.preloadPlayground())
   if (page === 'projects') return Projects.preload()
+  if (page === 'architecture') return Architecture.preload()
 }
 
 function Header({page, param}: {page: string, param?: string}) {
@@ -82,7 +86,7 @@ function Hero() {
         <p>Start from scratch with hand‑drawn animations, plain English, and real {name} code you can run.</p>
         <div className="actions"><Start/><button className="preview" onClick={()=>{track('intro_watched');setIntro(true)}}><span><Play size={16} fill="currentColor"/></span>Watch intro</button></div>
       </div>
-      {language==='html-css'?<WebArt hero/>:language==='javascript'?<JsArt hero/>:language==='typescript'?<TsArt hero/>:language==='csharp'?<CSharpArt hero/>:language==='python'?<PythonArt hero/>:language==='rust'?<Crab hero/>:<Illustration/>}
+      {language==='html-css'?<WebArt hero/>:language==='javascript'?<JsArt hero/>:language==='typescript'?<TsArt hero/>:language==='csharp'?<CSharpArt hero/>:language==='cpp'?<CppArt hero/>:language==='zig'?<ZigArt hero/>:language==='python'?<PythonArt hero/>:language==='rust'?<Crab hero/>:<Illustration/>}
     </div>
     {intro && <Suspense><Intro close={()=>setIntro(false)}/></Suspense>}
   </div>
@@ -196,7 +200,7 @@ function ChapterPage({n}:{n:number}) {
     {lab && <a className="chapter-lab" href={href('lesson/'+lab+(memory?'/memory':'/repair'))}>
       <FlaskConical size={24}/>
       <span><small>{memory?(language==='html-css'?'Box model lab':language==='typescript'?'Narrowing lab':'Memory lab'):'Bug hunt'}</small>
-        {memory?(language==='html-css'?'Inside a CSS box':language==='javascript'?'Two variables, one array':language==='typescript'?'Watch TypeScript narrow a union':language==='csharp'?'Value types vs reference types':language==='python'?'Two names, one list':language==='rust'?'Inside a vector':'Inside a slice'):workshops[language][lab].title.replaceAll('`','')}</span>
+        {memory?(language==='html-css'?'Inside a CSS box':language==='javascript'?'Two variables, one array':language==='typescript'?'Watch TypeScript narrow a union':language==='csharp'?'Value types vs reference types':language==='cpp'?'Stack values, references & unique ownership':language==='zig'?'Explicit allocators & defer':language==='python'?'Two names, one list':language==='rust'?'Inside a vector':'Inside a slice'):workshops[language][lab].title.replaceAll('`','')}</span>
       <ArrowRight size={20}/>
     </a>}
     {next===undefined && <ProjectPath/>}
@@ -229,7 +233,7 @@ function Library({progress}: {progress:boolean}) {
 }
 
 const route = () => location.pathname
-const appPath = /^\/(?:(?:go|rust|python|html-css|javascript|typescript|csharp)(?:\/.*)?)?$/
+const appPath = /^\/(?:(?:go|rust|python|html-css|javascript|typescript|csharp|cpp|zig|architecture)(?:\/.*)?)?$/
 
 function NotFound() {
   return <main className="wrap narrow subpage"><div className="empty">
@@ -248,6 +252,7 @@ export function App({url}: {url?: string}) {
   const progress = useCourse(language)
   const {lessons, findLesson, name, docs, href} = progress
   const picker = page==='languages'
+  const arch = page==='architecture'
   const chapter = Number(param)-1
   const lesson = findLesson(param)
   const playground = page === 'playground'
@@ -273,8 +278,8 @@ export function App({url}: {url?: string}) {
     document.documentElement.dataset.theme = progress.dark ? 'dark' : 'light'
   },[progress.dark])
   useEffect(()=>{
-    document.documentElement.dataset.language = picker ? '' : language
-    document.querySelector('link[rel=icon]')?.setAttribute('href',picker?'/notebook.svg':progress.mascot)
+    document.documentElement.dataset.language = picker || arch ? '' : language
+    document.querySelector('link[rel=icon]')?.setAttribute('href',picker || arch ?'/notebook.svg':progress.mascot)
     if (page==='lesson' && lesson) progress.visit(lesson.id)
     if (page==='home' || picker) setQuery('')
     if (page==='path') { if (ownsScroll()) document.getElementById('path')?.scrollIntoView() }
@@ -282,7 +287,7 @@ export function App({url}: {url?: string}) {
     applyMeta(meta ?? notFound)
   },[path])
   return <Course.Provider value={progress}>
-    {!meta ? <NotFound/> : picker ? <Picker/> : <>
+    {!meta ? <NotFound/> : picker ? <Picker/> : arch ? <Suspense fallback={<div className="wrap subpage">Opening Systems Architecture…</div>}><Architecture topicId={param}/></Suspense> : <>
     <Header page={page} param={param}/>
     <main>{study ? <Suspense fallback={<div className="wrap subpage">Opening editor…</div>}><Study key={path} lesson={lesson ?? lessons[0]} playground={playground} section={section}/></Suspense> :
       page==='projects' ? <Suspense fallback={<div className="wrap subpage">Opening the café…</div>}><Projects key={language} stage={param} section={section}/></Suspense> :

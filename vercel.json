@@ -5,8 +5,8 @@
   "cleanUrls": true,
   "trailingSlash": false,
   "rewrites": [
-    {"source": "/:lang(go|rust|python|html-css|javascript|typescript|csharp)/lesson/:id/:section(variables|memory|repair|lines|notes|inside|compare|quiz)", "destination": "/:lang/lesson/:id"},
-    {"source": "/:lang(go|rust|python|javascript|typescript|csharp)/projects/advanced/:section(api|build|failures)", "destination": "/:lang/projects/advanced"}
+    {"source": "/:lang(go|rust|python|html-css|javascript|typescript|csharp|cpp|zig)/lesson/:id/:section(variables|memory|repair|lines|notes|inside|compare|quiz)", "destination": "/:lang/lesson/:id"},
+    {"source": "/:lang(go|rust|python|javascript|typescript|csharp|cpp|zig)/projects/advanced/:section(api|build|failures)", "destination": "/:lang/projects/advanced"}
   ],
   "headers": [
     {"source": "/assets/(.*)", "headers": [{"key": "Cache-Control", "value": "public, max-age=31536000, immutable"}]},

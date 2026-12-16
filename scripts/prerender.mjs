@@ -25,6 +25,9 @@ try {
     javascript: (await vite.ssrLoadModule('/src/JsArt.tsx')).default,
     typescript: (await vite.ssrLoadModule('/src/TsArt.tsx')).default,
     csharp: (await vite.ssrLoadModule('/src/CSharpArt.tsx')).default,
+    cpp: (await vite.ssrLoadModule('/src/CppArt.tsx')).default,
+    zig: (await vite.ssrLoadModule('/src/ZigArt.tsx')).default,
+    arch: (await vite.ssrLoadModule('/src/architecture/ArchHeroArt.tsx')).default,
   }
   const {SITE, pageMeta, allPaths, privatePaths, headHtml, notFound} = seo
   const {App} = await vite.ssrLoadModule('/src/main.tsx')
@@ -108,7 +111,7 @@ try {
 
   const indexed = allPaths()
   // Deep links into the advanced café open a different tab, so they get their own page.
-  const cafeParts = Object.keys(languages).filter(l => !['html-css', 'javascript', 'typescript', 'csharp'].includes(l)).flatMap(l => ['api', 'build', 'failures'].map(p => `/${l}/projects/advanced/${p}`))
+  const cafeParts = Object.keys(languages).filter(l => !['html-css', 'javascript', 'typescript', 'csharp', 'cpp', 'zig'].includes(l)).flatMap(l => ['api', 'build', 'failures'].map(p => `/${l}/projects/advanced/${p}`))
   const extra = [...privatePaths(), ...Object.keys(languages).map(l => `/${l}/projects/beginner`), ...cafeParts]
   const titles = new Map()
   for (const path of [...indexed, ...extra]) {
@@ -145,7 +148,7 @@ try {
     return loadImage(Buffer.from(markup))
   }
   const ink = '#182028', muted = '#49515a', bg = '#fffef9'
-  const accent = {go: '#007d99', rust: '#b6431b', python: '#007658', 'html-css': '#5b3cd6', javascript: '#995c00', typescript: '#1d57c9', csharp: '#7c24a8', all: '#007d99'}
+  const accent = {go: '#007d99', rust: '#b6431b', python: '#007658', 'html-css': '#5b3cd6', javascript: '#995c00', typescript: '#1d57c9', csharp: '#7c24a8', cpp: '#1d4f9c', zig: '#9e5f06', all: '#007d99'}
   const notebook = await loadImage(readFileSync('public/notebook.svg'))
   const mascots = Object.fromEntries(await Promise.all(Object.entries(languages).map(async ([l, {mascot}]) => [l, await loadImage(readFileSync('public' + mascot))])))
 
@@ -196,13 +199,15 @@ try {
       ctx.beginPath(); ctx.roundRect(720, 105, 420, 420, 34); ctx.fill(); ctx.stroke()
       ctx.drawImage(await svgImage(createElement(ChapterArt, {index: m.chapter, language}), 380, 288), 740, 171, 380, 288)
     } else if (m.kind === 'root') {
-      const scenes = await Promise.all(['html-css', 'javascript', 'python', 'typescript', 'csharp', 'go', 'rust'].map(l => svgImage(createElement(art[l]), 640, 420)))
+      const scenes = await Promise.all(['html-css', 'javascript', 'python', 'typescript', 'csharp', 'go', 'rust', 'cpp', 'zig'].map(l => svgImage(createElement(art[l]), 640, 420)))
       const coords = [
         [672, 58, 160, 105], [844, 58, 160, 105], [1016, 58, 160, 105],
         [672, 212, 160, 105], [844, 212, 160, 105], [1016, 212, 160, 105],
-        [804, 374, 240, 158],
+        [672, 366, 160, 105], [844, 366, 160, 105], [1016, 366, 160, 105],
       ]
       scenes.forEach((img, i) => ctx.drawImage(img, coords[i][0], coords[i][1], coords[i][2], coords[i][3]))
+    } else if (m.path.startsWith('/architecture')) {
+      ctx.drawImage(await svgImage(createElement(art.arch), 640, 400), 650, 125, 540, 338)
     } else {
       ctx.drawImage(await svgImage(createElement(art[language]), 640, 420), 660, 125, 540, 355)
     }

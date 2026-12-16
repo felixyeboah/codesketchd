@@ -68,6 +68,8 @@ function common(lines:string[],i:number,lesson:Entry,language:Language):Note|und
 
 export function guide(lesson:Entry,language:Language,notes:Notes):Frame[]{
   const lines=lesson.code.split('\n')
+  let lastNonEmpty=-1
+  for(let j=lines.length-1;j>=0;j--)if(lines[j].trim()!==''){lastNonEmpty=j;break}
   let n=0
   return lines.flatMap((raw,i)=>{
     const line=i+1
@@ -75,6 +77,9 @@ export function guide(lesson:Entry,language:Language,notes:Notes):Frame[]{
     if(!key)return []
     if(lesson.notes){
       const [caption,label,value]=lesson.notes[n++]
+      if(i===lastNonEmpty && (language==='cpp'||language==='zig') && value!==lesson.output){
+        return [{line,note:[caption,'Final output',lesson.output] as Note}]
+      }
       return [{line,note:[caption,label,value] as Note}]
     }
     const note=notes[lesson.id+':'+line+':'+key] ?? notes[lesson.id+':'+key] ?? notes[key] ?? common(lines,i,lesson,language)

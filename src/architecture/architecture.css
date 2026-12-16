@@ -1,0 +1,232 @@
+.arch-crumb-pill{
+  display:inline-flex;align-items:center;padding:5px 12px;border-radius:999px;
+  font-size:13px;font-weight:750;background:#e4f4ff;color:#124e78;
+  border:1.5px solid var(--dark);margin-left:8px
+}
+:root[data-theme=dark] .arch-crumb-pill{background:#1b3852;color:#b8e1ff}
+.arch-progress-chip{
+  font-size:13.5px;font-weight:750;padding:6px 12px;border-radius:999px;
+  border:1.5px solid var(--ring);background:var(--surface);color:var(--ink)
+}
+.arch-eyebrow{
+  display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;
+  font-size:12.5px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;
+  background:#fff2c2;color:#6e4600;border:1.5px solid var(--dark);margin-bottom:14px
+}
+.arch-hero-art{width:min(100%,540px);height:auto;display:block}
+.arch-card-art{width:100%;height:auto;display:block}
+
+/* Cheat sheet */
+.arch-cheatsheet{padding-block:44px 12px}
+.arch-cheat-head h2{margin:0 0 6px;font-size:clamp(24px,3vw,32px)}
+.arch-cheat-head p{margin:0 0 20px;color:var(--muted)}
+.arch-numbers-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.arch-numbers-grid>div{
+  padding:18px;border-radius:18px;border:2px solid var(--dark);background:var(--surface);
+  box-shadow:3px 4px 0 var(--dark);display:flex;flex-direction:column;gap:4px
+}
+.arch-numbers-grid strong{font-family:var(--mono);font-size:24px;color:var(--blue-text)}
+.arch-numbers-grid span{font-weight:750;font-size:15.5px}
+.arch-numbers-grid small{color:var(--muted);font-size:13.5px;line-height:1.4}
+
+/* Curriculum tiers & cards */
+.arch-curriculum{padding-block:28px 64px;display:grid;gap:34px}
+.arch-tier-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+.arch-tier-head p{margin:0;color:var(--muted);font-size:15.5px}
+.arch-tier-pill{
+  display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;
+  font-size:12.5px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;
+  border:1.5px solid var(--dark);background:#e3f6ff;color:#124e78
+}
+:root[data-theme=dark] .arch-tier-pill{background:#1b3852;color:#b8e1ff}
+.arch-topic-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.arch-topic-card{
+  display:flex;flex-direction:column;gap:10px;padding:22px;border-radius:20px;
+  border:2px solid var(--dark);background:var(--surface);color:var(--ink);
+  box-shadow:4px 5px 0 var(--dark);transition:transform .16s,box-shadow .16s
+}
+.arch-topic-card:hover{transform:translateY(-3px);box-shadow:5px 7px 0 var(--dark)}
+.arch-topic-card.done{background:color-mix(in srgb,var(--surface) 88%,#7be0a5 12%)}
+.arch-topic-top{display:flex;justify-content:space-between;align-items:center}
+.arch-step-num{
+  display:grid;place-items:center;width:34px;height:34px;border-radius:10px;
+  font-weight:800;font-size:14px;border:1.5px solid var(--dark);background:var(--yellow);color:var(--dark)
+}
+.arch-topic-card.done .arch-step-num{background:#7be0a5}
+.arch-read-time{display:inline-flex;align-items:center;gap:5px;font-size:13px;color:var(--muted);font-weight:600}
+.arch-topic-card h3{margin:2px 0 0;font-size:20px;line-height:1.25}
+.arch-topic-card p{margin:0;color:var(--muted);font-size:15px;line-height:1.5;flex:1}
+.arch-topic-foot{
+  display:flex;justify-content:space-between;align-items:center;padding-top:10px;
+  border-top:1.5px dashed var(--line);font-size:14px;font-weight:750;color:var(--blue-text)
+}
+
+/* Lesson page */
+.arch-lesson{padding-bottom:64px}
+.arch-lesson-nav{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.arch-lesson-head h1{margin:12px 0 10px;font-size:clamp(28px,4vw,42px);line-height:1.12}
+.arch-lead{font-size:18px;color:var(--muted);margin:0 0 24px;line-height:1.55}
+
+.arch-analogy{
+  padding:20px 22px;border-radius:18px;border:2px solid var(--dark);
+  background:#fff8dc;color:#18232b;box-shadow:4px 4px 0 var(--dark);margin-bottom:28px
+}
+:root[data-theme=dark] .arch-analogy{background:#2d2817;color:#f7f2dc}
+.arch-analogy-title{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:17px}
+.arch-analogy p{margin:0;line-height:1.6}
+
+.arch-section{margin-top:34px}
+.arch-section h2{display:flex;align-items:center;gap:9px;margin:0 0 14px;font-size:24px}
+
+/* Interactive simulators */
+.arch-sim{
+  padding:20px;border-radius:20px;border:2px solid var(--dark);background:var(--surface);
+  box-shadow:4px 5px 0 var(--dark);display:grid;gap:16px
+}
+.arch-sim-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.arch-sim-head strong{font-size:17px}
+.arch-sim-head span{font-size:13.5px;color:var(--muted)}
+.arch-sim-controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.arch-sim-controls button{
+  display:inline-flex;align-items:center;gap:6px;padding:8px 13px;border-radius:11px;
+  border:1.5px solid var(--dark);background:var(--bg);color:var(--ink);font-weight:700;font-size:13.5px;
+  cursor:pointer;transition:transform .12s,background .12s
+}
+.arch-sim-controls button[aria-pressed=true],.arch-sim-controls button.arch-sim-action{
+  background:var(--yellow);color:var(--dark);box-shadow:2px 2px 0 var(--dark)
+}
+.arch-sim-controls button:disabled{opacity:.45;cursor:not-allowed}
+.arch-slider{display:inline-flex;align-items:center;gap:10px;font-size:14px;margin-right:6px}
+.arch-divider{color:var(--muted);margin:0 4px}
+
+.arch-flow-track{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.arch-flow-item{display:flex;align-items:center;gap:8px}
+.arch-node{
+  padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:var(--bg);
+  min-width:118px;display:flex;flex-direction:column;gap:2px;transition:border-color .15s,background .15s
+}
+.arch-node.lit{border-color:var(--dark);background:var(--surface)}
+.arch-node.current{background:#fff3c4;border-color:var(--dark);box-shadow:3px 3px 0 var(--dark);color:#18232b}
+.arch-node strong{font-size:14.5px}
+.arch-node small{font-size:12.5px;color:var(--muted)}
+.arch-node.current small{color:#4d3b00}
+.arch-node em{font-style:normal;font-family:var(--mono);font-size:12px;font-weight:700;color:var(--blue-text)}
+.arch-arrow{color:var(--muted)}
+.arch-arrow.lit{color:var(--ink)}
+
+.arch-server-grid,.arch-db-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.arch-server-box{
+  padding:12px;border-radius:14px;border:2px solid var(--dark);display:flex;flex-direction:column;gap:4px;
+  background:#dff8e8;color:#143622
+}
+.arch-server-box.hot{background:#ffe4c4;color:#5c2d00}
+.arch-server-box.down{background:#ffe0e0;color:#6e1414;opacity:.75;border-style:dashed}
+.arch-server-box span{font-size:13px;font-family:var(--mono)}
+
+.arch-cache-slots{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.arch-slot{
+  display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:12px;
+  border:2px dashed var(--line);min-width:140px;background:var(--bg)
+}
+.arch-slot.filled{border-style:solid;border-color:var(--dark);background:#ffe9dc;color:#18232b}
+.arch-slot small{font-family:var(--mono);font-size:12px;opacity:.75}
+
+.arch-compare-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.arch-mini-card{padding:16px;border-radius:14px;border:2px solid var(--dark);background:var(--bg)}
+.arch-mini-card ul{margin:10px 0 0;padding-left:18px;display:grid;gap:6px;font-size:14.5px}
+
+.arch-breaker-bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.arch-pill{
+  display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;
+  font-weight:800;font-size:13.5px;border:1.5px solid var(--dark)
+}
+.arch-pill.ok{background:#d4f7e2;color:#0e4727}
+.arch-pill.warn{background:#fff0b8;color:#664200}
+.arch-pill.bad{background:#ffd9d9;color:#6e1414}
+
+.arch-bp-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:15px}
+.arch-sim-out{
+  display:block;padding:13px 15px;border-radius:12px;background:var(--subtle);
+  border:1.5px solid var(--line);font-size:14.5px;line-height:1.5
+}
+
+/* Concepts, steps, table, pitfalls, quiz */
+.arch-concept-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:14px}
+.arch-concept-card{
+  padding:18px;border-radius:16px;border:2px solid var(--dark);background:var(--surface);
+  box-shadow:3px 4px 0 var(--dark)
+}
+.arch-concept-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:8px}
+.arch-concept-top h3{margin:0;font-size:17px}
+.arch-num-badge{
+  font-family:var(--mono);font-size:12px;font-weight:700;padding:3px 8px;border-radius:8px;
+  background:#e4f4ff;color:#124e78;border:1px solid var(--dark);white-space:nowrap
+}
+.arch-plain{margin:0 0 8px;font-weight:600;line-height:1.5}
+.arch-detail{margin:0;font-size:14.5px;color:var(--muted);line-height:1.55}
+
+.arch-steps-list{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.arch-steps-list li{
+  padding:15px 18px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface)
+}
+.arch-steps-list strong{display:block;margin-bottom:4px;font-size:16px}
+.arch-steps-list p{margin:0;color:var(--muted);line-height:1.55}
+
+.arch-table-wrap{overflow-x:auto;border:2px solid var(--dark);border-radius:16px;background:var(--surface)}
+.arch-table{width:100%;border-collapse:collapse;font-size:14.5px}
+.arch-table th,.arch-table td{padding:12px 15px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+.arch-table th{background:var(--subtle);font-weight:800}
+.arch-table tr:last-child td{border-bottom:none}
+
+.arch-pitfalls{
+  padding:20px 22px;border-radius:18px;border:2px solid var(--dark);background:#fff1ec;color:#18232b
+}
+:root[data-theme=dark] .arch-pitfalls{background:#301e1a;color:#fceae6}
+.arch-pitfalls ul{margin:0;padding-left:20px;display:grid;gap:8px;line-height:1.55}
+
+.arch-quiz{
+  padding:22px;border-radius:20px;border:2px solid var(--dark);background:var(--surface);
+  box-shadow:4px 5px 0 var(--dark)
+}
+.arch-quiz-q{font-weight:700;font-size:16.5px;margin:0 0 14px}
+.arch-quiz-choices{display:grid;gap:10px}
+.arch-choice{
+  display:flex;align-items:flex-start;gap:12px;text-align:left;padding:13px 15px;border-radius:13px;
+  border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;font-size:15px
+}
+.arch-choice span{
+  flex-shrink:0;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;
+  font-weight:800;font-size:13px;border:1.5px solid var(--dark);background:var(--surface)
+}
+.arch-choice p{margin:0;line-height:1.45}
+.arch-choice.right{border-color:#1c8a4c;background:#dff8e8;color:#0e3d21}
+.arch-choice.wrong{border-color:#c63434;background:#ffe3e3;color:#5c1111}
+.arch-quiz-feedback{margin-top:14px;padding:13px 15px;border-radius:12px;font-size:14.5px;line-height:1.5}
+.arch-quiz-feedback.right{background:#dff8e8;color:#0e3d21}
+.arch-quiz-feedback.wrong{background:#fff0c7;color:#593a00}
+
+.arch-footer-actions{
+  margin-top:32px;padding-top:24px;border-top:2px dashed var(--line);
+  display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap
+}
+.arch-pager{display:flex;gap:10px;flex-wrap:wrap}
+
+/* Picker showcase card */
+.arch-picker-banner{
+  margin-top:10px;border:2.2px solid var(--dark);border-radius:24px;background:var(--surface);
+  box-shadow:5px 6px 0 var(--dark);padding:26px;display:grid;grid-template-columns:1.15fr 1fr;
+  gap:24px;align-items:center
+}
+.arch-picker-banner h3{margin:0 0 8px;font-size:clamp(22px,2.6vw,30px);line-height:1.15}
+.arch-picker-banner p{margin:0 0 16px;color:var(--muted);line-height:1.55}
+.arch-picker-pills{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.arch-picker-pills a{
+  padding:6px 11px;border-radius:10px;border:1.5px solid var(--dark);background:var(--bg);
+  font-size:13px;font-weight:700;color:var(--ink);transition:background .12s,transform .12s
+}
+.arch-picker-pills a:hover{background:var(--yellow);color:var(--dark);transform:translateY(-2px)}
+
+@media(max-width:860px){
+  .arch-numbers-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .arch-topic-grid,.arch-concept-grid,.arch-compare-cards,.arch-picker-banner{grid-template-columns:1fr}
+}

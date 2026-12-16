@@ -27,10 +27,15 @@
     "test:ts": "node --experimental-strip-types scripts/verify.mjs --ts && node --experimental-strip-types scripts/experiments.mjs --ts && node --experimental-strip-types scripts/check-depth.mjs --ts",
     "sketches:ts": "node --experimental-strip-types scripts/sketches.mjs --check --ts",
     "test:csharp": "node --experimental-strip-types scripts/verify.mjs --csharp && node --experimental-strip-types scripts/experiments.mjs --csharp && node --experimental-strip-types scripts/check-depth.mjs --csharp",
-    "sketches:csharp": "node --experimental-strip-types scripts/sketches.mjs --check --csharp"
+    "sketches:csharp": "node --experimental-strip-types scripts/sketches.mjs --check --csharp",
+    "test:cpp": "node --experimental-strip-types scripts/verify.mjs --cpp && node --experimental-strip-types scripts/experiments.mjs --cpp && node --experimental-strip-types scripts/check-depth.mjs --cpp",
+    "sketches:cpp": "node --experimental-strip-types scripts/sketches.mjs --check --cpp",
+    "test:zig": "node --experimental-strip-types scripts/verify.mjs --zig && node --experimental-strip-types scripts/experiments.mjs --zig && node --experimental-strip-types scripts/check-depth.mjs --zig",
+    "sketches:zig": "node --experimental-strip-types scripts/sketches.mjs --check --zig"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
+    "@codemirror/lang-cpp": "^6.0.3",
     "@codemirror/lang-go": "^6.0.1",
     "@codemirror/lang-html": "^6.4.12",
     "@codemirror/lang-javascript": "^6.2.5",

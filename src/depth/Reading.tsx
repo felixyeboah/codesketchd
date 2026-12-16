@@ -116,6 +116,18 @@ const essentials = {
    ['interface','where','Func','Action'], ['null','??','?.','try'], ['Where','Select','OrderBy','ToList'],
    ['StringBuilder','JsonSerializer','using','StringReader'], ['async','await','Task','WhenAll'], ['var','this','static','record'],
  ],
+ cpp:[
+   ['#include','std::cout','const','auto'], ['int','double','constexpr','struct'], ['if','switch','for','while'],
+   ['return','const','&','auto'], ['std::vector','push_back','std::string_view','size'], ['std::map','std::set','std::optional','auto'],
+   ['class','private','const','~'], ['&','*','std::unique_ptr','std::move'], ['template','typename','concept','requires'],
+   ['auto','std::sort','std::views','filter'], ['virtual','override','std::variant','std::visit'], ['try','catch','std::expected','std::mutex'],
+ ],
+ zig:[
+   ['@import','pub','fn','const'], ['u8','i32','enum','switch'], ['if','else','while','for'],
+   ['fn','return','defer','*'], ['const','len','u8','std'], ['struct','union','switch','const'],
+   ['?','null','orelse','if'], ['error','try','catch','errdefer'], ['*','const','&','undefined'],
+   ['Allocator','ArrayList','StringHashMap','defer'], ['comptime','type','const','fn'], ['packed','@bitSizeOf','inline','for'],
+ ],
  python:[
    ['print','interpreter','()','""'], ['variable','=','int','str'], ['if','else','elif','>='],
    ['for','range','while','in'], ['list','tuple','append','alias'], ['dict','set','get','len'],
@@ -145,7 +157,7 @@ function useWords(l:Entry){
   const basics=['fn','main','package','import','func','fmt','Println','println!','string','int']
   const rare=tokens.filter(t=>!basics.includes(t)&&/[a-zA-Z]/.test(t))
   const keyTerms=essentials[language][l.chapter]??[]
-  const focus=collectionLesson[language]===l.id ? (language==='html-css'?['padding','border','margin','box-sizing','border-box']:language==='javascript'?['[]','...','push','===','const']:language==='typescript'?['|','typeof','null','string','number']:language==='csharp'?['struct','class','record','with','List']:language==='python'?['list','alias','copy','is','append']:language==='rust'?['Vec','len','capacity','push','pop','Option']:['slice','append','len','cap','copy']):[]
+  const focus=collectionLesson[language]===l.id ? (language==='html-css'?['padding','border','margin','box-sizing','border-box']:language==='javascript'?['[]','...','push','===','const']:language==='typescript'?['|','typeof','null','string','number']:language==='csharp'?['struct','class','record','with','List']:language==='cpp'?['std::vector','std::string_view','const','&','std::unique_ptr']:language==='zig'?['const','u8','len','defer','Allocator']:language==='python'?['list','alias','copy','is','append']:language==='rust'?['Vec','len','capacity','push','pop','Option']:['slice','append','len','cap','copy']):[]
   return [...new Set([...focus,...(l.chapter===0?keyTerms:[]),...keyTerms.filter(k=>tokens.includes(k)),...rare,...keyTerms,...tokens])]
     .filter(w=>terms.has(w)).slice(0,focus.length||4)
 }

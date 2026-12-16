@@ -13,6 +13,10 @@ import {tsCourse} from './ts/course.ts'
 import * as tsTerms from './ts/terms.ts'
 import {csharpCourse} from './csharp/course.ts'
 import * as csharpTerms from './csharp/terms.ts'
+import {cppCourse} from './cpp/course.ts'
+import * as cppTerms from './cpp/terms.ts'
+import {zigCourse} from './zig/course.ts'
+import * as zigTerms from './zig/terms.ts'
 
 export const languages = {
   python:{
@@ -63,5 +67,19 @@ export const languages = {
     playground:'https://godbolt.org/', install:'https://dotnet.microsoft.com/en-us/download', setup:'1.3',
     example:'Console.WriteLine("Hello, C#!");', hints:'Try var, record, or LINQ', searchHelp:'“LINQ”, “record” or “async”',
     ...csharpCourse, ...csharpTerms
+  },
+  cpp: {
+    name:'C++',brand:'C++Sketch', mascot:'/wolf.svg', file:'main.cpp',
+    docs:'https://en.cppreference.com/w/', reference:'https://en.cppreference.com/w/cpp/language', referenceName:'C++ reference',
+    playground:'https://godbolt.org/', install:'https://gcc.gnu.org/', setup:'1.3',
+    example:'std::cout << "Hello, C++!\\n";', hints:'Try vector, unique_ptr, or template', searchHelp:'“vector”, “RAII” or “template”',
+    ...cppCourse, ...cppTerms
+  },
+  zig: {
+    name:'Zig',brand:'ZigSketch', mascot:'/iguana.svg', file:'main.zig',
+    docs:'https://ziglang.org/documentation/0.14.1/', reference:'https://ziglang.org/documentation/0.14.1/std/', referenceName:'Zig 0.14 documentation',
+    playground:'https://godbolt.org/', install:'https://ziglang.org/download/', setup:'1.3',
+    example:'std.debug.print("Hello, Zig!\\n", .{});', hints:'Try comptime, defer, or Allocator', searchHelp:'“slice”, “comptime” or “error”',
+    ...zigCourse, ...zigTerms
   },
 }

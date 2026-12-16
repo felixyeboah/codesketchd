@@ -35,8 +35,8 @@ export const courseTiers: CourseTier[] = [
     step: '03',
     label: 'Advanced',
     headline: 'Master memory, ownership and speed',
-    note: 'See how a computer manages memory up close and build fast, reliable systems software with Rust.',
-    languages: ['rust'],
+    note: 'See how a computer manages memory up close and build fast, reliable systems software with Rust, C++ or Zig.',
+    languages: ['rust', 'cpp', 'zig'],
   },
 ]
 
@@ -96,6 +96,20 @@ export const courseMeta: Record<Language, {
     highlights: ['Ownership & borrowing', 'Zero-cost safety', 'Threads & async'],
     description: 'Build fast, rock-solid programs and understand how memory works up close.',
   },
+  cpp: {
+    level: 'advanced',
+    levelLabel: 'Advanced',
+    badge: 'Engines & RAII',
+    highlights: ['Modern C++23', 'RAII & smart pointers', 'Templates & ranges'],
+    description: 'Write high-performance game engines, compilers and native apps with modern C++23.',
+  },
+  zig: {
+    level: 'advanced',
+    levelLabel: 'Advanced',
+    badge: 'Explicit control',
+    highlights: ['Explicit allocators', 'Comptime generics', 'Error unions & defer'],
+    description: 'Control every byte and allocation with zero hidden control flow and compile-time power.',
+  },
 }
 
 export interface ChapterTier {
@@ -141,6 +155,16 @@ export const chapterTiers: Record<Language, ChapterTier[]> = {
     {id: 'beginner', label: 'Beginner', note: 'Start with Rust syntax, mutability, control flow, ownership and borrowing.', start: 0, end: 6},
     {id: 'intermediate', label: 'Intermediate', note: 'Model data with structs, enums, Option/Result, iterators, generics and traits.', start: 6, end: 11},
     {id: 'advanced', label: 'Advanced', note: 'Deep dive into pattern matching, trait objects, smart pointers, streams and concurrency.', start: 11, end: 17},
+  ],
+  cpp: [
+    {id: 'beginner', label: 'Beginner', note: 'Write modern C++23 with std::cout, constexpr, structs, control flow and references.', start: 0, end: 4},
+    {id: 'intermediate', label: 'Intermediate', note: 'Master std::vector, string_view, maps, optionals, RAII classes and std::unique_ptr.', start: 4, end: 8},
+    {id: 'advanced', label: 'Advanced', note: 'Build generic templates, concepts, ranges, virtual interfaces, std::expected and threads.', start: 8, end: 12},
+  ],
+  zig: [
+    {id: 'beginner', label: 'Beginner', note: 'Start with Zig syntax, sized integers, switch expressions, loops, functions and defer.', start: 0, end: 4},
+    {id: 'intermediate', label: 'Intermediate', note: 'Model data with slices, structs, tagged unions, optionals (?T) and error unions (!T).', start: 4, end: 8},
+    {id: 'advanced', label: 'Advanced', note: 'Master pointers, explicit allocators, ArrayList, comptime generics and packed structs.', start: 8, end: 12},
   ],
 }
 
@@ -198,6 +222,14 @@ const stepReasons: Record<Language, {why: string, milestone: string}> = {
   rust: {
     why: 'Teaches ownership, borrowing and zero-cost reliability at the systems level.',
     milestone: 'Write memory-safe concurrent programs with compiler-checked guarantees.',
+  },
+  cpp: {
+    why: 'Teaches value semantics, RAII resource management, templates and modern C++23.',
+    milestone: 'Build a zero-dependency C++23 Sketch Café engine with smart pointers and POSIX sockets.',
+  },
+  zig: {
+    why: 'Removes hidden allocations and macros with explicit allocators, defer and comptime.',
+    milestone: 'Ship a leak-checked Zig Sketch Café binary and TCP services with zig build.',
   },
 }
 
@@ -285,10 +317,11 @@ export function recommendPlan(experience: Experience, goal: Goal): LearningPlan 
     if (experience === 'coder') {
       return {
         title: 'Systems & Memory Mastery Path',
-        summary: 'Jump right into Rust to master ownership, borrowing, traits and fearless concurrency.',
+        summary: 'Compare three modern systems philosophies: Rust’s borrow checker, modern C++23 RAII, and Zig’s explicit allocators.',
         steps: [
           makeStep('rust'),
-          makeStep('go', 'Compare Rust’s ownership model with Go’s garbage-collected concurrency.'),
+          makeStep('cpp', 'Master RAII, smart pointers, templates and modern C++23 used in engines and infrastructure.'),
+          makeStep('zig', 'See how explicit allocators, defer and comptime simplify low-level systems code.'),
         ],
       }
     }

@@ -11,7 +11,9 @@ const sources = import.meta.glob<string>([
   '../../examples/javascript/{package.json,src/*.mjs,tests/*.mjs}',
   '../../examples/typescript/{package.json,tsconfig.json,src/*.ts,tests/*.ts}',
   '../../examples/csharp/{Cafe.csproj,src/*.cs}',
-  '../../examples/{go,rust,python,html-css,javascript,typescript,csharp}/{.gitignore,README.md}',
+  '../../examples/cpp/{CMakeLists.txt,src/*.cpp,src/*.hpp}',
+  '../../examples/zig/{build.zig,src/*.zig}',
+  '../../examples/{go,rust,python,html-css,javascript,typescript,csharp,cpp,zig}/{.gitignore,README.md}',
 ], {eager:true,query:'?raw',import:'default'})
 
 export function projectFiles(language:Language) {
