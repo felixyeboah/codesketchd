@@ -290,7 +290,7 @@ export function App({url}: {url?: string}) {
     applyMeta(meta ?? notFound)
   },[path])
   return <Course.Provider value={progress}>
-    {!meta ? <NotFound/> : picker ? <Picker/> : arch ? <Suspense fallback={<div className="wrap subpage">Opening Systems Architecture…</div>}><Architecture topicId={param}/></Suspense> : dbs ? <Suspense fallback={<div className="wrap subpage">Opening Databases…</div>}><Databases topicId={param}/></Suspense> : <>
+    {!meta ? <NotFound/> : picker ? <Picker/> : arch ? <Suspense fallback={<div className="wrap subpage">Opening Systems Architecture…</div>}><Architecture topicId={param}/></Suspense> : dbs ? <Suspense fallback={<div className="wrap subpage">Opening Databases…</div>}><Databases topicId={param} lessonParam={section}/></Suspense> : <>
     <Header page={page} param={param}/>
     <main>{study ? <Suspense fallback={<div className="wrap subpage">Opening editor…</div>}><Study key={path} lesson={lesson ?? lessons[0]} playground={playground} section={section}/></Suspense> :
       page==='projects' ? <Suspense fallback={<div className="wrap subpage">Opening the café…</div>}><Projects key={language} stage={param} section={section}/></Suspense> :

@@ -1,3 +1,9 @@
+import type {DbId, DbLesson} from './types'
+import {sqlLessons} from './sqlCourse'
+import {postgresLessons} from './postgresCourse'
+import {sqliteLessons} from './sqliteCourse'
+import {mongoLessons} from './mongoCourse'
+
 export type DbCategory = 'relational' | 'non-relational'
 
 export interface DbExample {
@@ -409,6 +415,18 @@ COMMIT;`,
   },
 ]
 
+export const dbLessons: Record<DbId, DbLesson[]> = {
+  sql: sqlLessons,
+  postgresql: postgresLessons,
+  sqlite: sqliteLessons,
+  mongodb: mongoLessons,
+}
+
 export function findDbTopic(id?: string): DbTopic | undefined {
   return dbTopics.find(t => t.id === id)
+}
+
+export function findDbLesson(dbId: DbId, lessonParam?: string): DbLesson | undefined {
+  if (!lessonParam) return undefined
+  return dbLessons[dbId].find(l => l.id === lessonParam || l.slug === lessonParam)
 }

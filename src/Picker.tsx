@@ -252,7 +252,7 @@ export default function Picker() {
               <div className="choice-info">
                 <div className="choice-top">
                   <h2>Backend Design</h2>
-                  <div className="counts"><BookOpen/>3 deep modules<span className="count-dot">·</span><Layers/>Simulators</div>
+                  <div className="counts"><BookOpen/>4 deep modules<span className="count-dot">·</span><Layers/>Case studies &amp; labs</div>
                 </div>
                 <p>Design APIs, JWT/Redis auth, token-bucket rate limiters, idempotent payments, outbox events, and social feeds.</p>
                 <ul className="choice-tags" aria-label="Backend System Design topics">
@@ -268,7 +268,7 @@ export default function Picker() {
               <div className="choice-info">
                 <div className="choice-top">
                   <h2>Frontend Design</h2>
-                  <div className="counts"><BookOpen/>3 deep modules<span className="count-dot">·</span><Layers/>Simulators</div>
+                  <div className="counts"><BookOpen/>4 deep modules<span className="count-dot">·</span><Layers/>Case studies &amp; labs</div>
                 </div>
                 <p>Master browser rendering, CSR vs SSR vs SSG, Core Web Vitals, optimistic UI, 100K-row virtualization, and offline sync.</p>
                 <ul className="choice-tags" aria-label="Frontend System Design topics">
@@ -297,7 +297,7 @@ export default function Picker() {
                 <div className="choice-info">
                   <div className="choice-top">
                     <h2>{db.name}</h2>
-                    <div className="counts"><BookOpen/>{db.categoryLabel}<span className="count-dot">·</span><Layers/>{db.readTime}</div>
+                    <div className="counts"><BookOpen/>6 lessons<span className="count-dot">·</span><Layers/>{db.categoryLabel}</div>
                   </div>
                   <p>{db.description}</p>
                   <ul className="choice-tags" aria-label={db.name + ' topics'}>

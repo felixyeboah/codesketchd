@@ -15,6 +15,8 @@ export const archPaper = [
   '#f4e6ff', // frontend-rendering
   '#ffe9e3', // frontend-state-cache
   '#dff4ff', // frontend-scale-realtime
+  '#e2f7eb', // backend-capstone-payments
+  '#efe5ff', // frontend-capstone-workspace
 ]
 
 const blue = '#58d5f3', amber = '#ffcc52', coral = '#ff896c', green = '#79db9f', violet = '#bba0ff', white = '#fffefa'
@@ -154,6 +156,24 @@ const diagrams: Record<string, React.JSX.Element> = {
       <rect x="28" y="44" width="50" height="18" rx="4" fill={amber}/>
       <rect x="28" y="68" width="50" height="14" rx="4" fill={blue} opacity=".45"/>
       <path d="M92 38q14 15 0 30M102 30q20 23 0 46" stroke={green} strokeWidth="3.5"/>
+    </g>
+  ),
+  'backend-capstone-payments': (
+    <g>
+      <rect x="12" y="22" width="46" height="62" rx="10" fill={amber}/>
+      <path d="M22 44h26M22 58h18" strokeWidth="2.8"/>
+      <path d="M60 53h16m-5-6 6 6-6 6" strokeWidth="2.8"/>
+      <rect x="80" y="18" width="48" height="32" rx="8" fill={green}/>
+      <rect x="80" y="56" width="48" height="32" rx="8" fill={blue}/>
+    </g>
+  ),
+  'frontend-capstone-workspace': (
+    <g>
+      <rect x="14" y="16" width="112" height="74" rx="10" fill={white}/>
+      <path d="M14 32h112" strokeWidth="2.4"/>
+      <rect x="22" y="40" width="28" height="42" rx="5" fill={violet}/>
+      <rect x="56" y="40" width="28" height="42" rx="5" fill={amber}/>
+      <rect x="90" y="40" width="28" height="42" rx="5" fill={green}/>
     </g>
   ),
 }

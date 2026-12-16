@@ -619,10 +619,10 @@ export function TopicSimulator({id}: {id: string}) {
   if (id === 'apis-and-services') return <ApisSim/>
   if (id === 'resilience') return <ResilienceSim/>
   if (id === 'backend-api-auth') return <BackendApiAuthSim/>
-  if (id === 'backend-data-consistency') return <BackendConsistencySim/>
+  if (id === 'backend-data-consistency' || id === 'backend-capstone-payments') return <BackendConsistencySim/>
   if (id === 'backend-feeds-search') return <BackendFeedsSim/>
   if (id === 'frontend-rendering') return <FrontendRenderingSim/>
   if (id === 'frontend-state-cache') return <FrontendStateSim/>
-  if (id === 'frontend-scale-realtime') return <FrontendScaleSim/>
+  if (id === 'frontend-scale-realtime' || id === 'frontend-capstone-workspace') return <FrontendScaleSim/>
   return <BlueprintsSim/>
 }

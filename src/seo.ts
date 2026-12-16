@@ -1,6 +1,6 @@
 import {languages} from './languages'
-import {archTopics, findArchTopic} from './architecture/topics'
-import {dbTopics, findDbTopic} from './databases/topics'
+import {allArchTopics, findAnyArchTopic} from './architecture/catalog'
+import {dbLessons, dbTopics, findDbLesson, findDbTopic} from './databases/topics'
 import {stages, stageTitle} from './projects/ProjectPath'
 import {pad, type Entry, type Language} from './course'
 
@@ -78,7 +78,7 @@ export function pageMeta(pathname: string): Meta | null {
         card: {eyebrow: '14 visual modules · Core, Backend & Frontend', title: label, note: 'Load Balancers, APIs, Caching, Queues, SSR & Core Web Vitals'},
       }
     }
-    const topic = parts.length === 2 ? findArchTopic(parts[1]) : undefined
+    const topic = parts.length === 2 ? findAnyArchTopic(parts[1]) : undefined
     if (!topic) return null
     return {
       path: '/architecture/' + topic.id, kind: 'page', index: true, sitemap: true,
@@ -97,21 +97,34 @@ export function pageMeta(pathname: string): Meta | null {
         crumbs: [{name: 'Databases', path: '/databases'}],
         title: 'Databases: SQL, PostgreSQL, SQLite & MongoDB · ' + SITE_NAME,
         heading: 'Learn Databases visually',
-        description: 'Compare Relational and Non-Relational databases and master SQL, PostgreSQL, SQLite, and MongoDB with interactive query labs and clear analogies.',
+        description: 'Master SQL, PostgreSQL, SQLite, and MongoDB through 24 lessons with worked tables, query practice, bug hunts, and case studies.',
         image: '/og/databases.png', imageAlt: 'Databases guide: SQL, PostgreSQL, SQLite and MongoDB on CodeSketch',
-        card: {eyebrow: 'Relational & Non-Relational · 4 deep dives', title: 'Databases visually', note: 'SQL, PostgreSQL, SQLite & MongoDB with live labs'},
+        card: {eyebrow: 'Relational & Non-Relational · 24 lessons', title: 'Databases visually', note: 'SQL, PostgreSQL, SQLite & MongoDB with live labs'},
       }
     }
-    const db = parts.length === 2 ? findDbTopic(parts[1]) : undefined
+    const db = findDbTopic(parts[1])
     if (!db) return null
+    if (parts.length === 2) {
+      return {
+        path: '/databases/' + db.id, kind: 'page', index: true, sitemap: true,
+        crumbs: [{name: 'Databases', path: '/databases'}, {name: db.name, path: '/databases/' + db.id}],
+        title: db.name + ' Course · Databases · ' + SITE_NAME,
+        heading: 'Learn ' + db.name + ' in Depth',
+        description: clip(db.tagline + ' ' + db.summary),
+        image: '/og/databases.png', imageAlt: db.name + ' course on CodeSketch',
+        card: {eyebrow: `${db.categoryLabel} · 6 deep lessons`, title: db.name, note: db.tagline},
+      }
+    }
+    const lesson = parts.length === 3 ? findDbLesson(db.id, parts[2]) : undefined
+    if (!lesson) return null
     return {
-      path: '/databases/' + db.id, kind: 'page', index: true, sitemap: true,
-      crumbs: [{name: 'Databases', path: '/databases'}, {name: db.name, path: '/databases/' + db.id}],
-      title: db.name + ' · Databases · ' + SITE_NAME,
-      heading: db.name,
-      description: clip(db.tagline + ' ' + db.summary),
-      image: '/og/databases.png', imageAlt: db.name + ' deep dive on CodeSketch',
-      card: {eyebrow: `${db.categoryLabel} · Guide ${db.step}`, title: db.name, note: db.tagline},
+      path: `/databases/${db.id}/${lesson.id}`, kind: 'page', index: true, sitemap: true,
+      crumbs: [{name: 'Databases', path: '/databases'}, {name: db.name, path: '/databases/' + db.id}, {name: lesson.title, path: `/databases/${db.id}/${lesson.id}`}],
+      title: `${lesson.title} · ${db.name} · ${SITE_NAME}`,
+      heading: lesson.title,
+      description: clip(lesson.subtitle + ' ' + lesson.analogy),
+      image: '/og/databases.png', imageAlt: `${db.name} lesson ${lesson.id}: ${lesson.title}`,
+      card: {eyebrow: `${db.name} · Lesson ${lesson.id}`, title: lesson.title, note: lesson.subtitle},
     }
   }
   const [language, page, param, section, ...extra] = parts
@@ -197,7 +210,13 @@ export function pageMeta(pathname: string): Meta | null {
 
 // Every indexable page, in sitemap order.
 export function allPaths() {
-  const paths = ['/', '/architecture', '/architecture/backend', '/architecture/frontend', ...archTopics.map(t => '/architecture/' + t.id), '/databases', ...dbTopics.map(d => '/databases/' + d.id)]
+  const paths = [
+    '/',
+    '/architecture', '/architecture/backend', '/architecture/frontend',
+    ...allArchTopics.map(t => '/architecture/' + t.id),
+    '/databases',
+    ...dbTopics.flatMap(d => ['/databases/' + d.id, ...dbLessons[d.id].map(l => `/databases/${d.id}/${l.id}`)]),
+  ]
   for (const language of order) {
     const {chapterOrder, chapterLessons} = languages[language]
     paths.push('/' + language)

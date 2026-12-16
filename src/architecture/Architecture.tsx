@@ -1,6 +1,8 @@
 import {useEffect, useState, type CSSProperties} from 'react'
-import {AlertTriangle, ArrowLeft, ArrowRight, BookOpen, Check, CheckCircle2, Clock, Compass, Layers, Lightbulb, Moon, Scale, Sun} from 'lucide-react'
-import {archTiers, archTopics, findArchTopic, type ArchTopic} from './topics'
+import {AlertTriangle, ArrowLeft, ArrowRight, BookOpen, Bug, Check, CheckCircle2, Clock, Code2, Compass, Eye, Layers, Lightbulb, Moon, Scale, Sparkles, Sun} from 'lucide-react'
+import {allArchTopics, archDeepStudies, archTiers, findAnyArchTopic} from './catalog'
+import type {ArchTopic} from './topics'
+import type {ArchDeepStudy} from './studyTypes'
 import ArchHeroArt from './ArchHeroArt'
 import {ModuleArt, archPaper} from './ModuleArt'
 import {TopicSimulator} from './Simulators'
@@ -21,40 +23,80 @@ function loadDone(): string[] {
   } catch { return [] }
 }
 
-function TopicQuiz({topic, completed, onComplete}: {topic: ArchTopic, completed: boolean, onComplete: () => void}) {
-  const [picked, setPicked] = useState<number | null>(null)
-  useEffect(() => { setPicked(null) }, [topic.id])
+function FlawChallenge({study}: {study: ArchDeepStudy['flawChallenge']}) {
+  const [hint, setHint] = useState(false)
+  const [revealed, setRevealed] = useState(false)
+  useEffect(() => { setHint(false); setRevealed(false) }, [study.title])
 
-  const correct = picked === topic.quiz.answer
-  return <section className="arch-section arch-quiz">
-    <h2><CheckCircle2 size={22}/>Quick check</h2>
-    <p className="arch-quiz-q">{topic.quiz.question}</p>
-    <div className="arch-quiz-choices" role="group" aria-label="Quiz choices">
-      {topic.quiz.choices.map((choice, i) => {
-        const chosen = picked === i
-        const state = picked === null ? '' : i === topic.quiz.answer ? 'right' : chosen ? 'wrong' : ''
-        return <button
-          key={choice}
-          className={`arch-choice ${state}`}
-          aria-pressed={chosen}
-          onClick={e => {
-            setPicked(i)
-            if (i === topic.quiz.answer) {
-              celebrate(e)
-              if (!completed) onComplete()
-            }
-          }}
-        >
-          <span>{String.fromCharCode(65 + i)}</span>
-          <p>{choice}</p>
-        </button>
-      })}
+  return <article className="study-bug-card">
+    <div className="study-bug-head">
+      <Bug size={20}/>
+      <div>
+        <span className="study-bug-kicker">Spot the Design Flaw</span>
+        <h3>{study.title}</h3>
+      </div>
     </div>
-    {picked !== null && (
-      <div className={`arch-quiz-feedback ${correct ? 'right' : 'wrong'}`} role="status">
-        <strong>{correct ? 'Spot on!' : 'Not quite — try again or read why:'}</strong> {topic.quiz.why}
+    <p>{study.brokenScenario}</p>
+    <pre className="study-code study-broken"><code>{study.brokenSnippet}</code></pre>
+    <div className="study-bug-actions">
+      <button className="study-btn" onClick={() => setHint(h => !h)}><Lightbulb size={15}/>{hint ? 'Hide hint' : 'Need a hint?'}</button>
+      <button className="study-btn primary" onClick={() => setRevealed(r => !r)}><Eye size={15}/>{revealed ? 'Hide production fix' : 'Reveal what breaks & fix'}</button>
+    </div>
+    {hint && <div className="study-hint-box"><strong>Hint:</strong> {study.hint}</div>}
+    {revealed && (
+      <div className="study-fix-reveal">
+        <p><strong>What breaks under load:</strong> {study.whatBreaks}</p>
+        <pre className="study-code study-fixed"><code>{study.productionFix}</code></pre>
+        <p className="study-takeaway"><strong>Takeaway:</strong> {study.takeaway}</p>
       </div>
     )}
+  </article>
+}
+
+function TopicQuizzes({topic, extraQuiz, completed, onComplete}: {topic: ArchTopic, extraQuiz?: ArchDeepStudy['extraQuiz'], completed: boolean, onComplete: () => void}) {
+  const list = extraQuiz ? [topic.quiz, extraQuiz] : [topic.quiz]
+  const [answers, setAnswers] = useState<Record<number, number>>({})
+  useEffect(() => { setAnswers({}) }, [topic.id])
+
+  return <section className="arch-section arch-quiz">
+    <h2><CheckCircle2 size={22}/>Mastery checks ({list.length} questions)</h2>
+    <div style={{display: 'grid', gap: 24}}>
+      {list.map((q, qi) => {
+        const picked = answers[qi]
+        const correct = picked === q.answer
+        return <div key={q.question}>
+          <p className="arch-quiz-q">{qi + 1}. {q.question}</p>
+          <div className="arch-quiz-choices" role="group" aria-label={`Question ${qi + 1} choices`}>
+            {q.choices.map((choice, i) => {
+              const chosen = picked === i
+              const state = picked === undefined ? '' : i === q.answer ? 'right' : chosen ? 'wrong' : ''
+              return <button
+                key={choice}
+                className={`arch-choice ${state}`}
+                aria-pressed={chosen}
+                onClick={e => {
+                  const next = {...answers, [qi]: i}
+                  setAnswers(next)
+                  if (i === q.answer) {
+                    celebrate(e)
+                    const allRight = list.every((item, idx) => next[idx] === item.answer)
+                    if (allRight && !completed) onComplete()
+                  }
+                }}
+              >
+                <span>{String.fromCharCode(65 + i)}</span>
+                <p>{choice}</p>
+              </button>
+            })}
+          </div>
+          {picked !== undefined && (
+            <div className={`arch-quiz-feedback ${correct ? 'right' : 'wrong'}`} role="status">
+              <strong>{correct ? 'Spot on!' : 'Not quite — read why:'}</strong> {q.why}
+            </div>
+          )}
+        </div>
+      })}
+    </div>
   </section>
 }
 
@@ -64,7 +106,8 @@ export default function Architecture({topicId}: {topicId?: string}) {
   const [trackFilter, setTrackFilter] = useState<'all' | 'core' | 'backend' | 'frontend'>(
     topicId === 'backend' ? 'backend' : topicId === 'frontend' ? 'frontend' : 'all'
   )
-  const topic = topicId && topicId !== 'backend' && topicId !== 'frontend' ? findArchTopic(topicId) : undefined
+  const topic = topicId && topicId !== 'backend' && topicId !== 'frontend' ? findAnyArchTopic(topicId) : undefined
+  const deep = topic ? archDeepStudies[topic.id] : undefined
 
   useEffect(() => {
     if (topicId === 'backend') setTrackFilter('backend')
@@ -81,9 +124,9 @@ export default function Architecture({topicId}: {topicId?: string}) {
     try { localStorage.setItem(DONE_KEY, JSON.stringify(next)) } catch { /* Session only */ }
   }
 
-  const idx = topic ? archTopics.findIndex(t => t.id === topic.id) : -1
-  const prev = idx > 0 ? archTopics[idx - 1] : undefined
-  const next = idx >= 0 && idx < archTopics.length - 1 ? archTopics[idx + 1] : undefined
+  const idx = topic ? allArchTopics.findIndex(t => t.id === topic.id) : -1
+  const prev = idx > 0 ? allArchTopics[idx - 1] : undefined
+  const next = idx >= 0 && idx < allArchTopics.length - 1 ? allArchTopics[idx + 1] : undefined
 
   return <>
     <header><div className="wrap bar picker-bar">
@@ -92,7 +135,7 @@ export default function Architecture({topicId}: {topicId?: string}) {
         <a className="arch-crumb-pill" href="/architecture">Systems Architecture</a>
       </div>
       <div className="tools">
-        <span className="arch-progress-chip">{done.length} / {archTopics.length} done</span>
+        <span className="arch-progress-chip">{done.length} / {allArchTopics.length} done</span>
         <SoundButton/>
         <button className="icon-btn" onClick={() => setDark(!dark)} aria-label={dark ? 'Use light theme' : 'Use dark theme'}>
           {dark ? <Sun/> : <Moon/>}
@@ -105,17 +148,17 @@ export default function Architecture({topicId}: {topicId?: string}) {
         <section className="hero dotted">
           <div className="wrap hero-inner">
             <div className="hero-copy">
-              <span className="arch-eyebrow"><Compass size={15}/>14 visual modules · Core, Backend &amp; Frontend</span>
+              <span className="arch-eyebrow"><Compass size={15}/>{allArchTopics.length} deep modules · Core, Backend &amp; Frontend</span>
               <h1>Learn <span>Systems</span>,<br/><span className="under">visually.<svg viewBox="0 0 330 28" aria-hidden="true">
                 <path fill="currentColor" d="M4 17Q100 -3 211 3Q305 6 325 16Q331 21 320 21Q213 8 89 16L8 25Q-2 24 4 17Z"/>
                 <path fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" d="M65 25Q161 11 279 22"/>
               </svg></span></h1>
-              <p>Master Systems Architecture, Backend System Design, and Frontend System Design with hand-drawn diagrams, everyday analogies, and live simulators.</p>
+              <p>Master Systems Architecture, Backend System Design, and Frontend System Design through real production code, capacity math case studies, flaw hunts, and live simulators.</p>
               <div className="actions">
-                <a className="button primary" href={`/architecture/${archTopics.find(t => !done.includes(t.id))?.id ?? archTopics[0].id}`}>
+                <a className="button primary" href={`/architecture/${allArchTopics.find(t => !done.includes(t.id))?.id ?? allArchTopics[0].id}`}>
                   {done.length > 0 ? 'Continue guide' : 'Start Module 01'} <ArrowRight size={20}/>
                 </a>
-                <a className="button outline" href="/">All courses</a>
+                <a className="button outline" href="/databases">Databases guide</a>
               </div>
             </div>
             <ArchHeroArt/>
@@ -124,8 +167,8 @@ export default function Architecture({topicId}: {topicId?: string}) {
 
         <section className="wrap arch-cheatsheet">
           <div className="arch-cheat-head">
-            <h2>The 4 numbers every developer should know</h2>
-            <p>Almost every architecture decision comes down to how fast data travels across memory, disk, and the globe.</p>
+            <h2>The 4 numbers every systems engineer keeps in their head</h2>
+            <p>Almost every architecture decision comes down to how fast data moves across RAM, disk, and the network.</p>
           </div>
           <div className="arch-numbers-grid">
             <div><strong>~1 ms</strong><span>Redis / RAM cache</span><small>Like grabbing a pastry from the front counter.</small></div>
@@ -138,10 +181,10 @@ export default function Architecture({topicId}: {topicId?: string}) {
         <section className="wrap arch-curriculum">
           <div className="arch-track-tabs" role="group" aria-label="Filter system design tracks">
             {([
-              {id: 'all', label: 'All 14 modules'},
+              {id: 'all', label: `All ${allArchTopics.length} modules`},
               {id: 'core', label: 'Core Architecture (8)'},
-              {id: 'backend', label: 'Backend System Design (3)'},
-              {id: 'frontend', label: 'Frontend System Design (3)'},
+              {id: 'backend', label: 'Backend System Design (4)'},
+              {id: 'frontend', label: 'Frontend System Design (4)'},
             ] as const).map(tab => (
               <button key={tab.id} className="arch-tab-btn" aria-pressed={trackFilter === tab.id} onClick={() => setTrackFilter(tab.id)}>
                 {tab.label}
@@ -149,7 +192,7 @@ export default function Architecture({topicId}: {topicId?: string}) {
             ))}
           </div>
           {archTiers.filter(t => trackFilter === 'all' || t.group === trackFilter).map(tier => {
-            const list = archTopics.filter(t => t.tier === tier.id)
+            const list = allArchTopics.filter(t => t.tier === tier.id)
             return <div key={tier.id} className="arch-tier-block">
               <div className="arch-tier-head">
                 <span className="arch-tier-pill">{tier.label}</span>
@@ -158,7 +201,7 @@ export default function Architecture({topicId}: {topicId?: string}) {
               <div className="arch-topic-grid">
                 {list.map(item => {
                   const finished = done.includes(item.id)
-                  const topicIdx = archTopics.indexOf(item)
+                  const topicIdx = allArchTopics.indexOf(item)
                   return <a key={item.id} href={`/architecture/${item.id}`} style={{'--wash': archPaper[topicIdx % archPaper.length]} as CSSProperties} className={`arch-topic-card ${finished ? 'done' : ''}`}>
                     <div className="arch-topic-top">
                       <span className="arch-step-num">{finished ? <Check size={16}/> : item.step}</span>
@@ -172,7 +215,7 @@ export default function Architecture({topicId}: {topicId?: string}) {
                       <ModuleArt id={item.id}/>
                     </div>
                     <div className="arch-topic-foot">
-                      <span>Interactive simulator + quiz</span>
+                      <span>Simulator · Case study · Production code · Flaw hunt</span>
                       <ArrowRight size={17}/>
                     </div>
                   </a>
@@ -185,8 +228,8 @@ export default function Architecture({topicId}: {topicId?: string}) {
     ) : (
       <main className="wrap narrow subpage arch-lesson">
         <div className="arch-lesson-nav">
-          <a className="back" href="/architecture"><ArrowLeft size={17}/>All {archTopics.length} architecture &amp; system design modules</a>
-          <span className="arch-read-time"><Clock size={14}/>{topic.readTime} read · Module {topic.step} of {String(archTopics.length).padStart(2, '0')}</span>
+          <a className="back" href="/architecture"><ArrowLeft size={17}/>All {allArchTopics.length} architecture &amp; system design modules</a>
+          <span className="arch-read-time"><Clock size={14}/>{topic.readTime} study · Module {topic.step} of {String(allArchTopics.length).padStart(2, '0')}</span>
         </div>
 
         <div className="arch-lesson-banner" style={{'--wash': archPaper[Math.max(0, idx) % archPaper.length]} as CSSProperties}>
@@ -204,7 +247,7 @@ export default function Architecture({topicId}: {topicId?: string}) {
         </aside>
 
         <section className="arch-section">
-          <h2><Layers size={21}/>Try it yourself</h2>
+          <h2><Layers size={21}/>Interactive lab</h2>
           <TopicSimulator id={topic.id}/>
         </section>
 
@@ -225,8 +268,52 @@ export default function Architecture({topicId}: {topicId?: string}) {
           </div>
         </section>
 
+        {deep && (
+          <section className="arch-section">
+            <h2><Code2 size={21}/>Real production code &amp; config ({deep.examples.length})</h2>
+            <div className="study-examples-stack">
+              {deep.examples.map((ex, ei) => (
+                <article key={ex.title} className="study-example-card">
+                  <div className="study-ex-head">
+                    <span className="study-ex-num">Example {ei + 1} · {ex.language}</span>
+                    <h3>{ex.title}</h3>
+                  </div>
+                  <p className="study-ex-goal">{ex.why}</p>
+                  <pre className="study-code"><code>{ex.code}</code></pre>
+                </article>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {deep && (
+          <section className="arch-section">
+            <h2>Worked real-world case study</h2>
+            <article className="study-case-card">
+              <div className="study-case-kicker"><Sparkles size={16}/>Capacity Math &amp; Production Walkthrough</div>
+              <h3>{deep.caseStudy.title}</h3>
+              <p className="study-case-scenario">{deep.caseStudy.context}</p>
+              <div className="study-numbers-row">
+                {deep.caseStudy.numbers.map(n => <span key={n}>{n}</span>)}
+              </div>
+              <p className="study-root-cause"><strong>Bottleneck:</strong> {deep.caseStudy.bottleneck}</p>
+              <ol className="study-fix-steps">
+                {deep.caseStudy.architectureFix.map((s, si) => <li key={si}>{s}</li>)}
+              </ol>
+              <div className="study-metric good"><span>Result</span><strong>{deep.caseStudy.outcome}</strong></div>
+            </article>
+          </section>
+        )}
+
+        {deep && (
+          <section className="arch-section">
+            <h2>Spot the production flaw</h2>
+            <FlawChallenge study={deep.flawChallenge}/>
+          </section>
+        )}
+
         <section className="arch-section">
-          <h2>Step-by-step: how it works</h2>
+          <h2>Step-by-step playbook</h2>
           <ol className="arch-steps-list">
             {topic.steps.map(s => (
               <li key={s.title}>
@@ -264,7 +351,7 @@ export default function Architecture({topicId}: {topicId?: string}) {
           </ul>
         </section>
 
-        <TopicQuiz topic={topic} completed={done.includes(topic.id)} onComplete={() => toggleDone(topic.id, true)}/>
+        <TopicQuizzes topic={topic} extraQuiz={deep?.extraQuiz} completed={done.includes(topic.id)} onComplete={() => toggleDone(topic.id, true)}/>
 
         <div className="arch-footer-actions">
           <button
@@ -289,7 +376,7 @@ export default function Architecture({topicId}: {topicId?: string}) {
     <footer className="wrap">
       <a href="/">All coding languages</a>
       <a href="/architecture">Systems Architecture</a>
-      <a href="/#planner">Guided learning roadmap</a>
+      <a href="/databases">Databases</a>
     </footer>
   </>
 }
