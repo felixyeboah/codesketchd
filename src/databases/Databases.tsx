@@ -5,6 +5,7 @@ import type {DbQuizItem} from './types'
 import {DbHeroArt, TrackCardArt} from './DbArt'
 import {DbPickerHelper, DbSimulator} from './DbSimulators'
 import {BugHuntCard, CaseStudyCard, QueryWorkbench, WorkedExamples} from './QueryWorkbench'
+import {RichText} from '../architecture/RichText'
 import {Mascot} from '../Mascot'
 import {SoundButton} from '../SoundButton'
 import {Sparks, celebrate} from '../Sparks'
@@ -34,7 +35,7 @@ function MultiQuiz({quizzes, completed, onComplete, resetKey}: {quizzes: DbQuizI
         const picked = answers[qi]
         const correct = picked === q.answer
         return <div key={q.question}>
-          <p className="arch-quiz-q">{qi + 1}. {q.question}</p>
+          <p className="arch-quiz-q">{qi + 1}. <RichText text={q.question}/></p>
           <div className="arch-quiz-choices" role="group" aria-label={`Question ${qi + 1} choices`}>
             {q.choices.map((choice, i) => {
               const chosen = picked === i
@@ -54,13 +55,13 @@ function MultiQuiz({quizzes, completed, onComplete, resetKey}: {quizzes: DbQuizI
                 }}
               >
                 <span>{String.fromCharCode(65 + i)}</span>
-                <p>{choice}</p>
+                <p><RichText text={choice}/></p>
               </button>
             })}
           </div>
           {picked !== undefined && (
             <div className={`arch-quiz-feedback ${correct ? 'right' : 'wrong'}`} role="status">
-              <strong>{correct ? 'Spot on!' : 'Not quite — read why:'}</strong> {q.why}
+              <strong>{correct ? 'Spot on!' : 'Not quite — read why:'}</strong> <RichText text={q.why}/>
             </div>
           )}
         </div>
@@ -94,11 +95,11 @@ export default function Databases({topicId, lessonParam}: {topicId?: string, les
     <header><div className="wrap bar picker-bar">
       <div className="course-brand">
         <a className="brand" href="/"><Mascot src="/notebook.svg"/>CodeSketch</a>
-        <a className="arch-crumb-pill" href="/databases">Databases</a>
+        <a className={topic ? 'arch-crumb-pill arch-crumb-parent' : 'arch-crumb-pill'} href="/databases">Databases</a>
         {topic && <a className="arch-crumb-pill" href={`/databases/${topic.id}`}>{topic.name}</a>}
       </div>
       <div className="tools">
-        <span className="arch-progress-chip">{done.length} / {TOTAL_LESSONS} lessons</span>
+        <span className="arch-progress-chip">{done.length} / {TOTAL_LESSONS}<span className="arch-chip-label"> lessons</span></span>
         <SoundButton/>
         <button className="icon-btn" onClick={() => setDark(!dark)} aria-label={dark ? 'Use light theme' : 'Use dark theme'}>
           {dark ? <Sun/> : <Moon/>}
@@ -210,12 +211,12 @@ export default function Databases({topicId, lessonParam}: {topicId?: string, les
 
         <aside className="arch-analogy">
           <div className="arch-analogy-title"><Lightbulb size={20}/><strong>{topic.analogyTitle}</strong></div>
-          <p>{topic.analogy}</p>
+          <p><RichText text={topic.analogy}/></p>
         </aside>
 
         <section className="arch-section">
           <h2><BookOpen size={21}/>{topic.name} Curriculum ({courseLessons.length} Lessons)</h2>
-          <p>{topic.summary}</p>
+          <p><RichText text={topic.summary}/></p>
           <div className="db-lesson-list">
             {courseLessons.map(l => {
               const key = `${topic.id}/${l.id}`
@@ -224,13 +225,13 @@ export default function Databases({topicId, lessonParam}: {topicId?: string, les
                 <span className="arch-step-num">{finished ? <Check size={16}/> : l.id}</span>
                 <div className="db-lesson-meta">
                   <h3>{l.title}</h3>
-                  <p>{l.subtitle}</p>
+                  <p><RichText text={l.subtitle}/></p>
                   <div className="db-lesson-tags">
                     <span>{l.examples.length} worked examples</span>
                     <span>Case study</span>
                     <span>Spot the bug</span>
-                    <span>Hands-on query practice</span>
-                    <span><Clock size={12}/> {l.readTime}</span>
+                    <span>Query practice</span>
+                    <span className="db-tag-time"><Clock size={12}/>{l.readTime}</span>
                   </div>
                 </div>
                 <ArrowRight size={20}/>
@@ -267,7 +268,7 @@ export default function Databases({topicId, lessonParam}: {topicId?: string, les
         <section className="arch-section arch-pitfalls">
           <h2><AlertTriangle size={20}/>Top {topic.name} pitfalls to watch for</h2>
           <ul>
-            {topic.pitfalls.map(p => <li key={p}>{p}</li>)}
+            {topic.pitfalls.map(p => <li key={p}><RichText text={p}/></li>)}
           </ul>
         </section>
       </main>
@@ -282,14 +283,14 @@ export default function Databases({topicId, lessonParam}: {topicId?: string, les
           <div className="arch-lesson-head">
             <span className="arch-tier-pill">{topic.name} · Lesson {lesson.id}</span>
             <h1>{lesson.title}</h1>
-            <p className="arch-lead">{lesson.subtitle}</p>
+            <p className="arch-lead"><RichText text={lesson.subtitle}/></p>
           </div>
           <div className="db-banner-art"><TrackCardArt kind={topic.id}/></div>
         </div>
 
         <aside className="arch-analogy">
           <div className="arch-analogy-title"><Lightbulb size={20}/><strong>{lesson.analogyTitle}</strong></div>
-          <p>{lesson.analogy}</p>
+          <p><RichText text={lesson.analogy}/></p>
         </aside>
 
         <section className="arch-section">
@@ -301,8 +302,8 @@ export default function Databases({topicId, lessonParam}: {topicId?: string, les
                   <h3>{c.name}</h3>
                   {c.badge && <span className="arch-num-badge">{c.badge}</span>}
                 </div>
-                <p className="arch-plain">{c.plain}</p>
-                <p className="arch-detail">{c.detail}</p>
+                <p className="arch-plain"><RichText text={c.plain}/></p>
+                <p className="arch-detail"><RichText text={c.detail}/></p>
               </article>
             ))}
           </div>

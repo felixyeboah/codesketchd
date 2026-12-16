@@ -166,15 +166,15 @@ export function TrackCardArt({kind}: {kind: 'backend' | 'frontend' | 'sql' | 'po
   return <svg viewBox="0 0 360 220" fill="none" stroke="#17232c" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <rect x="24" y="26" width="312" height="168" rx="18" fill="#fffef9"/>
     {/* Document card */}
-    <rect x="44" y="44" width="152" height="132" rx="12" fill="#ffe4d6" strokeWidth="2.6"/>
-    <text x="60" y="72" fill="#8a3912" stroke="none" fontFamily={hand} fontSize="20" fontWeight="700">{'{ _id: "675f...",'}</text>
-    <text x="68" y="98" fill="#17232c" stroke="none" fontFamily={hand} fontSize="19" fontWeight="700">items: [ ... ],</text>
-    <text x="68" y="124" fill="#17232c" stroke="none" fontFamily={hand} fontSize="19" fontWeight="700">total: 1050</text>
-    <text x="60" y="152" fill="#8a3912" stroke="none" fontFamily={hand} fontSize="20" fontWeight="700">{'}'}</text>
+    <rect x="40" y="44" width="150" height="132" rx="12" fill="#ffe4d6" strokeWidth="2.6"/>
+    <text x="54" y="72" fill="#8a3912" stroke="none" fontFamily={hand} fontSize="19" fontWeight="700">{'{ _id: "675f...",'}</text>
+    <text x="62" y="98" fill="#17232c" stroke="none" fontFamily={hand} fontSize="18" fontWeight="700">items: [ ... ],</text>
+    <text x="62" y="124" fill="#17232c" stroke="none" fontFamily={hand} fontSize="18" fontWeight="700">total: 1050</text>
+    <text x="54" y="152" fill="#8a3912" stroke="none" fontFamily={hand} fontSize="19" fontWeight="700">{'}'}</text>
     {/* Leaf & pipeline */}
-    <rect x="212" y="50" width="106" height="50" rx="11" fill="#dff8e8" strokeWidth="2.4"/>
-    <text x="265" y="81" textAnchor="middle" fill="#124e2b" stroke="none" fontFamily={hand} fontSize="20" fontWeight="700">BSON Docs</text>
-    <rect x="212" y="114" width="106" height="52" rx="11" fill="#e6dcff" strokeWidth="2.4"/>
-    <text x="265" y="146" textAnchor="middle" fill="#17232c" stroke="none" fontFamily={hand} fontSize="19" fontWeight="700">$match→$group</text>
+    <rect x="204" y="50" width="116" height="50" rx="11" fill="#dff8e8" strokeWidth="2.4"/>
+    <text x="262" y="81" textAnchor="middle" fill="#124e2b" stroke="none" fontFamily={hand} fontSize="19" fontWeight="700">BSON Docs</text>
+    <rect x="204" y="114" width="116" height="52" rx="11" fill="#e6dcff" strokeWidth="2.4"/>
+    <text x="262" y="146" textAnchor="middle" fill="#17232c" stroke="none" fontFamily={hand} fontSize="16.5" fontWeight="700">$match → $group</text>
   </svg>
 }

@@ -6,6 +6,7 @@ import type {ArchDeepStudy} from './studyTypes'
 import ArchHeroArt from './ArchHeroArt'
 import {ModuleArt, archPaper} from './ModuleArt'
 import {TopicSimulator} from './Simulators'
+import {RichText} from './RichText'
 import {Mascot} from '../Mascot'
 import {SoundButton} from '../SoundButton'
 import {Sparks, celebrate} from '../Sparks'
@@ -36,18 +37,18 @@ function FlawChallenge({study}: {study: ArchDeepStudy['flawChallenge']}) {
         <h3>{study.title}</h3>
       </div>
     </div>
-    <p>{study.brokenScenario}</p>
+    <p><RichText text={study.brokenScenario}/></p>
     <pre className="study-code study-broken"><code>{study.brokenSnippet}</code></pre>
     <div className="study-bug-actions">
       <button className="study-btn" onClick={() => setHint(h => !h)}><Lightbulb size={15}/>{hint ? 'Hide hint' : 'Need a hint?'}</button>
       <button className="study-btn primary" onClick={() => setRevealed(r => !r)}><Eye size={15}/>{revealed ? 'Hide production fix' : 'Reveal what breaks & fix'}</button>
     </div>
-    {hint && <div className="study-hint-box"><strong>Hint:</strong> {study.hint}</div>}
+    {hint && <div className="study-hint-box"><strong>Hint:</strong> <RichText text={study.hint}/></div>}
     {revealed && (
       <div className="study-fix-reveal">
-        <p><strong>What breaks under load:</strong> {study.whatBreaks}</p>
+        <p><strong>What breaks under load:</strong> <RichText text={study.whatBreaks}/></p>
         <pre className="study-code study-fixed"><code>{study.productionFix}</code></pre>
-        <p className="study-takeaway"><strong>Takeaway:</strong> {study.takeaway}</p>
+        <p className="study-takeaway"><strong>Takeaway:</strong> <RichText text={study.takeaway}/></p>
       </div>
     )}
   </article>
@@ -65,7 +66,7 @@ function TopicQuizzes({topic, extraQuiz, completed, onComplete}: {topic: ArchTop
         const picked = answers[qi]
         const correct = picked === q.answer
         return <div key={q.question}>
-          <p className="arch-quiz-q">{qi + 1}. {q.question}</p>
+          <p className="arch-quiz-q">{qi + 1}. <RichText text={q.question}/></p>
           <div className="arch-quiz-choices" role="group" aria-label={`Question ${qi + 1} choices`}>
             {q.choices.map((choice, i) => {
               const chosen = picked === i
@@ -85,13 +86,13 @@ function TopicQuizzes({topic, extraQuiz, completed, onComplete}: {topic: ArchTop
                 }}
               >
                 <span>{String.fromCharCode(65 + i)}</span>
-                <p>{choice}</p>
+                <p><RichText text={choice}/></p>
               </button>
             })}
           </div>
           {picked !== undefined && (
             <div className={`arch-quiz-feedback ${correct ? 'right' : 'wrong'}`} role="status">
-              <strong>{correct ? 'Spot on!' : 'Not quite — read why:'}</strong> {q.why}
+              <strong>{correct ? 'Spot on!' : 'Not quite — read why:'}</strong> <RichText text={q.why}/>
             </div>
           )}
         </div>
@@ -135,7 +136,7 @@ export default function Architecture({topicId}: {topicId?: string}) {
         <a className="arch-crumb-pill" href="/architecture">Systems Architecture</a>
       </div>
       <div className="tools">
-        <span className="arch-progress-chip">{done.length} / {allArchTopics.length} done</span>
+        <span className="arch-progress-chip">{done.length} / {allArchTopics.length}<span className="arch-chip-label"> done</span></span>
         <SoundButton/>
         <button className="icon-btn" onClick={() => setDark(!dark)} aria-label={dark ? 'Use light theme' : 'Use dark theme'}>
           {dark ? <Sun/> : <Moon/>}
@@ -215,7 +216,7 @@ export default function Architecture({topicId}: {topicId?: string}) {
                       <ModuleArt id={item.id}/>
                     </div>
                     <div className="arch-topic-foot">
-                      <span>Simulator · Case study · Production code · Flaw hunt</span>
+                      <span>Lab · Case study · Production code · Flaw hunt</span>
                       <ArrowRight size={17}/>
                     </div>
                   </a>
@@ -243,7 +244,7 @@ export default function Architecture({topicId}: {topicId?: string}) {
 
         <aside className="arch-analogy">
           <div className="arch-analogy-title"><Lightbulb size={20}/><strong>{topic.analogyTitle}</strong></div>
-          <p>{topic.analogy}</p>
+          <p><RichText text={topic.analogy}/></p>
         </aside>
 
         <section className="arch-section">
@@ -253,7 +254,7 @@ export default function Architecture({topicId}: {topicId?: string}) {
 
         <section className="arch-section">
           <h2><BookOpen size={21}/>Key building blocks</h2>
-          <p>{topic.summary}</p>
+          <p><RichText text={topic.summary}/></p>
           <div className="arch-concept-grid">
             {topic.concepts.map(c => (
               <article key={c.name} className="arch-concept-card">
@@ -261,8 +262,8 @@ export default function Architecture({topicId}: {topicId?: string}) {
                   <h3>{c.name}</h3>
                   {c.number && <span className="arch-num-badge">{c.number}</span>}
                 </div>
-                <p className="arch-plain">{c.plain}</p>
-                <p className="arch-detail">{c.detail}</p>
+                <p className="arch-plain"><RichText text={c.plain}/></p>
+                <p className="arch-detail"><RichText text={c.detail}/></p>
               </article>
             ))}
           </div>
@@ -278,7 +279,7 @@ export default function Architecture({topicId}: {topicId?: string}) {
                     <span className="study-ex-num">Example {ei + 1} · {ex.language}</span>
                     <h3>{ex.title}</h3>
                   </div>
-                  <p className="study-ex-goal">{ex.why}</p>
+                  <p className="study-ex-goal"><RichText text={ex.why}/></p>
                   <pre className="study-code"><code>{ex.code}</code></pre>
                 </article>
               ))}
@@ -292,13 +293,13 @@ export default function Architecture({topicId}: {topicId?: string}) {
             <article className="study-case-card">
               <div className="study-case-kicker"><Sparkles size={16}/>Capacity Math &amp; Production Walkthrough</div>
               <h3>{deep.caseStudy.title}</h3>
-              <p className="study-case-scenario">{deep.caseStudy.context}</p>
+              <p className="study-case-scenario"><RichText text={deep.caseStudy.context}/></p>
               <div className="study-numbers-row">
                 {deep.caseStudy.numbers.map(n => <span key={n}>{n}</span>)}
               </div>
-              <p className="study-root-cause"><strong>Bottleneck:</strong> {deep.caseStudy.bottleneck}</p>
+              <p className="study-root-cause"><strong>Bottleneck:</strong> <RichText text={deep.caseStudy.bottleneck}/></p>
               <ol className="study-fix-steps">
-                {deep.caseStudy.architectureFix.map((s, si) => <li key={si}>{s}</li>)}
+                {deep.caseStudy.architectureFix.map((s, si) => <li key={si}><RichText text={s}/></li>)}
               </ol>
               <div className="study-metric good"><span>Result</span><strong>{deep.caseStudy.outcome}</strong></div>
             </article>
@@ -318,7 +319,7 @@ export default function Architecture({topicId}: {topicId?: string}) {
             {topic.steps.map(s => (
               <li key={s.title}>
                 <strong>{s.title}</strong>
-                <p>{s.body}</p>
+                <p><RichText text={s.body}/></p>
               </li>
             ))}
           </ol>
@@ -335,8 +336,8 @@ export default function Architecture({topicId}: {topicId?: string}) {
                 {topic.tradeoffs.map(t => (
                   <tr key={t.option}>
                     <td><strong>{t.option}</strong></td>
-                    <td>{t.bestFor}</td>
-                    <td>{t.watchOut}</td>
+                    <td><RichText text={t.bestFor}/></td>
+                    <td><RichText text={t.watchOut}/></td>
                   </tr>
                 ))}
               </tbody>
@@ -347,7 +348,7 @@ export default function Architecture({topicId}: {topicId?: string}) {
         <section className="arch-section arch-pitfalls">
           <h2><AlertTriangle size={20}/>Common pitfalls to avoid</h2>
           <ul>
-            {topic.pitfalls.map(p => <li key={p}>{p}</li>)}
+            {topic.pitfalls.map(p => <li key={p}><RichText text={p}/></li>)}
           </ul>
         </section>
 

@@ -70,6 +70,7 @@
 .story-callout strong{display:block;font-size:15px;font-weight:780;margin-bottom:4px}
 .story-callout p{margin:0;font-size:14.5px;line-height:1.5;color:var(--muted)}
 .story-callout code,.fun-fact code,.story-copy code{font:600 .88em var(--mono);background:#ffffff88;padding:1px 5px;border-radius:4px;color:var(--dark)}
+:root[data-theme=dark] .story-callout code,:root[data-theme=dark] .story-copy code{background:#2b3847;color:#f5f6f7}
 
 .use-detail{display:grid;gap:12px}
 .use-chapters{display:flex;flex-direction:column;gap:8px;padding-top:10px;border-top:1px dashed var(--line)}

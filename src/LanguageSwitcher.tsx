@@ -1,5 +1,5 @@
 import {useEffect, useId, useRef, useState} from 'react'
-import {ArrowRight, Check, ChevronsUpDown, Compass} from 'lucide-react'
+import {ArrowRight, Check, ChevronsUpDown, Compass, Database, Layers} from 'lucide-react'
 import {hrefFor, type Language} from './course'
 import {languages} from './languages'
 import {useProgress} from './progress'
@@ -140,7 +140,7 @@ export function LanguageSwitcher({page, param}: {page: string, param?: string}) 
         className="switcher-footer"
         onClick={() => setOpen(false)}
       >
-        <Compass size={16}/>
+        <Layers size={16}/>
         <span>Architecture &amp; System Design</span>
         <ArrowRight size={15}/>
       </a>
@@ -151,7 +151,7 @@ export function LanguageSwitcher({page, param}: {page: string, param?: string}) 
         className="switcher-footer"
         onClick={() => setOpen(false)}
       >
-        <Compass size={16}/>
+        <Database size={16}/>
         <span>Databases (SQL · Postgres · SQLite · Mongo)</span>
         <ArrowRight size={15}/>
       </a>

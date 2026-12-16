@@ -2,6 +2,7 @@ import {useEffect, useState} from 'react'
 import {Bug, CheckCircle2, Eye, Lightbulb, Play, RotateCcw, Sparkles, Terminal} from 'lucide-react'
 import type {DbBugHunt, DbCaseStudy, DbPractice, DbWorkedExample, TablePreview} from './types'
 import {Sparks, celebrate} from '../Sparks'
+import {RichText} from '../architecture/RichText'
 
 function MiniTable({table}: {table: TablePreview}) {
   return <div className="study-table-box">
@@ -29,7 +30,7 @@ export function WorkedExamples({examples}: {examples: DbWorkedExample[]}) {
           <span className="study-ex-num">Example {i + 1}</span>
           <h3>{ex.title}</h3>
         </div>
-        <p className="study-ex-goal">{ex.goal}</p>
+        <p className="study-ex-goal"><RichText text={ex.goal}/></p>
         <pre className="study-code"><code>{ex.code}</code></pre>
         {(ex.inputTable || ex.outputTable || ex.outputJson) && (
           <div className={`study-io-grid ${ex.inputTable && (ex.outputTable || ex.outputJson) ? 'two-col' : ''}`}>
@@ -46,7 +47,7 @@ export function WorkedExamples({examples}: {examples: DbWorkedExample[]}) {
         <div className="study-walkthrough">
           <strong>Step-by-step breakdown</strong>
           <ol>
-            {ex.walkthrough.map((step, si) => <li key={si}>{step}</li>)}
+            {ex.walkthrough.map((step, si) => <li key={si}><RichText text={step}/></li>)}
           </ol>
         </div>
       </article>
@@ -58,14 +59,14 @@ export function CaseStudyCard({study}: {study: DbCaseStudy}) {
   return <article className="study-case-card">
     <div className="study-case-kicker"><Sparkles size={16}/>Real-World Case Study</div>
     <h3>{study.title}</h3>
-    <p className="study-case-scenario">{study.scenario}</p>
+    <p className="study-case-scenario"><RichText text={study.scenario}/></p>
     <div className="study-metrics-compare">
       <div className="study-metric bad"><span>Before</span><strong>{study.metricsBefore}</strong></div>
       <div className="study-metric good"><span>After</span><strong>{study.metricsAfter}</strong></div>
     </div>
-    <p className="study-root-cause"><strong>Root cause:</strong> {study.rootCause}</p>
+    <p className="study-root-cause"><strong>Root cause:</strong> <RichText text={study.rootCause}/></p>
     <ol className="study-fix-steps">
-      {study.solutionSteps.map((s, i) => <li key={i}>{s}</li>)}
+      {study.solutionSteps.map((s, i) => <li key={i}><RichText text={s}/></li>)}
     </ol>
     <pre className="study-code"><code>{study.solutionCode}</code></pre>
   </article>
@@ -84,18 +85,18 @@ export function BugHuntCard({bug}: {bug: DbBugHunt}) {
         <h3>{bug.title}</h3>
       </div>
     </div>
-    <p>{bug.prompt}</p>
+    <p><RichText text={bug.prompt}/></p>
     <pre className="study-code study-broken"><code>{bug.brokenCode}</code></pre>
     <div className="study-bug-actions">
       <button className="study-btn" onClick={() => setShowHint(h => !h)}><Lightbulb size={15}/>{showHint ? 'Hide hint' : 'Need a hint?'}</button>
       <button className="study-btn primary" onClick={() => setRevealed(r => !r)}><Eye size={15}/>{revealed ? 'Hide production fix' : 'Reveal diagnosis & fix'}</button>
     </div>
-    {showHint && <div className="study-hint-box"><strong>Hint:</strong> {bug.hint}</div>}
+    {showHint && <div className="study-hint-box"><strong>Hint:</strong> <RichText text={bug.hint}/></div>}
     {revealed && (
       <div className="study-fix-reveal">
-        <p><strong>Why it breaks:</strong> {bug.whyBroken}</p>
+        <p><strong>Why it breaks:</strong> <RichText text={bug.whyBroken}/></p>
         <pre className="study-code study-fixed"><code>{bug.fixedCode}</code></pre>
-        <p className="study-takeaway"><strong>Takeaway:</strong> {bug.takeaway}</p>
+        <p className="study-takeaway"><strong>Takeaway:</strong> <RichText text={bug.takeaway}/></p>
       </div>
     )}
   </article>
@@ -130,7 +131,7 @@ export function QueryWorkbench({practice, langLabel}: {practice: DbPractice, lan
         <h3>Try writing it yourself</h3>
       </div>
     </div>
-    <p>{practice.prompt}</p>
+    <p><RichText text={practice.prompt}/></p>
     <textarea
       className="study-editor"
       aria-label={`Write your ${langLabel} query`}
@@ -145,20 +146,20 @@ export function QueryWorkbench({practice, langLabel}: {practice: DbPractice, lan
       <button className="study-btn" onClick={() => { setShowSolution(s => !s) }}><Eye size={15}/>{showSolution ? 'Hide solution' : 'Show solution'}</button>
       <button className="study-btn" onClick={() => { setCode(practice.starterCode); setChecked(null) }}><RotateCcw size={15}/>Reset</button>
     </div>
-    {showHint && <div className="study-hint-box"><strong>Hint:</strong> {practice.hint}</div>}
+    {showHint && <div className="study-hint-box"><strong>Hint:</strong> <RichText text={practice.hint}/></div>}
     {checked && (
       <div className={`study-check-result ${checked.ok ? 'ok' : 'retry'}`} role="status">
         {checked.ok ? (
           <>
             <div className="study-check-title"><CheckCircle2 size={18}/><strong>Great query! All key clauses are in place.</strong></div>
-            <p>{practice.explanation}</p>
+            <p><RichText text={practice.explanation}/></p>
             <div className="study-table-label">Expected output</div>
             <pre className="study-code"><code>{practice.sampleOutput}</code></pre>
           </>
         ) : (
-          <>
-            <strong>Almost there!</strong> Your query is still missing: {checked.missing.map(m => <code key={m} style={{marginRight: 6}}>{m}</code>)}.
-          </>
+          <p>
+            <strong>Almost there!</strong> Your query is still missing: {checked.missing.map((m, i) => <span key={m}>{i > 0 ? ', ' : ''}<code>{m}</code></span>)}.
+          </p>
         )}
       </div>
     )}
@@ -166,7 +167,7 @@ export function QueryWorkbench({practice, langLabel}: {practice: DbPractice, lan
       <div className="study-fix-reveal">
         <div className="study-table-label">Reference solution</div>
         <pre className="study-code study-fixed"><code>{practice.solutionCode}</code></pre>
-        <p>{practice.explanation}</p>
+        <p><RichText text={practice.explanation}/></p>
         <div className="study-table-label">Expected output</div>
         <pre className="study-code"><code>{practice.sampleOutput}</code></pre>
       </div>
