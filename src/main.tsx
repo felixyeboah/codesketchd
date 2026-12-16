@@ -34,6 +34,7 @@ import {track} from './analytics'
 const Projects = preloadable(()=>import('./projects/Projects'))
 const Study = preloadable(() => import('./Study'))
 const Architecture = preloadable(() => import('./architecture/Architecture'))
+const Databases = preloadable(() => import('./databases/Databases'))
 const Intro = lazy(() => import('./Intro'))
 
 // The parts a page renders on arrival, fetched before a built page hydrates.
@@ -43,6 +44,7 @@ export function preloadParts(path: string) {
   if (page === 'playground') return Study.preload().then(m => m.preloadPlayground())
   if (page === 'projects') return Projects.preload()
   if (page === 'architecture') return Architecture.preload()
+  if (page === 'databases') return Databases.preload()
 }
 
 function Header({page, param}: {page: string, param?: string}) {
@@ -233,7 +235,7 @@ function Library({progress}: {progress:boolean}) {
 }
 
 const route = () => location.pathname
-const appPath = /^\/(?:(?:go|rust|python|html-css|javascript|typescript|csharp|cpp|zig|architecture)(?:\/.*)?)?$/
+const appPath = /^\/(?:(?:go|rust|python|html-css|javascript|typescript|csharp|cpp|zig|architecture|databases)(?:\/.*)?)?$/
 
 function NotFound() {
   return <main className="wrap narrow subpage"><div className="empty">
@@ -253,6 +255,7 @@ export function App({url}: {url?: string}) {
   const {lessons, findLesson, name, docs, href} = progress
   const picker = page==='languages'
   const arch = page==='architecture'
+  const dbs = page==='databases'
   const chapter = Number(param)-1
   const lesson = findLesson(param)
   const playground = page === 'playground'
@@ -278,8 +281,8 @@ export function App({url}: {url?: string}) {
     document.documentElement.dataset.theme = progress.dark ? 'dark' : 'light'
   },[progress.dark])
   useEffect(()=>{
-    document.documentElement.dataset.language = picker || arch ? '' : language
-    document.querySelector('link[rel=icon]')?.setAttribute('href',picker || arch ?'/notebook.svg':progress.mascot)
+    document.documentElement.dataset.language = picker || arch || dbs ? '' : language
+    document.querySelector('link[rel=icon]')?.setAttribute('href',picker || arch || dbs ?'/notebook.svg':progress.mascot)
     if (page==='lesson' && lesson) progress.visit(lesson.id)
     if (page==='home' || picker) setQuery('')
     if (page==='path') { if (ownsScroll()) document.getElementById('path')?.scrollIntoView() }
@@ -287,7 +290,7 @@ export function App({url}: {url?: string}) {
     applyMeta(meta ?? notFound)
   },[path])
   return <Course.Provider value={progress}>
-    {!meta ? <NotFound/> : picker ? <Picker/> : arch ? <Suspense fallback={<div className="wrap subpage">Opening Systems Architecture…</div>}><Architecture topicId={param}/></Suspense> : <>
+    {!meta ? <NotFound/> : picker ? <Picker/> : arch ? <Suspense fallback={<div className="wrap subpage">Opening Systems Architecture…</div>}><Architecture topicId={param}/></Suspense> : dbs ? <Suspense fallback={<div className="wrap subpage">Opening Databases…</div>}><Databases topicId={param}/></Suspense> : <>
     <Header page={page} param={param}/>
     <main>{study ? <Suspense fallback={<div className="wrap subpage">Opening editor…</div>}><Study key={path} lesson={lesson ?? lessons[0]} playground={playground} section={section}/></Suspense> :
       page==='projects' ? <Suspense fallback={<div className="wrap subpage">Opening the café…</div>}><Projects key={language} stage={param} section={section}/></Suspense> :

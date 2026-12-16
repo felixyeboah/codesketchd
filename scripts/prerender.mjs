@@ -28,6 +28,7 @@ try {
     cpp: (await vite.ssrLoadModule('/src/CppArt.tsx')).default,
     zig: (await vite.ssrLoadModule('/src/ZigArt.tsx')).default,
     arch: (await vite.ssrLoadModule('/src/architecture/ArchHeroArt.tsx')).default,
+    db: (await vite.ssrLoadModule('/src/databases/DbArt.tsx')).DbHeroArt,
   }
   const {SITE, pageMeta, allPaths, privatePaths, headHtml, notFound} = seo
   const {App} = await vite.ssrLoadModule('/src/main.tsx')
@@ -208,6 +209,8 @@ try {
       scenes.forEach((img, i) => ctx.drawImage(img, coords[i][0], coords[i][1], coords[i][2], coords[i][3]))
     } else if (m.path.startsWith('/architecture')) {
       ctx.drawImage(await svgImage(createElement(art.arch), 680, 440), 650, 118, 540, 350)
+    } else if (m.path.startsWith('/databases')) {
+      ctx.drawImage(await svgImage(createElement(art.db), 680, 440), 650, 118, 540, 350)
     } else {
       ctx.drawImage(await svgImage(createElement(art[language]), 640, 420), 660, 125, 540, 355)
     }

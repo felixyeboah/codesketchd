@@ -61,7 +61,16 @@ function TopicQuiz({topic, completed, onComplete}: {topic: ArchTopic, completed:
 export default function Architecture({topicId}: {topicId?: string}) {
   const {dark, setDark} = useProgress()
   const [done, setDone] = useBrowserValue<string[]>(loadDone, [])
-  const topic = topicId ? findArchTopic(topicId) : undefined
+  const [trackFilter, setTrackFilter] = useState<'all' | 'core' | 'backend' | 'frontend'>(
+    topicId === 'backend' ? 'backend' : topicId === 'frontend' ? 'frontend' : 'all'
+  )
+  const topic = topicId && topicId !== 'backend' && topicId !== 'frontend' ? findArchTopic(topicId) : undefined
+
+  useEffect(() => {
+    if (topicId === 'backend') setTrackFilter('backend')
+    else if (topicId === 'frontend') setTrackFilter('frontend')
+    else if (!topicId) setTrackFilter('all')
+  }, [topicId])
 
   function toggleDone(id: string, forceAdd = false) {
     const exists = done.includes(id)
@@ -96,12 +105,12 @@ export default function Architecture({topicId}: {topicId?: string}) {
         <section className="hero dotted">
           <div className="wrap hero-inner">
             <div className="hero-copy">
-              <span className="arch-eyebrow"><Compass size={15}/>8 visual modules · Interactive labs</span>
+              <span className="arch-eyebrow"><Compass size={15}/>14 visual modules · Core, Backend &amp; Frontend</span>
               <h1>Learn <span>Systems</span>,<br/><span className="under">visually.<svg viewBox="0 0 330 28" aria-hidden="true">
                 <path fill="currentColor" d="M4 17Q100 -3 211 3Q305 6 325 16Q331 21 320 21Q213 8 89 16L8 25Q-2 24 4 17Z"/>
                 <path fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" d="M65 25Q161 11 279 22"/>
               </svg></span></h1>
-              <p>Understand load balancers, databases, caches, queues and circuit breakers with hand-drawn diagrams, everyday analogies and live simulators.</p>
+              <p>Master Systems Architecture, Backend System Design, and Frontend System Design with hand-drawn diagrams, everyday analogies, and live simulators.</p>
               <div className="actions">
                 <a className="button primary" href={`/architecture/${archTopics.find(t => !done.includes(t.id))?.id ?? archTopics[0].id}`}>
                   {done.length > 0 ? 'Continue guide' : 'Start Module 01'} <ArrowRight size={20}/>
@@ -127,7 +136,19 @@ export default function Architecture({topicId}: {topicId?: string}) {
         </section>
 
         <section className="wrap arch-curriculum">
-          {archTiers.map(tier => {
+          <div className="arch-track-tabs" role="group" aria-label="Filter system design tracks">
+            {([
+              {id: 'all', label: 'All 14 modules'},
+              {id: 'core', label: 'Core Architecture (8)'},
+              {id: 'backend', label: 'Backend System Design (3)'},
+              {id: 'frontend', label: 'Frontend System Design (3)'},
+            ] as const).map(tab => (
+              <button key={tab.id} className="arch-tab-btn" aria-pressed={trackFilter === tab.id} onClick={() => setTrackFilter(tab.id)}>
+                {tab.label}
+              </button>
+            ))}
+          </div>
+          {archTiers.filter(t => trackFilter === 'all' || t.group === trackFilter).map(tier => {
             const list = archTopics.filter(t => t.tier === tier.id)
             return <div key={tier.id} className="arch-tier-block">
               <div className="arch-tier-head">
@@ -164,8 +185,8 @@ export default function Architecture({topicId}: {topicId?: string}) {
     ) : (
       <main className="wrap narrow subpage arch-lesson">
         <div className="arch-lesson-nav">
-          <a className="back" href="/architecture"><ArrowLeft size={17}/>All 8 architecture modules</a>
-          <span className="arch-read-time"><Clock size={14}/>{topic.readTime} read · Module {topic.step} of 08</span>
+          <a className="back" href="/architecture"><ArrowLeft size={17}/>All {archTopics.length} architecture &amp; system design modules</a>
+          <span className="arch-read-time"><Clock size={14}/>{topic.readTime} read · Module {topic.step} of {String(archTopics.length).padStart(2, '0')}</span>
         </div>
 
         <div className="arch-lesson-banner" style={{'--wash': archPaper[Math.max(0, idx) % archPaper.length]} as CSSProperties}>

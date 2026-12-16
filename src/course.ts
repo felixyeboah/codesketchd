@@ -37,8 +37,8 @@ export const lessonSections = ['variables','memory','repair','lines','notes','in
 
 export function parseRoute(pathname:string) {
   const [first='', ...rest] = pathname.replace(/^\/+|\/+$/g,'').split('/')
-  if (first === 'architecture') {
-    return {language: 'go' as Language, page: 'architecture', param: rest[0]}
+  if (first === 'architecture' || first === 'databases') {
+    return {language: 'go' as Language, page: first, param: rest[0]}
   }
   const language:Language = first==='rust'||first==='python'||first==='html-css'||first==='javascript'||first==='typescript'||first==='csharp'||first==='cpp'||first==='zig' ? first : 'go'
   const [page='home', param, section] = first ? rest : ['languages']

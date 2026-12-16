@@ -10,7 +10,8 @@ import CSharpArt from './CSharpArt'
 import CppArt from './CppArt'
 import ZigArt from './ZigArt'
 import ArchHeroArt from './architecture/ArchHeroArt'
-import {archTopics} from './architecture/topics'
+import {TrackCardArt} from './databases/DbArt'
+import {dbTopics} from './databases/topics'
 import './architecture/architecture.css'
 import {languages} from './languages'
 import {hrefFor, type Language} from './course'
@@ -219,31 +220,97 @@ export default function Picker() {
             </div>
           </section>
         ))}
-      </div>
 
-      {/* Systems Architecture section */}
-      <section className="level-section architecture" aria-labelledby="tier-architecture">
-        <div className="tier-head">
-          <span className="tier-badge advanced"><b>04</b>Architecture</span>
-          <div>
-            <h2 id="tier-architecture">Systems Architecture — how real apps scale</h2>
-            <p>Understand DNS, CDNs, load balancers, database indexes, caching, queues, microservices, and circuit breakers in plain English.</p>
-          </div>
-        </div>
-        <div className="arch-picker-banner">
-          <div>
-            <h3>From one click to millions of users, sketched step by step</h3>
-            <p>8 detailed visual guides with everyday analogies, real latency numbers, trade-off tables, and interactive simulators you can test right in your browser—no prior systems background required.</p>
-            <div className="arch-picker-pills" aria-label="Systems Architecture modules">
-              {archTopics.map(t => (
-                <a key={t.id} href={`/architecture/${t.id}`}>{t.step} · {t.shortTitle}</a>
-              ))}
+        {/* 04 · Systems Architecture & System Design (Core + Backend + Frontend) */}
+        <section className="level-section architecture" aria-labelledby="tier-architecture">
+          <div className="tier-head">
+            <span className="tier-badge arch-badge"><b>04</b>Architecture</span>
+            <div>
+              <h2 id="tier-architecture">Systems Architecture &amp; System Design</h2>
+              <p>Learn how real apps scale end to end — core infrastructure, backend system design, and frontend system design explained in plain English.</p>
             </div>
-            <a className="button primary" href="/architecture">Explore Systems Architecture <ArrowRight size={20}/></a>
           </div>
-          <ArchHeroArt compact/>
-        </div>
-      </section>
+          <div className="language-trio">
+            <a className="choice arch-core" href="/architecture" aria-label="Learn Systems Architecture">
+              <div className="scene"><ArchHeroArt compact/></div>
+              <div className="choice-info">
+                <div className="choice-top">
+                  <h2>Systems Architecture</h2>
+                  <div className="counts"><BookOpen/>8 modules<span className="count-dot">·</span><Layers/>Interactive labs</div>
+                </div>
+                <p>Follow a request across DNS, CDNs, load balancers, caches, queues, microservices, and circuit breakers.</p>
+                <ul className="choice-tags" aria-label="Systems Architecture topics">
+                  <li>Load Balancers</li><li>Caching &amp; Queues</li><li>Circuit Breakers</li>
+                </ul>
+                <div className="learn-link">Explore Architecture<ArrowRight size={21}/></div>
+                <span className="score">Core infra</span>
+              </div>
+            </a>
+
+            <a className="choice arch-backend" href="/architecture/backend" aria-label="Learn Backend System Design">
+              <div className="scene"><TrackCardArt kind="backend"/></div>
+              <div className="choice-info">
+                <div className="choice-top">
+                  <h2>Backend Design</h2>
+                  <div className="counts"><BookOpen/>3 deep modules<span className="count-dot">·</span><Layers/>Simulators</div>
+                </div>
+                <p>Design APIs, JWT/Redis auth, token-bucket rate limiters, idempotent payments, outbox events, and social feeds.</p>
+                <ul className="choice-tags" aria-label="Backend System Design topics">
+                  <li>Auth &amp; Rate Limits</li><li>Idempotency</li><li>Feeds &amp; Search</li>
+                </ul>
+                <div className="learn-link">Explore Backend<ArrowRight size={21}/></div>
+                <span className="score">Backend</span>
+              </div>
+            </a>
+
+            <a className="choice arch-frontend" href="/architecture/frontend" aria-label="Learn Frontend System Design">
+              <div className="scene"><TrackCardArt kind="frontend"/></div>
+              <div className="choice-info">
+                <div className="choice-top">
+                  <h2>Frontend Design</h2>
+                  <div className="counts"><BookOpen/>3 deep modules<span className="count-dot">·</span><Layers/>Simulators</div>
+                </div>
+                <p>Master browser rendering, CSR vs SSR vs SSG, Core Web Vitals, optimistic UI, 100K-row virtualization, and offline sync.</p>
+                <ul className="choice-tags" aria-label="Frontend System Design topics">
+                  <li>SSR &amp; Web Vitals</li><li>Optimistic UI</li><li>Virtualization</li>
+                </ul>
+                <div className="learn-link">Explore Frontend<ArrowRight size={21}/></div>
+                <span className="score">Frontend</span>
+              </div>
+            </a>
+          </div>
+        </section>
+
+        {/* 05 · Databases (Relational & Non-Relational: SQL, PostgreSQL, SQLite, MongoDB) */}
+        <section className="level-section databases" aria-labelledby="tier-databases">
+          <div className="tier-head">
+            <span className="tier-badge db-badge"><b>05</b>Databases</span>
+            <div>
+              <h2 id="tier-databases">Databases — Relational &amp; Non-Relational</h2>
+              <p>Understand tables vs documents in depth: <a className="tier-inline-link" href="/databases">compare Relational vs Non-Relational</a>, or dive straight into SQL, PostgreSQL, SQLite, or MongoDB.</p>
+            </div>
+          </div>
+          <div className="language-pair db-grid">
+            {dbTopics.map(db => (
+              <a key={db.id} className={`choice db-card db-${db.id}`} href={`/databases/${db.id}`} aria-label={'Learn ' + db.name}>
+                <div className="scene"><TrackCardArt kind={db.id}/></div>
+                <div className="choice-info">
+                  <div className="choice-top">
+                    <h2>{db.name}</h2>
+                    <div className="counts"><BookOpen/>{db.categoryLabel}<span className="count-dot">·</span><Layers/>{db.readTime}</div>
+                  </div>
+                  <p>{db.description}</p>
+                  <ul className="choice-tags" aria-label={db.name + ' topics'}>
+                    {db.highlights.map(tag => <li key={tag}>{tag}</li>)}
+                  </ul>
+                  <div className="learn-link">Learn {db.name}<ArrowRight size={21}/></div>
+                  <span className="score">{db.badge}</span>
+                </div>
+              </a>
+            ))}
+          </div>
+        </section>
+      </div>
 
       {/* Interactive Learning Steps Builder */}
       <section id="planner" className="planner" aria-labelledby="planner-heading">

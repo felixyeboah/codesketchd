@@ -395,6 +395,221 @@ function BlueprintsSim() {
   </div>
 }
 
+function BackendApiAuthSim() {
+  const [tokens, setTokens] = useState(4)
+  const [allowed, setAllowed] = useState(0)
+  const [blocked, setBlocked] = useState(0)
+  const [authMode, setAuthMode] = useState<'jwt' | 'session'>('jwt')
+  const [revoked, setRevoked] = useState(false)
+
+  function hitApi() {
+    if (tokens > 0) {
+      setTokens(t => t - 1)
+      setAllowed(a => a + 1)
+    } else {
+      setBlocked(b => b + 1)
+    }
+  }
+
+  return <div className="arch-sim dotted">
+    <div className="arch-sim-head">
+      <strong>Token Bucket Rate Limiter &amp; Auth Lab</strong>
+      <span>Fire requests to drain the bucket, refill, and compare JWT vs Redis Session revocation</span>
+    </div>
+    <div className="arch-sim-controls">
+      <button className="arch-sim-action" onClick={hitApi}><Play size={14}/>Send API Request</button>
+      <button onClick={() => setTokens(t => Math.min(5, t + 2))}>Refill +2 tokens</button>
+      <span className="arch-divider">|</span>
+      <button aria-pressed={authMode === 'jwt'} onClick={() => {setAuthMode('jwt'); setRevoked(false)}}>Stateless JWT</button>
+      <button aria-pressed={authMode === 'session'} onClick={() => {setAuthMode('session'); setRevoked(false)}}>Redis Session</button>
+      <button aria-pressed={revoked} onClick={() => setRevoked(r => !r)}>{revoked ? 'User logged in' : 'Revoke / Log out'}</button>
+    </div>
+    <div className="arch-cache-slots">
+      <span>Bucket ({tokens}/5 tokens):</span>
+      {[0, 1, 2, 3, 4].map(i => (
+        <div key={i} className={`arch-slot ${i < tokens ? 'filled' : ''}`} style={{minWidth: 52, justifyContent: 'center'}}>
+          {i < tokens ? <Zap size={15}/> : <em>·</em>}
+        </div>
+      ))}
+    </div>
+    <output className="arch-sim-out">
+      <strong>Allowed (200 OK): <code>{allowed}</code> · Rate-limited (429): <code>{blocked}</code></strong>.{' '}
+      {revoked
+        ? authMode === 'jwt'
+          ? 'JWT caveat: even after clicking Log out, a stateless JWT stays valid until its 15m expiry unless you check a denylist!'
+          : 'Redis Session win: deleting the session key in Redis blocks stolen cookies immediately (~1 ms lookup).'
+        : tokens === 0
+        ? 'Bucket is empty! Next request returns HTTP 429 Too Many Requests with a Retry-After header.'
+        : 'Tokens available — requests pass through cleanly.'}
+    </output>
+  </div>
+}
+
+function BackendConsistencySim() {
+  const [useKey, setUseKey] = useState(true)
+  const [charges, setCharges] = useState(0)
+  const [attempts, setAttempts] = useState(0)
+
+  function pay() {
+    setAttempts(a => a + 1)
+    if (!useKey || charges === 0) setCharges(c => c + 1)
+  }
+
+  return <div className="arch-sim dotted">
+    <div className="arch-sim-head">
+      <strong>Idempotent Payment Retry Lab</strong>
+      <span>Tap "Charge $12 (network retry)" multiple times with Idempotency-Key ON vs OFF</span>
+    </div>
+    <div className="arch-sim-controls">
+      <button aria-pressed={useKey} onClick={() => {setUseKey(v => !v); setCharges(0); setAttempts(0)}}>
+        Idempotency-Key: {useKey ? 'ON (pay_89a)' : 'OFF'}
+      </button>
+      <button className="arch-sim-action" onClick={pay}><Play size={14}/>Charge $12 (retry)</button>
+      <button onClick={() => {setCharges(0); setAttempts(0)}}><RotateCcw size={14}/>Reset</button>
+    </div>
+    <div className="arch-breaker-bar">
+      <span className={`arch-pill ${charges > 1 ? 'bad' : 'ok'}`}>
+        {charges > 1 ? <ShieldAlert size={16}/> : <ShieldCheck size={16}/>}
+        Card charged: {charges}× (${charges * 12})
+      </span>
+      <span>HTTP POST attempts: <strong>{attempts}</strong></span>
+    </div>
+    <output className="arch-sim-out">
+      {charges > 1
+        ? `BUG! Without an Idempotency Key, ${attempts} retries charged the customer $${charges * 12} instead of $12.`
+        : useKey && attempts > 1
+        ? `SAFE! Attempt #${attempts} matched key "pay_89a" in SQL and returned the original $12 receipt without charging again.`
+        : 'Click "Charge $12 (retry)" 3 times in a row to simulate a shaky mobile connection retrying a checkout POST.'}
+    </output>
+  </div>
+}
+
+function BackendFeedsSim() {
+  const [celebrity, setCelebrity] = useState(false)
+  const [strategy, setStrategy] = useState<'push' | 'pull' | 'hybrid'>('hybrid')
+  const followers = celebrity ? 10_000_000 : 250
+  const writeMs = strategy === 'pull' ? 12 : strategy === 'push' ? (celebrity ? 45_000 : 18) : (celebrity ? 15 : 18)
+  const readMs = strategy === 'push' ? 6 : strategy === 'pull' ? 180 : 14
+
+  return <div className="arch-sim dotted">
+    <div className="arch-sim-head">
+      <strong>Social Feed Fan-Out Lab</strong>
+      <span>Compare normal users vs a 10M-follower celebrity across Push, Pull, and Hybrid fan-out</span>
+    </div>
+    <div className="arch-sim-controls">
+      <button aria-pressed={!celebrity} onClick={() => setCelebrity(false)}>Normal user (250 followers)</button>
+      <button aria-pressed={celebrity} onClick={() => setCelebrity(true)}>Celebrity (10M followers)</button>
+      <span className="arch-divider">|</span>
+      <button aria-pressed={strategy === 'push'} onClick={() => setStrategy('push')}>Fan-Out-on-Write</button>
+      <button aria-pressed={strategy === 'pull'} onClick={() => setStrategy('pull')}>Fan-Out-on-Read</button>
+      <button aria-pressed={strategy === 'hybrid'} onClick={() => setStrategy('hybrid')}>Hybrid</button>
+    </div>
+    <div className="arch-compare-cards">
+      <div className="arch-mini-card">
+        <strong>Publish Latency ({followers.toLocaleString()} followers)</strong>
+        <ul><li><strong>Write time:</strong> <code>{writeMs.toLocaleString()} ms</code></li><li><strong>Redis writes:</strong> <code>{strategy === 'pull' || (strategy === 'hybrid' && celebrity) ? '1' : followers.toLocaleString()}</code></li></ul>
+      </div>
+      <div className="arch-mini-card">
+        <strong>Follower Feed Open Latency</strong>
+        <ul><li><strong>Read time:</strong> <code>{readMs} ms</code></li><li><strong>Status:</strong> {writeMs > 5000 ? 'Write storm lag!' : readMs > 100 ? 'Slow feed open' : 'Fast read & write'}</li></ul>
+      </div>
+    </div>
+  </div>
+}
+
+function FrontendRenderingSim() {
+  const [mode, setMode] = useState<'csr' | 'ssr' | 'ssg'>('ssg')
+  const stats = {
+    csr: {ttfb: 40, fcp: 920, lcp: 1450, cls: '0.18 (spinner jump)', note: 'Browser downloads empty HTML + big JS bundle before painting content.'},
+    ssr: {ttfb: 220, fcp: 310, lcp: 480, cls: '0.02', note: 'Server renders fresh HTML per request so users see content fast; TTFB depends on DB speed.'},
+    ssg: {ttfb: 25, fcp: 110, lcp: 210, cls: '0.00', note: 'HTML is prebuilt at deploy time and cached on the CDN edge — instant paint with zero server wait!'},
+  }[mode]
+
+  return <div className="arch-sim dotted">
+    <div className="arch-sim-head">
+      <strong>Rendering &amp; Core Web Vitals Lab</strong>
+      <span>Switch between CSR, SSR, and SSG to compare load timing and layout stability</span>
+    </div>
+    <div className="arch-sim-controls">
+      <button aria-pressed={mode === 'csr'} onClick={() => setMode('csr')}>CSR (Client SPA)</button>
+      <button aria-pressed={mode === 'ssr'} onClick={() => setMode('ssr')}>SSR (Server Render)</button>
+      <button aria-pressed={mode === 'ssg'} onClick={() => setMode('ssg')}>SSG (Prerendered CDN)</button>
+    </div>
+    <div className="arch-flow-track">
+      <div className="arch-node lit"><strong>TTFB</strong><em>{stats.ttfb} ms</em><small>First byte</small></div>
+      <ArrowRight className="arch-arrow lit" size={16}/>
+      <div className="arch-node lit"><strong>FCP</strong><em>{stats.fcp} ms</em><small>First paint</small></div>
+      <ArrowRight className="arch-arrow lit" size={16}/>
+      <div className="arch-node current"><strong>LCP</strong><em>{stats.lcp} ms</em><small>Main content</small></div>
+      <ArrowRight className="arch-arrow lit" size={16}/>
+      <div className="arch-node lit"><strong>CLS</strong><em>{stats.cls}</em><small>Visual shift</small></div>
+    </div>
+    <output className="arch-sim-out"><strong>{mode.toUpperCase()}:</strong> {stats.note}</output>
+  </div>
+}
+
+function FrontendStateSim() {
+  const [liked, setLiked] = useState(false)
+  const [netOk, setNetOk] = useState(true)
+  const [status, setStatus] = useState('Click "Toggle Like" to test optimistic UI + rollback.')
+
+  function toggleLike() {
+    const prev = liked
+    const next = !prev
+    setLiked(next)
+    setStatus(next ? '0 ms: Heart lit up immediately! Sending POST /like in background…' : '0 ms: Unliked immediately! Syncing…')
+    window.setTimeout(() => {
+      if (netOk) {
+        setStatus(`320 ms: Server confirmed 200 OK — UI stays ${next ? 'Liked' : 'Unliked'}.`)
+      } else {
+        setLiked(prev)
+        setStatus('320 ms: Network failed (503)! Rolled back cleanly to previous state and showed retry toast.')
+      }
+    }, 360)
+  }
+
+  return <div className="arch-sim dotted">
+    <div className="arch-sim-head">
+      <strong>Optimistic UI &amp; Rollback Lab</strong>
+      <span>Toggle network failures to see instant 0 ms feedback and automatic rollback</span>
+    </div>
+    <div className="arch-sim-controls">
+      <button className="arch-sim-action" onClick={toggleLike}>{liked ? '♥ Liked (Click to unlike)' : '♡ Like post'}</button>
+      <button aria-pressed={!netOk} onClick={() => setNetOk(v => !v)}>Network: {netOk ? 'Healthy (200 OK)' : 'Offline (503 Error)'}</button>
+    </div>
+    <output className="arch-sim-out">{status}</output>
+  </div>
+}
+
+function FrontendScaleSim() {
+  const [virtualized, setVirtualized] = useState(true)
+  const total = 100_000
+  const domNodes = virtualized ? 16 : total
+  const ramMb = virtualized ? 18 : 490
+  const fps = virtualized ? 60 : 8
+
+  return <div className="arch-sim dotted">
+    <div className="arch-sim-head">
+      <strong>100,000-Row List Virtualization Lab</strong>
+      <span>Compare mounting all 100,000 rows vs windowing only the visible viewport</span>
+    </div>
+    <div className="arch-sim-controls">
+      <button aria-pressed={virtualized} onClick={() => setVirtualized(true)}>Virtualized Window (ON)</button>
+      <button aria-pressed={!virtualized} onClick={() => setVirtualized(false)}>Plain .map() All Rows (OFF)</button>
+    </div>
+    <div className="arch-server-grid">
+      <div className={`arch-server-box ${virtualized ? 'ok' : 'down'}`}><strong>Mounted DOM nodes</strong><span>{domNodes.toLocaleString()}</span></div>
+      <div className={`arch-server-box ${virtualized ? 'ok' : 'hot'}`}><strong>Tab Memory</strong><span>{ramMb} MB</span></div>
+      <div className={`arch-server-box ${virtualized ? 'ok' : 'down'}`}><strong>Scroll Frame Rate</strong><span>{fps} FPS</span></div>
+    </div>
+    <output className="arch-sim-out">
+      {virtualized
+        ? 'Only ~16 rows exist in the DOM at any instant (visible viewport + overscan). Memory stays flat at 18 MB and scrolling holds 60 FPS.'
+        : 'Mounting 100,000 DOM rows freezes the main thread, burns ~490 MB of RAM, and drops scrolling to 8 FPS!'}
+    </output>
+  </div>
+}
+
 export function TopicSimulator({id}: {id: string}) {
   if (id === 'request-journey') return <RequestJourneySim/>
   if (id === 'scaling') return <ScalingSim/>
@@ -403,5 +618,11 @@ export function TopicSimulator({id}: {id: string}) {
   if (id === 'queues') return <QueueSim/>
   if (id === 'apis-and-services') return <ApisSim/>
   if (id === 'resilience') return <ResilienceSim/>
+  if (id === 'backend-api-auth') return <BackendApiAuthSim/>
+  if (id === 'backend-data-consistency') return <BackendConsistencySim/>
+  if (id === 'backend-feeds-search') return <BackendFeedsSim/>
+  if (id === 'frontend-rendering') return <FrontendRenderingSim/>
+  if (id === 'frontend-state-cache') return <FrontendStateSim/>
+  if (id === 'frontend-scale-realtime') return <FrontendScaleSim/>
   return <BlueprintsSim/>
 }

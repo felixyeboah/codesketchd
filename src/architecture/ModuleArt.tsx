@@ -9,6 +9,12 @@ export const archPaper = [
   '#e5eeff', // apis-and-services
   '#ffebf1', // resilience
   '#e3f7f5', // blueprints
+  '#dff5ec', // backend-api-auth
+  '#e8edff', // backend-data-consistency
+  '#fff4d6', // backend-feeds-search
+  '#f4e6ff', // frontend-rendering
+  '#ffe9e3', // frontend-state-cache
+  '#dff4ff', // frontend-scale-realtime
 ]
 
 const blue = '#58d5f3', amber = '#ffcc52', coral = '#ff896c', green = '#79db9f', violet = '#bba0ff', white = '#fffefa'
@@ -93,6 +99,61 @@ const diagrams: Record<string, React.JSX.Element> = {
       <rect x="96" y="26" width="20" height="22" rx="5" fill={coral}/>
       <rect x="42" y="58" width="56" height="22" rx="5" fill={green}/>
       <path d="M50 37h10M86 37h10M73 48v10" strokeWidth="2.4"/>
+    </g>
+  ),
+  'backend-api-auth': (
+    <g>
+      <rect x="18" y="22" width="48" height="62" rx="10" fill={amber}/>
+      <circle cx="42" cy="46" r="10" fill={white}/>
+      <path d="M42 56v14M70 53h16m-5-6 6 6-6 6" strokeWidth="2.8"/>
+      <rect x="90" y="24" width="36" height="58" rx="9" fill={green}/>
+      <path d="M98 40h20M98 52h16M98 64h20" strokeWidth="2.6"/>
+    </g>
+  ),
+  'backend-data-consistency': (
+    <g>
+      <rect x="14" y="24" width="48" height="58" rx="10" fill={blue}/>
+      <path d="M24 44h28M24 58h20" strokeWidth="2.6"/>
+      <path d="M64 46h16M64 60h16" strokeWidth="2.6"/>
+      <rect x="82" y="20" width="44" height="66" rx="10" fill={violet}/>
+      <path d="M94 52l8 8 14-16" stroke={white} strokeWidth="5"/>
+      <path d="M94 52l8 8 14-16" stroke="#18232b" strokeWidth="2.4"/>
+    </g>
+  ),
+  'backend-feeds-search': (
+    <g>
+      <circle cx="30" cy="53" r="16" fill={amber}/>
+      <path d="M46 43l24-15M46 53h24M46 63l24 15" strokeWidth="2.6"/>
+      <rect x="74" y="16" width="50" height="20" rx="6" fill={blue}/>
+      <rect x="74" y="43" width="50" height="20" rx="6" fill={green}/>
+      <rect x="74" y="70" width="50" height="20" rx="6" fill={coral}/>
+    </g>
+  ),
+  'frontend-rendering': (
+    <g>
+      <rect x="14" y="18" width="112" height="70" rx="10" fill={white}/>
+      <path d="M14 34h112" strokeWidth="2.4"/>
+      <rect x="24" y="42" width="42" height="36" rx="6" fill={violet}/>
+      <rect x="74" y="42" width="42" height="15" rx="5" fill={amber}/>
+      <rect x="74" y="63" width="42" height="15" rx="5" fill={green}/>
+    </g>
+  ),
+  'frontend-state-cache': (
+    <g>
+      <rect x="16" y="24" width="46" height="58" rx="10" fill={coral}/>
+      <path d="M39 42c-4-7-14-4-14 4 0 8 14 16 14 16s14-8 14-16c0-8-10-11-14-4Z" fill={white}/>
+      <path d="M66 44h18m-5-5 6 5-6 5M84 62H66m5-5-6 5 6 5" strokeWidth="2.4"/>
+      <rect x="88" y="24" width="36" height="58" rx="10" fill={blue}/>
+      <path d="M96 42h20M96 54h14M96 66h18" strokeWidth="2.4"/>
+    </g>
+  ),
+  'frontend-scale-realtime': (
+    <g>
+      <rect x="20" y="16" width="66" height="74" rx="10" fill={white}/>
+      <rect x="28" y="24" width="50" height="14" rx="4" fill={blue} opacity=".45"/>
+      <rect x="28" y="44" width="50" height="18" rx="4" fill={amber}/>
+      <rect x="28" y="68" width="50" height="14" rx="4" fill={blue} opacity=".45"/>
+      <path d="M92 38q14 15 0 30M102 30q20 23 0 46" stroke={green} strokeWidth="3.5"/>
     </g>
   ),
 }

@@ -54,6 +54,9 @@
 .tier-badge.beginner{background:#d7f6e6}
 .tier-badge.intermediate{background:#d4f4ff}
 .tier-badge.advanced{background:#ffe4d3}
+.tier-badge.arch-badge{background:#e4eaff}
+.tier-badge.db-badge{background:#ddf6ea}
+.tier-inline-link{color:var(--blue-text);font-weight:750;text-decoration:underline;text-underline-offset:3px}
 .tier-head h2{font-size:clamp(22px,2.2vw,27px);letter-spacing:-.7px;line-height:1.2}
 .tier-head p{margin:4px 0 0;font-size:15.5px;color:var(--muted);line-height:1.45;max-width:66ch}
 
@@ -78,6 +81,15 @@
 .choice.csharp{--paper:#f5e1ff}
 .choice.cpp{--paper:#dce8ff}
 .choice.zig{--paper:#fff0cc}
+.choice.arch-core{--paper:#e2f4ff}
+.choice.arch-backend{--paper:#dff7eb}
+.choice.arch-frontend{--paper:#f1e8ff}
+.choice.db-sql{--paper:#dceeff}
+.choice.db-postgresql{--paper:#e3eaff}
+.choice.db-sqlite{--paper:#d9f6ec}
+.choice.db-mongodb{--paper:#ffe7d9}
+.db-grid .choice{padding:34px 24px 24px}
+.db-grid .score{top:12px;right:14px}
 .choice.wide{flex-direction:row;align-items:center;gap:28px;padding:18px 28px}
 .choice.wide .scene{flex:0 0 43%;height:auto;aspect-ratio:1.52}
 .choice.wide .choice-info{flex:1;align-self:stretch;justify-content:center}

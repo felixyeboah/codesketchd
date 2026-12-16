@@ -1,5 +1,6 @@
 import {languages} from './languages'
 import {archTopics, findArchTopic} from './architecture/topics'
+import {dbTopics, findDbTopic} from './databases/topics'
 import {stages, stageTitle} from './projects/ProjectPath'
 import {pad, type Entry, type Language} from './course'
 
@@ -63,15 +64,18 @@ export function pageMeta(pathname: string): Meta | null {
   const parts = pathname.replace(/^\/+|\/+$/g, '').split('/').filter(Boolean)
   if (!parts.length) return root()
   if (parts[0] === 'architecture') {
-    if (parts.length === 1) {
+    if (parts.length === 1 || (parts.length === 2 && (parts[1] === 'backend' || parts[1] === 'frontend'))) {
+      const sub = parts[1]
+      const label = sub === 'backend' ? 'Backend System Design' : sub === 'frontend' ? 'Frontend System Design' : 'Systems Architecture & System Design'
+      const path = sub ? '/architecture/' + sub : '/architecture'
       return {
-        path: '/architecture', kind: 'page', index: true, sitemap: true,
-        crumbs: [{name: 'Systems Architecture', path: '/architecture'}],
-        title: 'Systems Architecture visually · ' + SITE_NAME,
-        heading: 'Systems Architecture',
-        description: 'Learn load balancers, databases, caching, message queues, microservices and circuit breakers in plain English with interactive simulators.',
-        image: '/og/architecture.png', imageAlt: 'Systems Architecture guide on CodeSketch',
-        card: {eyebrow: '8 visual modules · Interactive labs', title: 'Systems Architecture', note: 'DNS, Load Balancers, Databases, Caching, Queues & Resilience'},
+        path, kind: 'page', index: true, sitemap: true,
+        crumbs: sub ? [{name: 'Systems Architecture', path: '/architecture'}, {name: label, path}] : [{name: 'Systems Architecture', path: '/architecture'}],
+        title: label + ' · ' + SITE_NAME,
+        heading: label,
+        description: 'Learn Systems Architecture, Backend System Design, and Frontend System Design visually with analogies, trade-offs, and interactive simulators.',
+        image: '/og/architecture.png', imageAlt: label + ' on CodeSketch',
+        card: {eyebrow: '14 visual modules · Core, Backend & Frontend', title: label, note: 'Load Balancers, APIs, Caching, Queues, SSR & Core Web Vitals'},
       }
     }
     const topic = parts.length === 2 ? findArchTopic(parts[1]) : undefined
@@ -83,7 +87,31 @@ export function pageMeta(pathname: string): Meta | null {
       heading: topic.title,
       description: clip(topic.subtitle + ' ' + topic.summary),
       image: '/og/architecture.png', imageAlt: topic.title + ' — Systems Architecture on CodeSketch',
-      card: {eyebrow: `Systems Architecture · Module ${topic.step}`, title: topic.shortTitle, note: topic.subtitle},
+      card: {eyebrow: `${topic.tierLabel} · Module ${topic.step}`, title: topic.shortTitle, note: topic.subtitle},
+    }
+  }
+  if (parts[0] === 'databases') {
+    if (parts.length === 1) {
+      return {
+        path: '/databases', kind: 'page', index: true, sitemap: true,
+        crumbs: [{name: 'Databases', path: '/databases'}],
+        title: 'Databases: SQL, PostgreSQL, SQLite & MongoDB · ' + SITE_NAME,
+        heading: 'Learn Databases visually',
+        description: 'Compare Relational and Non-Relational databases and master SQL, PostgreSQL, SQLite, and MongoDB with interactive query labs and clear analogies.',
+        image: '/og/databases.png', imageAlt: 'Databases guide: SQL, PostgreSQL, SQLite and MongoDB on CodeSketch',
+        card: {eyebrow: 'Relational & Non-Relational · 4 deep dives', title: 'Databases visually', note: 'SQL, PostgreSQL, SQLite & MongoDB with live labs'},
+      }
+    }
+    const db = parts.length === 2 ? findDbTopic(parts[1]) : undefined
+    if (!db) return null
+    return {
+      path: '/databases/' + db.id, kind: 'page', index: true, sitemap: true,
+      crumbs: [{name: 'Databases', path: '/databases'}, {name: db.name, path: '/databases/' + db.id}],
+      title: db.name + ' · Databases · ' + SITE_NAME,
+      heading: db.name,
+      description: clip(db.tagline + ' ' + db.summary),
+      image: '/og/databases.png', imageAlt: db.name + ' deep dive on CodeSketch',
+      card: {eyebrow: `${db.categoryLabel} · Guide ${db.step}`, title: db.name, note: db.tagline},
     }
   }
   const [language, page, param, section, ...extra] = parts
@@ -169,7 +197,7 @@ export function pageMeta(pathname: string): Meta | null {
 
 // Every indexable page, in sitemap order.
 export function allPaths() {
-  const paths = ['/', '/architecture', ...archTopics.map(t => '/architecture/' + t.id)]
+  const paths = ['/', '/architecture', '/architecture/backend', '/architecture/frontend', ...archTopics.map(t => '/architecture/' + t.id), '/databases', ...dbTopics.map(d => '/databases/' + d.id)]
   for (const language of order) {
     const {chapterOrder, chapterLessons} = languages[language]
     paths.push('/' + language)

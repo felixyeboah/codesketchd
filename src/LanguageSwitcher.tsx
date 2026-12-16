@@ -141,7 +141,18 @@ export function LanguageSwitcher({page, param}: {page: string, param?: string}) 
         onClick={() => setOpen(false)}
       >
         <Compass size={16}/>
-        <span>Systems Architecture guide</span>
+        <span>Architecture &amp; System Design</span>
+        <ArrowRight size={15}/>
+      </a>
+      <a
+        href="/databases"
+        role="menuitem"
+        data-switch-item=""
+        className="switcher-footer"
+        onClick={() => setOpen(false)}
+      >
+        <Compass size={16}/>
+        <span>Databases (SQL · Postgres · SQLite · Mongo)</span>
         <ArrowRight size={15}/>
       </a>
       <a

@@ -223,6 +223,36 @@
 }
 .arch-pager{display:flex;gap:10px;flex-wrap:wrap}
 
+/* Architecture track filter tabs & Databases extras */
+.arch-track-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:4px}
+.arch-tab-btn{
+  padding:8px 15px;border-radius:11px;border:1.8px solid var(--outline);
+  background:var(--surface);color:var(--ink);font-size:14px;font-weight:750;cursor:pointer;
+  transition:background .12s,border-color .12s,box-shadow .12s
+}
+.arch-tab-btn[aria-pressed=true]{
+  background:var(--yellow);color:var(--dark);border-color:var(--dark);box-shadow:2px 3px 0 var(--dark)
+}
+.db-thumb{width:136px;flex-shrink:0}
+.db-thumb svg,.db-banner-art svg{width:100%;height:auto;display:block}
+.db-banner-art{width:180px;flex-shrink:0}
+.db-card-main{grid-template-columns:1fr 136px}
+.db-code-mini{
+  margin:0;padding:12px 14px;border-radius:12px;background:#16202a;color:#eef6ff;
+  font-family:var(--mono);font-size:13.5px;line-height:1.5;overflow-x:auto;border:1.5px solid var(--dark)
+}
+.db-examples{display:grid;gap:16px}
+.db-example-card{
+  padding:18px 20px;border-radius:16px;border:2px solid var(--dark);background:var(--surface);
+  box-shadow:3px 4px 0 var(--dark);display:grid;gap:8px
+}
+.db-example-card h3{margin:0;font-size:18px}
+.db-example-card p{margin:0;font-size:14.5px;color:var(--muted);line-height:1.5}
+.db-example-card pre{
+  margin:4px 0 0;padding:14px 16px;border-radius:12px;background:#16202a;color:#eef6ff;
+  font-family:var(--mono);font-size:13.5px;line-height:1.55;overflow-x:auto
+}
+
 /* Picker showcase card */
 .arch-picker-banner{
   margin-top:10px;border:2.2px solid var(--dark);border-radius:24px;background:var(--surface);
