@@ -1,5 +1,5 @@
 import {useEffect, useId, useRef, useState} from 'react'
-import {ArrowRight, Binary, Brain, Check, ChevronsUpDown, Compass, Database, Factory, Layers} from 'lucide-react'
+import {ArrowRight, Binary, Brain, Check, ChevronsUpDown, Compass, Database, Factory, Layers, ShieldCheck} from 'lucide-react'
 import {hrefFor, type Language} from './course'
 import {languages} from './languages'
 import {useProgress} from './progress'
@@ -187,6 +187,17 @@ export function LanguageSwitcher({page, param}: {page: string, param?: string}) 
         >
           <Binary size={16}/>
           <span>Visual DSA &amp; Algorithms</span>
+          <ArrowRight size={15}/>
+        </a>
+        <a
+          href="/security"
+          role="menuitem"
+          data-switch-item=""
+          className="switcher-footer"
+          onClick={() => setOpen(false)}
+        >
+          <ShieldCheck size={16}/>
+          <span>Web Security &amp; Cryptography</span>
           <ArrowRight size={15}/>
         </a>
         <a

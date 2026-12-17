@@ -4,6 +4,7 @@ import {dbLessons, dbTopics, findDbLesson, findDbTopic} from './databases/topics
 import {factoryModules, factoryTracks, findFactoryModule} from './factories/catalog'
 import {aiModules, aiTracks, findAiModule} from './ai/catalog'
 import {dsaModules, dsaTracks, findDsaModule} from './dsa/catalog'
+import {securityModules, securityTracks, findSecurityModule} from './security/catalog'
 import {stages, stageTitle} from './projects/ProjectPath'
 import {pad, type Entry, type Language} from './course'
 
@@ -102,6 +103,33 @@ export function pageMeta(pathname: string): Meta | null {
       description: 'View your unified CodeSketch progress across all 9 languages and engineering tracks, export a JSON backup, or download a shareable card.',
       image: '/og/codesketch.png', imageAlt: 'CodeSketch Unified Progress Hub',
       card: {eyebrow: 'Unified Progress Hub', title: 'My CodeSketch Progress', note: 'Backup, restore, and share your learning card'},
+    }
+  }
+  if (parts[0] === 'security') {
+    if (parts.length === 1 || (parts.length === 2 && securityTracks.some(t => t.id === parts[1]))) {
+      const track = parts[1] ? securityTracks.find(t => t.id === parts[1]) : undefined
+      const label = track ? `${track.title} · Web Security & Crypto` : 'Web Security & Cryptography, Visually'
+      const path = track ? '/security/' + track.id : '/security'
+      return {
+        path, kind: 'page', index: true, sitemap: true,
+        crumbs: track ? [{name: 'Security & Crypto', path: '/security'}, {name: track.title, path}] : [{name: 'Security & Crypto', path: '/security'}],
+        title: label + ' · ' + SITE_NAME,
+        heading: label,
+        description: 'Learn Web Security & Cryptography visually: Argon2id, AES-GCM, TLS 1.3, OAuth 2.1 + PKCE, Passkeys, XSS/CSRF/CSP, SQLi, SSRF, and IDOR.',
+        image: '/og/security.png', imageAlt: label + ' on CodeSketch',
+        card: {eyebrow: '9 visual modules · 9 attack-vs-defense labs', title: label, note: 'TLS 1.3, Passkeys, Strict CSP, Parameterized SQL, SSRF & OIDC'},
+      }
+    }
+    const mod = parts.length === 2 ? findSecurityModule(parts[1]) : undefined
+    if (!mod) return null
+    return {
+      path: '/security/' + mod.id, kind: 'page', index: true, sitemap: true,
+      crumbs: [{name: 'Security & Crypto', path: '/security'}, {name: mod.shortTitle, path: '/security/' + mod.id}],
+      title: mod.title + ' · Security & Crypto · ' + SITE_NAME,
+      heading: mod.title,
+      description: clip(mod.subtitle + ' ' + mod.summary),
+      image: '/og/security.png', imageAlt: mod.title + ' — Web Security on CodeSketch',
+      card: {eyebrow: `${mod.trackLabel} · Module ${mod.step}`, title: mod.shortTitle, note: mod.subtitle},
     }
   }
   if (parts[0] === 'dsa') {
@@ -320,6 +348,9 @@ export function allPaths() {
     '/dsa',
     ...dsaTracks.map(t => '/dsa/' + t.id),
     ...dsaModules.map(m => '/dsa/' + m.id),
+    '/security',
+    ...securityTracks.map(t => '/security/' + t.id),
+    ...securityModules.map(m => '/security/' + m.id),
   ]
   for (const language of order) {
     const {chapterOrder, chapterLessons} = languages[language]

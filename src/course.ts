@@ -40,7 +40,7 @@ export function parseRoute(pathname:string) {
   if (first === 'progress') {
     return {language: 'go' as Language, page: 'progress-hub', param: rest[0], ...(rest[1] ? {section: rest[1]} : {})}
   }
-  if (first === 'architecture' || first === 'databases' || first === 'factories' || first === 'ai-engineering' || first === 'dsa') {
+  if (first === 'architecture' || first === 'databases' || first === 'factories' || first === 'ai-engineering' || first === 'dsa' || first === 'security') {
     return {language: 'go' as Language, page: first, param: rest[0], ...(rest[1] ? {section: rest[1]} : {})}
   }
   const language:Language = first==='rust'||first==='python'||first==='html-css'||first==='javascript'||first==='typescript'||first==='csharp'||first==='cpp'||first==='zig' ? first : 'go'

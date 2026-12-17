@@ -383,6 +383,7 @@ export default function Architecture({topicId}: {topicId?: string}) {
       <a href="/factories">Software Factories</a>
       <a href="/ai-engineering">AI Engineering</a>
       <a href="/dsa">Visual DSA</a>
+      <a href="/security">Security &amp; Crypto</a>
     </footer>
   </>
 }

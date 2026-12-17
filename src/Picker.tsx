@@ -18,6 +18,8 @@ import {AiTrackArt} from './ai/AiArt'
 import {aiTracks} from './ai/catalog'
 import {DsaTrackArt} from './dsa/DsaArt'
 import {dsaTracks} from './dsa/catalog'
+import {SecurityTrackArt} from './security/SecurityArt'
+import {securityTracks} from './security/catalog'
 import {SearchTrigger} from './CommandPalette'
 import './architecture/architecture.css'
 import {languages} from './languages'
@@ -363,6 +365,36 @@ export default function Picker() {
                   <div className="choice-top">
                     <h2>{tr.title}</h2>
                     <div className="counts"><BookOpen/>3 modules<span className="count-dot">·</span><Layers/>Steppers &amp; 5 langs</div>
+                  </div>
+                  <p>{tr.description}</p>
+                  <ul className="choice-tags" aria-label={tr.title + ' topics'}>
+                    {tr.highlights.map(tag => <li key={tag}>{tag}</li>)}
+                  </ul>
+                  <div className="learn-link">Explore {tr.title}<ArrowRight size={21}/></div>
+                  <span className="score">{tr.badge}</span>
+                </div>
+              </a>
+            ))}
+          </div>
+        </section>
+
+        {/* 09 · Web Security & Cryptography, Visually */}
+        <section className="level-section security" aria-labelledby="tier-security">
+          <div className="tier-head">
+            <span className="tier-badge security-badge"><b>09</b>Security</span>
+            <div>
+              <h2 id="tier-security">Web Security &amp; Cryptography, Visually</h2>
+              <p>Ship code that survives the real internet: <a className="tier-inline-link" href="/security">explore all 9 Security &amp; Crypto modules</a> with interactive attack-vs-defense labs covering TLS 1.3, Passkeys, CSP, SQLi, SSRF, and IDOR.</p>
+            </div>
+          </div>
+          <div className="language-trio">
+            {securityTracks.map(tr => (
+              <a key={tr.id} className={`choice security-${tr.id}`} href={`/security/${tr.id}`} aria-label={'Learn ' + tr.title}>
+                <div className="scene"><SecurityTrackArt kind={tr.id}/></div>
+                <div className="choice-info">
+                  <div className="choice-top">
+                    <h2>{tr.title}</h2>
+                    <div className="counts"><BookOpen/>3 modules<span className="count-dot">·</span><Layers/>Attack &amp; defense labs</div>
                   </div>
                   <p>{tr.description}</p>
                   <ul className="choice-tags" aria-label={tr.title + ' topics'}>

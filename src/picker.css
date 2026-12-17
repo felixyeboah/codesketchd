@@ -60,6 +60,7 @@
 .tier-badge.factory-badge{background:#fff0c7}
 .tier-badge.ai-badge{background:#ece4ff}
 .tier-badge.dsa-badge{background:#ffe4d3}
+.tier-badge.security-badge{background:#d7f6e6}
 .tier-inline-link{color:var(--blue-text);font-weight:750;text-decoration:underline;text-underline-offset:3px}
 .tier-head h2{font-size:clamp(22px,2.2vw,27px);letter-spacing:-.7px;line-height:1.2}
 .tier-head p{margin:4px 0 0;font-size:15.5px;color:var(--muted);line-height:1.45;max-width:66ch}
@@ -101,6 +102,9 @@
 .choice.dsa-linear{--paper:#e3f4ff}
 .choice.dsa-trees-heaps{--paper:#ece4ff}
 .choice.dsa-graphs-dp{--paper:#dff7ec}
+.choice.security-crypto{--paper:#e3f4ff}
+.choice.security-auth-browser{--paper:#ece4ff}
+.choice.security-backend-defense{--paper:#dff7ec}
 .db-grid .choice{padding:40px 26px 26px}
 .db-grid .score{top:12px;right:14px}
 .db-grid .scene{margin-bottom:4px}

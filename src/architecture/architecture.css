@@ -449,6 +449,7 @@ a.arch-progress-chip:hover{background:var(--yellow);color:var(--dark);border-col
 :root[data-theme=dark] .db-lesson-tags span.db-tag-time{
   background:#352c13;border-color:#786429;color:#ffe28a
 }
+.arch-lesson :not(pre)>code,.study-case-card h3{overflow-wrap:anywhere}
 :root[data-theme=dark] :is(.arch-topic-card,.db-lesson-row,.arch-lesson-banner,.arch-sim,.arch-concept-card,.arch-quiz,.study-example-card,.study-case-card,.study-bug-card,.study-practice-card,.arch-numbers-grid>div,.arch-table-wrap,.arch-mini-card,.arch-analogy,.arch-pitfalls){
   border-color:var(--outline)
 }
