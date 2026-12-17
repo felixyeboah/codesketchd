@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sketch Café · Live Order Board</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 560px; margin: 2.5rem auto; padding: 0 1.25rem; background: #fffef9; color: #182028; }
+    h1 { margin-bottom: .25rem; }
+    .sub { color: #49515a; margin-top: 0; }
+    form { display: flex; gap: .6rem; flex-wrap: wrap; margin: 1.25rem 0; }
+    input, button { font: inherit; padding: .55rem .85rem; border-radius: 10px; border: 2px solid #182028; }
+    input { width: 5rem; }
+    button { background: #182028; color: #fff; font-weight: 700; cursor: pointer; }
+    button.ghost { background: #fff; color: #182028; }
+    .summary { font-weight: 700; padding: .75rem 1rem; border-radius: 12px; background: #fff1c2; border: 2px solid #182028; }
+    ul { list-style: none; padding: 0; display: grid; gap: .5rem; }
+    li { padding: .7rem 1rem; border-radius: 10px; border: 1.5px solid #18202833; background: #fff; display: flex; justify-content: space-between; }
+  </style>
+</head>
+<body>
+  <h1>Sketch Café Order Board</h1>
+  <p class="sub">Powered by the same pure ES modules (<code>src/sale.mjs</code> &amp; <code>src/memory.mjs</code>) plus <code>localStorage</code>.</p>
+  <form id="order-form">
+    <label for="cups" class="sr-only" style="position:absolute;left:-9999px">Cups</label>
+    <input id="cups" type="number" min="1" max="5" value="2" required />
+    <button type="submit">Add tea order (250¢/cup)</button>
+    <button type="button" id="clear-btn" class="ghost">Clear board</button>
+  </form>
+  <p id="summary" class="summary" aria-live="polite"></p>
+  <ul id="list"></ul>
+
+  <script type="module">
+    import { MemoryRepo } from './src/memory.mjs'
+    import { place } from './src/sale.mjs'
+
+    const STORAGE_KEY = 'sketch-cafe-board'
+    let repo = new MemoryRepo()
+
+    function readSaved() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]')
+        return Array.isArray(raw) ? raw : []
+      } catch { return [] }
+    }
+
+    function loadRepo() {
+      repo = new MemoryRepo()
+      for (const order of readSaved()) repo.save(order)
+    }
+
+    function render() {
+      const rows = readSaved()
+      const totalCents = rows.reduce((sum, r) => sum + r.total, 0)
+      document.getElementById('summary').textContent =
+        `${rows.length} order${rows.length === 1 ? '' : 's'} · ${totalCents} cents total`
+      const list = document.getElementById('list')
+      list.innerHTML = ''
+      rows.forEach((order, idx) => {
+        const li = document.createElement('li')
+        li.innerHTML = `<strong>Order #${idx + 1}</strong><span>${order.cups} tea${order.cups === 1 ? '' : 's'} · ${order.total}¢</span>`
+        list.appendChild(li)
+      })
+    }
+
+    document.getElementById('order-form').addEventListener('submit', event => {
+      event.preventDefault()
+      const cups = Number(document.getElementById('cups').value)
+      if (!Number.isInteger(cups) || cups < 1 || cups > 5) return
+      const id = place(repo, cups, 250)
+      const rows = readSaved()
+      rows.push(repo.find(id))
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(rows))
+      render()
+    })
+
+    document.getElementById('clear-btn').addEventListener('click', () => {
+      localStorage.removeItem(STORAGE_KEY)
+      loadRepo()
+      render()
+    })
+
+    loadRepo()
+    render()
+  </script>
+</body>
+</html>

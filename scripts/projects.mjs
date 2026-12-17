@@ -72,16 +72,23 @@ try {
     const run=(tool,...args)=>execFileSync(tool,args,{cwd,encoding:'utf8',env:{...process.env,CARGO_TARGET_DIR:join(cwd,'target')}})
     const bin=join(cwd,lang==='go'?'bin':'target/debug')
     if(js){
+      assert(files['cafe-javascript/board.html'],'Missing cafe-javascript/board.html')
       run(process.execPath,'--test','tests/orders.test.mjs')
     }else if(ts){
       run(tsc,'--ignoreConfig','--noEmit','--strict','--target','es2022','--module','nodenext','--moduleResolution','nodenext','--allowImportingTsExtensions','--skipLibCheck','src/cafe.ts','src/sale.ts','src/memory.ts')
       run(process.execPath,'--experimental-strip-types','--test','tests/orders.test.ts')
     }else if(python){
+      assert(files['cafe-python/orders.csv'],'Missing cafe-python/orders.csv')
+      assert(files['cafe-python/cafe/report.py'],'Missing cafe-python/cafe/report.py')
       run('python3','-m','unittest','discover','-s','tests','-v')
+      const reportOut=JSON.parse(run('python3','-m','cafe.report'))
+      assert.equal(reportOut.orders,5)
+      assert.equal(reportOut.top_drink.name,'tea')
     }else if(lang==='go'){
       run('go','test','./...')
       run('go','build','-o','bin/','./cmd/...')
     }else{
+      assert(files['cafe-rust/src/bin/batch.rs'],'Missing cafe-rust/src/bin/batch.rs')
       run('cargo','test','--locked','--quiet')
       run('cargo','build','--locked','--bins','--quiet')
     }
@@ -146,12 +153,12 @@ try {
   }
   console.log('csharp',Object.keys(csFiles).length,'files and API traces checked')
   const cppFiles=unzipSync(archive('cpp'))
-  for(const name of ['README.md','.gitignore','CMakeLists.txt','src/main.cpp','src/sale.hpp','src/memory_repo.hpp','src/tests.hpp','src/menu_service.hpp','src/orders_service.hpp']){
+  for(const name of ['README.md','.gitignore','CMakeLists.txt','src/main.cpp','src/bench.cpp','src/sale.hpp','src/memory_repo.hpp','src/tests.hpp','src/menu_service.hpp','src/orders_service.hpp']){
     assert(cppFiles['cafe-cpp/'+name],'Missing cafe-cpp/'+name)
   }
   console.log('cpp',Object.keys(cppFiles).length,'files packaged and checked')
   const zigFiles=unzipSync(archive('zig'))
-  for(const name of ['README.md','.gitignore','build.zig','src/main.zig','src/sale.zig','src/memory_repo.zig','src/tests.zig','src/menu_service.zig','src/orders_service.zig']){
+  for(const name of ['README.md','.gitignore','build.zig','src/main.zig','src/arena_batch.zig','src/sale.zig','src/memory_repo.zig','src/tests.zig','src/menu_service.zig','src/orders_service.zig']){
     assert(zigFiles['cafe-zig/'+name],'Missing cafe-zig/'+name)
   }
   console.log('zig',Object.keys(zigFiles).length,'files packaged and checked')

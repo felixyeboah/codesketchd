@@ -7,8 +7,7 @@ export const jsFiles: [string, string][] = [
   ['src/sale.mjs', 'Holds the order calculation. place() takes any repository object with a save(order) method—dependency injection in plain JavaScript.'],
   ['src/memory.mjs', 'In-memory repository storing orders in an array. Ticket #1 maps to index 0, and out-of-range IDs return null cleanly.'],
   ['tests/orders.test.mjs', 'Uses Node’s built-in node:test runner—zero extra packages needed. Each test creates a fresh MemoryRepo so tests stay isolated.'],
-  ['src/menu.mjs', 'Minimal node:http service listening on port 8081. Only Menu knows the price of tea (250 cents).'],
-  ['src/orders.mjs', 'Listens on port 8080, validates cup counts (1–5), fetches the price from Menu with a 2-second AbortSignal.timeout, and returns 201 or 503.'],
+  ['board.html', 'Stage 3 capstone. Interactive browser order board that imports ./src/memory.mjs and ./src/sale.mjs directly via <script type="module"> and persists orders in localStorage.'],
 ]
 
 export const tsFiles: [string, string][] = [
@@ -51,44 +50,9 @@ export function NodeProjectStage({level, ts}: {level: number, ts: boolean}) {
   if (!ts) {
     return <>
       <h2>Wire your modules into an interactive browser board</h2>
-      <p>JavaScript’s true home is the browser. Because <code>src/sale.mjs</code> and <code>src/memory.mjs</code> are pure ES modules with zero Node-only imports, you can load them straight inside an HTML page with <code>&lt;script type="module"&gt;</code> and persist orders in <code>localStorage</code>—no backend or build step needed.</p>
-      <Command label="Save as board.html in cafe-javascript/">{`<!doctype html>
-<meta charset="utf-8" />
-<title>Sketch Café · Live Order Board</title>
-<body style="font-family:system-ui;max-width:520px;margin:2rem auto;padding:0 1rem">
-  <h1>Sketch Café Order Board</h1>
-  <form id="order-form">
-    <input id="cups" type="number" min="1" max="5" value="2" required />
-    <button>Add tea order ($2.50/cup)</button>
-  </form>
-  <p id="summary"></p>
-  <ul id="list"></ul>
-  <script type="module">
-    import { MemoryRepo } from './src/memory.mjs'
-    import { place } from './src/sale.mjs'
-    const KEY = 'sketch-cafe-board'
-    const repo = new MemoryRepo()
-    for (const saved of JSON.parse(localStorage.getItem(KEY) || '[]')) repo.save(saved)
-    const render = () => {
-      const rows = JSON.parse(localStorage.getItem(KEY) || '[]')
-      const total = rows.reduce((n, r) => n + r.total, 0)
-      document.getElementById('summary').textContent = rows.length + ' orders · ' + total + ' cents'
-      document.getElementById('list').innerHTML = rows.map((r, i) => '<li>Order #' + (i + 1) + ' — ' + r.cups + ' tea(s) (' + r.total + '¢)</li>').join('')
-    }
-    document.getElementById('order-form').addEventListener('submit', e => {
-      e.preventDefault()
-      const cups = Number(document.getElementById('cups').value)
-      const id = place(repo, cups, 250)
-      const rows = JSON.parse(localStorage.getItem(KEY) || '[]')
-      rows.push(repo.find(id))
-      localStorage.setItem(KEY, JSON.stringify(rows))
-      render()
-    })
-    render()
-  </script>
-</body>`}</Command>
-      <Command label="Serve locally and open in your browser">{'npx serve . -l 3000\n# then visit http://localhost:3000/board.html'}</Command>
-      <p>Notice how the exact same tested <code>place()</code> and <code>MemoryRepo</code> functions now drive live UI state and survive page refreshes. Want to try server-side microservices instead? Jump over to the <a href="/go/projects/advanced">Go microservices track</a>.</p>
+      <p>JavaScript’s true home is the browser. Because <code>src/sale.mjs</code> and <code>src/memory.mjs</code> are pure ES modules with zero Node-only imports, <code>board.html</code> (already included in the ZIP) loads them straight inside <code>&lt;script type="module"&gt;</code> and persists orders in <code>localStorage</code>—no backend or build step needed.</p>
+      <Command label="Serve the included board.html locally">{'npx serve . -l 3000\n# or: python3 -m http.server 3000\n# then visit http://localhost:3000/board.html'}</Command>
+      <p>Open <code>board.html</code> below in the file explorer to see how the exact same tested <code>place()</code> and <code>MemoryRepo</code> functions drive live DOM updates and survive page refreshes. Want to try server-side microservices instead? Jump over to the <a href="/go/projects/advanced">Go microservices track</a>.</p>
     </>
   }
   return <>

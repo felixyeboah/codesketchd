@@ -63,15 +63,17 @@ export function Explorer({level}:{level:number}){
     ['src/lib.rs','The library exposes Order, the Repository trait and place. The mutable borrow gives place temporary write access to the caller’s repository. The caller gets an ID and keeps the repository.'],
     ['src/memory.rs','The vector owns each saved Order. checked_sub handles ID zero and get handles indices beyond the end. Both cases give None. A successful lookup borrows the order without copying it.'],
     ['tests/orders.rs','Each file under tests runs as a separate crate, like an outside user of the library. Importing Repository puts its find method in scope. Each test gets its own empty store.'],
-    ['src/bin/menu.rs','The listener waits for requests. Matching the method and path together keeps the price on GET /tea. The reply carries a whole number of cents as text.'],
-    ['src/bin/orders.rs','Every ? inside tea_price returns early on a missing result. The match converts None to a 503. This example handles one request at a time so only one save can happen at once.'],
+    ['src/bin/batch.rs','Stage 3 capstone. Processes 4 batches concurrently with std::thread::scope and Mutex<Memory>, proving zero data races at compile time with zero extra dependencies.'],
     ['Cargo.lock','Cargo records the exact dependency versions chosen for this application. Commit this file so another developer can reproduce the build with cargo build --locked.'],
   ]
   items.push(
     ['.gitignore',language==='html-css'?'Ignore OS thumbnails and editor artifacts like .DS_Store, while committing every HTML page and CSS stylesheet.':language==='javascript'||language==='typescript'?'Ignore node_modules, build artifacts and local .env secrets while keeping package.json, source modules and tests in Git.':language==='csharp'?'Ignore .NET build folders (bin/ and obj/) while keeping Cafe.csproj, src/ files and README.md in Git.':language==='cpp'?'Ignore CMake build/ output and compiled binaries while keeping CMakeLists.txt, src/ headers and main.cpp in Git.':language==='zig'?'Ignore .zig-cache/ and zig-out/ build artifacts while keeping build.zig, src/ modules and README.md in Git.':language==='python'?'Keep the source files in Git. Python can recreate its bytecode cache, and each developer can set up a fresh virtual environment. Neither belongs in a commit.':go?'The slash at the front means the rule starts at the repository root. Ignore built executables in bin. Keep the source in cmd so anyone can build them again.':'Cargo writes build products to target. Ignore that directory but keep src/bin, where the programs are written, and Cargo.lock, which records the chosen dependency versions.'],
     ['README.md','This is the first file a teammate should open. It lists the tools, commands, ports and expected replies. Try following it in a fresh folder. If you need a step from memory, that step belongs here.'],
   )
-  const [selected,select]=useState(Math.min([0,2,language==='html-css'?4:6][level],items.length-1))
+  const defaultIdx = level === 2
+    ? (language === 'html-css' ? 4 : ['javascript', 'python', 'rust', 'cpp', 'zig'].includes(language) ? 5 : 6)
+    : level === 1 ? 2 : 0
+  const [selected,select]=useState(Math.min(defaultIdx,items.length-1))
   const [path,description]=items[selected]
   return <div className="cafe-explorer">
     <div className="cafe-files">

@@ -7,8 +7,7 @@ export const zigFiles: [string, string][] = [
   ['src/sale.zig', 'Defines the Order struct and generic placeOrder(repo: anytype, ...) so pricing stays decoupled from storage.'],
   ['src/memory_repo.zig', 'In-memory repository backed by std.ArrayList(Order) with explicit std.mem.Allocator ownership and ?Order lookups.'],
   ['src/tests.zig', 'Built-in Zig test blocks using std.testing.allocator, which automatically fails the test if any memory leaks.'],
-  ['src/menu_service.zig', 'Minimal std.net TCP HTTP server on port 8081 serving GET /tea (250 cents) and 404 for unknown paths.'],
-  ['src/orders_service.zig', 'HTTP server on port 8080 calling Menu over std.net, returning 201 Created or 503 Menu unavailable without wasting an ID.'],
+  ['src/arena_batch.zig', 'Stage 3 capstone. Processes 10,000 orders using a single std.heap.ArenaAllocator and frees every byte at once with defer arena.deinit().'],
 ]
 
 export function ZigProjectStage({level}: {level: number}) {
@@ -33,16 +32,8 @@ export function ZigProjectStage({level}: {level: number}) {
   }
   return <>
     <h2>Arenas, comptime &amp; one-flag cross-compilation</h2>
-    <p>Zig’s superpower is explicit control with zero hidden allocations, zero macros, and a built-in cross-compiler. Because <code>MemoryRepo</code> accepts <em>any</em> <code>std.mem.Allocator</code>, you can swap in a fast <code>ArenaAllocator</code> for batch jobs and free every single allocation in one O(1) call.</p>
-    <Command label="Swap in an ArenaAllocator for instant bulk cleanup">{`var arena = std.heap.ArenaAllocator.init(std.heap.page_allocator);
-defer arena.deinit(); // frees every order in the batch at once!
-
-var repo = MemoryRepo.init(arena.allocator());
-for (0..10_000) |_| {
-    _ = try sale.placeOrder(&repo, 2, 250);
-}`}</Command>
-    <p>Next, build an optimized static binary—and even cross-compile for Linux straight from macOS or Windows with zero Docker containers or extra toolchains:</p>
-    <Command label="Verify leaks, build ReleaseFast & cross-compile">{'zig build test\nzig build -Doptimize=ReleaseFast\nls -lh zig-out/bin/cafe\nzig build -Doptimize=ReleaseSmall -Dtarget=x86_64-linux-musl'}</Command>
-    <p>Notice how tiny the resulting executable is with <code>ReleaseSmall</code> and zero hidden runtime. Want to explore networked microservices instead? Head over to the <a href="/go/projects/advanced">Go microservices track</a>.</p>
+    <p>Zig’s superpower is explicit control with zero hidden allocations, zero macros, and a built-in cross-compiler. Because <code>MemoryRepo</code> accepts <em>any</em> <code>std.mem.Allocator</code>, the included <code>src/arena_batch.zig</code> swaps in a fast <code>ArenaAllocator</code> to process 10,000 orders and frees every allocation in one <code>O(1)</code> <code>defer arena.deinit()</code> call.</p>
+    <Command label="Run leak tests, arena batch, ReleaseFast & cross-compile">{'zig build test\nzig build run -- batch\nzig build -Doptimize=ReleaseFast\nls -lh zig-out/bin/cafe\nzig build -Doptimize=ReleaseSmall -Dtarget=x86_64-linux-musl'}</Command>
+    <p>Inspect <code>src/arena_batch.zig</code> below in the file explorer, and notice how tiny the resulting <code>ReleaseSmall</code> static binary is with zero hidden runtime. Want to explore networked microservices instead? Head over to the <a href="/go/projects/advanced">Go microservices track</a>.</p>
   </>
 }

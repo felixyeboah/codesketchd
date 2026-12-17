@@ -115,68 +115,18 @@ function Files({level}:{level:number}){
 function PythonReportStage(){
   return <>
     <h2>Automate daily sales reports with the standard library</h2>
-    <p>Python shines at turning raw files into clean answers in a few readable lines—no heavyweight servers or frameworks required. In this stage, you pair <code>csv</code>, <code>json</code>, <code>collections.Counter</code>, and <code>pathlib</code> to turn a café order log into a daily revenue report.</p>
-    <Command label="Sample orders.csv">{'drink,cups,unit_cents\ntea,2,250\nlatte,1,450\ntea,3,250\nespresso,2,300'}</Command>
-    <Command label="Create cafe/report.py">{`import csv, json
-from collections import Counter
-from pathlib import Path
-
-def summarize(path: Path) -> dict:
-    cups_by_drink: Counter[str] = Counter()
-    revenue = 0
-    orders = 0
-    with path.open(newline="", encoding="utf-8") as f:
-        for row in csv.DictReader(f):
-            cups = int(row["cups"])
-            cups_by_drink[row["drink"]] += cups
-            revenue += cups * int(row["unit_cents"])
-            orders += 1
-    top_drink, top_cups = cups_by_drink.most_common(1)[0]
-    return {
-        "orders": orders,
-        "revenue_cents": revenue,
-        "average_cents": revenue // max(1, orders),
-        "top_drink": {"name": top_drink, "cups": top_cups},
-    }
-
-if __name__ == "__main__":
-    report = summarize(Path("orders.csv"))
-    Path("summary.json").write_text(json.dumps(report, indent=2) + "\\n")
-    print(json.dumps(report, indent=2))`}</Command>
-    <Command label="Run the automation pipeline">{'python3 -m cafe.report'}</Command>
-    <p>Everything uses whole cents so totals never drift from floating-point rounding. If you ever <em>do</em> want to split a café into networked microservices with strict concurrency and timeouts, jump over to the <a href="/go/projects/advanced">Go microservices track</a>—that’s where Go shines brightest.</p>
+    <p>Python shines at turning raw files into clean answers in a few readable lines—no heavyweight servers or frameworks required. The downloaded ZIP already includes <code>orders.csv</code>, <code>cafe/report.py</code>, and <code>tests/test_report.py</code> using <code>csv</code>, <code>json</code>, <code>collections.Counter</code>, and <code>pathlib</code>.</p>
+    <Command label="Run the included reporting pipeline & tests">{'python3 -m cafe.report\npython3 -m unittest discover -s tests -v'}</Command>
+    <p>Inspect <code>cafe/report.py</code> and <code>orders.csv</code> below in the file explorer. Everything uses whole cents so totals never drift from floating-point rounding. If you ever <em>do</em> want to split a café into networked microservices with strict concurrency and timeouts, jump over to the <a href="/go/projects/advanced">Go microservices track</a>—that’s where Go shines brightest.</p>
   </>
 }
 
 function RustSystemsStage(){
   return <>
     <h2>Fearless concurrency &amp; release binaries</h2>
-    <p>Instead of splitting a tiny café into extra network hops, Rust excels at squeezing maximum speed and zero data races out of a <strong>single native binary</strong>. The compiler verifies at build time that shared state is locked safely and that every <code>Result</code> error is handled.</p>
-    <Command label="Example: concurrent batch processor with std::thread::scope">{`use std::sync::Mutex;
-use std::thread;
-
-fn main() {
-    let receipts = Mutex::new(Vec::new());
-    let batches = [vec![2, 1, 3], vec![1, 2, 1], vec![4, 1]];
-
-    thread::scope(|s| {
-        for (worker, cups_list) in batches.iter().enumerate() {
-            s.spawn(|| {
-                for &cups in cups_list {
-                    let total = cups * 250;
-                    receipts.lock().unwrap().push((worker, cups, total));
-                }
-            });
-        }
-    });
-
-    let all = receipts.into_inner().unwrap();
-    let grand_total: u32 = all.iter().map(|r| r.2).sum();
-    println!("Processed {} orders ({} cents total)", all.len(), grand_total);
-}`}</Command>
-    <p>Because <code>thread::scope</code> guarantees every spawned thread finishes before the scope ends, Rust lets threads borrow <code>receipts</code> safely without even reaching for <code>Arc</code>. Compile with <code>--release</code> to turn on LLVM optimizations:</p>
-    <Command label="Run tests & build optimized release binary">{'cargo test --locked\ncargo build --locked --release\nls -lh target/release/cafe'}</Command>
-    <p>Want to compare against the two-service network architecture? The <a href="/go/projects/advanced">Go microservices track</a> walks through splitting Menu and Orders across processes with live failure drills.</p>
+    <p>Instead of splitting a tiny café into extra network hops, Rust excels at squeezing maximum speed and zero data races out of a <strong>single native binary</strong>. The included <code>src/bin/batch.rs</code> uses <code>std::thread::scope</code> and <code>Mutex&lt;Memory&gt;</code> to borrow and update shared state across 4 threads safely without even reaching for <code>Arc</code>.</p>
+    <Command label="Run the included batch binary, tests & release build">{'cargo run --bin batch\ncargo test --locked\ncargo build --locked --release\nls -lh target/release/batch'}</Command>
+    <p>Open <code>src/bin/batch.rs</code> below in the file explorer to see how the compiler checks every lock and borrow at build time. Want to compare against the two-service network architecture? The <a href="/go/projects/advanced">Go microservices track</a> walks through splitting Menu and Orders across processes with live failure drills.</p>
   </>
 }
 
@@ -238,8 +188,8 @@ export default function Projects({stage,section}:{stage?:string,section?:string}
         cpp ? <><CppProjectStage level={level}/><h2>Inspect the project files</h2><Explorer level={level}/></> :
         zig ? <><ZigProjectStage level={level}/><h2>Inspect the project files</h2><Explorer level={level}/></> :
         level===0?<Setup/>:level===1?<><Storage/><StorageLab/></>:
-        language==='python'?<><PythonReportStage/><h2>Inspect the project files</h2><Explorer level={1}/></>:
-        language==='rust'?<><RustSystemsStage/><h2>Inspect the project files</h2><Explorer level={1}/></>:
+        language==='python'?<><PythonReportStage/><h2>Inspect the project files</h2><Explorer level={2}/></>:
+        language==='rust'?<><RustSystemsStage/><h2>Inspect the project files</h2><Explorer level={2}/></>:
         part===0?<EggShop/>:part===1?<ApiLab/>:part===2?<Services/>:<Failures/>}
       {go && (level!==2||part===2)&&<Files level={level}/>}
       {(language==='python'||language==='rust') && level<2 && <Files level={level}/>}

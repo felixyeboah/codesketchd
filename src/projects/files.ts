@@ -6,9 +6,9 @@ import type {Language} from '../course'
 const sources = import.meta.glob<string>([
   '../../examples/go/{go.mod,cmd/*/*.go,internal/orders/*.go}',
   '../../examples/rust/{Cargo.toml,Cargo.lock,src/*.rs,src/bin/*.rs,tests/*.rs}',
-  '../../examples/python/{cafe/*.py,tests/*.py}',
+  '../../examples/python/{orders.csv,cafe/*.py,tests/*.py}',
   '../../examples/html-css/{*.html,styles/*.css}',
-  '../../examples/javascript/{package.json,src/*.mjs,tests/*.mjs}',
+  '../../examples/javascript/{package.json,board.html,src/*.mjs,tests/*.mjs}',
   '../../examples/typescript/{package.json,tsconfig.json,src/*.ts,tests/*.ts}',
   '../../examples/csharp/{Cafe.csproj,src/*.cs}',
   '../../examples/cpp/{CMakeLists.txt,src/*.cpp,src/*.hpp}',

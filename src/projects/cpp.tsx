@@ -7,8 +7,7 @@ export const cppFiles: [string, string][] = [
   ['src/sale.hpp', 'Defines the Order struct, the abstract Repository interface, and place_order() so pricing stays decoupled from storage.'],
   ['src/memory_repo.hpp', 'Thread-safe in-memory Repository backed by std::vector<Order> and std::mutex. Missing IDs return std::nullopt.'],
   ['src/tests.hpp', 'Self-contained unit tests verifying saved receipts and missing-order std::nullopt lookups with zero extra frameworks.'],
-  ['src/menu_service.hpp', 'Minimal POSIX socket HTTP server on port 8081 serving GET /tea (250 cents) and 404 for unknown routes.'],
-  ['src/orders_service.hpp', 'HTTP server on port 8080 with a 2-second socket timeout to Menu, returning 201 Created, 200 OK, or 503 Menu unavailable.'],
+  ['src/bench.cpp', 'Stage 3 capstone. Spawns 4 std::thread workers placing 100,000 orders into the mutex-guarded MemoryRepo and times execution in microseconds with std::chrono.'],
 ]
 
 export function CppProjectStage({level}: {level: number}) {
@@ -33,30 +32,8 @@ export function CppProjectStage({level}: {level: number}) {
   }
   return <>
     <h2>Multi-threaded native engine &amp; -O3 benchmarks</h2>
-    <p>Modern C++23 shines where raw speed, deterministic RAII cleanup, and predictable memory matter—engines, databases, and low-latency native tools. Because <code>MemoryRepo</code> already guards its <code>std::vector&lt;Order&gt;</code> with <code>std::mutex</code>, multiple OS threads can process thousands of orders concurrently with zero external dependencies.</p>
-    <Command label="Save as bench.cpp and benchmark 4 worker threads">{`#include <chrono>
-#include <iostream>
-#include <thread>
-#include <vector>
-#include "memory_repo.hpp"
-#include "sale.hpp"
-
-int main() {
-    MemoryRepo repo;
-    auto start = std::chrono::steady_clock::now();
-    std::vector<std::thread> workers;
-    for (int w = 0; w < 4; ++w) {
-        workers.emplace_back([&repo] {
-            for (int i = 0; i < 25'000; ++i) place_order(repo, 2, 250);
-        });
-    }
-    for (auto& t : workers) t.join();
-    auto us = std::chrono::duration_cast<std::chrono::microseconds>(
-        std::chrono::steady_clock::now() - start).count();
-    auto last = repo.find(100'000);
-    std::cout << "100,000 orders in " << us << " µs · last=" << (last ? last->total : -1) << "\\n";
-}`}</Command>
-    <Command label="Compile with -O3 and run">{'g++ -std=c++23 -O3 -pthread -Isrc bench.cpp -o bench && ./bench'}</Command>
+    <p>Modern C++23 shines where raw speed, deterministic RAII cleanup, and predictable memory matter—engines, databases, and low-latency native tools. Because <code>MemoryRepo</code> already guards its <code>std::vector&lt;Order&gt;</code> with <code>std::mutex</code>, the included <code>src/bench.cpp</code> spawns 4 OS threads to process 100,000 orders concurrently with zero external dependencies.</p>
+    <Command label="Compile the included src/bench.cpp with -O3 and run">{'g++ -std=c++23 -O3 -pthread -Isrc src/bench.cpp -o bench && ./bench\n# or via CMake:\ncmake -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build --target bench && ./build/bench'}</Command>
     <p>Compare debug (<code>-O0</code>) vs optimized (<code>-O3</code>) timings to see the optimizer inline RAII wrappers down to tight machine code. Looking for networked microservices instead? Check out the <a href="/go/projects/advanced">Go microservices track</a>.</p>
   </>
 }

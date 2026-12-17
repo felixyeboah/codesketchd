@@ -5,8 +5,9 @@ export const pythonFiles=[
   ['cafe/sale.py','A dataclass creates an initializer for Order. Marking it frozen prevents accidental changes to the cup count or total after a sale. The place function only needs a store that can save an order.'],
   ['cafe/memory.py','Each new Memory gets a separate list. The first ticket is 1 but its list position is 0. We reject a zero ticket before subtracting one because Python would otherwise treat index -1 as the last item.'],
   ['tests/test_orders.py','unittest discovers methods named test_… on a TestCase. Each sets up an empty drawer, does one thing and checks the result. The second test checks for a missing receipt.'],
-  ['cafe/menu.py','HTTPServer waits for connections. BaseHTTPRequestHandler reads each message and calls do_GET for a GET request. The response includes a status, a header describing the content and the bytes for the price.'],
-  ['cafe/orders.py','The single-threaded server shares one Memory across all requests. A POST checks the quantity, asks Menu for the price and saves the order. A GET reads a saved receipt without making another network call.'],
+  ['cafe/report.py','Stage 3 capstone. Uses csv, json, collections.Counter and pathlib to turn a daily CSV order log into a summary JSON report with zero external packages.'],
+  ['orders.csv','Sample daily café order log consumed by python3 -m cafe.report. Add rows and re-run to watch totals and top_drink update.'],
+  ['tests/test_report.py','Unit test verifying summarize() against a temporary CSV file so your reporting pipeline stays accurate as you refactor.'],
 ]
 
 export const pythonSetup=[
