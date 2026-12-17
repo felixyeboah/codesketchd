@@ -1,5 +1,5 @@
-import {useState} from 'react'
-import {ArrowDown, ArrowRight, BookOpen, BookmarkCheck, ChartNoAxesColumn, Check, Compass, Layers, Moon, RotateCcw, Sparkles, Sun} from 'lucide-react'
+import {useEffect, useState} from 'react'
+import {ArrowLeft, ArrowRight, BookOpen, BookmarkCheck, ChartNoAxesColumn, Check, Compass, Layers, Moon, RotateCcw, Sparkles, Sun, X} from 'lucide-react'
 import Illustration from './Illustration'
 import PythonArt from './PythonArt'
 import Crab from './Crab'
@@ -92,6 +92,8 @@ export default function Picker() {
   const [savedPlan, setSavedPlan] = useState<SavedPlan | null>(null)
   const [experience, setExperience] = useState<Experience>('new')
   const [goal, setGoal] = useState<Goal>('unsure')
+  const [plannerOpen, setPlannerOpen] = useState(false)
+  const [plannerStep, setPlannerStep] = useState<1 | 2 | 3>(1)
   useBeforePaint(() => {
     const saved = loadSavedPlan()
     if (!saved) return
@@ -99,6 +101,15 @@ export default function Picker() {
     setExperience(saved.experience)
     setGoal(saved.goal)
   }, [])
+
+  useEffect(() => {
+    if (!plannerOpen) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setPlannerOpen(false)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [plannerOpen])
 
   const plan = recommendPlan(experience, goal)
   const activePlan = savedPlan ? recommendPlan(savedPlan.experience, savedPlan.goal) : null
@@ -121,9 +132,9 @@ export default function Picker() {
     try { localStorage.removeItem(PLAN_KEY) } catch { /* Session only */ }
   }
 
-  function jumpToPlanner() {
-    const el = document.getElementById('planner')
-    el?.scrollIntoView({behavior: 'smooth', block: 'start'})
+  function openPlanner(step?: 1 | 2 | 3) {
+    setPlannerStep(step ?? (savedPlan ? 3 : 1))
+    setPlannerOpen(true)
   }
 
   const visibleTiers = filter === 'all' ? courseTiers : courseTiers.filter(t => t.id === filter)
@@ -142,7 +153,7 @@ export default function Picker() {
     <main className="picker dotted">
       <div className="pick-heading">
         <h1>Pick your <span>language<svg viewBox="0 0 315 24" aria-hidden="true"><path d="M4 14Q135-10 308 9Q317 11 307 17Q125 5 7 23Q-2 22 4 14M70 20Q144 7 266 19L282 23Q140 14 70 23Z"/></svg></span></h1>
-        <p>Start at <strong>Beginner</strong> with HTML &amp; CSS, JavaScript or Python, work up to <strong>Advanced</strong> — or build a step-by-step learning plan below.</p>
+        <p>Start at <strong>Beginner</strong> with HTML &amp; CSS, JavaScript or Python, work up to <strong>Advanced</strong> — or create a personalized learning journey.</p>
         {[false, true].map(right => <svg key={String(right)} className={'swoop' + (right ? ' flip' : '')} viewBox="0 0 110 78" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
           <path d="M103 10Q70 0 56 20C38 47 84 44 67 23Q44 0 13 67m-6-19 5 22 21-9"/>
         </svg>)}
@@ -161,13 +172,13 @@ export default function Picker() {
               <a className="button primary" href={hrefFor(nextSavedStep.language, 'lesson/' + tracks[nextSavedStep.language].resume.id)}>
                 {tracks[nextSavedStep.language].completed.length > 0 ? 'Continue step' : 'Start Step ' + nextSavedIndex} <ArrowRight size={17}/>
               </a>
-              <button className="banner-edit" onClick={jumpToPlanner}>Edit plan</button>
+              <button className="banner-edit" onClick={() => openPlanner(3)}>Edit journey</button>
             </div>
           </div>
         ) : (
           <div className="start-nudge">
             <span>Not sure what to pick?</span>
-            <button onClick={jumpToPlanner}><Compass size={18}/>Set up my learning steps <ArrowDown size={15}/></button>
+            <button onClick={() => openPlanner(1)}><Compass size={18}/>Create a learning journey</button>
           </div>
         )}
 
@@ -471,103 +482,187 @@ export default function Picker() {
         </section>
       </div>
 
-      {/* Interactive Learning Steps Builder */}
-      <section id="planner" className="planner" aria-labelledby="planner-heading">
-        <div className="planner-head">
-          <span className="planner-kicker"><Compass size={16}/>Guided learning roadmap</span>
-          <h2 id="planner-heading">Not sure what to learn? Set up your steps</h2>
-          <p>Pick where you’re starting from and what excites you. We’ll organize the best step-by-step order and track your progress across every course.</p>
-        </div>
-
-        <div className="planner-questions">
-          <div className="planner-group">
-            <h3><span>1</span>Where are you starting from?</h3>
-            <div className="option-row" role="group" aria-label="Your current experience">
-              {experienceOptions.map(opt => (
-                <button key={opt.id} className="pick-chip" aria-pressed={experience === opt.id} onClick={() => setExperience(opt.id)}>
-                  <strong>{opt.label}</strong>
-                  <small>{opt.hint}</small>
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="planner-group">
-            <h3><span>2</span>What sounds most exciting?</h3>
-            <div className="option-row" role="group" aria-label="Your learning goal">
-              {goalOptions.map(opt => (
-                <button key={opt.id} className="pick-chip" aria-pressed={goal === opt.id} onClick={() => setGoal(opt.id)}>
-                  <strong>{opt.label}</strong>
-                  <small>{opt.hint}</small>
-                </button>
-              ))}
-            </div>
+      {/* Quiet opt-in invitation — opens the guided Learning Journey modal only when requested */}
+      <section className="planner-invite" aria-label="Create a personalized learning journey">
+        <div className="planner-invite-copy">
+          <span className="planner-invite-icon" aria-hidden="true"><Compass size={22}/></span>
+          <div>
+            <h2>{savedPlan ? 'Your saved learning journey is ready' : 'Not sure where to start?'}</h2>
+            <p>{savedPlan ? `${activePlan?.title} · ${activePlan?.steps.length} guided steps saved in this browser.` : 'Answer 2 quick questions to build a calm, step-by-step learning journey.'}</p>
           </div>
         </div>
-
-        <div className="roadmap-card" aria-live="polite">
-          <div className="roadmap-header">
-            <div>
-              <span className="roadmap-eyebrow">Your recommended learning steps</span>
-              <h3>{plan.title}</h3>
-              <p>{plan.summary}</p>
-            </div>
-            <div className="roadmap-save">
-              {isSavedCurrent ? (
-                <>
-                  <span className="saved-pill"><BookmarkCheck size={16}/>Saved plan</span>
-                  <button className="clear-plan" onClick={clearPlan}><RotateCcw size={14}/>Reset</button>
-                </>
-              ) : (
-                <button data-sound="win" className="button outline save-plan-btn" onClick={savePlan}>
-                  <Sparks><Sparkles size={16}/></Sparks>Save my learning steps
-                </button>
-              )}
-            </div>
-          </div>
-
-          <ol className="roadmap-steps">
-            {plan.steps.map((step, idx) => {
-              const course = languages[step.language]
-              const meta = courseMeta[step.language]
-              const {completed, resume} = tracks[step.language]
-              const total = course.lessons.length
-              const doneAll = completed.length === total
-              const pct = Math.round(completed.length / total * 100)
-              const firstIncomplete = plan.steps.findIndex(s => tracks[s.language].completed.length < languages[s.language].lessons.length)
-              const isCurrent = idx === (firstIncomplete < 0 ? 0 : firstIncomplete)
-
-              return <li key={step.language} className={'roadmap-step' + (isCurrent ? ' current' : '') + (doneAll ? ' finished' : '')}>
-                <div className="step-rail" aria-hidden="true">
-                  <span className="step-num">{doneAll ? <Check size={17}/> : idx + 1}</span>
-                </div>
-                <div className="step-body">
-                  <div className="step-top">
-                    <Mascot src={course.mascot}/>
-                    <div className="step-title">
-                      <span className="step-label">Step {idx + 1}</span>
-                      <h4>{course.name}</h4>
-                    </div>
-                    <span className={'tier-pill ' + meta.level}>{meta.levelLabel}</span>
-                    <span className="step-count">{course.chapters.length} chapters · {total} lessons</span>
-                  </div>
-                  <p className="step-why">{step.why}</p>
-                  <p className="step-milestone"><strong>Milestone:</strong> {step.milestone}</p>
-                  <div className="step-foot">
-                    <div className="step-progress">
-                      <div className="step-bar"><i style={{width: pct + '%'}}/></div>
-                      <span>{completed.length} / {total} complete</span>
-                    </div>
-                    <a className={'step-cta ' + (isCurrent ? 'primary' : 'secondary')} href={hrefFor(step.language, 'lesson/' + resume.id)}>
-                      {doneAll ? 'Review' : completed.length > 0 ? 'Continue' : idx === 0 ? 'Start Step 1' : 'Preview step'} <ArrowRight size={16}/>
-                    </a>
-                  </div>
-                </div>
-              </li>
-            })}
-          </ol>
-        </div>
+        <button type="button" className="button primary" onClick={() => openPlanner(savedPlan ? 3 : 1)}>
+          {savedPlan ? 'View learning journey' : 'Create a learning journey'} <ArrowRight size={17}/>
+        </button>
       </section>
+
+      {/* On-demand Learning Journey Modal (3 calm, spacious steps) */}
+      {plannerOpen && (
+        <div
+          className="planner-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="planner-heading"
+          onClick={e => { if (e.target === e.currentTarget) setPlannerOpen(false) }}
+        >
+          <div className="planner-modal">
+            <div className="planner-modal-top">
+              <div className="planner-steps-dots" aria-label={`Step ${plannerStep} of 3`}>
+                {[1, 2, 3].map(n => (
+                  <span key={n} className={'planner-dot' + (plannerStep === n ? ' active' : plannerStep > n ? ' done' : '')}/>
+                ))}
+                <small>Step {plannerStep} of 3</small>
+              </div>
+              <button
+                type="button"
+                className="planner-close"
+                aria-label="Close learning journey builder"
+                onClick={() => setPlannerOpen(false)}
+              >
+                <X size={19}/>
+              </button>
+            </div>
+
+            {plannerStep === 1 && (
+              <div className="planner-pane">
+                <div className="planner-head">
+                  <span className="planner-kicker"><Compass size={15}/>Learning journey</span>
+                  <h2 id="planner-heading">Where are you starting from?</h2>
+                  <p>Pick the option that sounds closest to you right now.</p>
+                </div>
+                <div className="planner-stack" role="group" aria-label="Your current experience">
+                  {experienceOptions.map(opt => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      className="journey-option"
+                      aria-pressed={experience === opt.id}
+                      onClick={() => { setExperience(opt.id); setPlannerStep(2) }}
+                    >
+                      <div>
+                        <strong>{opt.label}</strong>
+                        <small>{opt.hint}</small>
+                      </div>
+                      <ArrowRight size={18} className="journey-arrow"/>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {plannerStep === 2 && (
+              <div className="planner-pane">
+                <div className="planner-head">
+                  <span className="planner-kicker"><Compass size={15}/>Learning journey</span>
+                  <h2 id="planner-heading">What do you want to build?</h2>
+                  <p>We’ll put together the cleanest order of courses for your goal.</p>
+                </div>
+                <div className="planner-goal-grid" role="group" aria-label="Your learning goal">
+                  {goalOptions.filter(o => o.id !== 'unsure').map(opt => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      className="journey-option"
+                      aria-pressed={goal === opt.id}
+                      onClick={() => { setGoal(opt.id); setPlannerStep(3) }}
+                    >
+                      <div>
+                        <strong>{opt.label}</strong>
+                        <small>{opt.hint}</small>
+                      </div>
+                      <ArrowRight size={18} className="journey-arrow"/>
+                    </button>
+                  ))}
+                  {goalOptions.filter(o => o.id === 'unsure').map(opt => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      className="journey-option full"
+                      aria-pressed={goal === opt.id}
+                      onClick={() => { setGoal(opt.id); setPlannerStep(3) }}
+                    >
+                      <div>
+                        <strong>{opt.label}</strong>
+                        <small>{opt.hint}</small>
+                      </div>
+                      <ArrowRight size={18} className="journey-arrow"/>
+                    </button>
+                  ))}
+                </div>
+                <div className="planner-foot">
+                  <button type="button" className="planner-back" onClick={() => setPlannerStep(1)}>
+                    <ArrowLeft size={15}/> Back
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {plannerStep === 3 && (
+              <div className="planner-pane">
+                <div className="planner-head">
+                  <span className="planner-kicker"><Sparkles size={15}/>Your recommended journey</span>
+                  <h2 id="planner-heading">{plan.title}</h2>
+                  <p>{plan.summary}</p>
+                </div>
+
+                <ol className="journey-steps">
+                  {plan.steps.map((step, idx) => {
+                    const course = languages[step.language]
+                    const meta = courseMeta[step.language]
+                    const {completed, resume} = tracks[step.language]
+                    const total = course.lessons.length
+                    const doneAll = completed.length === total
+                    const firstIncomplete = plan.steps.findIndex(s => tracks[s.language].completed.length < languages[s.language].lessons.length)
+                    const isCurrent = idx === (firstIncomplete < 0 ? 0 : firstIncomplete)
+
+                    return <li key={step.language} className={'journey-step' + (isCurrent ? ' current' : '') + (doneAll ? ' finished' : '')}>
+                      <span className="step-num" aria-hidden="true">{doneAll ? <Check size={16}/> : idx + 1}</span>
+                      <Mascot src={course.mascot}/>
+                      <div className="journey-step-copy">
+                        <div className="journey-step-head">
+                          <h4>{course.name}</h4>
+                          <span className={'tier-pill ' + meta.level}>{meta.levelLabel}</span>
+                        </div>
+                        <p>{step.why}</p>
+                      </div>
+                      <div className="journey-step-action">
+                        <small>{completed.length}/{total} lessons</small>
+                        <a
+                          className={'step-cta ' + (isCurrent ? 'primary' : 'secondary')}
+                          href={hrefFor(step.language, 'lesson/' + resume.id)}
+                          onClick={() => setPlannerOpen(false)}
+                        >
+                          {doneAll ? 'Review' : completed.length > 0 ? 'Continue' : 'Start'} <ArrowRight size={15}/>
+                        </a>
+                      </div>
+                    </li>
+                  })}
+                </ol>
+
+                <div className="planner-foot">
+                  <button type="button" className="planner-back" onClick={() => setPlannerStep(1)}>
+                    <ArrowLeft size={15}/> Change answers
+                  </button>
+                  <div className="roadmap-save">
+                    {isSavedCurrent ? (
+                      <>
+                        <span className="saved-pill"><BookmarkCheck size={16}/>Saved journey</span>
+                        <button type="button" className="clear-plan" onClick={() => { clearPlan(); setPlannerStep(1) }}>
+                          <RotateCcw size={14}/>Reset
+                        </button>
+                      </>
+                    ) : (
+                      <button type="button" data-sound="win" className="button primary save-plan-btn" onClick={savePlan}>
+                        <Sparks><Sparkles size={16}/></Sparks>Save journey
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </main>
   </>
 }
