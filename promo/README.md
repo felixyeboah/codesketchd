@@ -1,21 +1,16 @@
 # CodeSketch promo
 
-A 57-second Remotion video: kinetic headlines between camera moves over real
-screenshots of the site, with course cursors clicking through each feature.
+A **34.5-second, 1080p Remotion launch film** (`CodeSketchPromo` / `src/PromoV2.tsx`, `1035` frames @ `30fps`) showcasing the full 11-section platform: all 9 languages, the on-demand 3-step Learning Journey modal, interactive visual lessons, all 7 engineering pillars in a rapid montage, a dark-mode `⌘K` + Practice Arena beat, tailored capstones, and the unified Progress Hub.
+
+*(The original 57-second v1 film remains available as `CodeSketchPromoV1`.)*
 
 ## Refresh after UI changes
 
-1. Build and serve the site from the repo root:
-   `npm run build && npx vite preview` (http://localhost:4173)
-2. Capture the screenshots and click targets:
-   `node scripts/capture.mjs [base-url]`
-   This writes `public/shots/*.png` (1440 px wide at 2×) and `src/shots.json`,
-   the centre of every control a cursor clicks. Set `CHROME_PATH` if Playwright
-   can't find a Chromium.
-3. Preview with `npm run dev`, then render:
-   `npx remotion render CodeSketchPromo out/codesketch-promo.mp4`
-
-Scenes read every cursor target from `src/shots.json`, so a layout shift only
-needs a recapture. A new scene or a moved section needs its camera keyframes
-in `src/scenes.tsx` checked. Scene durations live in `src/Promo.tsx`; start
-times and sound cues follow from them.
+1. Build the site from the repo root:
+   `npm run build`
+2. Capture fresh 2× screenshots and regenerate the ambient audio bed (from `promo/`):
+   `node scripts/capture-v2.mjs`
+   `node scripts/gen-bed.mjs`
+3. Preview in Remotion Studio or render the MP4:
+   `npm run dev`
+   `npx remotion render CodeSketchPromo out/codesketch-promo.mp4 --codec=h264 --crf=18 --pixel-format=yuv420p`
