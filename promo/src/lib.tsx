@@ -18,6 +18,8 @@ export const langs = {
   csharp: {name: 'C#', color: '#d38bf2', art: 'art/fox.svg'},
   go: {name: 'Go', color: '#3fc5e6', art: 'art/gopher.svg'},
   rust: {name: 'Rust', color: '#f5793d', art: 'art/crab.svg'},
+  cpp: {name: 'C++', color: '#7ea8ff', art: 'art/wolf.svg'},
+  zig: {name: 'Zig', color: '#ffc966', art: 'art/iguana.svg'},
 } as const
 export type Lang = keyof typeof langs
 

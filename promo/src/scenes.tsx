@@ -61,28 +61,31 @@ export const Intro: React.FC<{duration: number}> = ({duration}) => {
   )
 }
 
-// 2 · The picker: Beginner, then Intermediate, where C# gets picked
-export const PICK_CLICK = 108
+// 2 · The picker: Beginner, Intermediate & Advanced (all 9 languages), where C# gets picked
+export const PICK_CLICK = 128
 export const Picker: React.FC<{duration: number}> = ({duration}) => {
   const f = useCurrentFrame()
-  const cam = {at: [0, 56, 100, 128, duration], x: [1440, 1440, 1440, 1440, 1440], y: [810, 1100, 2760, 2820, 3300], z: [0.667, 0.667, 0.667, 0.72, 1.25]}
+  const cam = {at: [0, 44, 88, 118, 146, duration], x: [1440, 1440, 1440, 1440, 1440, 1440], y: [810, 1420, 4010, 2760, 2820, 3260], z: [0.667, 0.667, 0.667, 0.667, 0.74, 1.25]}
   // Each cursor rests on its own card's mascot, above the button.
   const visitor = (lang: Lang, card: string, from: [number, number], t: number, c: View) => {
-    const p = track(f, [[t, ...from], [t + 30, ...at(c, 'picker', card, 90, -750)], [duration, ...at(c, 'picker', card, 90, -750)]])
+    const p = track(f, [[t, ...from], [t + 26, ...at(c, 'picker', card, 90, -720)], [duration, ...at(c, 'picker', card, 90, -720)]])
     return <Cursor key={lang} lang={lang} x={p.x} y={p.y} opacity={kf(f, [t, t + 6], [0, 1])} />
   }
   return (
     <Dissolve duration={duration}>
       <Shot cam={cam} layers={[{src: 'picker'}]}>
         {c => {
-          const cs = track(f, [[58, 960, 1300], [90, ...at(c, 'picker', 'C#', 70, 70)], [104, ...at(c, 'picker', 'C#')], [duration, ...at(c, 'picker', 'C#')]])
+          const cs = track(f, [[98, 960, 1300], [116, ...at(c, 'picker', 'C#', 70, 70)], [124, ...at(c, 'picker', 'C#')], [duration, ...at(c, 'picker', 'C#')]])
           return <>
             {visitor('html-css', 'HTML & CSS', [-200, 300], 4, c)}
             {visitor('javascript', 'JavaScript', [960, -150], 8, c)}
             {visitor('python', 'Python', [2100, 300], 12, c)}
-            {visitor('typescript', 'TypeScript', [-200, 1300], 60, c)}
-            {visitor('go', 'Go', [2150, 1300], 64, c)}
-            <Cursor lang="csharp" x={cs.x} y={cs.y} opacity={kf(f, [58, 64], [0, 1])} press={pressAt(f, PICK_CLICK)} />
+            {visitor('rust', 'Rust', [-200, 1300], 54, c)}
+            {visitor('cpp', 'C++', [960, 1300], 58, c)}
+            {visitor('zig', 'Zig', [2150, 1300], 62, c)}
+            {visitor('typescript', 'TypeScript', [-200, 1300], 96, c)}
+            {visitor('go', 'Go', [2150, 1300], 100, c)}
+            <Cursor lang="csharp" x={cs.x} y={cs.y} opacity={kf(f, [98, 104], [0, 1])} press={pressAt(f, PICK_CLICK)} />
           </>
         }}
       </Shot>
@@ -90,16 +93,15 @@ export const Picker: React.FC<{duration: number}> = ({duration}) => {
   )
 }
 
-// 3 · Learning steps: two answers rebuild the path
+// 3 · Learning journey modal: two clicks build the recommended path
 export const StepsScene: React.FC<{duration: number}> = ({duration}) => {
   const f = useCurrentFrame()
-  // The answers, then down the rebuilt path: TypeScript → C# → Go → Rust.
-  const cam = {at: [0, 96, 156, duration], x: [1440, 1440, 1440, 1440], y: [760, 800, 2150, 2170], z: [0.9, 0.9, 0.64, 0.64]}
+  const cam = {at: [0, 48, 96, duration], x: [1440, 1440, 1440, 1440], y: [900, 900, 900, 900], z: [0.88, 0.92, 0.96, 0.94]}
   return (
     <Dissolve duration={duration}>
       <Shot cam={cam} layers={[{src: 'steps1'}, {src: 'steps2', opacity: fade(f, 44)}, {src: 'steps3', opacity: fade(f, 90)}]}>
         {c => {
-          const p = track(f, [[0, 1700, 1250], [30, ...at(c, 'steps1', 'code')], [48, ...at(c, 'steps1', 'code')], [74, ...at(c, 'steps1', 'web')], [96, ...at(c, 'steps1', 'web')], [130, ...at(c, 'steps3', 'start')], [duration, ...at(c, 'steps3', 'start')]])
+          const p = track(f, [[0, 1680, 1180], [30, ...at(c, 'steps1', 'code')], [48, ...at(c, 'steps1', 'code')], [74, ...at(c, 'steps2', 'web')], [96, ...at(c, 'steps2', 'web')], [130, ...at(c, 'steps3', 'start')], [duration, ...at(c, 'steps3', 'start')]])
           return <Cursor lang="go" x={p.x} y={p.y} press={Math.max(pressAt(f, 40), pressAt(f, 86))} />
         }}
       </Shot>
@@ -208,7 +210,47 @@ export const CafeScene: React.FC<{duration: number}> = ({duration}) => {
   )
 }
 
-// 9 · The whole path, then the end card with all seven courses
+// 8b · Engineering pillars sweep (Architecture → Visual DSA → Security → Cloud)
+export const PillarsScene: React.FC<{duration: number}> = ({duration}) => {
+  const f = useCurrentFrame()
+  const cam = {at: [0, duration], x: [1440, 1440], y: [820, 740], z: [0.68, 0.78]}
+  return (
+    <Dissolve duration={duration}>
+      <Shot
+        cam={cam}
+        layers={[
+          {src: 'pillar_arch'},
+          {src: 'pillar_dsa', opacity: fade(f, 38)},
+          {src: 'pillar_security', opacity: fade(f, 76)},
+          {src: 'pillar_cloud', opacity: fade(f, 114)},
+        ]}
+      >
+        {() => {
+          const p = track(f, [[0, 260, 1160], [30, 1380, 620], [70, 1420, 560], [110, 1340, 640], [duration, 1460, 580]])
+          return <Cursor lang={f < 38 ? 'go' : f < 76 ? 'cpp' : f < 114 ? 'rust' : 'zig'} x={p.x} y={p.y} />
+        }}
+      </Shot>
+    </Dissolve>
+  )
+}
+
+// 8c · Practice Arena: open a scenario drill, pick an answer, read the debrief
+export const PracticeScene: React.FC<{duration: number}> = ({duration}) => {
+  const f = useCurrentFrame()
+  const cam = {at: [0, 44, 52, 100, duration], x: [1440, 1440, 1440, 1440, 1440], y: [960, 960, 820, 1020, 1120], z: [0.78, 0.84, 0.86, 0.92, 0.94]}
+  return (
+    <Dissolve duration={duration}>
+      <Shot cam={cam} layers={[{src: 'practice1'}, {src: 'practice2', opacity: fade(f, 48)}, {src: 'practice3', opacity: fade(f, 96)}]}>
+        {c => {
+          const p = track(f, [[0, 1680, 1200], [34, ...at(c, 'practice1', 'drill')], [50, ...at(c, 'practice1', 'drill')], [80, ...at(c, 'practice2', 'choice')], [100, ...at(c, 'practice2', 'choice')], [130, ...at(c, 'practice3', 'choice', 180, 300)], [duration, ...at(c, 'practice3', 'choice', 180, 300)]])
+          return <Cursor lang="python" x={p.x} y={p.y} press={Math.max(pressAt(f, 44), pressAt(f, 92))} />
+        }}
+      </Shot>
+    </Dissolve>
+  )
+}
+
+// 9 · The whole path, then the end card with all nine courses
 export const Outro: React.FC<{duration: number}> = ({duration}) => {
   const f = useCurrentFrame()
   const grid = kf(f, [48, 62], [1, 0])
@@ -229,18 +271,21 @@ export const Outro: React.FC<{duration: number}> = ({duration}) => {
             <Img src={staticFile('art/notebook.svg')} style={{width: 150, height: 150}} />
             <div style={{fontFamily: sans, fontWeight: 800, fontSize: 176, letterSpacing: '-0.055em', color: ink}}>CodeSketch.</div>
           </div>
-          <div style={{display: 'flex', gap: 14, marginTop: 52}}>
+          <div style={{display: 'flex', flexWrap: 'wrap', justifyContent: 'center', maxWidth: 1620, gap: 12, marginTop: 46}}>
             {(Object.keys(langs) as Lang[]).map((l, i) => {
-              const v = kf(f, [72 + i * 3, 86 + i * 3], [0, 1], out)
+              const v = kf(f, [70 + i * 2.5, 84 + i * 2.5], [0, 1], out)
               return (
-                <div key={l} style={{display: 'flex', alignItems: 'center', gap: 10, padding: '8px 20px 8px 9px', borderRadius: 99, border: `3px solid ${ink}`, boxShadow: `0 4px 0 ${ink}`, background: langs[l].color, fontFamily: sans, fontWeight: 800, fontSize: 30, color: ink, whiteSpace: 'nowrap', opacity: v, translate: `0 ${(1 - v) * 24}px`}}>
-                  <span style={{width: 44, height: 44, borderRadius: 99, background: '#fffef9', display: 'grid', placeItems: 'center'}}><Img src={staticFile(langs[l].art)} style={{width: 34, height: 34}} /></span>
+                <div key={l} style={{display: 'flex', alignItems: 'center', gap: 9, padding: '7px 17px 7px 8px', borderRadius: 99, border: `3px solid ${ink}`, boxShadow: `0 4px 0 ${ink}`, background: langs[l].color, fontFamily: sans, fontWeight: 800, fontSize: 25, color: ink, whiteSpace: 'nowrap', opacity: v, translate: `0 ${(1 - v) * 24}px`}}>
+                  <span style={{width: 38, height: 38, borderRadius: 99, background: '#fffef9', display: 'grid', placeItems: 'center'}}><Img src={staticFile(langs[l].art)} style={{width: 28, height: 28}} /></span>
                   {langs[l].name}
                 </div>
               )
             })}
           </div>
-          <div style={{position: 'relative', marginTop: 56, fontFamily: mono, fontWeight: 600, fontSize: 40, color: muted, opacity: url}}>
+          <div style={{marginTop: 28, fontFamily: hand, fontWeight: 700, fontSize: 44, color: ink, opacity: url}}>
+            + 7 engineering pillars · 195 interview drills
+          </div>
+          <div style={{position: 'relative', marginTop: 28, fontFamily: mono, fontWeight: 600, fontSize: 40, color: muted, opacity: url}}>
             <span style={{position: 'absolute', inset: '30px -8px -2px', background: yellow, opacity: 0.6, borderRadius: 6, scale: `${url} 1`, transformOrigin: 'left'}} />
             <span style={{position: 'relative'}}>codesketchd.vercel.app</span>
           </div>

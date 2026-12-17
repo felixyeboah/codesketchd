@@ -3,7 +3,7 @@ import {AbsoluteFill, Sequence, staticFile} from 'remotion'
 import {Audio} from '@remotion/media'
 import {Dissolve, type Lang, Paper} from './lib'
 import {Headline} from './parts'
-import {BUG_SWAP, BugScene, CafeScene, CodeScene, Intro, Outro, PICK_CLICK, Picker, SketchScene, StepsScene, WalkScene} from './scenes'
+import {BUG_SWAP, BugScene, CafeScene, CodeScene, Intro, Outro, PICK_CLICK, Picker, PillarsScene, PracticeScene, SketchScene, StepsScene, WalkScene} from './scenes'
 
 type Sfx = [at: number, sound: string, volume: number]
 type Scene = {name: string, duration: number, render: (d: number) => React.ReactNode, sfx: Sfx[]}
@@ -19,7 +19,7 @@ const head = (words: string[], mark: number, lang: Lang, duration = 66): Scene =
 const scenes: Scene[] = [
   {name: 'Intro', duration: 150, render: d => <Intro duration={d} />, sfx: [[40, 'mouse-click', 0.5], [92, 'mouse-click', 0.35], [107, 'mouse-click', 0.35]]},
   head(['Pick', 'a', 'language.'], 2, 'html-css'),
-  {name: 'Picker', duration: 170, render: d => <Picker duration={d} />, sfx: [[56, 'whoosh', 0.25], [PICK_CLICK, 'mouse-click', 0.5], [PICK_CLICK + 22, 'whoosh', 0.3]]},
+  {name: 'Picker', duration: 190, render: d => <Picker duration={d} />, sfx: [[44, 'whoosh', 0.25], [88, 'whoosh', 0.22], [PICK_CLICK, 'mouse-click', 0.5], [PICK_CLICK + 22, 'whoosh', 0.3]]},
   head(['Plan', 'your', 'path.'], 2, 'go'),
   {name: 'Learning steps', duration: 170, render: d => <StepsScene duration={d} />, sfx: [[40, 'mouse-click', 0.45], [86, 'mouse-click', 0.45], [90, 'switch', 0.25]]},
   head(['See', 'it', 'drawn.'], 2, 'python'),
@@ -30,6 +30,10 @@ const scenes: Scene[] = [
   {name: 'Walkthrough', duration: 150, render: d => <WalkScene duration={d} />, sfx: [[44, 'mouse-click', 0.45], [86, 'mouse-click', 0.45]]},
   head(['Break', 'it.', 'Fix', 'it.'], 2, 'rust', 70),
   {name: 'Bug hunt', duration: 150, render: d => <BugScene duration={d} />, sfx: [[30, 'mouse-click', 0.45], [BUG_SWAP, 'page-turn', 0.4], [BUG_SWAP + 4, 'mouse-click', 0.45], [BUG_SWAP + 40, 'mouse-click', 0.45], [BUG_SWAP + 48, 'ding', 0.25]]},
+  head(['Go', 'beyond', 'syntax.'], 2, 'cpp', 64),
+  {name: 'Pillars', duration: 156, render: d => <PillarsScene duration={d} />, sfx: [[38, 'switch', 0.25], [76, 'switch', 0.25], [114, 'switch', 0.25]]},
+  head(['Drill', 'like', 'an', 'interview.'], 3, 'zig', 66),
+  {name: 'Practice', duration: 150, render: d => <PracticeScene duration={d} />, sfx: [[44, 'mouse-click', 0.48], [92, 'mouse-click', 0.48], [98, 'ding', 0.28]]},
   head(['Then', 'build', 'something', 'real.'], 3, 'javascript', 74),
   {name: 'Café', duration: 120, render: d => <CafeScene duration={d} />, sfx: [[46, 'mouse-click', 0.45], [50, 'page-turn', 0.3]]},
   {name: 'Outro', duration: 166, render: d => <Outro duration={d} />, sfx: [[56, 'whoosh', 0.35], [100, 'ding', 0.3]]},

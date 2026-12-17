@@ -1,16 +1,16 @@
 # CodeSketch promo
 
-A **34.5-second, 1080p Remotion launch film** (`CodeSketchPromo` / `src/PromoV2.tsx`, `1035` frames @ `30fps`) showcasing the full 11-section platform: all 9 languages, the on-demand 3-step Learning Journey modal, interactive visual lessons, all 7 engineering pillars in a rapid montage, a dark-mode `⌘K` + Practice Arena beat, tailored capstones, and the unified Progress Hub.
+A **71.7-second, 1080p Remotion video** (`CodeSketchPromo` / `src/Promo.tsx`, `2152` frames @ `30fps`) in CodeSketch’s classic multiplayer-cursor format: kinetic headline cards between smooth camera pans over real 2× screenshots, updated with all **9 languages** (including C++ & Zig), the **on-demand 3-step Learning Journey modal**, **engineering pillars**, and the **Practice Arena**.
 
-*(The original 57-second v1 film remains available as `CodeSketchPromoV1`.)*
+*(An alternate 34.5-second floating-stage cut is also available as `CodeSketchPromoV2`.)*
 
 ## Refresh after UI changes
 
-1. Build the site from the repo root:
-   `npm run build`
-2. Capture fresh 2× screenshots and regenerate the ambient audio bed (from `promo/`):
-   `node scripts/capture-v2.mjs`
-   `node scripts/gen-bed.mjs`
+1. Build and serve the site from the repo root:
+   `npm run build && npx vite preview` (http://localhost:4173)
+2. Capture fresh 2× screenshots and exact click targets (from `promo/`):
+   `node scripts/capture.mjs [base-url]`
+   Writes `public/shots/*.png` (2880 px wide at 2×) and `src/shots.json`.
 3. Preview in Remotion Studio or render the MP4:
    `npm run dev`
    `npx remotion render CodeSketchPromo out/codesketch-promo.mp4 --codec=h264 --crf=18 --pixel-format=yuv420p`

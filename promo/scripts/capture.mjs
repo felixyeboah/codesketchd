@@ -107,32 +107,32 @@ async function snap(name, targets = {}, clip) {
 }
 const button = (name, scope = page) => scope.getByRole('button', {name, exact: true}).first()
 
-// 1 · Picker: the three tiers, as one tall image.
+// 1 · Picker: all 9 languages across the three tiers, as one tall image.
 await open('/')
 {
-  const courses = ['HTML & CSS', 'JavaScript', 'Python', 'TypeScript', 'C#', 'Go', 'Rust']
-  // Each card is one link; the target is its "Learn …" button text.
+  const courses = ['HTML & CSS', 'JavaScript', 'Python', 'TypeScript', 'C#', 'Go', 'Rust', 'C++', 'Zig']
   const targets = Object.fromEntries(courses.map(c => [c, page.getByText('Learn ' + c, {exact: true})]))
-  const bottom = await page.getByRole('link', {name: 'Learn Rust', exact: true}).evaluate(e => e.getBoundingClientRect().bottom + window.scrollY)
+  const bottom = await page.getByRole('link', {name: 'Learn Zig', exact: true}).evaluate(e => e.getBoundingClientRect().bottom + window.scrollY)
   await snap('picker', targets, {x: 0, y: 0, width: 1440, height: Math.ceil(bottom + 60)})
 }
 
-// 2 · Learning steps: two answers rebuild the recommended path. One tall
-// image of the planner, cut at the answered path's end.
+// 2 · Learning journey modal: two clicks build the recommended path.
 {
-  const planner = page.locator('section.planner')
-  const code = button(/I already code/), web = button(/Web servers & APIs/)
-  await code.click(); await web.click()
-  const box = await planner.evaluate(e => { const r = e.getBoundingClientRect(); return {top: r.top + window.scrollY, bottom: r.bottom + window.scrollY} })
-  await open('/') // start from the default answers again
-  const clip = {x: 0, y: Math.floor(box.top - 40), width: 1440, height: Math.ceil(box.bottom - box.top + 80)}
-  await snap('steps1', {code, web}, clip)
+  await open('/')
+  await page.locator('.start-nudge button').click()
+  await page.waitForSelector('.planner-modal')
+  const code = page.locator('.journey-option', {hasText: 'I already code'}).first()
+  await snap('steps1', {code})
   await code.click()
-  await snap('steps2', {code, web}, clip)
+  await page.waitForSelector('.planner-goal-grid')
+  const web = page.locator('.journey-option', {hasText: 'Web servers & APIs'}).first()
+  await snap('steps2', {web})
   await web.click()
-  await page.waitForTimeout(400)
-  const step = n => planner.getByText(new RegExp(`^Step ${n}$`, 'i')).first()
-  await snap('steps3', {code, web, start: page.getByRole('button', {name: /Start Step 1/}).or(page.getByRole('link', {name: /Start Step 1/})).first(), s2: step(2), s4: step(4)}, clip)
+  await page.waitForSelector('.journey-steps')
+  const save = page.locator('.save-plan-btn').first()
+  const start = page.locator('.journey-step a.step-cta').first()
+  await snap('steps3', {save, start})
+  await page.keyboard.press('Escape')
 }
 
 // 3 · A lesson's drawing, finished and paused.
@@ -220,7 +220,33 @@ await open('/html-css/projects/beginner')
   await snap('cafe2', {menu: tab})
 }
 
-// 8 · The C# learning path behind the end card.
+// 8 · Engineering pillars showcase (Architecture, Visual DSA, Security, Cloud)
+await open('/architecture')
+await snap('pillar_arch')
+await open('/dsa')
+await snap('pillar_dsa')
+await open('/security')
+await snap('pillar_security')
+await open('/cloud')
+await snap('pillar_cloud')
+
+// 9 · Practice Arena: open lobby, click Drill Scenarios, answer a question
+await open('/practice')
+{
+  const drill = page.locator('button', {hasText: 'Drill Scenarios'}).first()
+  await scrollTo(drill, 560)
+  await snap('practice1', {drill})
+  await drill.click()
+  await page.waitForSelector('.practice-drill-page')
+  const choice = page.locator('.practice-card .arch-choice').nth(1)
+  await snap('practice2', {choice})
+  await choice.click()
+  await page.waitForSelector('.practice-explain')
+  const next = page.locator('button', {hasText: 'Next question'}).first()
+  await snap('practice3', {choice, next})
+}
+
+// 10 · The C# learning path behind the end card.
 await open('/csharp/path')
 await snap('path')
 
