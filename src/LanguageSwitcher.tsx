@@ -133,39 +133,41 @@ export function LanguageSwitcher({page, param}: {page: string, param?: string}) 
         ))}
       </div>
 
-      <a
-        href="/architecture"
-        role="menuitem"
-        data-switch-item=""
-        className="switcher-footer"
-        onClick={() => setOpen(false)}
-      >
-        <Layers size={16}/>
-        <span>Architecture &amp; System Design</span>
-        <ArrowRight size={15}/>
-      </a>
-      <a
-        href="/databases"
-        role="menuitem"
-        data-switch-item=""
-        className="switcher-footer"
-        onClick={() => setOpen(false)}
-      >
-        <Database size={16}/>
-        <span>Databases (SQL · Postgres · SQLite · Mongo)</span>
-        <ArrowRight size={15}/>
-      </a>
-      <a
-        href="/"
-        role="menuitem"
-        data-switch-item=""
-        className="switcher-footer"
-        onClick={() => setOpen(false)}
-      >
-        <Compass size={16}/>
-        <span>All courses &amp; learning planner</span>
-        <ArrowRight size={15}/>
-      </a>
+      <div className="switcher-footers">
+        <a
+          href="/architecture"
+          role="menuitem"
+          data-switch-item=""
+          className="switcher-footer"
+          onClick={() => setOpen(false)}
+        >
+          <Layers size={16}/>
+          <span>Architecture &amp; System Design</span>
+          <ArrowRight size={15}/>
+        </a>
+        <a
+          href="/databases"
+          role="menuitem"
+          data-switch-item=""
+          className="switcher-footer"
+          onClick={() => setOpen(false)}
+        >
+          <Database size={16}/>
+          <span>Databases · SQL &amp; NoSQL</span>
+          <ArrowRight size={15}/>
+        </a>
+        <a
+          href="/"
+          role="menuitem"
+          data-switch-item=""
+          className="switcher-footer"
+          onClick={() => setOpen(false)}
+        >
+          <Compass size={16}/>
+          <span>All courses &amp; learning planner</span>
+          <ArrowRight size={15}/>
+        </a>
+      </div>
     </div>}
   </div>
 }
