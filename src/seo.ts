@@ -92,6 +92,17 @@ export function pageMeta(pathname: string): Meta | null {
       card: {eyebrow: `${topic.tierLabel} · Module ${topic.step}`, title: topic.shortTitle, note: topic.subtitle},
     }
   }
+  if (parts[0] === 'progress' && parts.length === 1) {
+    return {
+      path: '/progress', kind: 'page', index: false, sitemap: false,
+      crumbs: [{name: 'My Progress', path: '/progress'}],
+      title: 'My Progress Hub · ' + SITE_NAME,
+      heading: 'Your CodeSketch Progress',
+      description: 'View your unified CodeSketch progress across all 9 languages and engineering tracks, export a JSON backup, or download a shareable card.',
+      image: '/og/codesketch.png', imageAlt: 'CodeSketch Unified Progress Hub',
+      card: {eyebrow: 'Unified Progress Hub', title: 'My CodeSketch Progress', note: 'Backup, restore, and share your learning card'},
+    }
+  }
   if (parts[0] === 'ai-engineering') {
     if (parts.length === 1 || (parts.length === 2 && aiTracks.some(t => t.id === parts[1]))) {
       const track = parts[1] ? aiTracks.find(t => t.id === parts[1]) : undefined
@@ -290,7 +301,7 @@ export function allPaths() {
   }
   return paths
 }
-export const privatePaths = () => order.flatMap(l => [`/${l}/bookmarks`, `/${l}/progress`, `/${l}/path`])
+export const privatePaths = () => ['/progress', ...order.flatMap(l => [`/${l}/bookmarks`, `/${l}/progress`, `/${l}/path`])]
 
 function graph(m: Meta) {
   const page = url(m.path)

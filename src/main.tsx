@@ -38,6 +38,7 @@ const Architecture = preloadable(() => import('./architecture/Architecture'))
 const Databases = preloadable(() => import('./databases/Databases'))
 const Factories = preloadable(() => import('./factories/Factories'))
 const AiEngineering = preloadable(() => import('./ai/AiEngineering'))
+const ProgressHub = preloadable(() => import('./ProgressHub'))
 const Intro = lazy(() => import('./Intro'))
 
 // The parts a page renders on arrival, fetched before a built page hydrates.
@@ -50,6 +51,7 @@ export function preloadParts(path: string) {
   if (page === 'databases') return Databases.preload()
   if (page === 'factories') return Factories.preload()
   if (page === 'ai-engineering') return AiEngineering.preload()
+  if (page === 'progress-hub') return ProgressHub.preload()
 }
 
 function Header({page, param}: {page: string, param?: string}) {
@@ -241,7 +243,7 @@ function Library({progress}: {progress:boolean}) {
 }
 
 const route = () => location.pathname
-const appPath = /^\/(?:(?:go|rust|python|html-css|javascript|typescript|csharp|cpp|zig|architecture|databases|factories|ai-engineering)(?:\/.*)?)?$/
+const appPath = /^\/(?:(?:go|rust|python|html-css|javascript|typescript|csharp|cpp|zig|architecture|databases|factories|ai-engineering|progress)(?:\/.*)?)?$/
 
 function NotFound() {
   return <main className="wrap narrow subpage"><div className="empty">
@@ -264,6 +266,7 @@ export function App({url}: {url?: string}) {
   const dbs = page==='databases'
   const fact = page==='factories'
   const ai = page==='ai-engineering'
+  const hub = page==='progress-hub'
   const chapter = Number(param)-1
   const lesson = findLesson(param)
   const playground = page === 'playground'
@@ -289,8 +292,8 @@ export function App({url}: {url?: string}) {
     document.documentElement.dataset.theme = progress.dark ? 'dark' : 'light'
   },[progress.dark])
   useEffect(()=>{
-    document.documentElement.dataset.language = picker || arch || dbs || fact || ai ? '' : language
-    document.querySelector('link[rel=icon]')?.setAttribute('href',picker || arch || dbs || fact || ai ?'/notebook.svg':progress.mascot)
+    document.documentElement.dataset.language = picker || arch || dbs || fact || ai || hub ? '' : language
+    document.querySelector('link[rel=icon]')?.setAttribute('href',picker || arch || dbs || fact || ai || hub ?'/notebook.svg':progress.mascot)
     if (page==='lesson' && lesson) progress.visit(lesson.id)
     if (page==='home' || picker) setQuery('')
     if (page==='path') { if (ownsScroll()) document.getElementById('path')?.scrollIntoView() }
@@ -298,7 +301,7 @@ export function App({url}: {url?: string}) {
     applyMeta(meta ?? notFound)
   },[path])
   return <Course.Provider value={progress}>
-    {!meta ? <NotFound/> : picker ? <Picker/> : arch ? <Suspense fallback={<div className="wrap subpage">Opening Systems Architecture…</div>}><Architecture topicId={param}/></Suspense> : dbs ? <Suspense fallback={<div className="wrap subpage">Opening Databases…</div>}><Databases topicId={param} lessonParam={section}/></Suspense> : fact ? <Suspense fallback={<div className="wrap subpage">Opening Software Factories…</div>}><Factories topicId={param}/></Suspense> : ai ? <Suspense fallback={<div className="wrap subpage">Opening AI Engineering…</div>}><AiEngineering topicId={param}/></Suspense> : <>
+    {!meta ? <NotFound/> : picker ? <Picker/> : hub ? <Suspense fallback={<div className="wrap subpage">Opening My Progress…</div>}><ProgressHub/></Suspense> : arch ? <Suspense fallback={<div className="wrap subpage">Opening Systems Architecture…</div>}><Architecture topicId={param}/></Suspense> : dbs ? <Suspense fallback={<div className="wrap subpage">Opening Databases…</div>}><Databases topicId={param} lessonParam={section}/></Suspense> : fact ? <Suspense fallback={<div className="wrap subpage">Opening Software Factories…</div>}><Factories topicId={param}/></Suspense> : ai ? <Suspense fallback={<div className="wrap subpage">Opening AI Engineering…</div>}><AiEngineering topicId={param}/></Suspense> : <>
     <Header page={page} param={param}/>
     <main>{study ? <Suspense fallback={<div className="wrap subpage">Opening editor…</div>}><Study key={path} lesson={lesson ?? lessons[0]} playground={playground} section={section}/></Suspense> :
       page==='projects' ? <Suspense fallback={<div className="wrap subpage">Opening the café…</div>}><Projects key={language} stage={param} section={section}/></Suspense> :

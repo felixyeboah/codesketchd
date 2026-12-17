@@ -138,7 +138,7 @@ export default function Architecture({topicId}: {topicId?: string}) {
       </div>
       <div className="tools">
         <SearchTrigger/>
-        <span className="arch-progress-chip">{done.length} / {allArchTopics.length}<span className="arch-chip-label"> done</span></span>
+        <a href="/progress" className="arch-progress-chip" title="Open Unified Progress Hub">{done.length} / {allArchTopics.length}<span className="arch-chip-label"> done</span></a>
         <SoundButton/>
         <button className="icon-btn" onClick={() => setDark(!dark)} aria-label={dark ? 'Use light theme' : 'Use dark theme'}>
           {dark ? <Sun/> : <Moon/>}

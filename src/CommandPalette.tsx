@@ -27,6 +27,7 @@ const langOrder: Language[] = ['html-css', 'javascript', 'python', 'typescript',
 function buildIndex(): SearchItem[] {
   const items: SearchItem[] = [
     {id: 'hub-home', category: 'languages', badge: 'Hub', title: 'All Courses & Learning Planner', subtitle: 'Pick a language or track from Beginner to Advanced', href: '/', keywords: 'home picker roadmap planner courses', priority: 10},
+    {id: 'hub-progress', category: 'languages', badge: 'Hub', title: 'My Progress Hub · Backup & Share Card', subtitle: 'Unified progress across all 7 sections, JSON backup/restore & PNG card', href: '/progress', keywords: 'progress backup export import restore share card dashboard', priority: 10},
     {id: 'hub-arch', category: 'architecture', badge: 'Hub', title: 'Systems Architecture & System Design', subtitle: '16 visual modules · Core, Backend & Frontend System Design', href: '/architecture', keywords: 'systems architecture backend frontend design scale', priority: 10},
     {id: 'hub-db', category: 'databases', badge: 'Hub', title: 'Databases — SQL, PostgreSQL, SQLite & MongoDB', subtitle: 'Relational vs. Non-Relational · 24 deep lessons & query practice', href: '/databases', keywords: 'databases sql postgres postgresql sqlite mongodb nosql', priority: 10},
     {id: 'hub-fact', category: 'factories', badge: 'Hub', title: 'Software Factories — CI/CD & AI Agent Pipelines', subtitle: '9 deep modules · Golden Paths, Digital Twins, Holdout Evals', href: '/factories', keywords: 'software factories ci cd golden paths dark factory digital twins holdout', priority: 10},

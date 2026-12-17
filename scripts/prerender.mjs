@@ -78,6 +78,7 @@ try {
     if (page === 'playground') return ['src/Study.tsx', 'src/ExamplePicker.tsx']
     if (page === 'lesson') return ['src/Study.tsx']
     if (page === 'projects') return ['src/projects/Projects.tsx']
+    if (page === 'progress-hub') return ['src/ProgressHub.tsx']
     return []
   }
   // Body text font: fetched alongside the stylesheet instead of after it is parsed.

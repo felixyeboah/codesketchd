@@ -1,5 +1,5 @@
-import {useEffect, useRef, useState} from 'react'
-import {ArrowDown, ArrowRight, BookOpen, BookmarkCheck, ChartNoAxesColumn, Check, ChevronRight, Compass, Layers, Moon, RotateCcw, Sparkles, Sun, X} from 'lucide-react'
+import {useState} from 'react'
+import {ArrowDown, ArrowRight, BookOpen, BookmarkCheck, ChartNoAxesColumn, Check, Compass, Layers, Moon, RotateCcw, Sparkles, Sun} from 'lucide-react'
 import Illustration from './Illustration'
 import PythonArt from './PythonArt'
 import Crab from './Crab'
@@ -29,7 +29,6 @@ import {useBeforePaint} from './browserState'
 import './picker.css'
 import {Mascot} from './Mascot'
 
-const options = ['html-css', 'javascript', 'python', 'typescript', 'csharp', 'go', 'rust', 'cpp', 'zig'] as const
 const PLAN_KEY = 'gosketch-plan'
 
 type SavedPlan = {experience: Experience, goal: Goal}
@@ -79,40 +78,8 @@ function Choice({language, wide = false}: {language: Language, wide?: boolean}) 
   </a>
 }
 
-function ProgressDialog({close}: {close: () => void}) {
-  const modal = useRef<HTMLDialogElement>(null)
-  const {tracks} = useProgress()
-  useEffect(() => {
-    const el = modal.current!
-    el.showModal()
-    return () => el.close()
-  }, [])
-  return <dialog className="guide" ref={modal} aria-labelledby="guide-heading" onCancel={close} onClick={e => {if (e.target === e.currentTarget) close()}}>
-    <div>
-      <button aria-label="Close" className="icon-btn" onClick={close}><X size={21}/></button>
-      <h2 id="guide-heading">My progress</h2>
-      <p>Your place in each course is saved in this browser, ordered from Beginner to Advanced.</p>
-      {options.map(key => {
-        const {name, mascot, lessons} = languages[key]
-        const {completed, resume} = tracks[key]
-        return <div className="track" key={key}>
-          <a href={hrefFor(key, 'progress')}>
-            <Mascot src={mascot}/>
-            <strong>{name}</strong>
-            <em className={`tier-pill ${courseMeta[key].level}`}>{courseMeta[key].levelLabel}</em>
-            <span>{completed.length} / {lessons.length}</span>
-            <ChevronRight size={18}/>
-          </a>
-          <a href={hrefFor(key, 'lesson/' + resume.id)}>{completed.length === lessons.length ? 'Review' : 'Up next'} · {resume.title} <ArrowRight size={16}/></a>
-        </div>
-      })}
-    </div>
-  </dialog>
-}
-
 export default function Picker() {
   const {dark, setDark, tracks} = useProgress()
-  const [showProgress, setShowProgress] = useState(false)
   const [filter, setFilter] = useState<'all' | LevelId>('all')
   const [savedPlan, setSavedPlan] = useState<SavedPlan | null>(null)
   const [experience, setExperience] = useState<Experience>('new')
@@ -158,7 +125,7 @@ export default function Picker() {
       <a className="brand" href="/"><Mascot src="/notebook.svg"/>CodeSketch</a>
       <div className="tools">
         <SearchTrigger/>
-        <button className="progress-link" aria-label="My progress" title="My progress" onClick={() => setShowProgress(true)}><ChartNoAxesColumn/><span className="progress-text">My progress</span></button>
+        <a className="progress-link" href="/progress" aria-label="My progress" title="Unified Progress Hub"><ChartNoAxesColumn/><span className="progress-text">My progress</span></a>
         <SoundButton/>
         <button className="icon-btn" onClick={() => setDark(!dark)} aria-label={dark ? 'Use light theme' : 'Use dark theme'}>{dark ? <Sun/> : <Moon/>}</button>
       </div>
@@ -476,6 +443,5 @@ export default function Picker() {
         </div>
       </section>
     </main>
-    {showProgress && <ProgressDialog close={() => setShowProgress(false)}/>}
   </>
 }

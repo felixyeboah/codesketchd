@@ -101,7 +101,7 @@ export default function Databases({topicId, lessonParam}: {topicId?: string, les
       </div>
       <div className="tools">
         <SearchTrigger/>
-        <span className="arch-progress-chip">{done.length} / {TOTAL_LESSONS}<span className="arch-chip-label"> lessons</span></span>
+        <a href="/progress" className="arch-progress-chip" title="Open Unified Progress Hub">{done.length} / {TOTAL_LESSONS}<span className="arch-chip-label"> lessons</span></a>
         <SoundButton/>
         <button className="icon-btn" onClick={() => setDark(!dark)} aria-label={dark ? 'Use light theme' : 'Use dark theme'}>
           {dark ? <Sun/> : <Moon/>}

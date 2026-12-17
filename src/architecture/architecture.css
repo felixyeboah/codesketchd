@@ -12,8 +12,10 @@
 .arch-progress-chip{
   display:inline-flex;align-items:center;gap:6px;line-height:1.15;white-space:nowrap;
   font-size:13px;font-weight:750;padding:6px 13px;border-radius:999px;
-  border:1.5px solid var(--outline);background:var(--surface);color:var(--ink)
+  border:1.5px solid var(--outline);background:var(--surface);color:var(--ink);
+  transition:background .14s,border-color .14s,transform .12s
 }
+a.arch-progress-chip:hover{background:var(--yellow);color:var(--dark);border-color:var(--dark);transform:translateY(-1px)}
 
 /* Hero */
 .arch-eyebrow{
