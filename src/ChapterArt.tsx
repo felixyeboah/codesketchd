@@ -1,4 +1,3 @@
-import { useId } from 'react'
 import type { Language } from './course'
 import {hand} from './hand'
 
@@ -182,14 +181,7 @@ const csArt = [0,1,2,3,4,5,7,8,18,12,10,15]
 const cppArt = [0,1,2,3,4,5,7,6,9,18,14,10]
 const zigArt = [0,1,2,3,4,5,8,9,6,11,19,15]
 export function ChapterArt({index,language}: {index: number, language:Language}) {
-  const id = useId()
-  return <svg className="chapter-art" viewBox="0 0 140 106" fill="none" stroke="#18232b" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-    <defs>
-      <filter id={id} width="120%" height="120%" x="-10%" y="-10%">
-        <feTurbulence type="fractalNoise" baseFrequency=".064" numOctaves="3" seed={index} result="texture" />
-        <feDisplacementMap in="SourceGraphic" in2="texture" scale="2.3" xChannelSelector="R" yChannelSelector="G" />
-      </filter>
-    </defs>
-    <g filter={`url(#${id})`}>{art[language==='cpp' ? cppArt[index] : language==='zig' ? zigArt[index] : language==='csharp' ? csArt[index] : language==='javascript' ? jsArt[index] : language==='typescript' ? tsArt[index] : language==='html-css' ? webArt[index] : language==='python' ? [0,1,2,10,4,5,3,11,12,18,7,17,16,9,19][index] : language==='rust' ? rustArt[index] : index]}</g>
+  return <svg className="chapter-art" viewBox="0 0 140 106" fill="none" stroke="#273d43" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <rect x="2" y="2" width="136" height="102" rx="16" fill="#fffdf8" stroke="#d4dcd7" strokeWidth="1"/><g transform="translate(7 5) scale(.9)">{art[language==='cpp' ? cppArt[index] : language==='zig' ? zigArt[index] : language==='csharp' ? csArt[index] : language==='javascript' ? jsArt[index] : language==='typescript' ? tsArt[index] : language==='html-css' ? webArt[index] : language==='python' ? [0,1,2,10,4,5,3,11,12,18,7,17,16,9,19][index] : language==='rust' ? rustArt[index] : index]}</g>
   </svg>
 }

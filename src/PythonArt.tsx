@@ -1,11 +1,14 @@
 import {hand} from './hand'
 export default function PythonArt({hero=false}:{hero?:boolean}){
-  return <svg className={hero?'hero-art snake':'snake'} viewBox="0 0 640 420" fill="none" stroke="#17232c" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" role="img" aria-label="A green snake with a notebook greets Python learners">
+  return <svg className={hero?'hero-art snake':'snake'} viewBox="0 0 640 420" fill="none" stroke="#273d43" strokeWidth="3.75" strokeLinecap="round" strokeLinejoin="round" role="img" aria-label="Python field notes: Small scripts. Useful automation.">
+    <rect x="14" y="10" width="612" height="398" rx="20" fill="#fffdf8" stroke="#d4dcd7" strokeWidth="1.4"/>
+    <path d="M34 48H606M34 376H606" stroke="#e1e5df" strokeWidth="1"/>
+    <circle cx="320" cy="217" r="147" fill="#e3f0e7" stroke="none"/>
+    <text x="36" y="35" fill="#33494e" stroke="none" fontFamily="var(--mono)" fontSize="22" fontWeight="600">Python</text>
+    <text x="604" y="34" textAnchor="end" fill="#6d7c7c" stroke="none" fontFamily="var(--mono)" fontSize="15" letterSpacing="2">FIELD NOTES</text>
+    <text x="320" y="398" textAnchor="middle" fill="#526669" stroke="none" fontFamily="DM Sans Variable, sans-serif" fontSize="20">Small scripts. Useful automation.</text>
+    <g transform="translate(45 32) scale(.86)">
     <ellipse cx="320" cy="370" rx="242" ry="21" fill="#142b3a" stroke="none" opacity=".13"/>
-    <g transform="rotate(-6 457 115)">
-      <path fill="#fffefa" d="M363 78Q385 31 483 46C603 54 582 159 444 155L399 179 409 150Q338 133 363 78Z"/>
-      <text x="458" y="119" textAnchor="middle" fill="#182028" stroke="none" fontFamily={hand} fontSize="39" fontWeight="750">Hello, Python!</text>
-    </g>
     <path fill="#61cb9f" d="M253 299C328 195 465 346 543 215Q560 187 563 236C577 369 370 371 253 348Z"/>
     <path d="M519 243q23 6 34 36m-78-16q20 23 17 46" stroke="#238767" strokeWidth="15"/>
     <path fill="#72dcb2" d="M187 174C243 193 151 267 169 324L329 331C295 257 335 216 320 166Z"/>
@@ -29,16 +32,14 @@ export default function PythonArt({hero=false}:{hero?:boolean}){
     <g transform="rotate(3 348 326)">
       <path fill="#439ddb" d="M177 279H515V378L366 383 178 373Z"/>
       <path fill="#fffefa" d="M183 257Q264 235 348 280 444 230 509 250V362Q424 347 349 379 251 342 183 360Z"/>
-      <path d="m348 280 1 97m-145-85q50-8 109 10m-104 15q51-5 93 8" strokeWidth="4"/>
+      <path d="m348 280 1 97m-145-85q50-8 109 10m-104 15q51-5 93 8" strokeWidth="3.0"/>
       <text x="424" y="324" fill="#20755c" stroke="none" textAnchor="middle" fontFamily={hand} fontSize="55" fontWeight="700">.py</text>
     </g>
     <g strokeWidth="2.5">
       <path d="M74 376q239 7 503-1m-421 8 131 3m91-1 149-3M102 383l28-1m403-13 54 2"/>
       <path d="M187 356l55-5m-27-6 65-2m94 23q49-21 122-11M340 282l2 88m16-85-4 74"/>
       <path d="M154 342l-9 9m17-9-8 10m15-9-9 9m17-9-7 9m23-127-13 12m17-6-14 13m13-6-14 13m14-6-15 13M538 310l8-13m-17 17 15-24m-23 27 14-21"/>
-      <path d="M335 27q23-26 44-10t-9 19q-16-8 10-15 36-9 58 5" strokeDasharray="5 7"/>
     </g>
-    <path fill="#ffcf48" d="M85 93l7 20 20 6-20 6-7 20-6-20-19-6 19-6Zm473 66 6 15 14 4-14 5-6 15-4-15-15-5 15-4Z"/>
-    <path d="m81 160-13 8m26 5-6 12m458-142 11-16m6 29 20-7"/>
+    </g>
   </svg>
 }

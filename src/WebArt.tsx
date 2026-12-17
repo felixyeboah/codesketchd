@@ -1,17 +1,26 @@
+import {useId} from 'react'
 import {hand} from './hand'
 /** A lavender octopus sketching tags and painting styles in an open notebook. */
 export default function WebArt({hero=false}:{hero?:boolean}) {
-  return <svg className={hero?'hero-art web-art':'web-art'} viewBox="0 0 640 420" fill="none" stroke="#17232c" strokeWidth="4.2" strokeLinecap="round" strokeLinejoin="round" role="img" aria-label="A lavender octopus with a paintbrush and sketchbook says Hello, Web!">
+  const artId = useId()
+  return <svg className={hero?'hero-art web-art':'web-art'} viewBox="0 0 640 420" fill="none" stroke="#273d43" strokeWidth="3.15" strokeLinecap="round" strokeLinejoin="round" role="img" aria-label="HTML &amp; CSS field notes: Structure, style &amp; responsive layouts">
+    <rect x="14" y="10" width="612" height="398" rx="20" fill="#fffdf8" stroke="#d4dcd7" strokeWidth="1.4"/>
+    <path d="M34 48H606M34 376H606" stroke="#e1e5df" strokeWidth="1"/>
+    <circle cx="320" cy="217" r="147" fill="#eee8f5" stroke="none"/>
+    <text x="36" y="35" fill="#33494e" stroke="none" fontFamily="var(--mono)" fontSize="22" fontWeight="600">HTML &amp; CSS</text>
+    <text x="604" y="34" textAnchor="end" fill="#6d7c7c" stroke="none" fontFamily="var(--mono)" fontSize="15" letterSpacing="2">FIELD NOTES</text>
+    <text x="320" y="398" textAnchor="middle" fill="#526669" stroke="none" fontFamily="DM Sans Variable, sans-serif" fontSize="20">Structure, style &amp; responsive layouts</text>
+    <g transform="translate(45 32) scale(.86)">
     <defs>
-      <pattern id="web-hatch" width="6" height="7" patternTransform="rotate(30)" patternUnits="userSpaceOnUse">
-        <path d="M2 0v7" stroke="#17232c" strokeWidth="1.4" opacity=".42"/>
+      <pattern id={`${artId}-web-hatch`} width="6" height="7" patternTransform="rotate(30)" patternUnits="userSpaceOnUse">
+        <path d="M2 0v7" stroke="#273d43" strokeWidth="1.4" opacity=".17"/>
       </pattern>
-      <path id="web-glint" d="M0-16Q1-2 13 0Q1 2 0 16Q-1 2-13 0Q-1-2 0-16Z" fill="#ffcf48" strokeWidth="2.5"/>
+
     </defs>
     {/* Ground sketch lines and shadow */}
-    <g stroke="var(--ink)" strokeWidth="2.4">
+    <g stroke="#273d43" strokeWidth="2.4">
       <path d="M46 362Q314 356 594 363M62 370l74-1m31 8 78-2m196 3 92-2m-46-11 72 1"/>
-      <path fill="url(#web-hatch)" stroke="none" d="M74 364L426 350L570 361L490 374L324 381L168 374Z"/>
+      <path fill={`url(#${artId}-web-hatch)`} stroke="none" d="M74 364L426 350L570 361L490 374L324 381L168 374Z"/>
     </g>
     {/* Back tentacles */}
     <path d="M188 260C114 256 78 308 110 342Q138 364 176 322Q145 335 130 318Q120 296 184 287Z" fill="#9272f2"/>
@@ -44,9 +53,9 @@ export default function WebArt({hero=false}:{hero?:boolean}) {
     </g>
     {/* Octopus head & mantle */}
     <g className="octo-head">
-      <path d="M168 212C154 98 228 60 288 60C354 60 424 102 410 212C402 274 354 300 288 300C224 300 176 274 168 212Z" fill="#a78bfa" strokeWidth="5"/>
+      <path d="M168 212C154 98 228 60 288 60C354 60 424 102 410 212C402 274 354 300 288 300C224 300 176 274 168 212Z" fill="#a78bfa" strokeWidth="3.75"/>
       <path d="M174 216Q204 294 344 282Q398 274 406 210Q410 288 306 298Q184 302 174 216" fill="#8969ee" stroke="none"/>
-      <path d="M176 220Q194 284 316 290Q364 290 396 266Q368 300 282 298Q184 296 176 220" fill="url(#web-hatch)" stroke="none"/>
+      <path d="M176 220Q194 284 316 290Q364 290 396 266Q368 300 282 298Q184 296 176 220" fill={`url(#${artId}-web-hatch)`} stroke="none"/>
       {/* Cute little beret / crown highlights */}
       <ellipse cx="222" cy="116" rx="18" ry="11" transform="rotate(-24 222 116)" fill="#cbb8ff" stroke="none"/>
       <circle cx="352" cy="108" r="10" fill="#c3aeff" stroke="none"/>
@@ -62,7 +71,7 @@ export default function WebArt({hero=false}:{hero?:boolean}) {
         </g>)}
       </g>
       {/* Smile and cheeks */}
-      <path d="M258 242Q288 268 318 242" strokeWidth="4.6"/>
+      <path d="M258 242Q288 268 318 242" strokeWidth="3.45"/>
       <path d="M202 222l14 4m158-4-14 4" stroke="#ff948e" strokeWidth="10"/>
     </g>
     {/* Front curled tentacles resting on the sketchbook */}
@@ -71,7 +80,7 @@ export default function WebArt({hero=false}:{hero?:boolean}) {
     <g transform="rotate(-2 292 330)">
       <path d="M144 352L192 298H402L452 352Q376 346 298 372Q218 346 144 352Z" fill="#58d5f3"/>
       <path d="M150 345L196 292Q248 282 298 308Q348 282 398 292L444 345Q374 338 298 364Q222 338 150 345Z" fill="#fffefa"/>
-      <path d="M298 362V308" strokeWidth="3.2"/>
+      <path d="M298 362V308" strokeWidth="2.4"/>
       {/* Left page: HTML tag </> */}
       <text x="234" y="338" textAnchor="middle" fill="#6b4de6" stroke="none" fontFamily={hand} fontSize="42" fontWeight="750">&lt;/&gt;</text>
       {/* Right page: CSS swatches + braces */}
@@ -80,16 +89,6 @@ export default function WebArt({hero=false}:{hero?:boolean}) {
       <rect x="372" y="308" width="22" height="16" rx="4" fill="#72dcb2" strokeWidth="2.4"/>
       <path d="M318 336h68m-68 10h44" strokeWidth="2.6"/>
     </g>
-    {/* Speech bubble */}
-    <g className="bubble" transform="rotate(-5 496 86)">
-      <path fill="#fffefa" strokeWidth="3.8" d="M392 76C388 32 448 22 516 28C598 36 604 118 524 126Q476 130 450 123L418 145L427 116Q394 105 392 76Z"/>
-      <text x="494" y="90" textAnchor="middle" fill="#17232c" stroke="none" fontFamily={hand} fontSize="39" fontWeight="750">Hello, Web!</text>
     </g>
-    {/* Margin doodles & sparkles */}
-    <use href="#web-glint" x="78" y="218"/>
-    <use href="#web-glint" x="556" y="214"/>
-    <use href="#web-glint" transform="translate(358 34) scale(.72)"/>
-    <path d="M138 54q24-30 50-12t-12 24q-16-6 8-14 34-10 56 6" stroke="var(--ink)" strokeDasharray="5 7" strokeWidth="2.5"/>
-    <path d="M524 278l14-4m-6-8 2 16M50 286l12-3m-6-5 1 13" stroke="var(--ink)" strokeWidth="2.8"/>
   </svg>
 }
