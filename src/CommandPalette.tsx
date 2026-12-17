@@ -30,6 +30,7 @@ const langOrder: Language[] = ['html-css', 'javascript', 'python', 'typescript',
 function buildIndex(): SearchItem[] {
   const items: SearchItem[] = [
     {id: 'hub-home', category: 'languages', badge: 'Hub', title: 'All Courses & Learning Planner', subtitle: 'Pick a language or track from Beginner to Advanced', href: '/', keywords: 'home picker roadmap planner courses', priority: 10},
+    {id: 'hub-practice', category: 'architecture', badge: 'Arena', title: 'Mock Interview & Practice Arena', subtitle: '195 questions · Timed 15-min mock, scenarios & weak-spot review', href: '/practice', keywords: 'practice mock interview quiz drill timed scenarios weak spots prep test arena', priority: 10},
     {id: 'hub-progress', category: 'languages', badge: 'Hub', title: 'My Progress Hub · Backup & Share Card', subtitle: 'Unified progress across all 9 languages & 7 engineering tracks', href: '/progress', keywords: 'progress backup export import restore share card dashboard', priority: 10},
     {id: 'hub-arch', category: 'architecture', badge: 'Hub', title: 'Systems Architecture & System Design', subtitle: '16 visual modules · Core, Backend & Frontend System Design', href: '/architecture', keywords: 'systems architecture backend frontend design scale', priority: 10},
     {id: 'hub-db', category: 'databases', badge: 'Hub', title: 'Databases — SQL, PostgreSQL, SQLite & MongoDB', subtitle: 'Relational vs. Non-Relational · 24 deep lessons & query practice', href: '/databases', keywords: 'databases sql postgres postgresql sqlite mongodb nosql', priority: 10},

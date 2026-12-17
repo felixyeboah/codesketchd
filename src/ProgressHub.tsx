@@ -1,5 +1,5 @@
 import {useEffect, useMemo, useRef, useState, type ChangeEvent, type CSSProperties} from 'react'
-import {ArrowRight, Award, Binary, Bookmark, Brain, Check, Cloud, Copy, Database, Download, Factory, Layers, Moon, Share2, ShieldCheck, Sparkles, Sun, Upload} from 'lucide-react'
+import {ArrowRight, Award, Binary, Bookmark, Brain, Check, Cloud, Copy, Database, Download, Factory, Layers, Moon, Share2, ShieldCheck, Sparkles, Sun, Target, Upload} from 'lucide-react'
 import {hrefFor, type Language} from './course'
 import {languages} from './languages'
 import {courseMeta, courseTiers} from './roadmap'
@@ -10,6 +10,8 @@ import {aiModules} from './ai/catalog'
 import {dsaModules} from './dsa/catalog'
 import {securityModules} from './security/catalog'
 import {cloudModules} from './cloud/catalog'
+import {PRACTICE_BANK, emptyPracticeStore, loadPracticeStore, overallPracticeAccuracy} from './practice/bank'
+import type {PracticeStore} from './practice/types'
 import {useProgress} from './progress'
 import {useBrowserValue} from './browserState'
 import {Mascot} from './Mascot'
@@ -222,6 +224,7 @@ function drawShareCard(
 export default function ProgressHub() {
   const {dark, setDark, tracks} = useProgress()
   const [ext, setExt] = useBrowserValue<TrackCounts>(readTrackCounts, {arch: [], db: [], factory: [], ai: [], dsa: [], sec: [], cloud: []})
+  const [practice, setPractice] = useBrowserValue<PracticeStore>(loadPracticeStore, emptyPracticeStore())
   const [displayName, setDisplayName] = useState('')
   const [copied, setCopied] = useState(false)
   const [status, setStatus] = useState<{ok: boolean, message: string} | null>(null)
@@ -283,7 +286,9 @@ export default function ProgressHub() {
   }
 
   async function copyShareText() {
-    const text = `My CodeSketch progress: ${stats.totalDone}/${stats.totalItems} (${stats.pct}%) — Languages ${stats.langDone}/${stats.langTotal} · Systems Architecture ${stats.archDone}/${allArchTopics.length} · Databases ${stats.dbDone}/${TOTAL_DB} · Software Factories ${stats.factoryDone}/${factoryModules.length} · AI Engineering ${stats.aiDone}/${aiModules.length} · Visual DSA ${stats.dsaDone}/${dsaModules.length} · Security ${stats.secDone}/${securityModules.length} · Cloud & K8s ${stats.cloudDone}/${cloudModules.length}\nhttps://codesketchd.vercel.app`
+    const pAcc = overallPracticeAccuracy(practice)
+    const pPart = pAcc.attempts > 0 ? ` · Practice Arena ${practice.masteredIds.length}/${PRACTICE_BANK.length} (${pAcc.pct}% acc)` : ''
+    const text = `My CodeSketch progress: ${stats.totalDone}/${stats.totalItems} (${stats.pct}%) — Languages ${stats.langDone}/${stats.langTotal} · Systems Architecture ${stats.archDone}/${allArchTopics.length} · Databases ${stats.dbDone}/${TOTAL_DB} · Software Factories ${stats.factoryDone}/${factoryModules.length} · AI Engineering ${stats.aiDone}/${aiModules.length} · Visual DSA ${stats.dsaDone}/${dsaModules.length} · Security ${stats.secDone}/${securityModules.length} · Cloud & K8s ${stats.cloudDone}/${cloudModules.length}${pPart}\nhttps://codesketchd.vercel.app`
     try {
       await navigator.clipboard.writeText(text)
       setCopied(true)
@@ -341,6 +346,7 @@ export default function ProgressHub() {
       }
       for (const [k, v] of entries) localStorage.setItem(k, v)
       setExt(readTrackCounts())
+      setPractice(loadPracticeStore())
       setStatus({ok: true, message: `Restored ${entries.length} progress records! Reloading to sync every course…`})
       window.setTimeout(() => window.location.reload(), 900)
     } catch {
@@ -401,6 +407,36 @@ export default function ProgressHub() {
       </section>
 
       {/* Engineering Tracks */}
+      <section className="hub-section">
+        <div className="hub-sec-head">
+          <h2>Mock Interview &amp; Practice Arena</h2>
+          <p>Timed mock interviews, production incident scenarios, and automatic weak-spot review across all 7 engineering pillars.</p>
+        </div>
+        {(() => {
+          const pAcc = overallPracticeAccuracy(practice)
+          const masterPct = Math.round((practice.masteredIds.length / Math.max(1, PRACTICE_BANK.length)) * 100)
+          return <div className="hub-practice-card">
+            <div className="hub-practice-copy">
+              <div className="hub-practice-title">
+                <span className="hub-pillar-icon"><Target size={19}/></span>
+                <div>
+                  <h3>{practice.masteredIds.length} of {PRACTICE_BANK.length} questions mastered</h3>
+                  <small>
+                    {pAcc.attempts > 0
+                      ? `${pAcc.pct}% overall accuracy · ${practice.history.length} drill${practice.history.length === 1 ? '' : 's'} logged · ${practice.missedIds.length} weak spot${practice.missedIds.length === 1 ? '' : 's'} queued`
+                      : 'Take a Quick 10 Sprint, Timed 15-min Mock, or Production Scenarios drill to benchmark readiness'}
+                  </small>
+                </div>
+              </div>
+              <div className="hub-bar" aria-label={`Practice mastery ${masterPct}%`}><i style={{width: `${masterPct}%`}}/></div>
+            </div>
+            <a className="button primary" href="/practice">
+              {practice.missedIds.length > 0 ? `Review ${practice.missedIds.length} weak spot${practice.missedIds.length === 1 ? '' : 's'}` : pAcc.attempts > 0 ? 'Launch next drill' : 'Open Practice Arena'} <ArrowRight size={17}/>
+            </a>
+          </div>
+        })()}
+      </section>
+
       <section className="hub-section">
         <div className="hub-sec-head">
           <h2>Engineering Tracks (7 Pillars)</h2>
@@ -572,6 +608,7 @@ export default function ProgressHub() {
 
     <footer className="wrap">
       <a href="/">All coding languages</a>
+      <a href="/practice">Practice Arena</a>
       <a href="/architecture">Systems Architecture</a>
       <a href="/databases">Databases</a>
       <a href="/factories">Software Factories</a>

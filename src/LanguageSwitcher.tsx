@@ -1,5 +1,5 @@
 import {useEffect, useId, useRef, useState} from 'react'
-import {ArrowRight, Binary, Brain, Check, ChevronsUpDown, Cloud, Compass, Database, Factory, Layers, ShieldCheck} from 'lucide-react'
+import {ArrowRight, Binary, Brain, Check, ChevronsUpDown, Cloud, Compass, Database, Factory, Layers, ShieldCheck, Target} from 'lucide-react'
 import {hrefFor, type Language} from './course'
 import {languages} from './languages'
 import {useProgress} from './progress'
@@ -209,6 +209,17 @@ export function LanguageSwitcher({page, param}: {page: string, param?: string}) 
         >
           <Cloud size={16}/>
           <span>Cloud, Docker &amp; Kubernetes</span>
+          <ArrowRight size={15}/>
+        </a>
+        <a
+          href="/practice"
+          role="menuitem"
+          data-switch-item=""
+          className="switcher-footer"
+          onClick={() => setOpen(false)}
+        >
+          <Target size={16}/>
+          <span>Mock Interview &amp; Practice Arena</span>
           <ArrowRight size={15}/>
         </a>
         <a

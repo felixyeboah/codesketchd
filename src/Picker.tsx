@@ -22,6 +22,8 @@ import {SecurityTrackArt} from './security/SecurityArt'
 import {securityTracks} from './security/catalog'
 import {CloudTrackArt} from './cloud/CloudArt'
 import {cloudTracks} from './cloud/catalog'
+import {PracticeHeroArt} from './practice/PracticeArt'
+import {PRACTICE_BANK} from './practice/bank'
 import {SearchTrigger} from './CommandPalette'
 import './architecture/architecture.css'
 import {languages} from './languages'
@@ -437,6 +439,34 @@ export default function Picker() {
                 </div>
               </a>
             ))}
+          </div>
+        </section>
+
+        {/* 11 · Mock Interview & Drill Arena */}
+        <section className="level-section practice" aria-labelledby="tier-practice">
+          <div className="tier-head">
+            <span className="tier-badge practice-badge"><b>11</b>Practice</span>
+            <div>
+              <h2 id="tier-practice">Mock Interview &amp; Drill Arena</h2>
+              <p>Test your instincts across all 7 engineering pillars with Quick-10 sprints, timed 15-minute mock screens, real production outage scenarios, and automatic weak-spot review.</p>
+            </div>
+          </div>
+          <div className="language-single">
+            <a className="choice wide practice-arena" href="/practice" aria-label="Open Mock Interview and Drill Arena">
+              <div className="scene"><PracticeHeroArt compact/></div>
+              <div className="choice-info">
+                <div className="choice-top">
+                  <h2>Practice Arena</h2>
+                  <div className="counts"><BookOpen/>{PRACTICE_BANK.length} questions<span className="count-dot">·</span><Layers/>7 engineering pillars</div>
+                </div>
+                <p>Drill Systems Architecture, Databases, Factories, AI Engineering, Visual DSA, Web Security, and Cloud &amp; K8s — with instant explanations linking straight back to every guide.</p>
+                <ul className="choice-tags" aria-label="Practice Arena modes">
+                  <li>Quick 10 Sprint</li><li>Timed 15-min Mock</li><li>Production Scenarios</li><li>Weak-Spot Review</li>
+                </ul>
+                <div className="learn-link">Launch Practice Arena<ArrowRight size={21}/></div>
+                <span className="score">Interview prep</span>
+              </div>
+            </a>
           </div>
         </section>
       </div>

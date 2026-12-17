@@ -62,6 +62,7 @@
 .tier-badge.dsa-badge{background:#ffe4d3}
 .tier-badge.security-badge{background:#d7f6e6}
 .tier-badge.cloud-badge{background:#d4f4ff}
+.tier-badge.practice-badge{background:#fff1c2}
 .tier-inline-link{color:var(--blue-text);font-weight:750;text-decoration:underline;text-underline-offset:3px}
 .tier-head h2{font-size:clamp(22px,2.2vw,27px);letter-spacing:-.7px;line-height:1.2}
 .tier-head p{margin:4px 0 0;font-size:15.5px;color:var(--muted);line-height:1.45;max-width:66ch}
@@ -109,6 +110,7 @@
 .choice.cloud-networking{--paper:#e3f4ff}
 .choice.cloud-containers-k8s{--paper:#ece4ff}
 .choice.cloud-cloud-ops{--paper:#dff7ec}
+.choice.practice-arena{--paper:#fff5d6}
 .db-grid .choice{padding:40px 26px 26px}
 .db-grid .score{top:12px;right:14px}
 .db-grid .scene{margin-bottom:4px}

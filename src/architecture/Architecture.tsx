@@ -385,6 +385,7 @@ export default function Architecture({topicId}: {topicId?: string}) {
       <a href="/dsa">Visual DSA</a>
       <a href="/security">Security &amp; Crypto</a>
       <a href="/cloud">Cloud &amp; K8s</a>
+      <a href="/practice">Practice Arena</a>
     </footer>
   </>
 }

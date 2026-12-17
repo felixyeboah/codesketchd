@@ -106,6 +106,17 @@ export function pageMeta(pathname: string): Meta | null {
       card: {eyebrow: 'Unified Progress Hub', title: 'My CodeSketch Progress', note: 'Backup, restore, and share your learning card'},
     }
   }
+  if (parts[0] === 'practice' && parts.length === 1) {
+    return {
+      path: '/practice', kind: 'page', index: true, sitemap: true,
+      crumbs: [{name: 'Practice Arena', path: '/practice'}],
+      title: 'Mock Interview & Drill Arena · ' + SITE_NAME,
+      heading: 'Mock Interview & Drill Arena',
+      description: 'Timed mock interviews, production scenarios, and weak-spot drills across Architecture, Databases, Factories, AI, DSA, Security, and Cloud.',
+      image: '/og/practice.png', imageAlt: 'CodeSketch Mock Interview and Drill Arena across 7 engineering pillars',
+      card: {eyebrow: '195 questions · 7 engineering pillars', title: 'Mock Interview & Drill Arena', note: 'Quick 10, Timed 15-min Mock, Production Scenarios & Weak-Spot Review'},
+    }
+  }
   if (parts[0] === 'cloud') {
     if (parts.length === 1 || (parts.length === 2 && cloudTracks.some(t => t.id === parts[1]))) {
       const track = parts[1] ? cloudTracks.find(t => t.id === parts[1]) : undefined
@@ -382,6 +393,7 @@ export function allPaths() {
     '/cloud',
     ...cloudTracks.map(t => '/cloud/' + t.id),
     ...cloudModules.map(m => '/cloud/' + m.id),
+    '/practice',
   ]
   for (const language of order) {
     const {chapterOrder, chapterLessons} = languages[language]
