@@ -4,6 +4,7 @@ import {Back,useProgress} from '../progress'
 import {useBrowserValue} from '../browserState'
 import {Sparks,celebrate} from '../Sparks'
 import {Cup,ProjectSteps,savedStages,stages,stageTitle} from './ProjectPath'
+import {getProject,getStage} from './catalog'
 import {Command,DownloadProject,Explorer} from './Workbench'
 import Counter from './Counter'
 import './projects.css'
@@ -13,32 +14,13 @@ import EggShop from './EggShop'
 import ApiLab from './ApiLab'
 import Failures from './Failures'
 import ServerSetup from './ServerSetup'
-import {htmlCssLessons, WebProjectStage} from './htmlCss'
+import {WebProjectStage} from './htmlCss'
 import {NodeProjectStage} from './jsTs'
 import {CSharpProjectStage} from './csharp'
 import {CppProjectStage} from './cpp'
 import {ZigProjectStage} from './zig'
 import {Labels} from '../Labels'
 import {track} from '../analytics'
-
-const lessons=[
-  {
-    title:'Your first café receipt',
-    intro:'Two friends order tea. Make a tiny program that prints their bill, then put the project under version control so you can safely change it.',
-    task:'Print a receipt for three teas, then save your first commit.',
-    result:'3 teas for 750 cents',
-  },{
-    title:'Where do orders go?',
-    intro:'A customer lost their receipt. Give each order a number and make it possible to look up the total. Then prove the café never invents a missing order.',
-    task:'Add a test that saves two orders and reads the first one back.',
-    result:'The first order still costs 500 cents. The second has its own ID.',
-  },{
-    title:'Two microservices, one café',
-    intro:'',
-    task:'In Build & run, stop Menu, place an order, then bring Menu back and retry.',
-    result:'201 → 503 → 201. Only two orders were saved.',
-  },
-]
 
 function Setup(){
   const {language}=useProgress()
@@ -130,6 +112,74 @@ function Files({level}:{level:number}){
   </>
 }
 
+function PythonReportStage(){
+  return <>
+    <h2>Automate daily sales reports with the standard library</h2>
+    <p>Python shines at turning raw files into clean answers in a few readable lines—no heavyweight servers or frameworks required. In this stage, you pair <code>csv</code>, <code>json</code>, <code>collections.Counter</code>, and <code>pathlib</code> to turn a café order log into a daily revenue report.</p>
+    <Command label="Sample orders.csv">{'drink,cups,unit_cents\ntea,2,250\nlatte,1,450\ntea,3,250\nespresso,2,300'}</Command>
+    <Command label="Create cafe/report.py">{`import csv, json
+from collections import Counter
+from pathlib import Path
+
+def summarize(path: Path) -> dict:
+    cups_by_drink: Counter[str] = Counter()
+    revenue = 0
+    orders = 0
+    with path.open(newline="", encoding="utf-8") as f:
+        for row in csv.DictReader(f):
+            cups = int(row["cups"])
+            cups_by_drink[row["drink"]] += cups
+            revenue += cups * int(row["unit_cents"])
+            orders += 1
+    top_drink, top_cups = cups_by_drink.most_common(1)[0]
+    return {
+        "orders": orders,
+        "revenue_cents": revenue,
+        "average_cents": revenue // max(1, orders),
+        "top_drink": {"name": top_drink, "cups": top_cups},
+    }
+
+if __name__ == "__main__":
+    report = summarize(Path("orders.csv"))
+    Path("summary.json").write_text(json.dumps(report, indent=2) + "\\n")
+    print(json.dumps(report, indent=2))`}</Command>
+    <Command label="Run the automation pipeline">{'python3 -m cafe.report'}</Command>
+    <p>Everything uses whole cents so totals never drift from floating-point rounding. If you ever <em>do</em> want to split a café into networked microservices with strict concurrency and timeouts, jump over to the <a href="/go/projects/advanced">Go microservices track</a>—that’s where Go shines brightest.</p>
+  </>
+}
+
+function RustSystemsStage(){
+  return <>
+    <h2>Fearless concurrency &amp; release binaries</h2>
+    <p>Instead of splitting a tiny café into extra network hops, Rust excels at squeezing maximum speed and zero data races out of a <strong>single native binary</strong>. The compiler verifies at build time that shared state is locked safely and that every <code>Result</code> error is handled.</p>
+    <Command label="Example: concurrent batch processor with std::thread::scope">{`use std::sync::Mutex;
+use std::thread;
+
+fn main() {
+    let receipts = Mutex::new(Vec::new());
+    let batches = [vec![2, 1, 3], vec![1, 2, 1], vec![4, 1]];
+
+    thread::scope(|s| {
+        for (worker, cups_list) in batches.iter().enumerate() {
+            s.spawn(|| {
+                for &cups in cups_list {
+                    let total = cups * 250;
+                    receipts.lock().unwrap().push((worker, cups, total));
+                }
+            });
+        }
+    });
+
+    let all = receipts.into_inner().unwrap();
+    let grand_total: u32 = all.iter().map(|r| r.2).sum();
+    println!("Processed {} orders ({} cents total)", all.len(), grand_total);
+}`}</Command>
+    <p>Because <code>thread::scope</code> guarantees every spawned thread finishes before the scope ends, Rust lets threads borrow <code>receipts</code> safely without even reaching for <code>Arc</code>. Compile with <code>--release</code> to turn on LLVM optimizations:</p>
+    <Command label="Run tests & build optimized release binary">{'cargo test --locked\ncargo build --locked --release\nls -lh target/release/cafe'}</Command>
+    <p>Want to compare against the two-service network architecture? The <a href="/go/projects/advanced">Go microservices track</a> walks through splitting Menu and Orders across processes with live failure drills.</p>
+  </>
+}
+
 const labels={go:'Go',rust:'Rust',python:'Python','html-css':'HTML & CSS',javascript:'JavaScript',typescript:'TypeScript',csharp:'C#',cpp:'C++',zig:'Zig'}
 const parts=[
   {id:'',label:'Why split?'},
@@ -140,19 +190,22 @@ const parts=[
 
 export default function Projects({stage,section}:{stage?:string,section?:string}){
   const {language,href,name}=useProgress()
+  const proj=getProject(language)
   const web=language==='html-css'
   const nodeLang=language==='javascript'||language==='typescript'
   const csharp=language==='csharp'
   const cpp=language==='cpp'
   const zig=language==='zig'
-  const simple=web||nodeLang||csharp||cpp||zig
+  const go=language==='go'
+  const simple=!go
   const key='gosketch-'+language+'-cafe'
   const [done,setDone]=useBrowserValue(()=>savedStages(language),[] as string[])
   const level=Math.max(0,stages.findIndex(s=>s.id===stage))
   const {id}=stages[level]
-  const part=!simple && level===2?Math.max(0,parts.findIndex(p=>p.id==='/'+section)):0
+  const part=go && level===2?Math.max(0,parts.findIndex(p=>p.id==='/'+section)):0
   const url=id==='beginner'?'projects':'projects/'+id
-  const {title,intro,task,result}=(web?htmlCssLessons:lessons)[level]
+  const spec=getStage(language,id)
+  const {lessonTitle:title,intro,task,result}=spec
   const completed=done.includes(id)
   const next=stages[level+1]
   function toggle(){
@@ -166,10 +219,10 @@ export default function Projects({stage,section}:{stage?:string,section?:string}
       <Back/>
       <div className="cafe-switch"><ArrowLeftRight size={16}/>Try in
         {(['html-css','javascript','python','typescript','csharp','go','rust','cpp','zig'] as const).filter(l=>l!==language).map(l=>
-          <a key={l} href={hrefFor(l,url+(l==='html-css'||l==='javascript'||l==='typescript'||l==='csharp'||l==='cpp'||l==='zig'?'':parts[part].id))} aria-label={'Try in '+labels[l]}>{labels[l]}</a>)}
+          <a key={l} href={hrefFor(l,url)} aria-label={'Try in '+labels[l]}>{labels[l]}</a>)}
       </div>
     </div>
-    <div className="cafe-title"><Cup/><div><span className="chapter-num">{name} project · Sketch Café</span><h1>{title}</h1></div></div>
+    <div className="cafe-title"><Cup/><div><span className="chapter-num">{name} · {proj.domain}</span><h1>{title}</h1></div></div>
     <ProjectSteps current={id} done={done}/>
     <div className="cafe-lesson" key={id+part}>
       {!simple && level===2 && <div className="service-parts" role="navigation" aria-label="Microservices lessons">
@@ -185,8 +238,11 @@ export default function Projects({stage,section}:{stage?:string,section?:string}
         cpp ? <><CppProjectStage level={level}/><h2>Inspect the project files</h2><Explorer level={level}/></> :
         zig ? <><ZigProjectStage level={level}/><h2>Inspect the project files</h2><Explorer level={level}/></> :
         level===0?<Setup/>:level===1?<><Storage/><StorageLab/></>:
+        language==='python'?<><PythonReportStage/><h2>Inspect the project files</h2><Explorer level={1}/></>:
+        language==='rust'?<><RustSystemsStage/><h2>Inspect the project files</h2><Explorer level={1}/></>:
         part===0?<EggShop/>:part===1?<ApiLab/>:part===2?<Services/>:<Failures/>}
-      {!simple && (level!==2||part===2)&&<Files level={level}/>}
+      {go && (level!==2||part===2)&&<Files level={level}/>}
+      {(language==='python'||language==='rust') && level<2 && <Files level={level}/>}
       {!simple && level===2 && <div className="part-next">
         {part>0&&<a href={href(url+parts[part-1].id)}><ArrowLeft size={17}/>{parts[part-1].label}</a>}
         {part<3&&<a className="button primary" href={href(url+parts[part+1].id)}>{parts[part+1].label}<ArrowRight size={17}/></a>}

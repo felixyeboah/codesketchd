@@ -201,35 +201,35 @@ const stepReasons: Record<Language, {why: string, milestone: string}> = {
   },
   javascript: {
     why: 'Turns static webpages into interactive apps and teaches functions, arrays, objects and async code.',
-    milestone: 'Run interactive JS in the browser and build a Node.js café backend.',
+    milestone: 'Build an interactive browser order board backed by ES modules and localStorage.',
   },
   python: {
     why: 'Clean, readable syntax lets you focus on logic, loops, functions and problem solving.',
-    milestone: 'Build scripts, parse data and run a working café receipt app.',
+    milestone: 'Write a tested CLI and automated CSV/JSON daily sales report pipeline.',
   },
   typescript: {
     why: 'Adds static types, interfaces and union narrowing onto JavaScript so large apps stay bug-free.',
-    milestone: 'Ship a strictly typed Sketch Café backend with compiler-checked contracts.',
+    milestone: 'Ship a strictly typed Sketch Café contract with compiler-checked validation.',
   },
   csharp: {
     why: 'Combines crisp strong typing, LINQ queries, records and async/await for APIs, apps and Unity games.',
-    milestone: 'Build a tested .NET Sketch Café backend with IRepository and two local HTTP services.',
+    milestone: 'Build a tested .NET Sketch Café domain with records, IRepository and LINQ.',
   },
   go: {
     why: 'Adds static types, fast tooling, HTTP servers and straightforward concurrency.',
-    milestone: 'Ship tested web services and split an app into two microservices.',
+    milestone: 'Ship tested web services and split Sketch Café into two Go microservices.',
   },
   rust: {
     why: 'Teaches ownership, borrowing and zero-cost reliability at the systems level.',
-    milestone: 'Write memory-safe concurrent programs with compiler-checked guarantees.',
+    milestone: 'Build a fearless concurrent Rust engine with traits, Option and release builds.',
   },
   cpp: {
     why: 'Teaches value semantics, RAII resource management, templates and modern C++23.',
-    milestone: 'Build a zero-dependency C++23 Sketch Café engine with smart pointers and POSIX sockets.',
+    milestone: 'Compile a multi-threaded C++23 native engine with RAII and -O3 benchmarks.',
   },
   zig: {
     why: 'Removes hidden allocations and macros with explicit allocators, defer and comptime.',
-    milestone: 'Ship a leak-checked Zig Sketch Café binary and TCP services with zig build.',
+    milestone: 'Ship a leak-checked, cross-compiled Zig binary using ArenaAllocator and comptime.',
   },
 }
 

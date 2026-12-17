@@ -87,6 +87,6 @@
 }
 .cafe-top{flex-wrap:wrap;margin-bottom:24px}
 .cafe-top .back{margin:0}
-.cafe-switch{display:flex;gap:8px;align-items:center;color:var(--muted);font-size:15px;font-weight:620}
+.cafe-switch{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:center;color:var(--muted);font-size:15px;font-weight:620}
 .cafe-switch a{color:var(--blue-text);padding:7px 3px;text-decoration:underline;text-underline-offset:3px}
 @media(max-width:500px){.cafe-top{gap:5px}.cafe-switch{font-size:14px;gap:6px}}

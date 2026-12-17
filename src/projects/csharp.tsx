@@ -33,11 +33,15 @@ export function CSharpProjectStage({level}: {level: number}) {
   }
   return <>
     <Counter level={2}/>
-    <h2>Run Menu and Orders as two .NET services</h2>
-    <p>Menu (port <code>8081</code>) owns drink prices. Orders (port <code>8080</code>) validates cup counts, fetches the tea price with a 2-second <code>HttpClient</code> timeout, and saves receipts through <code>IRepository</code>. If Menu goes offline, Orders catches the failure and returns <code>503 Menu unavailable</code> without wasting an order ID.</p>
+    <h2>Expose your .NET domain over HTTP &amp; query with LINQ</h2>
+    <p>C# excels at clean, strongly typed backend services and expressive data queries. Pair your immutable <code>Order</code> record and <code>IRepository</code> with pattern-matched <code>switch</code> routing, async <code>HttpClient</code> timeouts, and readable LINQ aggregations.</p>
+    <Command label="Expressive LINQ summary over saved orders">{`var summary = orders
+    .GroupBy(o => o.Cups)
+    .Select(g => new { Cups = g.Key, Count = g.Count(), Revenue = g.Sum(o => o.Total) })
+    .OrderByDescending(x => x.Revenue);`}</Command>
     <Command label="Terminal 1 · Menu service">{'dotnet run -- menu'}</Command>
     <Command label="Terminal 2 · Orders service">{'dotnet run -- orders'}</Command>
-    <Command label="Terminal 3 · Read price, then place & look up an order">{'curl -i http://127.0.0.1:8081/tea\ncurl -i -X POST http://127.0.0.1:8080/orders\ncurl -i http://127.0.0.1:8080/orders/1'}</Command>
-    <p>Stop Menu with <kbd>Ctrl+C</kbd> in Terminal 1 and repeat the <code>POST</code>. You should see <code>503 Menu unavailable</code> while <code>GET /orders/1</code> still returns <code>200 OK</code>. Restart Menu and place another order—it receives ID <code>2</code>.</p>
+    <Command label="Terminal 3 · Place & look up an order">{'curl -i http://127.0.0.1:8081/tea\ncurl -i -X POST http://127.0.0.1:8080/orders\ncurl -i http://127.0.0.1:8080/orders/1'}</Command>
+    <p>Try sending an invalid cup count or stopping Menu with <kbd>Ctrl+C</kbd>: the service returns clean <code>400</code> or <code>503</code> replies without consuming an ID.</p>
   </>
 }

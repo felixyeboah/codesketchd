@@ -119,8 +119,8 @@ try {
   const write = (name, text) => { mkdirSync(dirname(name), {recursive: true}); writeFileSync(name, text) }
 
   const indexed = allPaths()
-  // Deep links into the advanced café open a different tab, so they get their own page.
-  const cafeParts = Object.keys(languages).filter(l => !['html-css', 'javascript', 'typescript', 'csharp', 'cpp', 'zig'].includes(l)).flatMap(l => ['api', 'build', 'failures'].map(p => `/${l}/projects/advanced/${p}`))
+  // Deep links into Go's advanced microservices café open a different tab, so they get their own page.
+  const cafeParts = ['go'].flatMap(l => ['api', 'build', 'failures'].map(p => `/${l}/projects/advanced/${p}`))
   const extra = [...privatePaths(), ...Object.keys(languages).map(l => `/${l}/projects/beginner`), ...cafeParts]
   const titles = new Map()
   for (const path of [...indexed, ...extra]) {

@@ -32,12 +32,31 @@ export function CppProjectStage({level}: {level: number}) {
     </>
   }
   return <>
-    <Counter level={2}/>
-    <h2>Run Menu and Orders as two native C++ services</h2>
-    <p>Menu (port <code>8081</code>) owns drink prices. Orders (port <code>8080</code>) fetches the tea price over TCP with a 2-second <code>SO_RCVTIMEO</code> timeout and saves receipts through <code>Repository</code>. If Menu goes offline, Orders catches the failure and returns <code>503 Menu unavailable</code> without wasting an order ID.</p>
-    <Command label="Terminal 1 · Menu service">{'./cafe menu'}</Command>
-    <Command label="Terminal 2 · Orders service">{'./cafe orders'}</Command>
-    <Command label="Terminal 3 · Read price, then place & look up an order">{'curl -i http://127.0.0.1:8081/tea\ncurl -i -X POST http://127.0.0.1:8080/orders\ncurl -i http://127.0.0.1:8080/orders/1'}</Command>
-    <p>Stop Menu with <kbd>Ctrl+C</kbd> in Terminal 1 and repeat the <code>POST</code>. You should see <code>503 Menu unavailable</code> while <code>GET /orders/1</code> still returns <code>200 OK</code>. Restart Menu and place another order—it receives ID <code>2</code>.</p>
+    <h2>Multi-threaded native engine &amp; -O3 benchmarks</h2>
+    <p>Modern C++23 shines where raw speed, deterministic RAII cleanup, and predictable memory matter—engines, databases, and low-latency native tools. Because <code>MemoryRepo</code> already guards its <code>std::vector&lt;Order&gt;</code> with <code>std::mutex</code>, multiple OS threads can process thousands of orders concurrently with zero external dependencies.</p>
+    <Command label="Save as bench.cpp and benchmark 4 worker threads">{`#include <chrono>
+#include <iostream>
+#include <thread>
+#include <vector>
+#include "memory_repo.hpp"
+#include "sale.hpp"
+
+int main() {
+    MemoryRepo repo;
+    auto start = std::chrono::steady_clock::now();
+    std::vector<std::thread> workers;
+    for (int w = 0; w < 4; ++w) {
+        workers.emplace_back([&repo] {
+            for (int i = 0; i < 25'000; ++i) place_order(repo, 2, 250);
+        });
+    }
+    for (auto& t : workers) t.join();
+    auto us = std::chrono::duration_cast<std::chrono::microseconds>(
+        std::chrono::steady_clock::now() - start).count();
+    auto last = repo.find(100'000);
+    std::cout << "100,000 orders in " << us << " µs · last=" << (last ? last->total : -1) << "\\n";
+}`}</Command>
+    <Command label="Compile with -O3 and run">{'g++ -std=c++23 -O3 -pthread -Isrc bench.cpp -o bench && ./bench'}</Command>
+    <p>Compare debug (<code>-O0</code>) vs optimized (<code>-O3</code>) timings to see the optimizer inline RAII wrappers down to tight machine code. Looking for networked microservices instead? Check out the <a href="/go/projects/advanced">Go microservices track</a>.</p>
   </>
 }

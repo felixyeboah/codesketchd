@@ -6,7 +6,8 @@ import {aiModules, aiTracks, findAiModule} from './ai/catalog'
 import {dsaModules, dsaTracks, findDsaModule} from './dsa/catalog'
 import {securityModules, securityTracks, findSecurityModule} from './security/catalog'
 import {cloudModules, cloudTracks, findCloudModule} from './cloud/catalog'
-import {stages, stageTitle} from './projects/ProjectPath'
+import {stages, stageLabel, stageTitle} from './projects/ProjectPath'
+import {getStage} from './projects/catalog'
 import {pad, type Entry, type Language} from './course'
 
 // One source of truth for page metadata. The browser updates the head on
@@ -52,16 +53,6 @@ const root = (): Meta => ({
   description: 'Learn HTML & CSS, JavaScript, TypeScript, Python, C#, Go, Rust, C++ or Zig visually. Follow animated sketches, run real code in your browser and test yourself.',
   image: '/og/codesketch.png', imageAlt: 'CodeSketch: learn HTML & CSS, JavaScript, TypeScript, Python, C#, Go, Rust, C++ or Zig with hand-drawn sketches',
   card: {eyebrow: 'HTML & CSS · JS · TS · Python · C# · Go · Rust · C++ · Zig', title: 'Learn to code with sketches', note: 'Animated lessons, runnable code and quick challenges'}
-})
-
-const stageNotes = (language: Language, name: string): Record<string, string> => language === 'html-css' ? {
-  beginner: 'Set up a real HTML & CSS static website from an empty folder. Learn semantic landmarks, folder layout, Git commits and local browser previews.',
-  intermediate: 'Organize CSS custom properties, dark-mode tokens, layout grids and reusable component stylesheets across multiple HTML pages.',
-  advanced: 'Ship a responsive multi-page café website with CSS Grid, accessible forms, keyboard focus states and reduced-motion polish.'
-} : ({
-  beginner: `Set up a real ${name} project from an empty folder. Learn Git, the project layout, dependencies and how to run your first program.`,
-  intermediate: `Save and look up café orders with the repository pattern. Separate business rules from storage with ${language === 'go' || language === 'typescript' || language === 'csharp' ? 'interfaces' : language === 'rust' ? 'traits' : language === 'javascript' ? 'modules and stores' : 'classes'} and add tests in ${name}.`,
-  advanced: `Split the café into Menu and Orders services. Learn HTTP APIs, timeouts, retries and when microservices are worth the extra work, in ${name}.`
 })
 
 // Returns null for any path the app doesn't serve, so it doubles as the 404 test.
@@ -357,14 +348,17 @@ export function pageMeta(pathname: string): Meta | null {
   }
   if (page === 'projects') {
     const stage = stages.find(s => s.id === (param ?? 'beginner'))
-    if (!stage || (section && (stage.id !== 'advanced' || !['api', 'build', 'failures'].includes(section)))) return null
+    const allowsSubtabs = language === 'go'
+    if (!stage || (section && (!allowsSubtabs || stage.id !== 'advanced' || !['api', 'build', 'failures'].includes(section)))) return null
     const path = `/${language}/projects` + (stage.id === 'beginner' ? '' : '/' + stage.id)
-    const description = stageNotes(language, name)[stage.id]
+    const spec = getStage(language, stage.id)
+    const description = clip(spec.seo)
     const label = stageTitle(language, stage)
+    const badge = stageLabel(language, stage)
     return {
       ...simple(path, `Sketch Café: ${label} in ${name}`, `Sketch Café: ${label}`, description),
-      image: `/og/${language}-cafe-${stage.id}.png`, imageAlt: `Sketch Café ${stage.level.toLowerCase()} ${name} project: ${label}`,
-      card: {eyebrow: `${name} project · ${stage.level}`, title: 'Sketch Café: ' + label, note: description}
+      image: `/og/${language}-cafe-${stage.id}.png`, imageAlt: `Sketch Café ${badge.toLowerCase()} ${name} project: ${label}`,
+      card: {eyebrow: `${name} project · ${badge}`, title: 'Sketch Café: ' + label, note: description}
     }
   }
   return null

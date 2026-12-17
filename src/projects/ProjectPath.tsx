@@ -2,22 +2,23 @@ import {ArrowUpRight, Check} from 'lucide-react'
 import type {Language} from '../course'
 import {useProgress} from '../progress'
 import {useBrowserValue} from '../browserState'
+import {getProject, getStage, projectCatalog, type StageId} from './catalog'
 import './path.css'
 
-export const stages = [
-  {id:'beginner',level:'Beginner',title:'Set up a repo',words:'project setup github git init commit staging gitignore folder layout terminal repository repositories command line cli'},
-  {id:'intermediate',level:'Intermediate',title:'Store orders',words:'repository pattern model testing tests storage memory order'},
-  {id:'advanced',level:'Advanced',title:'Microservices',words:'microservices http api monorepo workspace network timeout status service failure egg restaurant monolith idempotency retry trace endpoint'},
+export const stages: {id: StageId, level: string, title: string}[] = [
+  {id: 'beginner', level: 'Stage 1', title: 'Set up'},
+  {id: 'intermediate', level: 'Stage 2', title: 'Core logic'},
+  {id: 'advanced', level: 'Stage 3', title: 'Capstone'},
 ]
 
-export function savedStages(language:Language){
-  try{
-    const saved=JSON.parse(localStorage.getItem('gosketch-'+language+'-cafe')??'[]')
-    return stages.filter(s=>Array.isArray(saved)&&saved.includes(s.id)).map(s=>s.id)
-  }catch{return []}
+export function savedStages(language: Language) {
+  try {
+    const saved = JSON.parse(localStorage.getItem('gosketch-' + language + '-cafe') ?? '[]')
+    return stages.filter(s => Array.isArray(saved) && saved.includes(s.id)).map(s => s.id)
+  } catch { return [] }
 }
 
-export function Cup(){
+export function Cup() {
   return <svg className="cafe-cup" viewBox="0 0 126 102" fill="none" stroke="#182028" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <ellipse cx="62" cy="87" rx="53" ry="9" fill="#fffefa"/>
     <path d="M18 87q24 7 64 3"/>
@@ -35,36 +36,50 @@ export function Cup(){
   </svg>
 }
 
-export const webStageTitles: Record<string, string> = {
-  beginner: 'Set up a site',
-  intermediate: 'Tokens & styles',
-  advanced: 'Responsive layout',
-}
-export function stageTitle(language: Language, stage: {id: string, title: string}) {
-  return language === 'html-css' ? webStageTitles[stage.id] ?? stage.title : stage.title
+export function stageTitle(language: Language, stage: {id: string, title?: string}) {
+  return getStage(language, stage.id).title
 }
 
-export function ProjectSteps({current,done=[]}:{current?:string,done?:string[]}) {
-  const {href,language}=useProgress()
-  return <div className="cafe-steps">{stages.map((s,i)=>
-    <a key={s.id} aria-current={current===s.id?'step':undefined} href={href(s.id==='beginner'?'projects':'projects/'+s.id)}>
-      <b>{done.includes(s.id)?<Check size={17} aria-label="Complete"/>:i+1}</b>
-      <span><small>{s.level}</small>{stageTitle(language,s)}</span>
+export function stageLabel(language: Language, stage: {id: string, level?: string}) {
+  return getStage(language, stage.id).label
+}
+
+export function ProjectSteps({current, done = []}: {current?: string, done?: string[]}) {
+  const {href, language} = useProgress()
+  const proj = getProject(language)
+  return <div className="cafe-steps">{proj.stages.map((s, i) =>
+    <a key={s.id} aria-current={current === s.id ? 'step' : undefined} href={href(s.id === 'beginner' ? 'projects' : 'projects/' + s.id)}>
+      <b>{done.includes(s.id) ? <Check size={17} aria-label="Complete"/> : i + 1}</b>
+      <span><small>{s.label}</small>{s.title}</span>
       {!current && <ArrowUpRight size={16}/>}
     </a>)}</div>
 }
 
-export function ProjectPath({term=''}:{term?:string}) {
-  const {name,language}=useProgress()
-  const search = ['sketch café cafe projects',name,language==='html-css'?'html css website responsive grid flexbox tokens stylesheet':language==='javascript'?'javascript node esm http fetch test promise':language==='typescript'?'typescript tsconfig interface node http strict types':language==='csharp'?'csharp c# dotnet csproj interface linq record http async':language==='cpp'?'cpp c++ cmake vector optional unique_ptr raii socket http':language==='zig'?'zig build allocator arraylist comptime defer error union socket http':language==='python'?'python unittest dictionary venv package list':language==='go'?'go mod interface':'cargo trait', ...stages.map(s=>s.level+' '+s.title+' '+s.words)].join(' ').toLowerCase()
-  if(term && !search.includes(term))return null
-  const [done]=useBrowserValue(()=>savedStages(language),[] as string[],[language])
+export function ProjectPath({term = ''}: {term?: string}) {
+  const {name, language} = useProgress()
+  const proj = projectCatalog[language]
+  const search = [
+    'sketch café cafe projects capstone',
+    name,
+    proj.domain,
+    proj.tagline,
+    ...proj.stages.map(s => `${s.label} ${s.title} ${s.words}`),
+  ].join(' ').toLowerCase()
+  if (term && !search.includes(term)) return null
+  const [done] = useBrowserValue(() => savedStages(language), [] as string[], [language])
   return <section className="project-finish">
     <h2>Put it all together</h2>
-    <p>{language==='html-css'?'Ready to build with HTML & CSS? Start with semantic pages, organize design tokens, and ship a responsive café website.':'Ready to build with '+name+'? Start with a receipt, then turn the café into two services.'}</p>
+    <p>{proj.tagline}</p>
     <div className="cafe-path dotted">
-    <div className="cafe-label"><Cup/><div><span className="chapter-num">{name} project</span><h3>Sketch Café</h3>{done.length>0 && <small>{done.length} of 3 stages complete</small>}</div></div>
-    <ProjectSteps done={done}/>
+      <div className="cafe-label">
+        <Cup/>
+        <div>
+          <span className="chapter-num">{proj.domain}</span>
+          <h3>Sketch Café</h3>
+          {done.length > 0 && <small>{done.length} of 3 stages complete</small>}
+        </div>
+      </div>
+      <ProjectSteps done={done}/>
     </div>
   </section>
 }

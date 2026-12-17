@@ -48,13 +48,57 @@ export function NodeProjectStage({level, ts}: {level: number, ts: boolean}) {
       <p>Node’s built-in <code>node:test</code> runner finds <code>tests/orders.test.{ext}</code> automatically—no Jest or Vitest setup needed to verify your business rules. Try changing the expected total from <code>500</code> to <code>501</code>, watch the failure point to the exact assertion, then restore <code>500</code>.</p>
     </>
   }
+  if (!ts) {
+    return <>
+      <h2>Wire your modules into an interactive browser board</h2>
+      <p>JavaScript’s true home is the browser. Because <code>src/sale.mjs</code> and <code>src/memory.mjs</code> are pure ES modules with zero Node-only imports, you can load them straight inside an HTML page with <code>&lt;script type="module"&gt;</code> and persist orders in <code>localStorage</code>—no backend or build step needed.</p>
+      <Command label="Save as board.html in cafe-javascript/">{`<!doctype html>
+<meta charset="utf-8" />
+<title>Sketch Café · Live Order Board</title>
+<body style="font-family:system-ui;max-width:520px;margin:2rem auto;padding:0 1rem">
+  <h1>Sketch Café Order Board</h1>
+  <form id="order-form">
+    <input id="cups" type="number" min="1" max="5" value="2" required />
+    <button>Add tea order ($2.50/cup)</button>
+  </form>
+  <p id="summary"></p>
+  <ul id="list"></ul>
+  <script type="module">
+    import { MemoryRepo } from './src/memory.mjs'
+    import { place } from './src/sale.mjs'
+    const KEY = 'sketch-cafe-board'
+    const repo = new MemoryRepo()
+    for (const saved of JSON.parse(localStorage.getItem(KEY) || '[]')) repo.save(saved)
+    const render = () => {
+      const rows = JSON.parse(localStorage.getItem(KEY) || '[]')
+      const total = rows.reduce((n, r) => n + r.total, 0)
+      document.getElementById('summary').textContent = rows.length + ' orders · ' + total + ' cents'
+      document.getElementById('list').innerHTML = rows.map((r, i) => '<li>Order #' + (i + 1) + ' — ' + r.cups + ' tea(s) (' + r.total + '¢)</li>').join('')
+    }
+    document.getElementById('order-form').addEventListener('submit', e => {
+      e.preventDefault()
+      const cups = Number(document.getElementById('cups').value)
+      const id = place(repo, cups, 250)
+      const rows = JSON.parse(localStorage.getItem(KEY) || '[]')
+      rows.push(repo.find(id))
+      localStorage.setItem(KEY, JSON.stringify(rows))
+      render()
+    })
+    render()
+  </script>
+</body>`}</Command>
+      <Command label="Serve locally and open in your browser">{'npx serve . -l 3000\n# then visit http://localhost:3000/board.html'}</Command>
+      <p>Notice how the exact same tested <code>place()</code> and <code>MemoryRepo</code> functions now drive live UI state and survive page refreshes. Want to try server-side microservices instead? Jump over to the <a href="/go/projects/advanced">Go microservices track</a>.</p>
+    </>
+  }
   return <>
     <Counter level={2}/>
-    <h2>Run Menu and Orders as two Node services</h2>
-    <p>Menu (port <code>8081</code>) owns drink prices. Orders (port <code>8080</code>) validates requests, fetches the tea price with <code>fetch(..., {'{ signal: AbortSignal.timeout(2000) }'})</code>, and saves receipts. If Menu goes offline, Orders catches the failure and returns <code>503 Menu unavailable</code> without wasting an order ID.</p>
+    <h2>Share one strict contract across Menu and Orders</h2>
+    <p>TypeScript’s superpower is turning wire formats into compiler-checked contracts. Menu (port <code>8081</code>) owns drink prices, while Orders (port <code>8080</code>) validates untrusted request bodies (<code>1–5</code> cups), calls Menu with <code>AbortSignal.timeout(2000)</code>, and narrows every response into strict <code>201</code>, <code>400</code>, or <code>503</code> outcomes.</p>
+    <Command label="Verify strict types before running">{'npx tsc --noEmit'}</Command>
     <Command label="Terminal 1 · Menu service">{`${run}src/menu.${ext}`}</Command>
     <Command label="Terminal 2 · Orders service">{`${run}src/orders.${ext}`}</Command>
-    <Command label="Terminal 3 · Read price, then place & look up an order">{'curl -i http://127.0.0.1:8081/tea\ncurl -i -X POST http://127.0.0.1:8080/orders\ncurl -i http://127.0.0.1:8080/orders/1'}</Command>
-    <p>Stop Menu with <kbd>Ctrl+C</kbd> in Terminal 1 and repeat the <code>POST</code>. You should see <code>503 Menu unavailable</code> while <code>GET /orders/1</code> still returns <code>200 OK</code>. Restart Menu and place another order—it receives ID <code>2</code>.</p>
+    <Command label="Terminal 3 · Test valid, invalid, and offline calls">{'curl -i -X POST http://127.0.0.1:8080/orders\ncurl -i -X POST -d 9 http://127.0.0.1:8080/orders\ncurl -i http://127.0.0.1:8080/orders/1'}</Command>
+    <p>Stop Menu with <kbd>Ctrl+C</kbd> in Terminal 1 and repeat the first <code>POST</code>. Orders returns <code>503 Menu unavailable</code> without wasting an order ID, while <code>GET /orders/1</code> stays <code>200 OK</code>.</p>
   </>
 }

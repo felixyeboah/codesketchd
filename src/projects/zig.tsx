@@ -32,12 +32,17 @@ export function ZigProjectStage({level}: {level: number}) {
     </>
   }
   return <>
-    <Counter level={2}/>
-    <h2>Run Menu and Orders as two native Zig services</h2>
-    <p>Menu (port <code>8081</code>) owns drink prices. Orders (port <code>8080</code>) connects to Menu with <code>std.net.tcpConnectToAddress</code>, parses the price, and saves receipts into <code>MemoryRepo</code>. If Menu is offline, Orders returns <code>503 Menu unavailable</code> without consuming an order ID.</p>
-    <Command label="Terminal 1 · Menu service">{'zig build run -- menu'}</Command>
-    <Command label="Terminal 2 · Orders service">{'zig build run -- orders'}</Command>
-    <Command label="Terminal 3 · Read price, then place an order">{'curl -i http://127.0.0.1:8081/tea\ncurl -i -X POST http://127.0.0.1:8080/orders'}</Command>
-    <p>Stop Menu with <kbd>Ctrl+C</kbd> in Terminal 1 and repeat the <code>POST</code>. You should see <code>503 Menu unavailable</code>. Restart Menu and place another order—it receives ID <code>2</code>.</p>
+    <h2>Arenas, comptime &amp; one-flag cross-compilation</h2>
+    <p>Zig’s superpower is explicit control with zero hidden allocations, zero macros, and a built-in cross-compiler. Because <code>MemoryRepo</code> accepts <em>any</em> <code>std.mem.Allocator</code>, you can swap in a fast <code>ArenaAllocator</code> for batch jobs and free every single allocation in one O(1) call.</p>
+    <Command label="Swap in an ArenaAllocator for instant bulk cleanup">{`var arena = std.heap.ArenaAllocator.init(std.heap.page_allocator);
+defer arena.deinit(); // frees every order in the batch at once!
+
+var repo = MemoryRepo.init(arena.allocator());
+for (0..10_000) |_| {
+    _ = try sale.placeOrder(&repo, 2, 250);
+}`}</Command>
+    <p>Next, build an optimized static binary—and even cross-compile for Linux straight from macOS or Windows with zero Docker containers or extra toolchains:</p>
+    <Command label="Verify leaks, build ReleaseFast & cross-compile">{'zig build test\nzig build -Doptimize=ReleaseFast\nls -lh zig-out/bin/cafe\nzig build -Doptimize=ReleaseSmall -Dtarget=x86_64-linux-musl'}</Command>
+    <p>Notice how tiny the resulting executable is with <code>ReleaseSmall</code> and zero hidden runtime. Want to explore networked microservices instead? Head over to the <a href="/go/projects/advanced">Go microservices track</a>.</p>
   </>
 }
