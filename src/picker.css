@@ -58,6 +58,7 @@
 .tier-badge.arch-badge{background:#e4eaff}
 .tier-badge.db-badge{background:#ddf6ea}
 .tier-badge.factory-badge{background:#fff0c7}
+.tier-badge.ai-badge{background:#ece4ff}
 .tier-inline-link{color:var(--blue-text);font-weight:750;text-decoration:underline;text-underline-offset:3px}
 .tier-head h2{font-size:clamp(22px,2.2vw,27px);letter-spacing:-.7px;line-height:1.2}
 .tier-head p{margin:4px 0 0;font-size:15.5px;color:var(--muted);line-height:1.45;max-width:66ch}
@@ -93,6 +94,9 @@
 .choice.factory-platform{--paper:#e3f4ff}
 .choice.factory-agentic{--paper:#f0e8ff}
 .choice.factory-verification{--paper:#dff7ec}
+.choice.ai-foundations{--paper:#ece4ff}
+.choice.ai-rag-tools{--paper:#fff3d6}
+.choice.ai-agents-evals{--paper:#dff7ec}
 .db-grid .choice{padding:40px 26px 26px}
 .db-grid .score{top:12px;right:14px}
 .db-grid .scene{margin-bottom:4px}

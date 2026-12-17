@@ -2,6 +2,7 @@ import {languages} from './languages'
 import {allArchTopics, findAnyArchTopic} from './architecture/catalog'
 import {dbLessons, dbTopics, findDbLesson, findDbTopic} from './databases/topics'
 import {factoryModules, factoryTracks, findFactoryModule} from './factories/catalog'
+import {aiModules, aiTracks, findAiModule} from './ai/catalog'
 import {stages, stageTitle} from './projects/ProjectPath'
 import {pad, type Entry, type Language} from './course'
 
@@ -89,6 +90,33 @@ export function pageMeta(pathname: string): Meta | null {
       description: clip(topic.subtitle + ' ' + topic.summary),
       image: '/og/architecture.png', imageAlt: topic.title + ' — Systems Architecture on CodeSketch',
       card: {eyebrow: `${topic.tierLabel} · Module ${topic.step}`, title: topic.shortTitle, note: topic.subtitle},
+    }
+  }
+  if (parts[0] === 'ai-engineering') {
+    if (parts.length === 1 || (parts.length === 2 && aiTracks.some(t => t.id === parts[1]))) {
+      const track = parts[1] ? aiTracks.find(t => t.id === parts[1]) : undefined
+      const label = track ? `${track.title} · AI Engineering` : 'AI Engineering & LLM Systems'
+      const path = track ? '/ai-engineering/' + track.id : '/ai-engineering'
+      return {
+        path, kind: 'page', index: true, sitemap: true,
+        crumbs: track ? [{name: 'AI Engineering', path: '/ai-engineering'}, {name: track.title, path}] : [{name: 'AI Engineering', path: '/ai-engineering'}],
+        title: label + ' · ' + SITE_NAME,
+        heading: label,
+        description: 'Learn AI Engineering visually: tokens & KV caches, structured JSON schemas, hybrid RAG + reranking, MCP tool calling, bounded agents, and CI evals.',
+        image: '/og/ai-engineering.png', imageAlt: label + ' on CodeSketch',
+        card: {eyebrow: '9 deep modules · Context, RAG, MCP & Evals', title: label, note: 'KV Cache, Hybrid Search, MCP Tools, Bounded Agents & Guardrails'},
+      }
+    }
+    const mod = parts.length === 2 ? findAiModule(parts[1]) : undefined
+    if (!mod) return null
+    return {
+      path: '/ai-engineering/' + mod.id, kind: 'page', index: true, sitemap: true,
+      crumbs: [{name: 'AI Engineering', path: '/ai-engineering'}, {name: mod.shortTitle, path: '/ai-engineering/' + mod.id}],
+      title: mod.title + ' · AI Engineering · ' + SITE_NAME,
+      heading: mod.title,
+      description: clip(mod.subtitle + ' ' + mod.summary),
+      image: '/og/ai-engineering.png', imageAlt: mod.title + ' — AI Engineering on CodeSketch',
+      card: {eyebrow: `${mod.trackLabel} · Module ${mod.step}`, title: mod.shortTitle, note: mod.subtitle},
     }
   }
   if (parts[0] === 'factories') {
@@ -247,6 +275,9 @@ export function allPaths() {
     '/factories',
     ...factoryTracks.map(t => '/factories/' + t.id),
     ...factoryModules.map(m => '/factories/' + m.id),
+    '/ai-engineering',
+    ...aiTracks.map(t => '/ai-engineering/' + t.id),
+    ...aiModules.map(m => '/ai-engineering/' + m.id),
   ]
   for (const language of order) {
     const {chapterOrder, chapterLessons} = languages[language]

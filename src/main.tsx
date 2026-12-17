@@ -29,6 +29,7 @@ import {ProjectPath} from './projects/ProjectPath'
 import {Mascot} from './Mascot'
 import {preloadable} from './preloadable'
 import {ConsentPrompt, ConsentSwitch} from './Consent'
+import {CommandPalette, SearchTrigger} from './CommandPalette'
 import {track} from './analytics'
 
 const Projects = preloadable(()=>import('./projects/Projects'))
@@ -36,6 +37,7 @@ const Study = preloadable(() => import('./Study'))
 const Architecture = preloadable(() => import('./architecture/Architecture'))
 const Databases = preloadable(() => import('./databases/Databases'))
 const Factories = preloadable(() => import('./factories/Factories'))
+const AiEngineering = preloadable(() => import('./ai/AiEngineering'))
 const Intro = lazy(() => import('./Intro'))
 
 // The parts a page renders on arrival, fetched before a built page hydrates.
@@ -47,6 +49,7 @@ export function preloadParts(path: string) {
   if (page === 'architecture') return Architecture.preload()
   if (page === 'databases') return Databases.preload()
   if (page === 'factories') return Factories.preload()
+  if (page === 'ai-engineering') return AiEngineering.preload()
 }
 
 function Header({page, param}: {page: string, param?: string}) {
@@ -62,6 +65,7 @@ function Header({page, param}: {page: string, param?: string}) {
       <a className={active==='bookmarks'?'active':''} href={href('bookmarks')}><Bookmark/>Bookmarks</a>
     </nav>
     <div className="tools">
+      <SearchTrigger/>
       <a href={href('progress')} className="progress-link" aria-label="My progress" title="My progress">
         <span className="ring" style={{background:`conic-gradient(var(--blue) ${percent}%,var(--ring) 0)`}}/>
         <ChartNoAxesColumn className="compact-progress"/><span className="progress-text">My progress</span>
@@ -237,7 +241,7 @@ function Library({progress}: {progress:boolean}) {
 }
 
 const route = () => location.pathname
-const appPath = /^\/(?:(?:go|rust|python|html-css|javascript|typescript|csharp|cpp|zig|architecture|databases|factories)(?:\/.*)?)?$/
+const appPath = /^\/(?:(?:go|rust|python|html-css|javascript|typescript|csharp|cpp|zig|architecture|databases|factories|ai-engineering)(?:\/.*)?)?$/
 
 function NotFound() {
   return <main className="wrap narrow subpage"><div className="empty">
@@ -259,6 +263,7 @@ export function App({url}: {url?: string}) {
   const arch = page==='architecture'
   const dbs = page==='databases'
   const fact = page==='factories'
+  const ai = page==='ai-engineering'
   const chapter = Number(param)-1
   const lesson = findLesson(param)
   const playground = page === 'playground'
@@ -284,8 +289,8 @@ export function App({url}: {url?: string}) {
     document.documentElement.dataset.theme = progress.dark ? 'dark' : 'light'
   },[progress.dark])
   useEffect(()=>{
-    document.documentElement.dataset.language = picker || arch || dbs || fact ? '' : language
-    document.querySelector('link[rel=icon]')?.setAttribute('href',picker || arch || dbs || fact ?'/notebook.svg':progress.mascot)
+    document.documentElement.dataset.language = picker || arch || dbs || fact || ai ? '' : language
+    document.querySelector('link[rel=icon]')?.setAttribute('href',picker || arch || dbs || fact || ai ?'/notebook.svg':progress.mascot)
     if (page==='lesson' && lesson) progress.visit(lesson.id)
     if (page==='home' || picker) setQuery('')
     if (page==='path') { if (ownsScroll()) document.getElementById('path')?.scrollIntoView() }
@@ -293,7 +298,7 @@ export function App({url}: {url?: string}) {
     applyMeta(meta ?? notFound)
   },[path])
   return <Course.Provider value={progress}>
-    {!meta ? <NotFound/> : picker ? <Picker/> : arch ? <Suspense fallback={<div className="wrap subpage">Opening Systems Architecture…</div>}><Architecture topicId={param}/></Suspense> : dbs ? <Suspense fallback={<div className="wrap subpage">Opening Databases…</div>}><Databases topicId={param} lessonParam={section}/></Suspense> : fact ? <Suspense fallback={<div className="wrap subpage">Opening Software Factories…</div>}><Factories topicId={param}/></Suspense> : <>
+    {!meta ? <NotFound/> : picker ? <Picker/> : arch ? <Suspense fallback={<div className="wrap subpage">Opening Systems Architecture…</div>}><Architecture topicId={param}/></Suspense> : dbs ? <Suspense fallback={<div className="wrap subpage">Opening Databases…</div>}><Databases topicId={param} lessonParam={section}/></Suspense> : fact ? <Suspense fallback={<div className="wrap subpage">Opening Software Factories…</div>}><Factories topicId={param}/></Suspense> : ai ? <Suspense fallback={<div className="wrap subpage">Opening AI Engineering…</div>}><AiEngineering topicId={param}/></Suspense> : <>
     <Header page={page} param={param}/>
     <main>{study ? <Suspense fallback={<div className="wrap subpage">Opening editor…</div>}><Study key={path} lesson={lesson ?? lessons[0]} playground={playground} section={section}/></Suspense> :
       page==='projects' ? <Suspense fallback={<div className="wrap subpage">Opening the café…</div>}><Projects key={language} stage={param} section={section}/></Suspense> :
@@ -303,6 +308,7 @@ export function App({url}: {url?: string}) {
       <><Hero/><CourseStory key={language}/><LearningPath query={query} setQuery={setQuery}/></>}
     </main>
     <footer className="wrap"><a href="/"><ArrowLeftRight size={16}/> Switch language</a><a href={href('reference')}>{name} glossary</a><a href={docs} target="_blank" rel="noreferrer">{name} documentation <ArrowUpRight size={15}/></a><ConsentSwitch/></footer></>}
+    <CommandPalette/>
     <ConsentPrompt/>
   </Course.Provider>
 }

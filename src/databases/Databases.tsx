@@ -6,6 +6,7 @@ import {DbHeroArt, TrackCardArt} from './DbArt'
 import {DbPickerHelper, DbSimulator} from './DbSimulators'
 import {BugHuntCard, CaseStudyCard, QueryWorkbench, WorkedExamples} from './QueryWorkbench'
 import {RichText} from '../architecture/RichText'
+import {SearchTrigger} from '../CommandPalette'
 import {Mascot} from '../Mascot'
 import {SoundButton} from '../SoundButton'
 import {Sparks, celebrate} from '../Sparks'
@@ -99,6 +100,7 @@ export default function Databases({topicId, lessonParam}: {topicId?: string, les
         {topic && <a className="arch-crumb-pill" href={`/databases/${topic.id}`}>{topic.name}</a>}
       </div>
       <div className="tools">
+        <SearchTrigger/>
         <span className="arch-progress-chip">{done.length} / {TOTAL_LESSONS}<span className="arch-chip-label"> lessons</span></span>
         <SoundButton/>
         <button className="icon-btn" onClick={() => setDark(!dark)} aria-label={dark ? 'Use light theme' : 'Use dark theme'}>
@@ -361,6 +363,7 @@ export default function Databases({topicId, lessonParam}: {topicId?: string, les
       <a href="/architecture">Systems Architecture</a>
       <a href="/databases">Databases</a>
       <a href="/factories">Software Factories</a>
+      <a href="/ai-engineering">AI Engineering</a>
     </footer>
   </>
 }

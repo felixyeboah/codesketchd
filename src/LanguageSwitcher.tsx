@@ -1,5 +1,5 @@
 import {useEffect, useId, useRef, useState} from 'react'
-import {ArrowRight, Check, ChevronsUpDown, Compass, Database, Factory, Layers} from 'lucide-react'
+import {ArrowRight, Brain, Check, ChevronsUpDown, Compass, Database, Factory, Layers} from 'lucide-react'
 import {hrefFor, type Language} from './course'
 import {languages} from './languages'
 import {useProgress} from './progress'
@@ -165,6 +165,17 @@ export function LanguageSwitcher({page, param}: {page: string, param?: string}) 
         >
           <Factory size={16}/>
           <span>Software Factories</span>
+          <ArrowRight size={15}/>
+        </a>
+        <a
+          href="/ai-engineering"
+          role="menuitem"
+          data-switch-item=""
+          className="switcher-footer"
+          onClick={() => setOpen(false)}
+        >
+          <Brain size={16}/>
+          <span>AI Engineering &amp; LLM Systems</span>
           <ArrowRight size={15}/>
         </a>
         <a

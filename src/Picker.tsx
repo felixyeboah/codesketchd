@@ -14,6 +14,9 @@ import {TrackCardArt} from './databases/DbArt'
 import {dbTopics} from './databases/topics'
 import {FactoryTrackArt} from './factories/FactoryArt'
 import {factoryTracks} from './factories/catalog'
+import {AiTrackArt} from './ai/AiArt'
+import {aiTracks} from './ai/catalog'
+import {SearchTrigger} from './CommandPalette'
 import './architecture/architecture.css'
 import {languages} from './languages'
 import {hrefFor, type Language} from './course'
@@ -154,6 +157,7 @@ export default function Picker() {
     <header><div className="wrap bar picker-bar">
       <a className="brand" href="/"><Mascot src="/notebook.svg"/>CodeSketch</a>
       <div className="tools">
+        <SearchTrigger/>
         <button className="progress-link" aria-label="My progress" title="My progress" onClick={() => setShowProgress(true)}><ChartNoAxesColumn/><span className="progress-text">My progress</span></button>
         <SoundButton/>
         <button className="icon-btn" onClick={() => setDark(!dark)} aria-label={dark ? 'Use light theme' : 'Use dark theme'}>{dark ? <Sun/> : <Moon/>}</button>
@@ -326,6 +330,36 @@ export default function Picker() {
             {factoryTracks.map(tr => (
               <a key={tr.id} className={`choice factory-${tr.id}`} href={`/factories/${tr.id}`} aria-label={'Learn ' + tr.title}>
                 <div className="scene"><FactoryTrackArt kind={tr.id}/></div>
+                <div className="choice-info">
+                  <div className="choice-top">
+                    <h2>{tr.title}</h2>
+                    <div className="counts"><BookOpen/>3 modules<span className="count-dot">·</span><Layers/>Labs &amp; case studies</div>
+                  </div>
+                  <p>{tr.description}</p>
+                  <ul className="choice-tags" aria-label={tr.title + ' topics'}>
+                    {tr.highlights.map(tag => <li key={tag}>{tag}</li>)}
+                  </ul>
+                  <div className="learn-link">Explore {tr.title}<ArrowRight size={21}/></div>
+                  <span className="score">{tr.badge}</span>
+                </div>
+              </a>
+            ))}
+          </div>
+        </section>
+
+        {/* 07 · AI Engineering & LLM Systems */}
+        <section className="level-section ai-engineering" aria-labelledby="tier-ai">
+          <div className="tier-head">
+            <span className="tier-badge ai-badge"><b>07</b>AI Systems</span>
+            <div>
+              <h2 id="tier-ai">AI Engineering &amp; LLM Systems</h2>
+              <p>Move beyond weekend prompts: <a className="tier-inline-link" href="/ai-engineering">explore all 9 AI Engineering modules</a> covering tokens &amp; KV caches, structured schemas, hybrid RAG, MCP tools, bounded agents, and CI evals.</p>
+            </div>
+          </div>
+          <div className="language-trio">
+            {aiTracks.map(tr => (
+              <a key={tr.id} className={`choice ai-${tr.id}`} href={`/ai-engineering/${tr.id}`} aria-label={'Learn ' + tr.title}>
+                <div className="scene"><AiTrackArt kind={tr.id}/></div>
                 <div className="choice-info">
                   <div className="choice-top">
                     <h2>{tr.title}</h2>

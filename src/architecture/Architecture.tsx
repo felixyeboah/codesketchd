@@ -7,6 +7,7 @@ import ArchHeroArt from './ArchHeroArt'
 import {ModuleArt, archPaper} from './ModuleArt'
 import {TopicSimulator} from './Simulators'
 import {RichText} from './RichText'
+import {SearchTrigger} from '../CommandPalette'
 import {Mascot} from '../Mascot'
 import {SoundButton} from '../SoundButton'
 import {Sparks, celebrate} from '../Sparks'
@@ -136,6 +137,7 @@ export default function Architecture({topicId}: {topicId?: string}) {
         <a className="arch-crumb-pill" href="/architecture">Systems Architecture</a>
       </div>
       <div className="tools">
+        <SearchTrigger/>
         <span className="arch-progress-chip">{done.length} / {allArchTopics.length}<span className="arch-chip-label"> done</span></span>
         <SoundButton/>
         <button className="icon-btn" onClick={() => setDark(!dark)} aria-label={dark ? 'Use light theme' : 'Use dark theme'}>
@@ -379,6 +381,7 @@ export default function Architecture({topicId}: {topicId?: string}) {
       <a href="/architecture">Systems Architecture</a>
       <a href="/databases">Databases</a>
       <a href="/factories">Software Factories</a>
+      <a href="/ai-engineering">AI Engineering</a>
     </footer>
   </>
 }

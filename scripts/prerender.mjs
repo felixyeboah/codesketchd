@@ -30,6 +30,7 @@ try {
     arch: (await vite.ssrLoadModule('/src/architecture/ArchHeroArt.tsx')).default,
     db: (await vite.ssrLoadModule('/src/databases/DbArt.tsx')).DbHeroArt,
     factory: (await vite.ssrLoadModule('/src/factories/FactoryArt.tsx')).FactoryHeroArt,
+    ai: (await vite.ssrLoadModule('/src/ai/AiArt.tsx')).AiHeroArt,
   }
   const {SITE, pageMeta, allPaths, privatePaths, headHtml, notFound} = seo
   const {App} = await vite.ssrLoadModule('/src/main.tsx')
@@ -214,6 +215,8 @@ try {
       ctx.drawImage(await svgImage(createElement(art.db), 680, 440), 650, 118, 540, 350)
     } else if (m.path.startsWith('/factories')) {
       ctx.drawImage(await svgImage(createElement(art.factory), 680, 440), 650, 118, 540, 350)
+    } else if (m.path.startsWith('/ai-engineering')) {
+      ctx.drawImage(await svgImage(createElement(art.ai), 680, 440), 650, 118, 540, 350)
     } else {
       ctx.drawImage(await svgImage(createElement(art[language]), 640, 420), 660, 125, 540, 355)
     }

@@ -5,6 +5,7 @@ import type {FactoryModule, FactoryTrackId} from './types'
 import {FactoryHeroArt, FactoryModuleArt} from './FactoryArt'
 import {FactorySimulator, FactorySummaryBanner} from './FactorySimulators'
 import {RichText} from '../architecture/RichText'
+import {SearchTrigger} from '../CommandPalette'
 import {Mascot} from '../Mascot'
 import {SoundButton} from '../SoundButton'
 import {Sparks, celebrate} from '../Sparks'
@@ -134,6 +135,7 @@ export default function Factories({topicId}: {topicId?: string}) {
         <a className="arch-crumb-pill" href="/factories">Software Factories</a>
       </div>
       <div className="tools">
+        <SearchTrigger/>
         <span className="arch-progress-chip">{done.length} / {factoryModules.length}<span className="arch-chip-label"> done</span></span>
         <SoundButton/>
         <button className="icon-btn" onClick={() => setDark(!dark)} aria-label={dark ? 'Use light theme' : 'Use dark theme'}>
@@ -371,6 +373,7 @@ export default function Factories({topicId}: {topicId?: string}) {
       <a href="/architecture">Systems Architecture</a>
       <a href="/databases">Databases</a>
       <a href="/factories">Software Factories</a>
+      <a href="/ai-engineering">AI Engineering</a>
     </footer>
   </>
 }
