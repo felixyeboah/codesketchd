@@ -33,6 +33,7 @@ try {
     ai: (await vite.ssrLoadModule('/src/ai/AiArt.tsx')).AiHeroArt,
     dsa: (await vite.ssrLoadModule('/src/dsa/DsaArt.tsx')).DsaHeroArt,
     security: (await vite.ssrLoadModule('/src/security/SecurityArt.tsx')).SecurityHeroArt,
+    cloud: (await vite.ssrLoadModule('/src/cloud/CloudArt.tsx')).CloudHeroArt,
   }
   const {SITE, pageMeta, allPaths, privatePaths, headHtml, notFound} = seo
   const {App} = await vite.ssrLoadModule('/src/main.tsx')
@@ -224,6 +225,8 @@ try {
       ctx.drawImage(await svgImage(createElement(art.dsa), 680, 440), 650, 118, 540, 350)
     } else if (m.path.startsWith('/security')) {
       ctx.drawImage(await svgImage(createElement(art.security), 680, 440), 650, 118, 540, 350)
+    } else if (m.path.startsWith('/cloud')) {
+      ctx.drawImage(await svgImage(createElement(art.cloud), 680, 440), 650, 118, 540, 350)
     } else {
       ctx.drawImage(await svgImage(createElement(art[language]), 640, 420), 660, 125, 540, 355)
     }

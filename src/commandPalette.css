@@ -88,6 +88,7 @@
 .cmd-icon.ai{background:#ece4ff;color:#4a2ab0}
 .cmd-icon.dsa{background:#ffe4d3;color:#8a3912}
 .cmd-icon.security{background:#d7f6e6;color:#0e4727}
+.cmd-icon.cloud{background:#d4f4ff;color:#124e78}
 
 .cmd-copy{flex:1 1 auto;min-width:0;overflow:hidden;display:flex;flex-direction:column;gap:3px}
 .cmd-copy strong{font-size:15px;font-weight:750;line-height:1.28;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

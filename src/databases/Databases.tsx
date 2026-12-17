@@ -366,6 +366,7 @@ export default function Databases({topicId, lessonParam}: {topicId?: string, les
       <a href="/ai-engineering">AI Engineering</a>
       <a href="/dsa">Visual DSA</a>
       <a href="/security">Security &amp; Crypto</a>
+      <a href="/cloud">Cloud &amp; K8s</a>
     </footer>
   </>
 }

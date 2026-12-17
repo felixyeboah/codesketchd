@@ -1,5 +1,5 @@
 import {useEffect, useMemo, useRef, useState} from 'react'
-import {ArrowRight, Binary, BookOpen, Brain, Compass, Database, Factory, Layers, Search, ShieldCheck, X} from 'lucide-react'
+import {ArrowRight, Binary, BookOpen, Brain, Cloud, Compass, Database, Factory, Layers, Search, ShieldCheck, X} from 'lucide-react'
 import {hrefFor, type Language} from './course'
 import {languages} from './languages'
 import {allArchTopics} from './architecture/catalog'
@@ -8,9 +8,10 @@ import {factoryModules} from './factories/catalog'
 import {aiModules} from './ai/catalog'
 import {dsaModules} from './dsa/catalog'
 import {securityModules} from './security/catalog'
+import {cloudModules} from './cloud/catalog'
 import './commandPalette.css'
 
-type Category = 'all' | 'languages' | 'architecture' | 'databases' | 'factories' | 'ai' | 'dsa' | 'security'
+type Category = 'all' | 'languages' | 'architecture' | 'databases' | 'factories' | 'ai' | 'dsa' | 'security' | 'cloud'
 
 interface SearchItem {
   id: string
@@ -29,13 +30,14 @@ const langOrder: Language[] = ['html-css', 'javascript', 'python', 'typescript',
 function buildIndex(): SearchItem[] {
   const items: SearchItem[] = [
     {id: 'hub-home', category: 'languages', badge: 'Hub', title: 'All Courses & Learning Planner', subtitle: 'Pick a language or track from Beginner to Advanced', href: '/', keywords: 'home picker roadmap planner courses', priority: 10},
-    {id: 'hub-progress', category: 'languages', badge: 'Hub', title: 'My Progress Hub · Backup & Share Card', subtitle: 'Unified progress across all 9 languages & 6 engineering tracks', href: '/progress', keywords: 'progress backup export import restore share card dashboard', priority: 10},
+    {id: 'hub-progress', category: 'languages', badge: 'Hub', title: 'My Progress Hub · Backup & Share Card', subtitle: 'Unified progress across all 9 languages & 7 engineering tracks', href: '/progress', keywords: 'progress backup export import restore share card dashboard', priority: 10},
     {id: 'hub-arch', category: 'architecture', badge: 'Hub', title: 'Systems Architecture & System Design', subtitle: '16 visual modules · Core, Backend & Frontend System Design', href: '/architecture', keywords: 'systems architecture backend frontend design scale', priority: 10},
     {id: 'hub-db', category: 'databases', badge: 'Hub', title: 'Databases — SQL, PostgreSQL, SQLite & MongoDB', subtitle: 'Relational vs. Non-Relational · 24 deep lessons & query practice', href: '/databases', keywords: 'databases sql postgres postgresql sqlite mongodb nosql', priority: 10},
     {id: 'hub-fact', category: 'factories', badge: 'Hub', title: 'Software Factories — CI/CD & AI Agent Pipelines', subtitle: '9 deep modules · Golden Paths, Digital Twins, Holdout Evals', href: '/factories', keywords: 'software factories ci cd golden paths dark factory digital twins holdout', priority: 10},
     {id: 'hub-ai', category: 'ai', badge: 'Hub', title: 'AI Engineering & LLM Systems', subtitle: '9 deep modules · Tokens, KV Cache, Hybrid RAG, MCP & Evals', href: '/ai-engineering', keywords: 'ai engineering llm rag embeddings mcp agents evals prompt cache', priority: 10},
     {id: 'hub-dsa', category: 'dsa', badge: 'Hub', title: 'Data Structures & Algorithms, Visually', subtitle: '9 visual modules · Interactive steppers & Python, TS, Go, Rust, C++', href: '/dsa', keywords: 'dsa algorithms data structures big o sliding window lru bst heap trie dijkstra dp', priority: 10},
     {id: 'hub-sec', category: 'security', badge: 'Hub', title: 'Web Security & Cryptography, Visually', subtitle: '9 visual modules · TLS 1.3, Passkeys, CSP, SQLi, SSRF & IDOR', href: '/security', keywords: 'security cryptography argon2 aes gcm tls https jwt oauth pkce passkeys xss csrf cors csp sqli ssrf idor bola oidc headers', priority: 10},
+    {id: 'hub-cloud', category: 'cloud', badge: 'Hub', title: 'Cloud, Containers & Networking, Visually', subtitle: '9 visual modules · TCP, DNS, HTTP/3, Docker, Kubernetes, Terraform & OTel', href: '/cloud', keywords: 'cloud docker kubernetes k8s pods services probes tcp dns bgp anycast http3 quic terraform iac serverless workers otel slo', priority: 10},
   ]
 
   for (const lang of langOrder) {
@@ -155,6 +157,19 @@ function buildIndex(): SearchItem[] {
     })
   }
 
+  for (const m of cloudModules) {
+    items.push({
+      id: `cloud-${m.id}`,
+      category: 'cloud',
+      badge: `Cloud ${m.step}`,
+      title: m.title,
+      subtitle: m.subtitle,
+      href: `/cloud/${m.id}`,
+      keywords: `${m.title} ${m.subtitle} ${m.trackLabel} ${m.summary} ${m.concepts.map(c => c.name).join(' ')}`,
+      priority: 7,
+    })
+  }
+
   return items
 }
 
@@ -179,6 +194,7 @@ function CategoryIcon({category}: {category: Exclude<Category, 'all'>}) {
   if (category === 'ai') return <Brain size={15}/>
   if (category === 'dsa') return <Binary size={15}/>
   if (category === 'security') return <ShieldCheck size={15}/>
+  if (category === 'cloud') return <Cloud size={15}/>
   return <BookOpen size={15}/>
 }
 
@@ -269,7 +285,7 @@ export function CommandPalette() {
           type="text"
           value={query}
           onChange={e => setQuery(e.target.value)}
-          placeholder="Search 9 languages, Architecture, Databases, Factories, AI, DSA, Security…"
+          placeholder="Search 9 languages, Arch, DBs, Factories, AI, DSA, Security, Cloud…"
           aria-label="Search lessons and modules"
         />
         <button type="button" className="cmd-close" onClick={() => setOpen(false)} aria-label="Close search"><X size={18}/></button>
@@ -279,12 +295,13 @@ export function CommandPalette() {
         {([
           {id: 'all', label: 'All'},
           {id: 'languages', label: 'Languages'},
-          {id: 'architecture', label: 'Architecture'},
-          {id: 'databases', label: 'Databases'},
+          {id: 'architecture', label: 'Arch'},
+          {id: 'databases', label: 'DBs'},
           {id: 'factories', label: 'Factories'},
           {id: 'ai', label: 'AI'},
           {id: 'dsa', label: 'DSA'},
           {id: 'security', label: 'Security'},
+          {id: 'cloud', label: 'Cloud'},
         ] as const).map(c => (
           <button key={c.id} type="button" className="cmd-cat" aria-pressed={cat === c.id} onClick={() => setCat(c.id)}>
             {c.label}

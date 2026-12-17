@@ -1,5 +1,5 @@
 import {useEffect, useMemo, useRef, useState, type ChangeEvent, type CSSProperties} from 'react'
-import {ArrowRight, Award, Binary, Bookmark, Brain, Check, Copy, Database, Download, Factory, Layers, Moon, Share2, ShieldCheck, Sparkles, Sun, Upload} from 'lucide-react'
+import {ArrowRight, Award, Binary, Bookmark, Brain, Check, Cloud, Copy, Database, Download, Factory, Layers, Moon, Share2, ShieldCheck, Sparkles, Sun, Upload} from 'lucide-react'
 import {hrefFor, type Language} from './course'
 import {languages} from './languages'
 import {courseMeta, courseTiers} from './roadmap'
@@ -9,6 +9,7 @@ import {factoryModules} from './factories/catalog'
 import {aiModules} from './ai/catalog'
 import {dsaModules} from './dsa/catalog'
 import {securityModules} from './security/catalog'
+import {cloudModules} from './cloud/catalog'
 import {useProgress} from './progress'
 import {useBrowserValue} from './browserState'
 import {Mascot} from './Mascot'
@@ -36,6 +37,7 @@ interface TrackCounts {
   ai: string[]
   dsa: string[]
   sec: string[]
+  cloud: string[]
 }
 
 function readTrackCounts(): TrackCounts {
@@ -46,6 +48,7 @@ function readTrackCounts(): TrackCounts {
     ai: readStringList('gosketch-ai-done'),
     dsa: readStringList('gosketch-dsa-done'),
     sec: readStringList('gosketch-security-done'),
+    cloud: readStringList('gosketch-cloud-done'),
   }
 }
 
@@ -70,6 +73,8 @@ function drawShareCard(
     dsaTotal: number
     secDone: number
     secTotal: number
+    cloudDone: number
+    cloudTotal: number
   }
 ) {
   const ctx = canvas.getContext('2d')
@@ -165,40 +170,43 @@ function drawShareCard(
     ctx.fill()
   }
 
-  // 7 Pillar tiles (7 * 140 + 6 * 12 = 1052px, aligned with progress bar)
+  // 8 Pillar tiles in a clean 2x4 grid (4 * 251 + 3 * 16 = 1052px, aligned with progress bar)
   const pillars = [
-    {label: 'Languages', val: `${opts.langDone}/${opts.langTotal}`, fill: '#fff1c2'},
+    {label: '9 Languages', val: `${opts.langDone}/${opts.langTotal}`, fill: '#fff1c2'},
     {label: 'Architecture', val: `${opts.archDone}/${opts.archTotal}`, fill: '#e2f4ff'},
     {label: 'Databases', val: `${opts.dbDone}/${opts.dbTotal}`, fill: '#dff7eb'},
     {label: 'Factories', val: `${opts.factoryDone}/${opts.factoryTotal}`, fill: '#ffe7db'},
     {label: 'AI Systems', val: `${opts.aiDone}/${opts.aiTotal}`, fill: '#ece4ff'},
     {label: 'Visual DSA', val: `${opts.dsaDone}/${opts.dsaTotal}`, fill: '#ffe4d3'},
     {label: 'Security', val: `${opts.secDone}/${opts.secTotal}`, fill: '#d7f6e6'},
+    {label: 'Cloud & K8s', val: `${opts.cloudDone}/${opts.cloudTotal}`, fill: '#d4f4ff'},
   ]
-  const cardW = 140, gap = 12
+  const cardW = 251, cardH = 86, gapX = 16, gapY = 14
   pillars.forEach((p, i) => {
-    const x = 74 + i * (cardW + gap)
-    const y = 316
+    const col = i % 4
+    const row = Math.floor(i / 4)
+    const x = 74 + col * (cardW + gapX)
+    const y = 302 + row * (cardH + gapY)
     ctx.fillStyle = '#182028'
     ctx.beginPath()
-    ctx.roundRect(x + 4, y + 5, cardW, 136, 18)
+    ctx.roundRect(x + 3, y + 4, cardW, cardH, 16)
     ctx.fill()
 
     ctx.fillStyle = p.fill
     ctx.strokeStyle = '#182028'
-    ctx.lineWidth = 2.6
+    ctx.lineWidth = 2.4
     ctx.beginPath()
-    ctx.roundRect(x, y, cardW, 136, 18)
+    ctx.roundRect(x, y, cardW, cardH, 16)
     ctx.fill()
     ctx.stroke()
 
-    ctx.fillStyle = '#182028'
-    ctx.font = '800 23px "JetBrains Mono Variable", "JetBrains Mono", monospace'
-    ctx.fillText(p.val, x + 14, y + 66)
-
     ctx.fillStyle = '#33414c'
-    ctx.font = '700 15.5px "DM Sans Variable", "DM Sans", system-ui, sans-serif'
-    ctx.fillText(p.label, x + 14, y + 106)
+    ctx.font = '700 16px "DM Sans Variable", "DM Sans", system-ui, sans-serif'
+    ctx.fillText(p.label, x + 16, y + 32)
+
+    ctx.fillStyle = '#182028'
+    ctx.font = '800 25px "JetBrains Mono Variable", "JetBrains Mono", monospace'
+    ctx.fillText(p.val, x + 16, y + 66)
   })
 
   // Footer
@@ -213,7 +221,7 @@ function drawShareCard(
 
 export default function ProgressHub() {
   const {dark, setDark, tracks} = useProgress()
-  const [ext, setExt] = useBrowserValue<TrackCounts>(readTrackCounts, {arch: [], db: [], factory: [], ai: [], dsa: [], sec: []})
+  const [ext, setExt] = useBrowserValue<TrackCounts>(readTrackCounts, {arch: [], db: [], factory: [], ai: [], dsa: [], sec: [], cloud: []})
   const [displayName, setDisplayName] = useState('')
   const [copied, setCopied] = useState(false)
   const [status, setStatus] = useState<{ok: boolean, message: string} | null>(null)
@@ -231,10 +239,11 @@ export default function ProgressHub() {
     const aiDone = ext.ai.length
     const dsaDone = ext.dsa.length
     const secDone = ext.sec.length
-    const totalDone = langDone + archDone + dbDone + factoryDone + aiDone + dsaDone + secDone
-    const totalItems = langTotal + allArchTopics.length + TOTAL_DB + factoryModules.length + aiModules.length + dsaModules.length + securityModules.length
+    const cloudDone = ext.cloud.length
+    const totalDone = langDone + archDone + dbDone + factoryDone + aiDone + dsaDone + secDone + cloudDone
+    const totalItems = langTotal + allArchTopics.length + TOTAL_DB + factoryModules.length + aiModules.length + dsaModules.length + securityModules.length + cloudModules.length
     const pct = totalItems > 0 ? Math.round((totalDone / totalItems) * 100) : 0
-    return {langDone, langTotal, totalBookmarks, startedLangs, archDone, dbDone, factoryDone, aiDone, dsaDone, secDone, totalDone, totalItems, pct}
+    return {langDone, langTotal, totalBookmarks, startedLangs, archDone, dbDone, factoryDone, aiDone, dsaDone, secDone, cloudDone, totalDone, totalItems, pct}
   }, [tracks, ext])
 
   useEffect(() => {
@@ -258,6 +267,8 @@ export default function ProgressHub() {
       dsaTotal: dsaModules.length,
       secDone: stats.secDone,
       secTotal: securityModules.length,
+      cloudDone: stats.cloudDone,
+      cloudTotal: cloudModules.length,
     })
   }, [displayName, stats])
 
@@ -272,7 +283,7 @@ export default function ProgressHub() {
   }
 
   async function copyShareText() {
-    const text = `My CodeSketch progress: ${stats.totalDone}/${stats.totalItems} (${stats.pct}%) — Languages ${stats.langDone}/${stats.langTotal} · Systems Architecture ${stats.archDone}/${allArchTopics.length} · Databases ${stats.dbDone}/${TOTAL_DB} · Software Factories ${stats.factoryDone}/${factoryModules.length} · AI Engineering ${stats.aiDone}/${aiModules.length} · Visual DSA ${stats.dsaDone}/${dsaModules.length} · Security ${stats.secDone}/${securityModules.length}\nhttps://codesketchd.vercel.app`
+    const text = `My CodeSketch progress: ${stats.totalDone}/${stats.totalItems} (${stats.pct}%) — Languages ${stats.langDone}/${stats.langTotal} · Systems Architecture ${stats.archDone}/${allArchTopics.length} · Databases ${stats.dbDone}/${TOTAL_DB} · Software Factories ${stats.factoryDone}/${factoryModules.length} · AI Engineering ${stats.aiDone}/${aiModules.length} · Visual DSA ${stats.dsaDone}/${dsaModules.length} · Security ${stats.secDone}/${securityModules.length} · Cloud & K8s ${stats.cloudDone}/${cloudModules.length}\nhttps://codesketchd.vercel.app`
     try {
       await navigator.clipboard.writeText(text)
       setCopied(true)
@@ -362,7 +373,7 @@ export default function ProgressHub() {
         <div className="hub-hero-copy">
           <span className="arch-eyebrow"><Award size={15}/>Unified Progress Hub · Saved locally in your browser</span>
           <h1>Your CodeSketch Journey</h1>
-          <p>Track completion across all 9 programming languages, Systems Architecture, Databases, Software Factories, AI Engineering, Visual DSA, and Web Security—back up to JSON anytime or download a shareable card.</p>
+          <p>Track completion across all 9 programming languages and 7 visual engineering pillars—back up to JSON anytime or download a shareable card.</p>
           <div className="hub-hero-actions">
             <a className="button primary" href={hrefFor(nextLang, 'lesson/' + nextResume.id)}>
               {stats.totalDone > 0 ? `Continue ${languages[nextLang].name}` : 'Start your first lesson'} <ArrowRight size={18}/>
@@ -392,8 +403,8 @@ export default function ProgressHub() {
       {/* Engineering Tracks */}
       <section className="hub-section">
         <div className="hub-sec-head">
-          <h2>Engineering Tracks (6 Pillars)</h2>
-          <p>Systems Architecture, Databases, Software Factories, AI Engineering, Visual DSA, and Web Security modules.</p>
+          <h2>Engineering Tracks (7 Pillars)</h2>
+          <p>Systems Architecture, Databases, Software Factories, AI Engineering, Visual DSA, Web Security, and Cloud &amp; Kubernetes.</p>
         </div>
         <div className="hub-pillars-grid">
           {([
@@ -450,6 +461,15 @@ export default function ProgressHub() {
               paper: '#d7f6e6',
               icon: <ShieldCheck size={18}/>,
               note: 'TLS 1.3, Passkeys, CSP, SQLi, SSRF, IDOR & OIDC',
+            },
+            {
+              title: 'Cloud, Containers & Networking',
+              href: '/cloud',
+              done: stats.cloudDone,
+              total: cloudModules.length,
+              paper: '#d4f4ff',
+              icon: <Cloud size={18}/>,
+              note: 'TCP, DNS, HTTP/3, Docker, Kubernetes, IaC & OTel',
             },
           ]).map(p => {
             const pct = p.total > 0 ? Math.round((p.done / p.total) * 100) : 0
@@ -558,6 +578,7 @@ export default function ProgressHub() {
       <a href="/ai-engineering">AI Engineering</a>
       <a href="/dsa">Visual DSA</a>
       <a href="/security">Security &amp; Crypto</a>
+      <a href="/cloud">Cloud &amp; K8s</a>
     </footer>
   </>
 }

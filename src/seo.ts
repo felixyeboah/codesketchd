@@ -5,6 +5,7 @@ import {factoryModules, factoryTracks, findFactoryModule} from './factories/cata
 import {aiModules, aiTracks, findAiModule} from './ai/catalog'
 import {dsaModules, dsaTracks, findDsaModule} from './dsa/catalog'
 import {securityModules, securityTracks, findSecurityModule} from './security/catalog'
+import {cloudModules, cloudTracks, findCloudModule} from './cloud/catalog'
 import {stages, stageTitle} from './projects/ProjectPath'
 import {pad, type Entry, type Language} from './course'
 
@@ -103,6 +104,33 @@ export function pageMeta(pathname: string): Meta | null {
       description: 'View your unified CodeSketch progress across all 9 languages and engineering tracks, export a JSON backup, or download a shareable card.',
       image: '/og/codesketch.png', imageAlt: 'CodeSketch Unified Progress Hub',
       card: {eyebrow: 'Unified Progress Hub', title: 'My CodeSketch Progress', note: 'Backup, restore, and share your learning card'},
+    }
+  }
+  if (parts[0] === 'cloud') {
+    if (parts.length === 1 || (parts.length === 2 && cloudTracks.some(t => t.id === parts[1]))) {
+      const track = parts[1] ? cloudTracks.find(t => t.id === parts[1]) : undefined
+      const label = track ? `${track.title} · Cloud & Networking` : 'Cloud, Containers & Networking, Visually'
+      const path = track ? '/cloud/' + track.id : '/cloud'
+      return {
+        path, kind: 'page', index: true, sitemap: true,
+        crumbs: track ? [{name: 'Cloud & K8s', path: '/cloud'}, {name: track.title, path}] : [{name: 'Cloud & K8s', path: '/cloud'}],
+        title: label + ' · ' + SITE_NAME,
+        heading: label,
+        description: 'Learn Cloud, Containers & Networking visually: TCP/IP, DNS & Anycast, HTTP/3 (QUIC), Docker layers, Kubernetes, Terraform IaC, and OTel SLOs.',
+        image: '/og/cloud.png', imageAlt: label + ' on CodeSketch',
+        card: {eyebrow: '9 visual modules · 9 interactive infra labs', title: label, note: 'TCP, DNS, HTTP/3, Docker, Kubernetes, Terraform & OTel SLOs'},
+      }
+    }
+    const mod = parts.length === 2 ? findCloudModule(parts[1]) : undefined
+    if (!mod) return null
+    return {
+      path: '/cloud/' + mod.id, kind: 'page', index: true, sitemap: true,
+      crumbs: [{name: 'Cloud & K8s', path: '/cloud'}, {name: mod.shortTitle, path: '/cloud/' + mod.id}],
+      title: mod.title + ' · Cloud & K8s · ' + SITE_NAME,
+      heading: mod.title,
+      description: clip(mod.subtitle + ' ' + mod.summary),
+      image: '/og/cloud.png', imageAlt: mod.title + ' — Cloud & Networking on CodeSketch',
+      card: {eyebrow: `${mod.trackLabel} · Module ${mod.step}`, title: mod.shortTitle, note: mod.subtitle},
     }
   }
   if (parts[0] === 'security') {
@@ -351,6 +379,9 @@ export function allPaths() {
     '/security',
     ...securityTracks.map(t => '/security/' + t.id),
     ...securityModules.map(m => '/security/' + m.id),
+    '/cloud',
+    ...cloudTracks.map(t => '/cloud/' + t.id),
+    ...cloudModules.map(m => '/cloud/' + m.id),
   ]
   for (const language of order) {
     const {chapterOrder, chapterLessons} = languages[language]

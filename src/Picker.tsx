@@ -20,6 +20,8 @@ import {DsaTrackArt} from './dsa/DsaArt'
 import {dsaTracks} from './dsa/catalog'
 import {SecurityTrackArt} from './security/SecurityArt'
 import {securityTracks} from './security/catalog'
+import {CloudTrackArt} from './cloud/CloudArt'
+import {cloudTracks} from './cloud/catalog'
 import {SearchTrigger} from './CommandPalette'
 import './architecture/architecture.css'
 import {languages} from './languages'
@@ -395,6 +397,36 @@ export default function Picker() {
                   <div className="choice-top">
                     <h2>{tr.title}</h2>
                     <div className="counts"><BookOpen/>3 modules<span className="count-dot">·</span><Layers/>Attack &amp; defense labs</div>
+                  </div>
+                  <p>{tr.description}</p>
+                  <ul className="choice-tags" aria-label={tr.title + ' topics'}>
+                    {tr.highlights.map(tag => <li key={tag}>{tag}</li>)}
+                  </ul>
+                  <div className="learn-link">Explore {tr.title}<ArrowRight size={21}/></div>
+                  <span className="score">{tr.badge}</span>
+                </div>
+              </a>
+            ))}
+          </div>
+        </section>
+
+        {/* 10 · Cloud, Containers & Networking, Visually */}
+        <section className="level-section cloud" aria-labelledby="tier-cloud">
+          <div className="tier-head">
+            <span className="tier-badge cloud-badge"><b>10</b>Cloud &amp; K8s</span>
+            <div>
+              <h2 id="tier-cloud">Cloud, Containers &amp; Networking, Visually</h2>
+              <p>Own the infrastructure underneath your apps: <a className="tier-inline-link" href="/cloud">explore all 9 Cloud &amp; Networking modules</a> covering TCP/DNS/HTTP3, Docker layers, Kubernetes zero-downtime deploys, Terraform IaC, and OpenTelemetry SLOs.</p>
+            </div>
+          </div>
+          <div className="language-trio">
+            {cloudTracks.map(tr => (
+              <a key={tr.id} className={`choice cloud-${tr.id}`} href={`/cloud/${tr.id}`} aria-label={'Learn ' + tr.title}>
+                <div className="scene"><CloudTrackArt kind={tr.id}/></div>
+                <div className="choice-info">
+                  <div className="choice-top">
+                    <h2>{tr.title}</h2>
+                    <div className="counts"><BookOpen/>3 modules<span className="count-dot">·</span><Layers/>Interactive infra labs</div>
                   </div>
                   <p>{tr.description}</p>
                   <ul className="choice-tags" aria-label={tr.title + ' topics'}>
