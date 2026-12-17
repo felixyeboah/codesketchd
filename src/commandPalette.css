@@ -22,7 +22,7 @@
   padding:min(11vh,86px) 16px 24px
 }
 .cmd-modal{
-  width:min(640px,100%);max-height:min(76vh,620px);
+  width:min(680px,100%);max-height:min(78vh,640px);
   display:flex;flex-direction:column;overflow:hidden;
   border-radius:20px;border:2px solid var(--dark);
   background:var(--bg);color:var(--ink);
@@ -31,23 +31,23 @@
 :root[data-theme=dark] .cmd-modal{border-color:var(--outline)}
 
 .cmd-input-row{
-  display:flex;align-items:center;gap:12px;
+  flex:0 0 auto;display:flex;align-items:center;gap:12px;
   padding:14px 16px;border-bottom:1.5px solid var(--line);background:var(--surface)
 }
-.cmd-input-row svg{color:var(--blue-text)}
+.cmd-input-row svg{color:var(--blue-text);flex-shrink:0}
 .cmd-input-row input{
   flex:1;min-width:0;border:0;outline:none;background:none;
   font-size:16px;font-weight:550;color:var(--ink)
 }
 .cmd-input-row input::placeholder{color:var(--muted);opacity:.85}
 .cmd-close{
-  width:32px;height:32px;border-radius:9px;display:grid;place-items:center;
+  width:32px;height:32px;border-radius:9px;display:grid;place-items:center;flex-shrink:0;
   color:var(--muted);transition:background .12s,color .12s
 }
 .cmd-close:hover{background:var(--subtle);color:var(--ink)}
 
 .cmd-cats{
-  display:flex;flex-wrap:wrap;align-items:center;gap:7px;
+  flex:0 0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:6px;
   padding:10px 16px;border-bottom:1.5px dashed var(--line);background:var(--bg)
 }
 .cmd-cat{
@@ -63,19 +63,21 @@
 }
 
 .cmd-list{
-  flex:1;overflow-y:auto;overflow-x:hidden;padding:10px;
-  display:grid;grid-template-columns:minmax(0,1fr);gap:5px;align-content:start
+  flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;
+  padding:10px 12px;display:flex;flex-direction:column;gap:5px
 }
 .cmd-item{
-  display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:13px;
-  min-width:0;max-width:100%;overflow:hidden;
-  border:1.5px solid transparent;transition:background .1s,border-color .1s
+  flex:0 0 auto;display:flex;align-items:center;gap:12px;
+  padding:10px 12px;border-radius:13px;min-width:0;
+  border:1.5px solid transparent;transition:background .1s,border-color .1s,box-shadow .1s
 }
-.cmd-item.active,.cmd-item:hover{
-  background:var(--surface);border-color:var(--outline)
+.cmd-item:hover{background:var(--subtle);border-color:var(--line)}
+.cmd-item.active{
+  background:var(--surface);border-color:var(--dark);box-shadow:2px 2px 0 var(--dark)
 }
+:root[data-theme=dark] .cmd-item.active{border-color:var(--outline);box-shadow:2px 2px 0 #000}
 .cmd-icon{
-  width:34px;height:34px;border-radius:10px;flex-shrink:0;
+  width:36px;height:36px;border-radius:10px;flex-shrink:0;
   display:grid;place-items:center;border:1.4px solid var(--dark);
   background:#e3f4ff;color:#124e78
 }
@@ -86,9 +88,9 @@
 .cmd-icon.ai{background:#ece4ff;color:#4a2ab0}
 .cmd-icon.dsa{background:#ffe4d3;color:#8a3912}
 
-.cmd-copy{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-.cmd-copy strong{font-size:14.8px;font-weight:750;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cmd-copy small{font-size:12.8px;color:var(--muted);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cmd-copy{flex:1 1 auto;min-width:0;overflow:hidden;display:flex;flex-direction:column;gap:3px}
+.cmd-copy strong{font-size:15px;font-weight:750;line-height:1.28;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cmd-copy small{font-size:13px;color:var(--muted);line-height:1.32;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 .cmd-badge{
   display:inline-flex;align-items:center;line-height:1.15;white-space:nowrap;flex-shrink:0;
