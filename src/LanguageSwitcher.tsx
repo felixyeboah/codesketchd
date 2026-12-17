@@ -1,5 +1,5 @@
 import {useEffect, useId, useRef, useState} from 'react'
-import {ArrowRight, Brain, Check, ChevronsUpDown, Compass, Database, Factory, Layers} from 'lucide-react'
+import {ArrowRight, Binary, Brain, Check, ChevronsUpDown, Compass, Database, Factory, Layers} from 'lucide-react'
 import {hrefFor, type Language} from './course'
 import {languages} from './languages'
 import {useProgress} from './progress'
@@ -176,6 +176,17 @@ export function LanguageSwitcher({page, param}: {page: string, param?: string}) 
         >
           <Brain size={16}/>
           <span>AI Engineering &amp; LLM Systems</span>
+          <ArrowRight size={15}/>
+        </a>
+        <a
+          href="/dsa"
+          role="menuitem"
+          data-switch-item=""
+          className="switcher-footer"
+          onClick={() => setOpen(false)}
+        >
+          <Binary size={16}/>
+          <span>Visual DSA &amp; Algorithms</span>
           <ArrowRight size={15}/>
         </a>
         <a

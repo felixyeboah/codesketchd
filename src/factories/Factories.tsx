@@ -374,6 +374,7 @@ export default function Factories({topicId}: {topicId?: string}) {
       <a href="/databases">Databases</a>
       <a href="/factories">Software Factories</a>
       <a href="/ai-engineering">AI Engineering</a>
+      <a href="/dsa">Visual DSA</a>
     </footer>
   </>
 }

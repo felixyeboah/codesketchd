@@ -16,6 +16,8 @@ import {FactoryTrackArt} from './factories/FactoryArt'
 import {factoryTracks} from './factories/catalog'
 import {AiTrackArt} from './ai/AiArt'
 import {aiTracks} from './ai/catalog'
+import {DsaTrackArt} from './dsa/DsaArt'
+import {dsaTracks} from './dsa/catalog'
 import {SearchTrigger} from './CommandPalette'
 import './architecture/architecture.css'
 import {languages} from './languages'
@@ -331,6 +333,36 @@ export default function Picker() {
                   <div className="choice-top">
                     <h2>{tr.title}</h2>
                     <div className="counts"><BookOpen/>3 modules<span className="count-dot">·</span><Layers/>Labs &amp; case studies</div>
+                  </div>
+                  <p>{tr.description}</p>
+                  <ul className="choice-tags" aria-label={tr.title + ' topics'}>
+                    {tr.highlights.map(tag => <li key={tag}>{tag}</li>)}
+                  </ul>
+                  <div className="learn-link">Explore {tr.title}<ArrowRight size={21}/></div>
+                  <span className="score">{tr.badge}</span>
+                </div>
+              </a>
+            ))}
+          </div>
+        </section>
+
+        {/* 08 · Data Structures & Algorithms, Visually */}
+        <section className="level-section dsa" aria-labelledby="tier-dsa">
+          <div className="tier-head">
+            <span className="tier-badge dsa-badge"><b>08</b>Visual DSA</span>
+            <div>
+              <h2 id="tier-dsa">Data Structures &amp; Algorithms, Visually</h2>
+              <p>Step through algorithms instead of memorizing tricks: <a className="tier-inline-link" href="/dsa">explore all 9 Visual DSA modules</a> with interactive steppers and live 5-language code (Python, TS, Go, Rust, C++).</p>
+            </div>
+          </div>
+          <div className="language-trio">
+            {dsaTracks.map(tr => (
+              <a key={tr.id} className={`choice dsa-${tr.id}`} href={`/dsa/${tr.id}`} aria-label={'Learn ' + tr.title}>
+                <div className="scene"><DsaTrackArt kind={tr.id}/></div>
+                <div className="choice-info">
+                  <div className="choice-top">
+                    <h2>{tr.title}</h2>
+                    <div className="counts"><BookOpen/>3 modules<span className="count-dot">·</span><Layers/>Steppers &amp; 5 langs</div>
                   </div>
                   <p>{tr.description}</p>
                   <ul className="choice-tags" aria-label={tr.title + ' topics'}>

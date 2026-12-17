@@ -84,6 +84,7 @@
 .cmd-icon.databases{background:#dceeff;color:#124e78}
 .cmd-icon.factories{background:#ffe7db;color:#7a260e}
 .cmd-icon.ai{background:#ece4ff;color:#4a2ab0}
+.cmd-icon.dsa{background:#ffe4d3;color:#8a3912}
 
 .cmd-copy{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .cmd-copy strong{font-size:14.8px;font-weight:750;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

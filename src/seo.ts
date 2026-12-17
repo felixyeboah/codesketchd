@@ -3,6 +3,7 @@ import {allArchTopics, findAnyArchTopic} from './architecture/catalog'
 import {dbLessons, dbTopics, findDbLesson, findDbTopic} from './databases/topics'
 import {factoryModules, factoryTracks, findFactoryModule} from './factories/catalog'
 import {aiModules, aiTracks, findAiModule} from './ai/catalog'
+import {dsaModules, dsaTracks, findDsaModule} from './dsa/catalog'
 import {stages, stageTitle} from './projects/ProjectPath'
 import {pad, type Entry, type Language} from './course'
 
@@ -101,6 +102,33 @@ export function pageMeta(pathname: string): Meta | null {
       description: 'View your unified CodeSketch progress across all 9 languages and engineering tracks, export a JSON backup, or download a shareable card.',
       image: '/og/codesketch.png', imageAlt: 'CodeSketch Unified Progress Hub',
       card: {eyebrow: 'Unified Progress Hub', title: 'My CodeSketch Progress', note: 'Backup, restore, and share your learning card'},
+    }
+  }
+  if (parts[0] === 'dsa') {
+    if (parts.length === 1 || (parts.length === 2 && dsaTracks.some(t => t.id === parts[1]))) {
+      const track = parts[1] ? dsaTracks.find(t => t.id === parts[1]) : undefined
+      const label = track ? `${track.title} · Visual DSA` : 'Data Structures & Algorithms, Visually'
+      const path = track ? '/dsa/' + track.id : '/dsa'
+      return {
+        path, kind: 'page', index: true, sitemap: true,
+        crumbs: track ? [{name: 'Visual DSA', path: '/dsa'}, {name: track.title, path}] : [{name: 'Visual DSA', path: '/dsa'}],
+        title: label + ' · ' + SITE_NAME,
+        heading: label,
+        description: 'Master Data Structures & Algorithms visually with 9 interactive steppers and 5-language code (Python, TypeScript, Go, Rust, C++).',
+        image: '/og/dsa.png', imageAlt: label + ' on CodeSketch',
+        card: {eyebrow: '9 visual modules · Interactive steppers & 5 langs', title: label, note: 'Sliding Windows, LRU, BSTs, Heaps, Dijkstra & Dynamic Programming'},
+      }
+    }
+    const mod = parts.length === 2 ? findDsaModule(parts[1]) : undefined
+    if (!mod) return null
+    return {
+      path: '/dsa/' + mod.id, kind: 'page', index: true, sitemap: true,
+      crumbs: [{name: 'Visual DSA', path: '/dsa'}, {name: mod.shortTitle, path: '/dsa/' + mod.id}],
+      title: mod.title + ' · Visual DSA · ' + SITE_NAME,
+      heading: mod.title,
+      description: clip(mod.subtitle + ' ' + mod.summary),
+      image: '/og/dsa.png', imageAlt: mod.title + ' — Visual DSA on CodeSketch',
+      card: {eyebrow: `${mod.trackLabel} · Module ${mod.step}`, title: mod.shortTitle, note: mod.subtitle},
     }
   }
   if (parts[0] === 'ai-engineering') {
@@ -289,6 +317,9 @@ export function allPaths() {
     '/ai-engineering',
     ...aiTracks.map(t => '/ai-engineering/' + t.id),
     ...aiModules.map(m => '/ai-engineering/' + m.id),
+    '/dsa',
+    ...dsaTracks.map(t => '/dsa/' + t.id),
+    ...dsaModules.map(m => '/dsa/' + m.id),
   ]
   for (const language of order) {
     const {chapterOrder, chapterLessons} = languages[language]

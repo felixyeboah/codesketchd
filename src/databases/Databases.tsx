@@ -364,6 +364,7 @@ export default function Databases({topicId, lessonParam}: {topicId?: string, les
       <a href="/databases">Databases</a>
       <a href="/factories">Software Factories</a>
       <a href="/ai-engineering">AI Engineering</a>
+      <a href="/dsa">Visual DSA</a>
     </footer>
   </>
 }
