@@ -12,6 +12,8 @@ import ZigArt from './ZigArt'
 import ArchHeroArt from './architecture/ArchHeroArt'
 import {TrackCardArt} from './databases/DbArt'
 import {dbTopics} from './databases/topics'
+import {FactoryTrackArt} from './factories/FactoryArt'
+import {factoryTracks} from './factories/catalog'
 import './architecture/architecture.css'
 import {languages} from './languages'
 import {hrefFor, type Language} from './course'
@@ -305,6 +307,36 @@ export default function Picker() {
                   </ul>
                   <div className="learn-link">Learn {db.name}<ArrowRight size={21}/></div>
                   <span className="score">{db.badge}</span>
+                </div>
+              </a>
+            ))}
+          </div>
+        </section>
+
+        {/* 06 · Software Factories (Platform CI/CD -> AI Agent Floor -> Verification & Governance) */}
+        <section className="level-section factories" aria-labelledby="tier-factories">
+          <div className="tier-head">
+            <span className="tier-badge factory-badge"><b>06</b>Factories</span>
+            <div>
+              <h2 id="tier-factories">Software Factories — CI/CD &amp; AI Agent Pipelines</h2>
+              <p>Go beyond single-prompt coding: <a className="tier-inline-link" href="/factories">explore all 9 Software Factory modules</a> covering Golden Paths, Digital Twin sandboxes, Light vs. Dark factories, and holdout verification.</p>
+            </div>
+          </div>
+          <div className="language-trio">
+            {factoryTracks.map(tr => (
+              <a key={tr.id} className={`choice factory-${tr.id}`} href={`/factories/${tr.id}`} aria-label={'Learn ' + tr.title}>
+                <div className="scene"><FactoryTrackArt kind={tr.id}/></div>
+                <div className="choice-info">
+                  <div className="choice-top">
+                    <h2>{tr.title}</h2>
+                    <div className="counts"><BookOpen/>3 modules<span className="count-dot">·</span><Layers/>Labs &amp; case studies</div>
+                  </div>
+                  <p>{tr.description}</p>
+                  <ul className="choice-tags" aria-label={tr.title + ' topics'}>
+                    {tr.highlights.map(tag => <li key={tag}>{tag}</li>)}
+                  </ul>
+                  <div className="learn-link">Explore {tr.title}<ArrowRight size={21}/></div>
+                  <span className="score">{tr.badge}</span>
                 </div>
               </a>
             ))}

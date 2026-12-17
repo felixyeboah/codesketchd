@@ -1,5 +1,5 @@
 import {useEffect, useId, useRef, useState} from 'react'
-import {ArrowRight, Check, ChevronsUpDown, Compass, Database, Layers} from 'lucide-react'
+import {ArrowRight, Check, ChevronsUpDown, Compass, Database, Factory, Layers} from 'lucide-react'
 import {hrefFor, type Language} from './course'
 import {languages} from './languages'
 import {useProgress} from './progress'
@@ -154,6 +154,17 @@ export function LanguageSwitcher({page, param}: {page: string, param?: string}) 
         >
           <Database size={16}/>
           <span>Databases · SQL &amp; NoSQL</span>
+          <ArrowRight size={15}/>
+        </a>
+        <a
+          href="/factories"
+          role="menuitem"
+          data-switch-item=""
+          className="switcher-footer"
+          onClick={() => setOpen(false)}
+        >
+          <Factory size={16}/>
+          <span>Software Factories</span>
           <ArrowRight size={15}/>
         </a>
         <a

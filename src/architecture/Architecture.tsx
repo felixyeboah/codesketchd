@@ -378,6 +378,7 @@ export default function Architecture({topicId}: {topicId?: string}) {
       <a href="/">All coding languages</a>
       <a href="/architecture">Systems Architecture</a>
       <a href="/databases">Databases</a>
+      <a href="/factories">Software Factories</a>
     </footer>
   </>
 }

@@ -1,6 +1,7 @@
 import {languages} from './languages'
 import {allArchTopics, findAnyArchTopic} from './architecture/catalog'
 import {dbLessons, dbTopics, findDbLesson, findDbTopic} from './databases/topics'
+import {factoryModules, factoryTracks, findFactoryModule} from './factories/catalog'
 import {stages, stageTitle} from './projects/ProjectPath'
 import {pad, type Entry, type Language} from './course'
 
@@ -88,6 +89,33 @@ export function pageMeta(pathname: string): Meta | null {
       description: clip(topic.subtitle + ' ' + topic.summary),
       image: '/og/architecture.png', imageAlt: topic.title + ' — Systems Architecture on CodeSketch',
       card: {eyebrow: `${topic.tierLabel} · Module ${topic.step}`, title: topic.shortTitle, note: topic.subtitle},
+    }
+  }
+  if (parts[0] === 'factories') {
+    if (parts.length === 1 || (parts.length === 2 && factoryTracks.some(t => t.id === parts[1]))) {
+      const track = parts[1] ? factoryTracks.find(t => t.id === parts[1]) : undefined
+      const label = track ? `${track.title} · Software Factories` : 'Software Factories'
+      const path = track ? '/factories/' + track.id : '/factories'
+      return {
+        path, kind: 'page', index: true, sitemap: true,
+        crumbs: track ? [{name: 'Software Factories', path: '/factories'}, {name: track.title, path}] : [{name: 'Software Factories', path: '/factories'}],
+        title: label + ' · ' + SITE_NAME,
+        heading: label,
+        description: 'Learn Software Factories visually: CI/CD Golden Paths, spec-driven AI agent pipelines, Digital Twin sandboxes, holdout evals, and fleet security.',
+        image: '/og/factories.png', imageAlt: label + ' on CodeSketch',
+        card: {eyebrow: '9 deep modules · CI/CD, AI Agents & Trust', title: label, note: 'Golden Paths, Digital Twins, Light vs. Dark Factories & Holdouts'},
+      }
+    }
+    const mod = parts.length === 2 ? findFactoryModule(parts[1]) : undefined
+    if (!mod) return null
+    return {
+      path: '/factories/' + mod.id, kind: 'page', index: true, sitemap: true,
+      crumbs: [{name: 'Software Factories', path: '/factories'}, {name: mod.shortTitle, path: '/factories/' + mod.id}],
+      title: mod.title + ' · Software Factories · ' + SITE_NAME,
+      heading: mod.title,
+      description: clip(mod.subtitle + ' ' + mod.summary),
+      image: '/og/factories.png', imageAlt: mod.title + ' — Software Factories on CodeSketch',
+      card: {eyebrow: `${mod.trackLabel} · Module ${mod.step}`, title: mod.shortTitle, note: mod.subtitle},
     }
   }
   if (parts[0] === 'databases') {
@@ -216,6 +244,9 @@ export function allPaths() {
     ...allArchTopics.map(t => '/architecture/' + t.id),
     '/databases',
     ...dbTopics.flatMap(d => ['/databases/' + d.id, ...dbLessons[d.id].map(l => `/databases/${d.id}/${l.id}`)]),
+    '/factories',
+    ...factoryTracks.map(t => '/factories/' + t.id),
+    ...factoryModules.map(m => '/factories/' + m.id),
   ]
   for (const language of order) {
     const {chapterOrder, chapterLessons} = languages[language]
