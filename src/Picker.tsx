@@ -1,14 +1,6 @@
 import {useEffect, useState} from 'react'
 import {ArrowLeft, ArrowRight, BookOpen, BookmarkCheck, ChartNoAxesColumn, Check, Compass, Layers, Moon, RotateCcw, Sparkles, Sun, X} from 'lucide-react'
-import Illustration from './Illustration'
-import PythonArt from './PythonArt'
-import Crab from './Crab'
-import WebArt from './WebArt'
-import JsArt from './JsArt'
-import TsArt from './TsArt'
-import CSharpArt from './CSharpArt'
-import CppArt from './CppArt'
-import ZigArt from './ZigArt'
+import LanguageScene from './art/LanguageScenes'
 import ArchHeroArt from './architecture/ArchHeroArt'
 import {TrackCardArt} from './databases/DbArt'
 import {dbTopics} from './databases/topics'
@@ -51,18 +43,6 @@ function loadSavedPlan(): SavedPlan | null {
   return null
 }
 
-function SceneArt({language}: {language: Language}) {
-  if (language === 'go') return <Illustration/>
-  if (language === 'python') return <PythonArt/>
-  if (language === 'html-css') return <WebArt/>
-  if (language === 'javascript') return <JsArt/>
-  if (language === 'typescript') return <TsArt/>
-  if (language === 'csharp') return <CSharpArt/>
-  if (language === 'cpp') return <CppArt/>
-  if (language === 'zig') return <ZigArt/>
-  return <Crab/>
-}
-
 function Choice({language, wide = false}: {language: Language, wide?: boolean}) {
   const {name, chapters, lessons} = languages[language]
   const meta = courseMeta[language]
@@ -70,7 +50,7 @@ function Choice({language, wide = false}: {language: Language, wide?: boolean}) 
   const count = tracks[language].completed.length
   const pct = Math.floor(count / lessons.length * 100)
   return <a data-sound={language} className={`choice ${language}${wide ? ' wide' : ''}`} href={hrefFor(language)} aria-label={'Learn ' + name}>
-    <div className="scene"><SceneArt language={language}/></div>
+    <div className="scene"><LanguageScene language={language}/></div>
     <div className="choice-info">
       <div className="choice-top">
         <h2>{name}</h2>
