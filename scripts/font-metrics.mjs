@@ -7,6 +7,7 @@ import {createCanvas, GlobalFonts} from '@napi-rs/canvas'
 const web = 'node_modules/@fontsource-variable/'
 const system = '/System/Library/Fonts/'
 const pairs = [
+  ['Inter', web + 'inter/files/inter-latin-wght-normal.woff2', 'Arial', system + 'Supplemental/Arial.ttf'],
   ['DM Sans', web + 'dm-sans/files/dm-sans-latin-wght-normal.woff2', 'Arial', system + 'Supplemental/Arial.ttf'],
   ['JetBrains Mono', web + 'jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2', 'Menlo', system + 'Menlo.ttc'],
   ['Caveat', web + 'caveat/files/caveat-latin-wght-normal.woff2', 'Arial', system + 'Supplemental/Arial.ttf'],

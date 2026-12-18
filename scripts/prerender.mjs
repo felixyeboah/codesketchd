@@ -89,8 +89,8 @@ try {
     return []
   }
   // Body text font: fetched alongside the stylesheet instead of after it is parsed.
-  const bodyFont = readdirSync(out + '/assets').find(f => /^dm-sans-latin-wght-normal-.*\.woff2$/.test(f))
-  assert(bodyFont, 'DM Sans latin font missing from the build')
+  const bodyFont = readdirSync(out + '/assets').find(f => /^inter-latin-wght-normal-.*\.woff2$/.test(f))
+  assert(bodyFont, 'Inter latin font missing from the build')
   const fontTag = `<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/${bodyFont}">`
   // What App sets on <html> after it starts, written into the page so styles that depend
   // on it (course colours, hero sizes) apply from the first paint instead of at hydration.

@@ -22,7 +22,7 @@ export default defineConfig({
   }, {
     // Fontsource declares `swap`: a font that lands after first paint replaces the metric-matched
     // fallback, and text that wraps differently in it moves everything below. `optional` keeps
-    // whichever font was ready at first paint for that load; the preload makes that DM Sans
+    // whichever font was ready at first paint for that load; the preload makes that Inter
     // on most connections, and a slow first visit gets it from cache on the next one.
     name: 'fonts-without-swap',
     enforce: 'pre',
