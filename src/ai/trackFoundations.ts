@@ -536,50 +536,50 @@ export function buildUserPayload(rawEmail: string, priorSummary?: string): strin
     trackLabel: 'LLM Foundations & Context',
     title: 'Structured Outputs, Schemas & Constrained Decoding',
     shortTitle: 'Structured Outputs',
-    subtitle: 'Eliminate brittle JSON regex hacks with finite-state constrained decoding, Zod/Pydantic typed schemas, reasoning-first fields, and bounded validation fallbacks.',
+    subtitle: 'Turn a support ticket into a routing decision your app can check.',
     readTime: '11 min',
     paper: '#dff7ec',
-    analogyTitle: 'A stencil template vs. asking someone to freehand a circuit board',
-    analogy: 'Asking an LLM to "please return valid JSON only, no markdown fences" is like asking an artist to freehand a circuit board and hoping every pin lines up—98% of the time it looks great, and the other 2% shorts out production. **Constrained decoding** snaps a rigid brass **stencil** over the canvas before every brushstroke: at each token step, the engine temporarily sets the probability of every syntax-breaking token to **zero**, making malformed JSON or an invented enum value mathematically impossible to emit.',
-    summary: 'Whenever downstream code—routers, databases, UI components, or API callers—consumes an LLM response, free-text parsing with regex and `JSON.parse` is a ticking production outage. **Constrained decoding** compiles your **JSON Schema** (defined in **Zod** or **Pydantic**) into a finite-state token mask that guarantees 100% syntactic validity. Pair strict schemas with a **`reasoning` field placed before the `decision` field**, plus semantic validation and bounded fallback logic, for rock-solid AI pipelines.',
+    analogyTitle: 'A support form with a dropdown',
+    analogy: 'Imagine a customer writes “I was charged twice for ORD-1234.” A dropdown keeps the agent from typing a department that doesn’t exist. The agent can still pick the wrong department. Your app needs to check both the form and the facts.',
+    summary: 'For the duplicate charge, the model picks `billing_refund` and copies `ORD-1234`. The schema checks that the route is allowed. Your app then checks the order against its records. If the order is unknown, the ticket goes to `human_review`.',
     concepts: [
       {
-        name: 'Constrained Decoding (Grammar / FSM Masks)',
-        plain: 'During decode, the inference engine masks logits at every step so only tokens valid under your **JSON Schema** grammar can be sampled.',
-        detail: 'Instead of hoping the model obeys "output raw JSON only", a compiled finite-state machine (**FSM**) forces exact quotes, commas, required keys, and allowed enum values—cutting structural parse crashes to literally **0%**.',
-        number: '0% JSON crash',
+        name: 'Constrained decoding',
+        plain: 'As the model writes JSON, the decoder limits what it can write next. Think of the choices in that dropdown.',
+        detail: 'A decoder can use a grammar built from your **JSON Schema** to filter out invalid tokens. If the schema allows only four routes, a completed response that matches it cannot invent a fifth. Handle refusals and interrupted responses separately.',
+        number: 'Limit the choices',
       },
       {
-        name: 'Typed Schemas & Enum Routing (Zod / Pydantic)',
-        plain: 'Define one source of truth in **Zod** (TypeScript) or **Pydantic** (Python) that generates both the strict JSON Schema and compile-time types.',
-        detail: 'Restrict routing fields to closed **enums** (`"billing" | "security" | "bug" | "human_review"`), make optional fields explicitly nullable, and attach crisp field descriptions so the model knows what each slot means.',
-        number: '1 schema = types',
+        name: 'Typed schemas and enums',
+        plain: 'An **enum** lists the routes your app accepts. A refund request can go to `billing_refund`, while an unclear ticket can go to `human_review`.',
+        detail: 'Define the ticket once in **Zod** or **Pydantic**. Use that definition to generate the JSON Schema and validate incoming data. Allow `null` for the order ID when the customer leaves it out.',
+        number: 'One shared definition',
       },
       {
-        name: 'Reasoning-First Field Ordering',
-        plain: 'Because LLMs generate strictly left-to-right, put a short `reasoning` field **before** `decision` or `label` in your schema.',
-        detail: 'If `decision` appears first, the model must commit to an answer in 1 token and then invent a post-hoc excuse in `reasoning`. Generating `reasoning` first gives the model scratchpad tokens to inspect evidence before locking the final enum.',
-        number: 'Reason → Decide',
+        name: 'Evidence before the decision',
+        plain: 'Which words point to billing? “Charged twice” gives a reviewer a concrete clue to check against the chosen route.',
+        detail: 'The example puts a short evidence field called `reasoning` before `route`. Ask for facts from the ticket. Test whether changing field order improves routing on real examples before relying on it.',
+        number: '“Charged twice” → billing',
       },
       {
-        name: 'Semantic Validation, Retries & Safe Fallbacks',
-        plain: 'Valid JSON syntax does **not** guarantee valid business logic—always run application-level checks after decoding.',
-        detail: 'Constrained decoding prevents broken braces, not hallucinated order IDs or totals that fail `subtotal + tax === total`. Validate semantic invariants, allow at most **1–2 targeted repair retries** with the exact error message, and degrade safely to a human queue or deterministic default.',
-        number: 'Max 2 retries',
+        name: 'Check the facts and handle mistakes',
+        plain: 'Even perfectly formatted JSON can contain a made-up order ID. Check `ORD-1234` against your records before acting.',
+        detail: 'The example sends unknown IDs and low-confidence decisions to a person. For a fixable formatting error, you could retry once with a specific correction. Set a retry limit so a bad request cannot loop forever.',
+        number: 'Verify before routing',
       },
     ],
     examples: [
       {
-        title: 'Strict Zod Constrained Decoding with Reasoning-First Routing (TypeScript)',
+        title: 'Route a support ticket with Zod (TypeScript)',
         language: 'typescript',
-        why: 'Compiles a Zod schema into a strict OpenAI JSON Schema, orders `reasoning` before `route` so classification stays sharp, verifies business invariants, and falls back safely if semantic checks fail.',
+        why: 'Use a Zod schema to constrain the response, then send uncertain tickets and unknown order IDs to a person.',
         code: `import OpenAI from 'openai'
 import {zodResponseFormat} from 'openai/helpers/zod'
 import {z} from 'zod'
 
 const openai = new OpenAI()
 
-// Key order matters! Generate evidence & reasoning BEFORE committing to route.
+// Record the ticket evidence alongside the route.
 const TicketTriageSchema = z.object({
   reasoning: z
     .string()
