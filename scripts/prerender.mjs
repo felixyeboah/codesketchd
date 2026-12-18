@@ -79,6 +79,8 @@ try {
   const {parseRoute} = await vite.ssrLoadModule('/src/course.ts')
   const lazyParts = path => {
     const {page} = parseRoute(path)
+    if (page === 'databases') return ['src/databases/Databases.tsx']
+    if (page === 'dsa') return ['src/dsa/Dsa.tsx']
     if (page === 'playground') return ['src/Study.tsx', 'src/ExamplePicker.tsx']
     if (page === 'lesson') return ['src/Study.tsx']
     if (page === 'projects') return ['src/projects/Projects.tsx']
