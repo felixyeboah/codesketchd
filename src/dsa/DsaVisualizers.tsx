@@ -2,17 +2,17 @@ import {useState} from 'react'
 import {Cpu, GitBranch, Layers, RotateCcw, SkipForward, Sparkles} from 'lucide-react'
 
 /* ── 1. Big-O Complexity & Latency Simulator ───────────────────────────────── */
-function BigOSim() {
+function BigOSim({overview = false} = {}) {
   const sizes = [10, 100, 1_000, 10_000, 100_000, 1_000_000]
   const [idx, setIdx] = useState(3)
   const n = sizes[idx]
 
   const rows = [
-    {label: 'O(1)', name: 'Hash lookup / array index', ops: 1, color: '#1c8a4c'},
-    {label: 'O(log n)', name: 'Binary search / BST', ops: Math.max(1, Math.ceil(Math.log2(n))), color: '#1c8a4c'},
-    {label: 'O(n)', name: 'Single pass / sliding window', ops: n, color: '#2563eb'},
-    {label: 'O(n log n)', name: 'Merge sort / Timsort / heap sort', ops: Math.round(n * Math.log2(n)), color: '#7c5cff'},
-    {label: 'O(n²)', name: 'Nested loops / bubble sort', ops: n * n, color: '#dc2626'},
+    {label: 'O(1)', name: 'Read an array element', ops: 1, color: '#1c8a4c'},
+    {label: 'O(log n)', name: 'Binary search', ops: Math.max(1, Math.ceil(Math.log2(n))), color: '#1c8a4c'},
+    {label: 'O(n)', name: 'Scan every item', ops: n, color: '#2563eb'},
+    {label: 'O(n log n)', name: 'Merge sort', ops: Math.round(n * Math.log2(n)), color: '#7c5cff'},
+    {label: 'O(n²)', name: 'Compare all ordered pairs', ops: n * n, color: '#dc2626'},
   ]
 
   const formatOps = (v: number) => {
@@ -34,41 +34,40 @@ function BigOSim() {
     return `${(s / 3600).toFixed(1)} hrs`
   }
 
-  return <div className="arch-sim">
-    <div className="arch-sim-head">
-      <strong>Big-O Scaling &amp; 100ms SLA Simulator</strong>
-      <span>Pick input size N to compare operations and wall-clock latency at 100M ops/sec.</span>
+  return <div className="growth-panel">
+    <div className="growth-head">
+      <strong>{overview ? 'Input size' : 'Big-O and estimated runtime'}</strong>
+      <div role="group" aria-label="Number of items">
+        {sizes.map((size, i) => (
+          <button key={size} aria-pressed={idx === i} onClick={() => setIdx(i)}>
+            {size.toLocaleString('en-US')}
+          </button>
+        ))}
+      </div>
     </div>
-    <div className="arch-sim-controls">
-      {sizes.map((s, i) => (
-        <button key={s} aria-pressed={idx === i} onClick={() => setIdx(i)}>
-          N = {s.toLocaleString()}
-        </button>
-      ))}
-    </div>
+    <div className="growth-labels" aria-hidden="true"><span>Complexity</span><span>Example</span><span>Work · log scale</span><span>Estimated steps</span></div>
     <div className="dsa-bars">
       {rows.map(r => {
-        const logPct = Math.min(100, Math.max(4, (Math.log10(r.ops + 1) / 12) * 100))
-        const ms = r.ops / 100_000
-        const status = ms <= 100 ? 'OK' : ms <= 1000 ? 'Slow' : 'Timeout'
-        return <div key={r.label} className="dsa-bar-row">
-          <div className="dsa-bar-meta">
-            <strong>{r.label}</strong>
-            <span>{r.name}</span>
+        const logPct = 2 + 98 * Math.log10(r.ops) / 12
+        return <div key={r.label} className="growth-row">
+          <strong>{r.label}</strong>
+          <span>{r.name}</span>
+          <div className="growth-track" aria-hidden="true">
+            <div style={{width: `${logPct}%`, background: r.color}}/>
           </div>
-          <div className="dsa-bar-track">
-            <div className="dsa-bar-fill" style={{width: `${logPct}%`, background: r.color}}/>
-          </div>
-          <div className="dsa-bar-val">
-            <span>{formatOps(r.ops)} ops</span>
-            <em className={status === 'OK' ? 'ok' : status === 'Slow' ? 'warn' : 'bad'}>{formatTime(r.ops)} · {status}</em>
+          <div className="growth-count">
+            {r.ops.toLocaleString('en-US')}
+            {!overview && <small>{formatTime(r.ops)} · {r.ops > 10_000_000 ? 'Over 100 ms' : 'Within 100 ms'}</small>}
           </div>
         </div>
       })}
     </div>
-    <p className="arch-sim-note">
-      At <code>N = {n.toLocaleString()}</code>, replacing an <code>O(n²)</code> nested loop with an <code>O(n)</code> hash map or sliding window cuts work by <strong>{n.toLocaleString()}×</strong>.
-    </p>
+    <output className="growth-note">
+      At <strong>{n.toLocaleString('en-US')} items</strong>, a full scan takes {formatOps(n)} steps.
+      Comparing every item with every item takes <strong>{formatOps(n*n)} steps</strong>.
+    </output>
+    <p>Bars use a logarithmic scale. Each equal interval represents a tenfold increase in work.
+      {!overview && ' Times assume 100 million steps per second and a 100 ms budget.'}</p>
   </div>
 }
 
@@ -658,26 +657,13 @@ export function DsaVisualizer({id}: {id: string}) {
 }
 
 export function DsaSummaryBanner() {
-  return <div className="arch-compare-cards">
-    <div className="arch-mini-card">
-      <Cpu size={20}/>
-      <strong>9 Interactive Steppers</strong>
-      <p>Step forward and backward through pointers, heaps, graphs, LRU caches, and DP tables.</p>
+  return <>
+    <BigOSim overview/>
+    <div className="growth-features">
+      <div><Cpu/><strong>9 interactive demos</strong><p>Step through heaps, graphs and caches.</p></div>
+      <div><GitBranch/><strong>5 languages</strong><p>Python, TypeScript, Go, Rust and C++.</p></div>
+      <div><Layers/><strong>Case studies</strong><p>See how Redis and PostgreSQL use these structures.</p></div>
+      <div><Sparkles/><strong>Practice</strong><p>Find bugs and test your understanding.</p></div>
     </div>
-    <div className="arch-mini-card">
-      <GitBranch size={20}/>
-      <strong>5 Languages Side by Side</strong>
-      <p>Switch every worked algorithm cleanly between Python, TypeScript, Go, Rust, and C++.</p>
-    </div>
-    <div className="arch-mini-card">
-      <Layers size={20}/>
-      <strong>Real Systems Case Studies</strong>
-      <p>Connect every structure to Redis, Postgres B-Trees, Linux schedulers, and routing engines.</p>
-    </div>
-    <div className="arch-mini-card">
-      <Sparkles size={20}/>
-      <strong>Bug Hunts &amp; Mastery Checks</strong>
-      <p>Spot subtle off-by-one, integer overflow, and O(n²) regressions before they hit production.</p>
-    </div>
-  </div>
+  </>
 }

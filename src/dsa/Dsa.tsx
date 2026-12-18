@@ -13,6 +13,7 @@ import {useProgress} from '../progress'
 import {useBrowserValue} from '../browserState'
 import {track} from '../analytics'
 import '../architecture/architecture.css'
+import './growth.css'
 
 const DONE_KEY = 'gosketch-dsa-done'
 const LANG_KEY = 'gosketch-dsa-lang'
@@ -189,18 +190,10 @@ export default function Dsa({topicId}: {topicId?: string}) {
           </div>
         </section>
 
-        <section className="wrap arch-cheatsheet">
-          <div className="arch-cheat-head">
-            <h2>The 4 complexity numbers every engineer feels</h2>
-            <p>Pick the right structure up front and your code handles 100× growth without breaking a sweat.</p>
-          </div>
-          <div className="arch-numbers-grid">
-            <div><strong>O(1)</strong><span>Hash &amp; array index</span><small>1 jump whether you hold 100 or 100,000,000 items.</small></div>
-            <div><strong>~20 hops</strong><span>O(log n) at 1M</span><small>Binary search, balanced BSTs, and heap sifts scale effortlessly.</small></div>
-            <div><strong>O(n)</strong><span>Windows &amp; stacks</span><small>Every item enters once and leaves once—no quadratic surprises.</small></div>
-            <div><strong>O(n²) cliff</strong><span>100K → 10B ops</span><small>Nested scans and hidden array shifts turn 2ms routes into timeouts.</small></div>
-          </div>
-          <div style={{marginTop: 22}}><DsaSummaryBanner/></div>
+        <section className="wrap growth">
+          <h2>How fast does the work grow?</h2>
+          <p>Change the input size to compare five algorithms on the same number of items.</p>
+          <DsaSummaryBanner/>
         </section>
 
         <section className="wrap arch-curriculum">
