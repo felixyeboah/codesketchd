@@ -1,8 +1,9 @@
+import {FieldNotes} from './FieldNotes'
 import {Tradeoffs} from './Tradeoffs'
 import {Playbook} from './Playbook'
 import {ConceptNotes} from './ConceptNotes'
 import {useEffect, useState, type CSSProperties} from 'react'
-import {AlertTriangle, ArrowLeft, ArrowRight, Bug, Check, CheckCircle2, Clock, Code2, Compass, Eye, Layers, Lightbulb, Moon, Sparkles, Sun} from 'lucide-react'
+import {AlertTriangle, ArrowLeft, ArrowRight, Bug, Check, CheckCircle2, Clock, Code2, Compass, Eye, Layers, Lightbulb, Moon, Sparkles, Sun, Zap, Database, Globe, Activity} from 'lucide-react'
 import {allArchTopics, archDeepStudies, archTiers, findAnyArchTopic} from './catalog'
 import type {ArchTopic} from './topics'
 import type {ArchDeepStudy} from './studyTypes'
@@ -171,18 +172,36 @@ export default function Architecture({topicId}: {topicId?: string}) {
           </div>
         </section>
 
-        <section className="wrap arch-cheatsheet">
-          <div className="arch-cheat-head">
-            <h2>The 4 numbers every systems engineer keeps in their head</h2>
-            <p>Almost every architecture decision comes down to how fast data moves across RAM, disk, and the network.</p>
-          </div>
-          <div className="arch-numbers-grid">
-            <div><strong>~1 ms</strong><span>Redis / RAM cache</span><small>Like grabbing a pastry from the front counter.</small></div>
-            <div><strong>~10–40 ms</strong><span>Indexed SQL query</span><small>Like flipping straight to a page using a book index.</small></div>
-            <div><strong>~150 ms</strong><span>Cross-ocean network hop</span><small>Pure speed of light in fiber—why CDNs exist.</small></div>
-            <div><strong>~10 req/s</strong><span>1 million requests/day</span><small>1 day ≈ 100K sec. Simple setups scale further than you think!</small></div>
-          </div>
-        </section>
+        <FieldNotes title="Four ways to reason about performance" notes={[
+          {
+            icon: Zap, label: "Cache hits",
+            question: "Why keep a copy in memory?",
+            answer: "A cache can answer repeated requests without querying the database every time.",
+            example: "If 90 out of 100 reads hit the cache, only 10 need to reach the database.",
+            href: "/architecture/caching",
+          },
+          {
+            icon: Database, label: "Indexes",
+            question: "How does a database find one order?",
+            answer: "An index helps the database locate matching records without reading every row.",
+            example: "Look up a single order number the way you would use the index at the back of a book.",
+            href: "/architecture/databases",
+          },
+          {
+            icon: Globe, label: "Distance",
+            question: "Why serve data closer to the reader?",
+            answer: "A long network trip adds delay even when the server does very little work.",
+            example: "Three sequential round trips at 150 ms each add 450 ms before processing time.",
+            href: "/architecture/request-journey",
+          },
+          {
+            icon: Activity, label: "Throughput",
+            question: "Is a million requests a day a lot?",
+            answer: "Divide the daily total by the number of seconds in a day. Then look for bursts that the average hides.",
+            example: "1,000,000 ÷ 86,400 ≈ 11.6 requests per second on average.",
+            href: "/architecture/scaling",
+          },
+        ]}/>
 
         <section className="wrap arch-curriculum">
           <div className="arch-track-tabs" role="group" aria-label="Filter system design tracks">

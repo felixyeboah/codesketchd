@@ -1,8 +1,9 @@
+import {FieldNotes} from '../architecture/FieldNotes'
 import {Tradeoffs} from '../architecture/Tradeoffs'
 import {Playbook} from '../architecture/Playbook'
 import {ConceptNotes} from '../architecture/ConceptNotes'
 import {useEffect, useState, type CSSProperties} from 'react'
-import {AlertTriangle, ArrowLeft, ArrowRight, Brain, Bug, Check, CheckCircle2, Clock, Code2, Eye, Layers, Lightbulb, Moon, Sparkles, Sun} from 'lucide-react'
+import {AlertTriangle, ArrowLeft, ArrowRight, Brain, Bug, Check, CheckCircle2, Clock, Code2, Eye, Layers, Lightbulb, Moon, Sparkles, Sun, Type, Search, Braces} from 'lucide-react'
 import {aiModules, aiTracks, findAiModule} from './catalog'
 import type {AiModule, AiTrackId} from './types'
 import {AiHeroArt, AiModuleArt} from './AiArt'
@@ -169,19 +170,38 @@ export default function AiEngineering({topicId}: {topicId?: string}) {
           </div>
         </section>
 
-        <section className="wrap arch-cheatsheet">
-          <div className="arch-cheat-head">
-            <h2>The 4 numbers every AI engineer tracks</h2>
-            <p>Production AI engineering is systems engineering over probabilistic components—latency, retrieval quality, cost, and safety.</p>
-          </div>
-          <div className="arch-numbers-grid">
-            <div><strong>~4 chars</strong><span>1 LLM token</span><small>Code and JSON tokenize denser than English prose.</small></div>
-            <div><strong>Up to 90%</strong><span>KV cache savings</span><small>Byte-stable prefixes skip repeated prefill compute.</small></div>
-            <div><strong>50 → 5</strong><span>Hybrid + rerank</span><small>Fuse BM25 + vectors, then cross-encode the top 5.</small></div>
-            <div><strong>100%</strong><span>Schema valid</span><small>Constrained decoding eliminates JSON.parse crashes.</small></div>
-          </div>
-          <div style={{marginTop: 22}}><AiSummaryBanner/></div>
-        </section>
+        <FieldNotes title="Four decisions behind an AI answer" notes={[
+          {
+            icon: Type, label: "Tokens",
+            question: "How much text fits in a prompt?",
+            answer: "Models process chunks of text called tokens. Their size depends on the tokenizer, language and formatting.",
+            example: "At roughly four English characters per token, a 400-character note might use about 100 tokens.",
+            href: "/ai-engineering/tokens-context-kv",
+          },
+          {
+            icon: Layers, label: "Prompt caching",
+            question: "Why put shared instructions first?",
+            answer: "A model service that caches matching prompt prefixes can reuse work from earlier requests.",
+            example: "Keep the same instructions at the start. Put each new customer question at the end.",
+            href: "/ai-engineering/tokens-context-kv",
+          },
+          {
+            icon: Search, label: "Retrieval",
+            question: "Which passages should the model read?",
+            answer: "Search widely, then rank the results again to select a small set of useful passages.",
+            example: "Find 50 possible matches for a refund question. Pass the five most relevant passages to the model.",
+            href: "/ai-engineering/hybrid-rag-reranking",
+          },
+          {
+            icon: Braces, label: "Output format",
+            question: "Can your app use the answer?",
+            answer: "A schema defines the shape of a response. Your application still needs to check the values.",
+            example: "A ticket can contain a correctly formatted order ID that does not exist in your records.",
+            href: "/ai-engineering/structured-outputs",
+          },
+        ]}>
+          <AiSummaryBanner/>
+        </FieldNotes>
 
         <section className="wrap arch-curriculum">
           <div className="arch-track-tabs" role="group" aria-label="Filter AI Engineering tracks">

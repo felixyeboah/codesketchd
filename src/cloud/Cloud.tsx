@@ -1,8 +1,9 @@
+import {FieldNotes} from '../architecture/FieldNotes'
 import {Tradeoffs} from '../architecture/Tradeoffs'
 import {Playbook} from '../architecture/Playbook'
 import {ConceptNotes} from '../architecture/ConceptNotes'
 import {useEffect, useState, type CSSProperties} from 'react'
-import {AlertTriangle, ArrowLeft, ArrowRight, Bug, Check, CheckCircle2, Clock, Cloud as CloudIcon, Code2, Eye, Layers, Lightbulb, Moon, Sparkles, Sun} from 'lucide-react'
+import {AlertTriangle, ArrowLeft, ArrowRight, Bug, Check, CheckCircle2, Clock, Cloud as CloudIcon, Code2, Eye, Layers, Lightbulb, Moon, Sparkles, Sun, Globe, Box, Rocket, Activity} from 'lucide-react'
 import {cloudModules, cloudTracks, findCloudModule} from './catalog'
 import type {CloudModule, CloudTrackId} from './types'
 import {CloudHeroArt, CloudModuleArt} from './CloudArt'
@@ -169,19 +170,38 @@ export default function Cloud({topicId}: {topicId?: string}) {
           </div>
         </section>
 
-        <section className="wrap arch-cheatsheet">
-          <div className="arch-cheat-head">
-            <h2>The 4 infra numbers every cloud engineer carries</h2>
-            <p>Great cloud engineering turns mysterious outages into predictable math—handshakes, layers, drains, and error budgets.</p>
-          </div>
-          <div className="arch-numbers-grid">
-            <div><strong>1-RTT</strong><span>HTTP/3 (QUIC)</span><small>Independent UDP streams + Wi-Fi→5G connection migration.</small></div>
-            <div><strong>38 MB</strong><span>Distroless image</span><small>Multi-stage builds cut 1.2 GB images and 80s CI rebuilds down to seconds.</small></div>
-            <div><strong>5 sec</strong><span>preStop drain</span><small>Bridges async Kubernetes endpoint removal for zero deploy 502s.</small></div>
-            <div><strong>43.2m</strong><span>99.9% SLO / mo</span><small>Page on error-budget burn rate instead of noisy CPU spikes.</small></div>
-          </div>
-          <div style={{marginTop: 22}}><CloudSummaryBanner/></div>
-        </section>
+        <FieldNotes title="Four questions about running a service" notes={[
+          {
+            icon: Globe, label: "Connections",
+            question: "What if your phone switches networks?",
+            answer: "HTTP/3 uses QUIC. Its connection IDs can help a session survive a change of network address.",
+            example: "A phone leaves Wi-Fi for mobile data. The server can recognize the connection on the new path.",
+            href: "/cloud/http2-http3-quic",
+          },
+          {
+            icon: Box, label: "Containers",
+            question: "Why ship a smaller image?",
+            answer: "A build can require tools that the running app never uses. A multi-stage build lets you leave them behind.",
+            example: "Build the binary with the compiler in one stage. Copy just the binary and its runtime dependencies into the next.",
+            href: "/cloud/linux-containers-docker",
+          },
+          {
+            icon: Rocket, label: "Deployments",
+            question: "Where do requests go during a rollout?",
+            answer: "Give new replicas time to become ready and old replicas time to finish their work.",
+            example: "A checkout that started before a deployment should still have time to return its receipt.",
+            href: "/cloud/deploys-probes-autoscaling",
+          },
+          {
+            icon: Activity, label: "Uptime",
+            question: "How much downtime fits into 99.9% uptime?",
+            answer: "A time-based availability target of 99.9% leaves 0.1% of the month for downtime.",
+            example: "30 days × 24 hours × 60 minutes × 0.001 = 43.2 minutes.",
+            href: "/cloud/observability-otel-slos",
+          },
+        ]}>
+          <CloudSummaryBanner/>
+        </FieldNotes>
 
         <section className="wrap arch-curriculum">
           <div className="arch-track-tabs" role="group" aria-label="Filter Cloud & Networking tracks">

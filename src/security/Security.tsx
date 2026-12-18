@@ -1,8 +1,9 @@
+import {FieldNotes} from '../architecture/FieldNotes'
 import {Tradeoffs} from '../architecture/Tradeoffs'
 import {Playbook} from '../architecture/Playbook'
 import {ConceptNotes} from '../architecture/ConceptNotes'
 import {useEffect, useState, type CSSProperties} from 'react'
-import {AlertTriangle, ArrowLeft, ArrowRight, Bug, Check, CheckCircle2, Clock, Code2, Eye, Layers, Lightbulb, Moon, ShieldCheck, Sparkles, Sun} from 'lucide-react'
+import {AlertTriangle, ArrowLeft, ArrowRight, Bug, Check, CheckCircle2, Clock, Code2, Eye, Layers, Lightbulb, Moon, ShieldCheck, Sparkles, Sun, Fingerprint, Lock, KeyRound} from 'lucide-react'
 import {findSecurityModule, securityModules, securityTracks} from './catalog'
 import type {SecurityModule, SecurityTrackId} from './types'
 import {SecurityHeroArt, SecurityModuleArt} from './SecurityArt'
@@ -169,19 +170,38 @@ export default function Security({topicId}: {topicId?: string}) {
           </div>
         </section>
 
-        <section className="wrap arch-cheatsheet">
-          <div className="arch-cheat-head">
-            <h2>The 4 security numbers every engineer should know</h2>
-            <p>Security isn’t obscure math—it’s knowing where default choices collapse and applying structural defenses once.</p>
-          </div>
-          <div className="arch-numbers-grid">
-            <div><strong>50B → 60/s</strong><span>SHA-256 vs Argon2id</span><small>Memory-hard KDFs neutralize GPU cracking rigs by 8 orders of magnitude.</small></div>
-            <div><strong>1-RTT</strong><span>TLS 1.3 + PFS</span><small>Faster handshakes with mandatory ephemeral forward secrecy.</small></div>
-            <div><strong>&lt;10 sec</strong><span>Public secret scrape</span><small>Bots harvest leaked Git keys in seconds—rotate immediately, never just force-push.</small></div>
-            <div><strong>#1 API bug</strong><span>IDOR / BOLA</span><small>Scope every DB query by authenticated tenant (`AND org_id = $auth`).</small></div>
-          </div>
-          <div style={{marginTop: 22}}><SecuritySummaryBanner/></div>
-        </section>
+        <FieldNotes title="Four security decisions in a web app" notes={[
+          {
+            icon: Fingerprint, label: "Passwords",
+            question: "Why slow down a password check?",
+            answer: "A password hash should take work to compute. Argon2id also needs memory, which makes testing large numbers of guesses more expensive.",
+            example: "A login checks one password. Someone guessing a million passwords has to pay that cost a million times.",
+            href: "/security/hashing-passwords-hmac",
+          },
+          {
+            icon: Lock, label: "HTTPS",
+            question: "What happens before the first page loads?",
+            answer: "With HTTPS, the browser checks the server’s certificate and establishes encryption keys before exchanging private data.",
+            example: "A fresh TLS 1.3 handshake typically takes one round trip after the connection is established.",
+            href: "/security/https-tls-certificates",
+          },
+          {
+            icon: KeyRound, label: "Leaked keys",
+            question: "Is deleting a leaked key enough?",
+            answer: "Someone may already have copied the key. Revoke it, replace it wherever it was used and check the logs for unexpected activity.",
+            example: "Removing the key from a commit changes the repository. Revoking the key stops it from working.",
+            href: "/security/secrets-supply-chain-headers",
+          },
+          {
+            icon: ShieldCheck, label: "Access checks",
+            question: "Who can open this invoice?",
+            answer: "Signing in proves who you are. The server still needs to check whether you can read each invoice you request.",
+            example: "If Sam changes the invoice number in a link, the server must check access to the new invoice too.",
+            href: "/security/authz-idor-rate-limits",
+          },
+        ]}>
+          <SecuritySummaryBanner/>
+        </FieldNotes>
 
         <section className="wrap arch-curriculum">
           <div className="arch-track-tabs" role="group" aria-label="Filter Web Security tracks">

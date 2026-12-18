@@ -1,8 +1,9 @@
+import {FieldNotes} from '../architecture/FieldNotes'
 import {Tradeoffs} from '../architecture/Tradeoffs'
 import {Playbook} from '../architecture/Playbook'
 import {ConceptNotes} from '../architecture/ConceptNotes'
 import {useEffect, useState, type CSSProperties} from 'react'
-import {AlertTriangle, ArrowLeft, ArrowRight, Bug, Check, CheckCircle2, Clock, Code2, Eye, Factory, Layers, Lightbulb, Moon, Sparkles, Sun} from 'lucide-react'
+import {AlertTriangle, ArrowLeft, ArrowRight, Bug, Check, CheckCircle2, Clock, Code2, Eye, Factory, Layers, Lightbulb, Moon, Sparkles, Sun, Timer, GitBranch, ClipboardCheck, RotateCcw} from 'lucide-react'
 import {factoryModules, factoryTracks, findFactoryModule} from './catalog'
 import type {FactoryModule, FactoryTrackId} from './types'
 import {FactoryHeroArt, FactoryModuleArt} from './FactoryArt'
@@ -169,19 +170,38 @@ export default function Factories({topicId}: {topicId?: string}) {
           </div>
         </section>
 
-        <section className="wrap arch-cheatsheet">
-          <div className="arch-cheat-head">
-            <h2>The 4 numbers every Software Factory tracks</h2>
-            <p>A real factory doesn’t measure lines of code generated—it measures how safely and predictably changes reach real users.</p>
-          </div>
-          <div className="arch-numbers-grid">
-            <div><strong>&lt; 15 min</strong><span>CI &amp; Twin feedback</span><small>Fast hermetic loops keep humans and agents in flow.</small></div>
-            <div><strong>&lt; 300 LOC</strong><span>Max slice diff size</span><small>Small specs cut review fatigue and merge conflicts.</small></div>
-            <div><strong>0% edits</strong><span>Holdout integrity</span><small>Agents never touch the hidden grading scenarios.</small></div>
-            <div><strong>&lt; 5 min</strong><span>Auto-rollback MTTR</span><small>Canary SLO gates revert bad digests automatically.</small></div>
-          </div>
-          <div style={{marginTop: 22}}><FactorySummaryBanner/></div>
-        </section>
+        <FieldNotes title="Four checks before code ships" notes={[
+          {
+            icon: Timer, label: "Feedback",
+            question: "How soon will a developer spot a broken change?",
+            answer: "Run the fastest checks early so the author can act while the change is still fresh.",
+            example: "If the full suite takes 15 minutes, a one-minute smoke test can catch a broken build much sooner.",
+            href: "/factories/foundations-assembly-line",
+          },
+          {
+            icon: GitBranch, label: "Review size",
+            question: "What makes a change easy to review?",
+            answer: "Give each change one clear purpose. A reviewer should be able to explain what changed and how to test it.",
+            example: "Separate a file rename from a behavior change so the important lines stand out.",
+            href: "/factories/specs-and-context",
+          },
+          {
+            icon: ClipboardCheck, label: "Hidden tests",
+            question: "How do you check work on unfamiliar cases?",
+            answer: "Keep some evaluation cases outside the examples an agent can see or edit.",
+            example: "Show ordinary orders during development. Keep a separate check for a partially refunded order.",
+            href: "/factories/verification-holdouts",
+          },
+          {
+            icon: RotateCcw, label: "Rollback",
+            question: "How can a release fail safely?",
+            answer: "Start with a small share of traffic. Decide what would trigger a rollback before increasing that share.",
+            example: "Send 5% of traffic to the new version and compare its error rate with the current version.",
+            href: "/factories/progressive-delivery",
+          },
+        ]}>
+          <FactorySummaryBanner/>
+        </FieldNotes>
 
         <section className="wrap arch-curriculum">
           <div className="arch-track-tabs" role="group" aria-label="Filter Software Factory tracks">

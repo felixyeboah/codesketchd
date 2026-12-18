@@ -35,14 +35,43 @@ a.arch-progress-chip:hover{background:var(--yellow);color:var(--dark);border-col
 .arch-cheatsheet{padding-block:48px 16px}
 .arch-cheat-head h2{margin:0 0 8px;font-size:clamp(24px,3vw,32px)}
 .arch-cheat-head p{margin:0 0 22px;color:var(--muted);line-height:1.55;max-width:66ch}
-.arch-numbers-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
-.arch-numbers-grid>div{
-  padding:20px;border-radius:18px;border:2px solid var(--dark);background:var(--surface);
-  box-shadow:3px 4px 0 var(--dark);display:flex;flex-direction:column;gap:6px
+.field-notes h2{font-size:clamp(25px,2.5vw,32px);margin-bottom:22px;text-wrap:balance}
+.field-layout{display:grid;grid-template-columns:minmax(235px,30%) minmax(0,1fr);gap:26px}
+.field-topics{display:grid;gap:8px;align-content:start}
+.field-topics button,.field-extra summary,.field-page a{display:flex;align-items:center;gap:12px;font-size:15px;font-weight:650;color:var(--ink)}
+.field-topics button{padding:11px 13px;border:1.5px solid transparent;border-radius:14px;text-align:left}
+.field-topics button:hover{background:var(--subtle)}
+.field-topics button[aria-pressed=true]{border-color:var(--outline);background:var(--surface);box-shadow:2px 3px var(--dark)}
+.field-topics button>svg{margin-left:auto;opacity:0;flex:none}
+.field-topics button[aria-pressed=true]>svg{opacity:1}
+.field-topics span{display:grid;place-items:center;width:37px;height:37px;flex:none;background:#ffda79;color:var(--dark);border-radius:52% 46% 55% 43%;transform:rotate(-5deg)}
+.field-topics button:nth-child(2) span{background:#abe4fe}
+.field-topics button:nth-child(3) span{background:#ccbcff}
+.field-topics button:nth-child(4) span{background:#9ce6c9}
+.field-page{border:1px solid var(--ring);border-radius:18px;background-color:var(--surface);padding:clamp(20px,2.4vw,32px);overflow-wrap:anywhere}
+.field-page h3{font:700 clamp(22px,2vw,27px)/1.3 var(--hand);letter-spacing:-.015em;text-wrap:balance}
+.field-page p,.field-example{font-size:16px;line-height:1.6;max-width:70ch;margin:10px 0 16px;color:var(--muted)}
+.field-example{background:color-mix(in srgb,var(--yellow) 18%,var(--surface));border-left:4px solid var(--yellow);border-radius:0 9px 9px 0;padding:10px 14px;color:var(--ink);font-size:15px}
+.field-page a{color:var(--blue-text);width:fit-content;gap:6px}
+.field-page a:hover{text-decoration:underline}
+.field-extra{border-bottom:1px solid var(--line);margin-top:16px}
+.field-extra summary{list-style:none;justify-content:space-between;padding:16px 0;cursor:pointer}
+.field-extra summary::-webkit-details-marker{display:none}
+.field-extra[open] summary svg{transform:rotate(180deg)}
+.field-extra .arch-compare-cards{gap:18px 30px}
+.field-extra .arch-mini-card,.field-extra .arch-sim{padding:0 0 18px;border:none;box-shadow:none;background:transparent}
+.field-extra .arch-mini-card>svg{float:left;margin-right:10px;color:var(--blue-text)}
+.field-extra .arch-mini-card p,.field-extra .arch-mini-card li{color:var(--muted);font-size:15px;line-height:1.6;margin-top:7px}
+.field-extra .arch-mini-card p{margin-left:30px}
+@media(max-width:760px){
+  .field-layout{grid-template-columns:minmax(0,1fr);gap:16px}
+  .field-topics{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .field-topics button{padding:9px 6px;gap:7px;font-size:14px;overflow-wrap:anywhere}
+  .field-topics button>svg{display:none}
+  .field-topics span{width:30px;height:30px}
+  .field-topics span svg{width:18px}
+  .field-page p{font-size:15px}
 }
-.arch-numbers-grid strong{font-family:var(--mono);font-size:24px;line-height:1.1;color:var(--blue-text)}
-.arch-numbers-grid span{font-weight:780;font-size:15.5px;line-height:1.25}
-.arch-numbers-grid small{color:var(--muted);font-size:13.5px;line-height:1.45}
 
 /* Curriculum tiers & overview cards */
 .arch-curriculum{padding-block:32px 104px;display:grid;grid-template-columns:minmax(0,1fr);gap:38px}
@@ -189,7 +218,7 @@ a.arch-progress-chip:hover{background:var(--yellow);color:var(--dark);border-col
 .arch-mini-card{padding:18px 20px;border-radius:16px;border:2px solid var(--dark);background:var(--bg)}
 .arch-mini-card>strong{display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:15.5px;line-height:1.3}
 .arch-mini-card ul{margin:10px 0 0;padding-left:18px;display:grid;gap:7px;font-size:14.5px;line-height:1.5}
-.arch-sim-out code,.arch-mini-card code,.idea-notes code,.arch-section>p code,.arch-analogy code,.arch-lead code,.db-lesson-meta code,.arch-quiz code,.study-ex-goal code,.study-case-scenario code,.study-bug-card>p code,.study-practice-card>p code,.study-walkthrough code,.study-fix-steps code,.study-fix-reveal p code,.study-root-cause code,.study-takeaway code,.study-hint-box code,.study-check-result code,.arch-pitfalls code,.lesson-guide code,.option-guide code{
+.arch-sim-out code,.arch-mini-card code,.idea-notes code,.field-notes code,.arch-section>p code,.arch-analogy code,.arch-lead code,.db-lesson-meta code,.arch-quiz code,.study-ex-goal code,.study-case-scenario code,.study-bug-card>p code,.study-practice-card>p code,.study-walkthrough code,.study-fix-steps code,.study-fix-reveal p code,.study-root-cause code,.study-takeaway code,.study-hint-box code,.study-check-result code,.arch-pitfalls code,.lesson-guide code,.option-guide code{
   font-family:var(--mono);font-size:.86em;font-weight:620;padding:1.5px 6px;border-radius:5px;
   background:color-mix(in srgb,var(--ink) 9%,transparent);color:var(--ink)
 }
@@ -520,7 +549,7 @@ a.arch-progress-chip:hover{background:var(--yellow);color:var(--dark);border-col
   background:#352c13;border-color:#786429;color:#ffe28a
 }
 .arch-lesson :not(pre)>code,.study-case-card h3{overflow-wrap:anywhere}
-:root[data-theme=dark] :is(.arch-topic-card,.db-lesson-row,.arch-lesson-banner,.arch-sim,.arch-quiz,.study-example-card,.study-case-card,.study-bug-card,.study-practice-card,.arch-numbers-grid>div,.arch-table-wrap,.arch-mini-card,.arch-analogy,.arch-pitfalls){
+:root[data-theme=dark] :is(.arch-topic-card,.db-lesson-row,.arch-lesson-banner,.arch-sim,.arch-quiz,.study-example-card,.study-case-card,.study-bug-card,.study-practice-card,.arch-table-wrap,.arch-mini-card,.arch-analogy,.arch-pitfalls){
   border-color:var(--outline)
 }
 
@@ -619,7 +648,6 @@ a.arch-progress-chip:hover{background:var(--yellow);color:var(--dark);border-col
 }
 
 @media(max-width:860px){
-  .arch-numbers-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .arch-topic-grid,.arch-compare-cards,.arch-lesson-banner{grid-template-columns:1fr}
   .arch-lesson-banner{padding:22px 20px}
   .arch-lesson-banner .arch-mod-art,.db-banner-art{width:130px}
