@@ -14,19 +14,27 @@ export default function PythonArt({hero=false}:{hero?:boolean}){
     <path fill="#72dcb2" d="M187 174C243 193 151 267 169 324L329 331C295 257 335 216 320 166Z"/>
     <path fill="#ffde74" d="M235 199Q260 234 218 314L293 319Q276 264 298 195Z"/>
     <path d="m241 244 46 7m-53 19 48 6" strokeWidth="3"/>
+    <g transform="translate(390 85) rotate(5)">
+      <rect width="154" height="126" rx="12" fill="#fffefa"/>
+      <path d="M0 23h154M12 12h1m10 0h1m10 0h1M17 111h122"/>
+      {[28,46,65].map((h,i)=><rect key={i} className="chart-bar" style={{animationDelay:i*.25+'s'}} x={26+i*39} y={109-h} width="24" height={h} rx="4" fill={['#ff987a','#ffda63','#6ed6ae'][i]}/>)}
+    </g>
     <g className="snake-face">
       <path fill="#72dcb2" d="M126 127C112 60 181 26 251 42 364 27 394 146 326 195 265 236 119 227 126 127Z"/>
+      <g className="study-eyes">
       <g fill="white"><ellipse cx="187" cy="114" rx="36" ry="48"/><ellipse cx="284" cy="110" rx="39" ry="52"/></g>
       <g fill="#182028"><ellipse cx="198" cy="122" rx="14" ry="22"/><ellipse cx="274" cy="119" rx="15" ry="23"/></g>
       <g fill="white" stroke="none"><circle cx="202" cy="113" r="6"/><circle cx="277" cy="110" r="6"/></g>
+      </g>
       <path fill="#ff8b81" d="M217 183q16 54 40-1"/>
       <path d="M193 170q42 36 85-3"/>
       <path d="M157 162l17 3m122-3 16-3" stroke="#f49b8a" strokeWidth="12"/>
     </g>
-    <g transform="rotate(19 124 269)">
+    <g className="snake-pencil"><g transform="rotate(19 124 269)">
       <path fill="#ffd254" d="M108 178h30v154l-16 39-14-38Z"/>
       <path fill="#ff927a" d="M108 201v-23q14-10 30 0v23Z"/>
       <path d="M110 216h27m-13 13v94m-13 9h25m-16 26h6"/>
+    </g>
     </g>
     <path fill="#64d3ad" d="M207 296C149 325 158 274 105 278C67 282 68 358 181 353L298 361 358 296Z"/>
     <g transform="rotate(3 348 326)">

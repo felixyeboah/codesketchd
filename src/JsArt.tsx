@@ -64,6 +64,12 @@ export default function JsArt({hero=false}:{hero?:boolean}) {
       {/* Rosy cheeks */}
       <path d="M196 196l14 4m162-4-14 4" stroke="#ff948e" strokeWidth="10"/>
     </g>
+    <g transform="translate(470 267) rotate(-6)">
+      <rect width="104" height="98" rx="12" fill="#fffdf8"/>
+      <path d="M0 22h104M12 11h1m9 0h1m9 0h1"/>
+      <rect className="game-key" x="15" y="37" width="74" height="34" rx="10" fill="#78deb4"/>
+      <path className="click-hand" d="M55 53l7 50 12-15 12 17 11-8-15-16 19-4Z" fill="#fff"/>
+    </g>
     {/* Open JS sketchbook */}
     <g transform="rotate(2 308 332)">
       <path d="M164 352L210 298H422L470 352Q394 346 316 372Q238 346 164 352Z" fill="#3a90e8"/>

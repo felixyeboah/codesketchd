@@ -8,20 +8,12 @@ import { parseRoute, pad, type Entry } from './course'
 import { pageMeta, applyMeta, notFound } from './seo'
 import {chapterLab,collectionLesson,workshops} from './depth/workshops'
 import { ChapterArt, paper } from './ChapterArt'
-import Illustration from './Illustration'
+import {LanguagePortrait} from './LanguagePortrait'
 import {Back, Save, useCourse, Course, useProgress} from './progress'
 import {firstPage, ownsScroll} from './browserState'
 import { Lookup } from './Lookup'
 import './style.css'
 import Picker from './Picker'
-import PythonArt from './PythonArt'
-import Crab from './Crab'
-import WebArt from './WebArt'
-import JsArt from './JsArt'
-import TsArt from './TsArt'
-import CSharpArt from './CSharpArt'
-import CppArt from './CppArt'
-import ZigArt from './ZigArt'
 import {CourseStory} from './CourseStory'
 import {LanguageSwitcher} from './LanguageSwitcher'
 import {chapterTiers} from './roadmap'
@@ -104,7 +96,7 @@ function Hero() {
         <p>Start from scratch with hand‑drawn animations, plain English, and real {name} code you can run.</p>
         <div className="actions"><Start/><button className="preview" onClick={()=>{track('intro_watched');setIntro(true)}}><span><Play size={16} fill="currentColor"/></span>Watch intro</button></div>
       </div>
-      {language==='html-css'?<WebArt hero/>:language==='javascript'?<JsArt hero/>:language==='typescript'?<TsArt hero/>:language==='csharp'?<CSharpArt hero/>:language==='cpp'?<CppArt hero/>:language==='zig'?<ZigArt hero/>:language==='python'?<PythonArt hero/>:language==='rust'?<Crab hero/>:<Illustration/>}
+      <LanguagePortrait language={language}/>
     </div>
     {intro && <Suspense><Intro close={()=>setIntro(false)}/></Suspense>}
   </div>

@@ -1,0 +1,31 @@
+/* The full page includes field notes. Cards already have a title and description. */
+.scene .hero-art{display:block;width:100%;height:100%;transform:none;margin:0;max-width:none}
+.scene .hero-art > :is(text,path,rect){display:none}
+.scene .hero-art > g{transform:translate(6px,6px) scale(.98)}
+.scene .hero-art > circle{fill:#fffdf8}
+@media(prefers-reduced-motion:no-preference){
+  .study-eyes{transform-box:fill-box;transform-origin:center;animation:blink 6s infinite}
+  .study-gaze{animation:look-down 7.4s ease-in-out infinite}
+  .study-tail{transform-origin:190px 291px;animation:tail-wave 4s ease-in-out infinite}
+  .js-art .pencil{transform-origin:164px 303px}
+  .snake-pencil{transform-origin:96px 358px;animation:writing 5s infinite}
+  .brush-arm{animation:brush-dab 6s ease-in-out infinite}
+  .study-type{animation:typing 4s steps(2) infinite;transform-origin:188px 270px}
+  .game-jump{animation:coin-jump 3.2s ease-in-out infinite}
+  .game-key{animation:game-flash 3.2s infinite}
+  .click-hand{animation:click-tap 3.2s ease-in-out infinite}
+  .gear-turn{animation:gear-spin 7.4s linear infinite}
+  .gear-reverse{animation:gear-spin 7.4s linear infinite reverse}
+  .board-light{animation:game-flash 3.4s infinite}
+  .chart-bar{transform-box:fill-box;transform-origin:bottom;animation:plot-data 4s ease-in-out infinite}
+  .claw{animation:claw-wave 7.4s ease-in-out infinite}
+}
+@keyframes look-down{0%,25%,65%,100%{transform:translate(0)}32%,55%{transform:translate(-8px,5px)}}
+@keyframes tail-wave{0%,25%,60%,100%{transform:rotate(0)}36%,51%{transform:rotate(7deg)}44%{transform:rotate(2deg)}}
+@keyframes claw-wave{0%,55%,83%,100%{transform:rotate(0)}62%,75%{transform:rotate(-11deg)}69%{transform:rotate(-3deg)}}
+@keyframes brush-dab{0%,30%,62%,100%{transform:rotate(0)}41%,54%{transform:rotate(-8deg)}47%{transform:rotate(-3deg)}}
+@keyframes coin-jump{0%,35%,70%,100%{transform:translateY(0)}52%{transform:translateY(-37px)}}
+@keyframes game-flash{0%,30%,55%,100%{opacity:1}40%{opacity:.32}}
+@keyframes click-tap{0%,20%,60%,100%{transform:translate(9px,10px)}34%,44%{transform:translate(0)}}
+@keyframes gear-spin{to{transform:rotate(360deg)}}
+@keyframes plot-data{0%,75%,100%{transform:scaleY(1)}35%{transform:scaleY(.45)}}

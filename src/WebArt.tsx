@@ -1,3 +1,4 @@
+import {Paints} from './art/StudyDesk'
 import {useId} from 'react'
 import {hand} from './hand'
 /** A lavender octopus sketching tags and painting styles in an open notebook. */
@@ -76,6 +77,7 @@ export default function WebArt({hero=false}:{hero?:boolean}) {
     </g>
     {/* Front curled tentacles resting on the sketchbook */}
     <path d="M208 286C184 328 148 346 168 362Q192 374 222 336M368 286C392 328 428 346 408 362Q384 374 354 336" fill="#a78bfa"/>
+    <Paints/>
     {/* Open web sketchbook */}
     <g transform="rotate(-2 292 330)">
       <path d="M144 352L192 298H402L452 352Q376 346 298 372Q218 346 144 352Z" fill="#58d5f3"/>

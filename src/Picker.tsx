@@ -1,7 +1,7 @@
 import type {scenes as engineering} from './art/EngineeringScenes'
 import {useEffect, useState} from 'react'
 import {ArrowLeft, ArrowRight, BookOpen, BookmarkCheck, ChartNoAxesColumn, Check, Compass, Layers, Moon, RotateCcw, Sparkles, Sun, X} from 'lucide-react'
-import type {scenes as languagesArt} from './art/LanguageScenes'
+import {LanguagePortrait} from './LanguagePortrait'
 import {dbTopics} from './databases/topics'
 import {factoryTracks} from './factories/catalog'
 import {aiTracks} from './ai/catalog'
@@ -36,7 +36,7 @@ function loadSavedPlan(): SavedPlan | null {
   return null
 }
 
-function CardSketch({kind}: {kind: keyof typeof engineering | keyof typeof languagesArt}) {
+function CardSketch({kind}: {kind: keyof typeof engineering}) {
   return <img src={`/sketches/${kind}.webp`} loading="lazy" decoding="async" alt=""/>
 }
 
@@ -47,7 +47,7 @@ function Choice({language, wide = false}: {language: Language, wide?: boolean}) 
   const count = tracks[language].completed.length
   const pct = Math.floor(count / lessons.length * 100)
   return <a data-sound={language} className={`choice ${language}${wide ? ' wide' : ''}`} href={hrefFor(language)} aria-label={'Learn ' + name}>
-    <div className="scene"><CardSketch kind={language}/></div>
+    <div className="scene"><LanguagePortrait language={language}/></div>
     <div className="choice-info">
       <div className="choice-top">
         <h2>{name}</h2>

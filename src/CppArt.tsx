@@ -1,3 +1,4 @@
+import {StudyEyes, Gear} from './art/StudyDesk'
 import {useId} from 'react'
 import {hand} from './hand'
 /** A focused steel-blue wolf sketching modern C++ in a notebook with a ++ badge. */
@@ -23,9 +24,11 @@ export default function CppArt({hero=false}:{hero?:boolean}) {
       <path fill={`url(#${artId}-cpp-hatch)`} stroke="none" d="M84 364L430 350L562 361L486 374L322 381L168 374Z"/>
     </g>
     {/* Bushy wolf tail */}
+    <g className="study-tail">
     <path d="M188 310C104 316 64 260 94 214C116 182 162 194 176 238C184 266 170 288 198 292Z" fill="#4f83d1" strokeWidth="3.45"/>
     <path d="M94 214C112 186 148 192 164 220Q136 230 112 250Q88 240 94 214Z" fill="#eef4ff" stroke="none"/>
     <path d="M104 248q22-14 54-22" stroke="#273d43" strokeWidth="2.4"/>
+    </g>
     {/* Wolf ears */}
     <path d="M214 118L184 42L262 88M366 118L396 42L318 88" fill="#4f83d1" strokeWidth="3.45"/>
     <path d="M218 106L198 58L250 92M362 106L382 58L330 92" fill="#dce9ff" stroke="none"/>
@@ -34,10 +37,11 @@ export default function CppArt({hero=false}:{hero?:boolean}) {
     <path d="M190 238Q214 330 344 324Q388 316 392 234Q394 332 304 338Q202 340 190 238" fill="#2f62b0" stroke="none"/>
     <path d="M192 246Q212 322 320 330Q360 330 384 306Q360 338 282 338Q202 336 192 246" fill={`url(#${artId}-cpp-hatch)`} stroke="none"/>
     {/* Forehead fur tuft */}
-    <path d="M268 92l22 24 22-24" stroke="#dce9ff" strokeWidth="3.75"/>
+    <path d="M268 91l22 15 22-15" stroke="#dce9ff" strokeWidth="3.75"/>
     {/* Light muzzle & chest */}
     <path d="M198 186Q244 174 290 212Q336 174 382 186Q384 248 352 276Q324 322 290 324Q256 322 228 276Q196 248 198 186Z" fill="#eef4ff" stroke="none"/>
     <path d="M254 268q16 14 36 16q20-2 36-16" stroke="#8fb3e8" strokeWidth="2.8"/>
+    <path d="M217 110q11-10 25-7m92-1q14-4 25 8" strokeWidth="3.8"/>
     {/* Left paw holding a ++ badge */}
     <path d="M190 228C136 234 118 278 156 298Q182 306 202 272" fill="#4f83d1"/>
     <g transform="translate(124 198) rotate(-10)">
@@ -58,18 +62,12 @@ export default function CppArt({hero=false}:{hero?:boolean}) {
       <path d="M390 226C446 232 466 274 428 296Q402 306 382 270" fill="#4f83d1"/>
     </g>
     {/* Wolf eyes */}
-    <g className="wolf-eyes">
-      {[244, 336].map((x, i) => <g key={x} transform={`translate(${x} 166)`}>
-        <ellipse rx="20" ry="23" fill="white" strokeWidth="3.0"/>
-        <ellipse cx={i ? -3 : 3} cy="3" rx="11" ry="14" fill="#17232c" stroke="none"/>
-        <circle cx={i ? -6 : 0} cy="-3" r="4.4" fill="white" stroke="none"/>
-        <circle cx={i ? 1 : 7} cy="9" r="2" fill="white" stroke="none"/>
-      </g>)}
-    </g>
+    <StudyEyes/>
     {/* Nose, smile & rosy cheeks */}
-    <ellipse cx="290" cy="206" rx="14" ry="9.5" fill="#17232c" stroke="none"/>
-    <path d="M290 215v8m-18-2q18 14 36 0" strokeWidth="2.7"/>
+    <ellipse cx="290" cy="215" rx="14" ry="9.5" fill="#17232c" stroke="none"/>
+    <path d="M290 224v8m-18-2q18 14 36 0" strokeWidth="2.7"/>
     <path d="M204 202l15 4m158-4-15 4" stroke="#ff948e" strokeWidth="9"/>
+    <Gear x={519} y={313}/><Gear x={446} y={333} small/>
     {/* Open .cpp sketchbook */}
     <g transform="rotate(-2 294 332)">
       <path d="M148 352L194 298H404L452 352Q378 346 300 372Q222 346 148 352Z" fill="#1d4f9c"/>

@@ -1,6 +1,5 @@
+import {StudyEyes, Circuit} from './art/StudyDesk'
 import {useId} from 'react'
-import {hand} from './hand'
-/** A bright amber-gold iguana sketching Zig in a notebook with a lightning Z badge. */
 export default function ZigArt({hero=false}:{hero?:boolean}) {
   const artId = useId()
   return <svg className={hero?'hero-art zig-art':'zig-art'} viewBox="0 0 640 420" fill="none" stroke="#273d43" strokeWidth="3.15" strokeLinecap="round" strokeLinejoin="round" role="img" aria-label="Zig field notes: Explicit memory. Predictable execution.">
@@ -23,8 +22,10 @@ export default function ZigArt({hero=false}:{hero?:boolean}) {
       <path fill={`url(#${artId}-zig-hatch)`} stroke="none" d="M84 364L430 350L562 361L486 374L322 381L168 374Z"/>
     </g>
     {/* Curled iguana tail */}
+    <g className="study-tail">
     <path d="M188 308C104 324 58 272 86 226C106 194 148 202 154 236C158 258 134 268 122 252" fill="#f0a830" strokeWidth="3.45"/>
     <path d="M188 308C108 320 68 274 90 232" stroke="#d48414" strokeWidth="8"/>
+    </g>
     {/* Iguana dorsal crest spikes */}
     <path d="M236 94L250 54L272 84L290 46L310 84L332 54L344 94" fill="#ffd966" strokeWidth="3.15"/>
     {/* Iguana body & head */}
@@ -34,6 +35,7 @@ export default function ZigArt({hero=false}:{hero?:boolean}) {
     {/* Cream belly & jaw */}
     <path d="M204 202Q290 226 376 202Q380 264 348 296Q320 326 290 326Q260 326 232 296Q200 264 204 202Z" fill="#fff4cf" stroke="none"/>
     <path d="M248 258h84m-74 20h64" stroke="#e3b868" strokeWidth="2.8"/>
+    <path d="M217 110q11-10 25-7m92-1q14-4 25 8" strokeWidth="3.8"/>
     {/* Left paw holding a lightning Z badge */}
     <path d="M190 228C136 234 118 278 156 298Q182 306 202 272" fill="#f0a830"/>
     <g transform="translate(124 198) rotate(-10)">
@@ -54,26 +56,13 @@ export default function ZigArt({hero=false}:{hero?:boolean}) {
       <path d="M390 226C446 232 466 274 428 296Q402 306 382 270" fill="#f0a830"/>
     </g>
     {/* Iguana eyes */}
-    <g className="iguana-eyes">
-      {[240, 340].map((x, i) => <g key={x} transform={`translate(${x} 162)`}>
-        <ellipse rx="22" ry="24" fill="white" strokeWidth="3.0"/>
-        <ellipse cx={i ? -3 : 3} cy="3" rx="11" ry="14" fill="#17232c" stroke="none"/>
-        <circle cx={i ? -6 : 0} cy="-3" r="4.6" fill="white" stroke="none"/>
-        <circle cx={i ? 1 : 7} cy="9" r="2.2" fill="white" stroke="none"/>
-      </g>)}
-    </g>
+    <StudyEyes/>
     {/* Nostrils, big grin & rosy cheeks */}
-    <circle cx="276" cy="200" r="3.6" fill="#17232c" stroke="none"/>
-    <circle cx="304" cy="200" r="3.6" fill="#17232c" stroke="none"/>
-    <path d="M254 222q36 18 72 0" strokeWidth="2.85"/>
+    <circle cx="276" cy="211" r="3.6" fill="#17232c" stroke="none"/>
+    <circle cx="304" cy="211" r="3.6" fill="#17232c" stroke="none"/>
+    <path d="M254 229q36 18 72 0" strokeWidth="2.85"/>
     <path d="M204 202l15 4m158-4-15 4" stroke="#ff948e" strokeWidth="9"/>
-    {/* Open .zig sketchbook */}
-    <g transform="rotate(-2 294 332)">
-      <path d="M148 352L194 298H404L452 352Q378 346 300 372Q222 346 148 352Z" fill="#b86d0b"/>
-      <path d="M154 345L198 292Q250 282 300 308Q350 282 400 292L444 345Q376 338 300 364Q224 338 154 345Z" fill="#fffefa"/>
-      <path d="M300 362V308M212 312h58m-58 13h44m-44 13h50" strokeWidth="3"/>
-      <text x="368" y="338" textAnchor="middle" fill="#b86d0b" stroke="none" fontFamily={hand} fontSize="44" fontWeight="750">.zig</text>
-    </g>
+    <Circuit/>
     </g>
   </svg>
 }

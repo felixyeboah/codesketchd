@@ -1,6 +1,5 @@
+import {Laptop} from './art/StudyDesk'
 import {useId} from 'react'
-import {hand} from './hand'
-/** A wise royal-blue owl wearing spectacles and writing TypeScript in a notebook. */
 export default function TsArt({hero=false}:{hero?:boolean}) {
   const artId = useId()
   return <svg className={hero?'hero-art ts-art':'ts-art'} viewBox="0 0 640 420" fill="none" stroke="#273d43" strokeWidth="3.15" strokeLinecap="round" strokeLinejoin="round" role="img" aria-label="TypeScript field notes: Types that make your ideas explicit">
@@ -37,19 +36,6 @@ export default function TsArt({hero=false}:{hero?:boolean}) {
       <path d="M0-38L34-24V4C34 26 18 42 0 48C-18 42-34 26-34 4V-24Z" fill="#72dcb2" strokeWidth="2.85"/>
       <path d="M-14 4l10 11 20-23" stroke="#273d43" strokeWidth="3.38"/>
     </g>
-    {/* Right wing holding yellow pencil */}
-    <g className="pencil">
-      <g transform="translate(466 232) rotate(26)">
-        <path d="M-14-122H14V44L0 80L-14 44Z" fill="#ffd254"/>
-        <path d="M-13-94H-3V44H-13Z" fill="#f3a235" stroke="none"/>
-        <path d="M-14-122V-140Q0-150 14-140V-122Z" fill="#ff927a"/>
-        <path d="M-16-124H16V-106H-16Z" fill="#dde5e9"/>
-        <path d="M-14 44l9-4 9 4 10-4L0 80Z" fill="#ffddae"/>
-        <path d="M-4 68h8L0 80Z" fill="#17232c"/>
-        <path d="M-4-98v134m9-134v134" strokeWidth="2"/>
-      </g>
-      <path d="M396 206C452 216 474 266 432 292Q406 304 388 264" fill="#5e98f6"/>
-    </g>
     {/* Owl eyes with round spectacles */}
     <g className="owl-eyes">
       {[240, 340].map((x, i) => <g key={x} transform={`translate(${x} 168)`}>
@@ -66,13 +52,7 @@ export default function TsArt({hero=false}:{hero?:boolean}) {
     <path d="M274 202L290 228L306 202Q290 194 274 202Z" fill="#ffb84d" strokeWidth="2.85"/>
     {/* Rosy cheeks */}
     <path d="M198 214l14 4m168-4-14 4" stroke="#ff948e" strokeWidth="9"/>
-    {/* Open TS sketchbook */}
-    <g transform="rotate(-2 294 332)">
-      <path d="M148 352L194 298H404L452 352Q378 346 300 372Q222 346 148 352Z" fill="#2f6feb"/>
-      <path d="M154 345L198 292Q250 282 300 308Q350 282 400 292L444 345Q376 338 300 364Q224 338 154 345Z" fill="#fffefa"/>
-      <path d="M300 362V308M212 312h58m-58 13h44m-44 13h50" strokeWidth="3"/>
-      <text x="370" y="338" textAnchor="middle" fill="#1d57c9" stroke="none" fontFamily={hand} fontSize="48" fontWeight="750">.ts</text>
-    </g>
+    <Laptop/>
     </g>
   </svg>
 }
