@@ -36,6 +36,7 @@ mkdirSync(output,{recursive:true})
 if(process.argv.includes('--check')){
   const sheet=createCanvas(1500,Math.ceil(lessons.length/5)*118)
   const page=sheet.getContext('2d')
+  const focused=createCanvas(600,480), focusedInk=focused.getContext('2d')
   page.fillStyle='#fffefa'
   page.fillRect(0,0,sheet.width,sheet.height)
   for (const [idx,l] of lessons.entries()) {
@@ -46,6 +47,9 @@ if(process.argv.includes('--check')){
       draw(ink,l,(step+1)*period-.01)
       const {data}=ink.getImageData(step*400,0,400,420)
       assert(data.some((v,i)=>i%4===3&&v>250), l.id+' step '+step)
+      draw(focusedInk,l,step*period+4,step)
+      const pixels=focusedInk.getImageData(0,0,600,480).data
+      assert(pixels.some((v,i)=>i%4===3&&v>250), l.id+' focused step '+step)
     }
     const x=(idx%5)*300, y=Math.floor(idx/5)*118
     page.drawImage(paper,x,y,300,105)

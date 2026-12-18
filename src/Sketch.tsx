@@ -10,14 +10,15 @@ export function Words({text}:{text:string}) {
 }
 
 export default function Sketch({lesson,auto=false}:{lesson:Entry, auto?:boolean}){
-  const canvas = useRef<HTMLCanvasElement>(null)
+  const frames = useRef<HTMLDivElement>(null)
+  const canvases = useRef<(HTMLCanvasElement|null)[]>([])
   const [reduced,setReduced] = useBrowserValue(prefersReducedMotion,false)
   const period=duration(lesson), total=period*3
   const [clip,setClip] = useState<{end:number,speed:number}|null>(auto && !reduced ? {end:total,speed:1} : null)
   const [visible,setVisible]=useState(false)
   useEffect(()=>{
     const observer=new IntersectionObserver(([entry])=>setVisible(entry.intersectionRatio>=.35),{threshold:.35})
-    observer.observe(canvas.current!)
+    observer.observe(frames.current!)
     return ()=>observer.disconnect()
   },[])
   const playing=clip?.end===total
@@ -53,8 +54,9 @@ export default function Sketch({lesson,auto=false}:{lesson:Entry, auto?:boolean}
   },[clip,visible])
   useEffect(()=>{
     let live=true
-    const ctx=canvas.current!.getContext('2d')!
-    const paint=()=>draw(ctx,lesson,reduced ? step*period+4 : elapsed)
+    const paint=()=>canvases.current.forEach((canvas,i)=>{
+      if(canvas)draw(canvas.getContext('2d')!,lesson,reduced ? step*period+4 : elapsed,i)
+    })
     paint()
     // A canvas never swaps fonts by itself: repaint once its lettering face has loaded.
     const lettering='700 25px "Caveat Sketch"'
@@ -73,12 +75,16 @@ export default function Sketch({lesson,auto=false}:{lesson:Entry, auto?:boolean}
     setClip(playing ? null : {end:total,speed:1})
   }
   return <div className="sketch">
-    <div className="paper dotted">
-      <canvas ref={canvas} width="1200" height="420" role="img" aria-label={lesson.labels.slice(0,step+1).join(' then ')}/>
-      <div className="drawing-steps">
-        {lesson.labels.map((label,i)=><button key={i} aria-label={`Show drawing ${i+1} · ${label}`}
-          aria-pressed={i===step} onClick={e=>move(i,e.detail>0)} title={label}><RotateCcw size={17}/></button>)}
-      </div>
+    <div className="sketch-heading"><span>THE IDEA, DRAWN OUT</span><span>3 connected steps</span></div>
+    <div className="sketch-frames" ref={frames}>
+      {lesson.labels.map((label,i)=><button className="sketch-frame" key={i}
+        data-active={i===step} data-complete={i<step}
+        aria-label={`Show drawing ${i+1} · ${label}`} aria-pressed={i===step}
+        onClick={e=>move(i,e.detail>0)}>
+        <span className="sketch-frame-index">0{i+1}<span>{i===step?'NOW':i<step?'EXPLORED':'UP NEXT'}</span></span>
+        <canvas ref={node=>{canvases.current[i]=node}} width="600" height="480" aria-hidden="true"/>
+        <span className="sketch-frame-label"><Words text={label}/></span>
+      </button>)}
     </div>
     <div className="player">
       <button className="round" aria-label={end?'Replay sketch':playing?'Pause sketch':'Play sketch'} onClick={toggle}>

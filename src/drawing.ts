@@ -8,19 +8,40 @@ export function duration(l:Lesson){
 
 // A fixed camera faces the paper. Three beats draw the input, change and outcome.
 // Distances are in a 600 by 210 frame. All strokes depend on clip time, including seeks.
-export function draw(c:CanvasRenderingContext2D,lesson:Lesson & {chapter:number,id:string,board?:Trio},time:number){
+export function draw(c:CanvasRenderingContext2D,lesson:Lesson & {chapter:number,id:string,board?:Trio},time:number,panel?:number){
   const period=duration(lesson)
-  c.setTransform(2,0,0,2,0,0)
+  const scale=c.canvas.width/(panel===undefined?600:200)
+  c.setTransform(scale,0,0,scale,0,0)
   c.clearRect(0,0,600,210)
+  if(panel!==undefined)c.translate(-panel*200,0)
   c.lineJoin=c.lineCap='round'
   c.textAlign='center'
-  const ink='#17232c', white='#fffefa', blue='#67d9ef',yellow='#ffd462',mint='#92e5b0',coral='#ff937e'
+  const ink='#293c44', white='#fffdf7', blue='#b9dfe8',yellow='#f4d58a',mint='#bbdcca',coral='#eeb8a5'
   function text(s:string,x:number,y:number,size=25,maxWidth=164){
     c.font=`700 ${size}px ${hand}`
     c.fillStyle=ink
+    // Fit the lettering without horizontally distorting its proportions.
+    while(c.measureText(s).width>maxWidth && size>12){
+      size-=.5
+      c.font=`700 ${size}px ${hand}`
+    }
+    if(c.measureText(s).width>maxWidth){
+      // Long output can use two lines inside a node instead of spilling over its edges.
+      const breaks=[...s.matchAll(/ /g)].map(match=>match.index!)
+      const split=breaks.sort((a,b)=>Math.max(c.measureText(s.slice(0,a)).width,c.measureText(s.slice(a+1)).width)-Math.max(c.measureText(s.slice(0,b)).width,c.measureText(s.slice(b+1)).width))[0]
+      if(split!==undefined && Math.max(c.measureText(s.slice(0,split)).width,c.measureText(s.slice(split+1)).width)<=maxWidth){
+        c.fillText(s.slice(0,split),x,y-7)
+        c.fillText(s.slice(split+1),x,y+7)
+        return
+      }
+      while(c.measureText(s).width>maxWidth && size>4){
+        size-=.5
+        c.font=`700 ${size}px ${hand}`
+      }
+    }
     c.fillText(s,x,y,maxWidth)
   }
-  function line(points:number[],fill='',width=3){
+  function line(points:number[],fill='',width=2.2){
     c.beginPath()
     c.moveTo(points[0],points[1])
     for(let j=2;j<points.length;j+=2)c.lineTo(points[j],points[j+1])
@@ -29,10 +50,13 @@ export function draw(c:CanvasRenderingContext2D,lesson:Lesson & {chapter:number,
   }
   function dot(x:number,y:number,r:number,color:string){
     c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fillStyle=color;c.fill()
-    c.lineWidth=2.7;c.strokeStyle=ink;c.stroke()
+    c.lineWidth=2.2;c.strokeStyle=ink;c.stroke()
   }
   function rect(x:number,y:number,w:number,h:number,color:string){
-    line([x,y+1,x+w,y-1,x+w+1,y+h,x-1,y+h+1],color)
+    c.beginPath()
+    c.roundRect(x,y,w,h,Math.min(5,w/6,h/6))
+    c.fillStyle=color;c.fill()
+    c.lineWidth=2.2;c.strokeStyle=ink;c.stroke()
   }
   const clamp=(v:number)=>Math.min(1,Math.max(v,0))
   const out=(v:number)=>1-(1-clamp(v))**3
@@ -116,6 +140,12 @@ export function draw(c:CanvasRenderingContext2D,lesson:Lesson & {chapter:number,
       case 'coins':
       case 'fruit': {
         const n=Number(word)
+        // Currency literals (for example C# 2.75m) are values, not item counts.
+        if(!Number.isInteger(n)||n<1||n>15){
+          dot(0,0,43,kind==='coins'?yellow:coral)
+          text(word,0,8,25,72)
+          break
+        }
         if(n===1){apple(0,rise,23);break}
         for(let j=0;j<n;j++){
           const x=(j%5-2)*23+(n-j<=3&&j>=10?23:0)
@@ -244,12 +274,13 @@ export function draw(c:CanvasRenderingContext2D,lesson:Lesson & {chapter:number,
 
   const active=Math.min(2,Math.floor(time/period))
   for(let i=0;i<3;i++){
+    if(panel!==undefined && i!==panel)continue
     const future=i>active
     const t=future?period:time-period*i
     c.save()
     c.translate(100+i*200,85)
-    c.globalAlpha=future?.19:1
-    if(i){
+    c.globalAlpha=future?.55:1
+    if(i && panel===undefined){
       c.save()
       c.beginPath();c.rect(-130,-22,clamp(t*3)*61,60);c.clip()
       c.beginPath();c.moveTo(-124,4);c.quadraticCurveTo(-100,-10,-77,1)
@@ -264,7 +295,8 @@ export function draw(c:CanvasRenderingContext2D,lesson:Lesson & {chapter:number,
     c.clip()
     paint((lesson.board ?? boards[lesson.id])[i],a,i)
     c.restore()
-    if(future)c.globalAlpha=.54
+    if(panel!==undefined){c.restore();continue}
+    if(future)c.globalAlpha=.7
     c.save()
     c.beginPath(); c.rect(-85,61,clamp((a-.52)*2)*170,60);c.clip()
     text(lesson.labels[i],0,93,28)

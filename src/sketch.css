@@ -56,3 +56,30 @@ body:has(dialog[open]){overflow:hidden}
   .player>button{transition:transform .15s var(--ease-out)}
   .player>button:enabled:active:not(:focus-visible){transform:scale(.94)}
 }
+
+/* A small storyboard: generous drawing space, real labels, and a readable phone view. */
+.sketch{border-color:var(--line);border-radius:18px;box-shadow:0 3px 12px #18202806}
+.sketch-heading{display:flex;justify-content:space-between;gap:12px;padding:18px 20px 0;color:var(--muted);font-size:11px;letter-spacing:.12em;font-weight:700}
+.sketch-heading>span:last-child{letter-spacing:0;font-weight:500}
+.sketch-frames{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:16px}
+.sketch-frame{min-width:0;display:flex;flex-direction:column;text-align:left;border:1px solid #e6e4db;background:#faf8f1;color:#293c44;border-radius:12px;padding:12px 10px 16px;position:relative}
+.sketch-frame[data-active=true]{background:#fffdf7;border-color:#72949d;box-shadow:0 2px 0 #72949d33}
+.sketch-frame-index{display:flex;justify-content:space-between;align-items:center;padding:0 4px;font:600 12px var(--mono);color:#667a7f}
+.sketch-frame-index>span{font:600 9px var(--mono);letter-spacing:.06em}
+.sketch-frame[data-active=true] .sketch-frame-index{color:#236575}
+.sketch-frame canvas{display:block;width:100%;height:auto;aspect-ratio:5/4}
+.sketch-frame-label{display:block;margin-top:auto;padding:0 4px;font-size:14px;font-weight:650;line-height:1.4;text-align:center;overflow-wrap:anywhere}
+.sketch-frame-label code{font:.9em var(--mono)}
+.sketch .player{background:transparent;border-color:var(--line);padding:12px 18px}
+.sketch .explanation{min-height:112px;padding:20px 22px 24px;font-size:15px;line-height:1.75}
+.sketch .timeline i{background:#477f8b}
+@media(hover:hover){.sketch-frame:hover{border-color:#72949d}}
+@media(max-width:600px){
+ .sketch-heading{padding:16px 16px 0;font-size:10px;letter-spacing:.07em}
+ .sketch-frames{grid-template-columns:minmax(0,1fr);padding:12px 16px 16px}
+ .sketch-frame{display:none;padding:14px 16px 18px}
+ .sketch-frame[data-active=true]{display:flex}
+ .sketch-frame canvas{max-width:300px;align-self:center}
+ .sketch-frame-label{font-size:17px}
+ .sketch .explanation{min-height:0;padding:18px}
+}
