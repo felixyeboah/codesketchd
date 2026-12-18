@@ -1,3 +1,5 @@
+import {cover, store} from '../art/TrackSketch'
+import {sketch, lilac, node, paper, tile, mark, seal, sheet, blue, gold, mint} from '../art/ModuleSketch'
 import {DiagramPaper} from '../art/DiagramPaper'
 import type {CloudTrackId} from './types'
 
@@ -72,119 +74,68 @@ export function CloudHeroArt({compact = false}: {compact?: boolean}) {
 
 /** 3 Track cards for Picker Section 10 (viewBox 360×220). */
 export function CloudTrackArt({kind}: {kind: CloudTrackId}) {
-  if (kind === 'networking') {
-    return <svg viewBox="0 0 360 220" fill="none" stroke="#263632" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <rect x="24" y="26" width="312" height="168" rx="8" fill="#fffdf6" stroke="#c9cdc3" strokeWidth="1.2"/>
-      <circle cx="80" cy="92" r="26" fill="#e8c977" strokeWidth="1.87"/>
-      <text x="80" y="99" textAnchor="middle" fill="#263632" stroke="none" fontFamily={hand} fontSize="19" fontWeight="600">DNS</text>
-      <path d="M108 82h42m-8-7 8 7-8 7" stroke="#1c8a4c" strokeWidth="2.02"/>
-      <path d="M150 102h-42m8-7-8 7 8 7" stroke="#2563eb" strokeWidth="2.02"/>
-      <rect x="158" y="50" width="156" height="38" rx="10" fill="#e7efec" strokeWidth="1.58"/>
-      <text x="236" y="75" textAnchor="middle" fill="#124e78" stroke="none" fontFamily={hand} fontSize="19" fontWeight="600">TCP SYN · ACK · BBR</text>
-      <rect x="158" y="98" width="156" height="38" rx="10" fill="#e5eedf" strokeWidth="1.58"/>
-      <text x="236" y="123" textAnchor="middle" fill="#124e2b" stroke="none" fontFamily={hand} fontSize="19" fontWeight="600">HTTP/3 QUIC · 0-RTT</text>
-      <text x="180" y="177" textAnchor="middle" fill="#124e78" stroke="none" fontFamily={hand} fontSize="20" fontWeight="600">Packets · Anycast · Multiplexing</text>
-    </svg>
-  }
-  if (kind === 'containers-k8s') {
-    return <svg viewBox="0 0 360 220" fill="none" stroke="#263632" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <rect x="24" y="26" width="312" height="168" rx="8" fill="#fffdf6" stroke="#c9cdc3" strokeWidth="1.2"/>
-      <rect x="46" y="50" width="84" height="84" rx="12" fill="#e7efec" strokeWidth="1.73"/>
-      <rect x="56" y="62" width="64" height="18" rx="5" fill="#fffdf6" strokeWidth="1.44"/>
-      <rect x="56" y="85" width="64" height="18" rx="5" fill="#f6e9be" strokeWidth="1.44"/>
-      <rect x="56" y="108" width="64" height="18" rx="5" fill="#e5eedf" strokeWidth="1.44"/>
-      <path d="M134 92h22m-7-7 7 7-7 7" strokeWidth="1.87"/>
-      <rect x="160" y="50" width="154" height="38" rx="10" fill="#ece9f1" strokeWidth="1.58"/>
-      <text x="237" y="75" textAnchor="middle" fill="#462bb0" stroke="none" fontFamily={hand} fontSize="19" fontWeight="600">K8s Pods &amp; Service</text>
-      <rect x="160" y="98" width="154" height="38" rx="10" fill="#e5eedf" strokeWidth="1.58"/>
-      <text x="237" y="123" textAnchor="middle" fill="#124e2b" stroke="none" fontFamily={hand} fontSize="19" fontWeight="600">Probes · preStop</text>
-      <text x="180" y="177" textAnchor="middle" fill="#462bb0" stroke="none" fontFamily={hand} fontSize="20" fontWeight="600">Docker Layers &amp; Zero-Downtime</text>
-    </svg>
-  }
-  return <svg viewBox="0 0 360 220" fill="none" stroke="#263632" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <rect x="24" y="26" width="312" height="168" rx="8" fill="#fffdf6" stroke="#c9cdc3" strokeWidth="1.2"/>
-    <rect x="46" y="50" width="124" height="38" rx="10" fill="#ece9f1" strokeWidth="1.58"/>
-    <text x="108" y="75" textAnchor="middle" fill="#462bb0" stroke="none" fontFamily={hand} fontSize="19" fontWeight="600">Terraform Plan</text>
-    <rect x="186" y="50" width="128" height="38" rx="10" fill="#f6e9be" strokeWidth="1.58"/>
-    <text x="250" y="75" textAnchor="middle" fill="#263632" stroke="none" fontFamily={hand} fontSize="19" fontWeight="600">Edge &amp; Lambda</text>
-    <rect x="64" y="102" width="232" height="38" rx="10" fill="#e5eedf" strokeWidth="1.58"/>
-    <text x="180" y="127" textAnchor="middle" fill="#124e2b" stroke="none" fontFamily={hand} fontSize="19" fontWeight="600">OTel Traces · 99.9% SLO</text>
-    <text x="180" y="177" textAnchor="middle" fill="#124e2b" stroke="none" fontFamily={hand} fontSize="20" fontWeight="600">IaC · Serverless · Observability</text>
-  </svg>
+  if (kind === 'networking') return cover(<>
+    <circle cx="90" cy="53" r="38" fill={blue}/><ellipse cx="90" cy="53" rx="17" ry="38"/>
+    <path d="M52 53h76M59 32q31 10 62 0M59 74q31-10 62 0"/>
+    <path d="M26 76Q77 87 154 24" strokeWidth="4" strokeDasharray="4 6"/>
+    {node(26,76,gold,'',11)}{node(154,24,mint,'',11)}
+  </>)
+  if (kind === 'containers-k8s') return cover(<>
+    {[ [28,58,blue],[92,58,mint],[61,20,gold] ].map(([x,y,c])=><g key={x} transform={`translate(${x} ${y})`}>
+      {tile(0,0,60,34,String(c))}<path d="M10 7v20M20 7v20M30 7v20M40 7v20M50 7v20"/>
+    </g>)}
+  </>,mint)
+  return cover(<>
+    <path d="M42 62a18 18 0 0 1 0-36 25 25 0 0 1 48 8 14 14 0 0 1 0 28Z" fill={paper}/>
+    <path d="M60 62v17h44l-7-7m7 7-7 7"/>{store(111,36,lilac)}
+    {mark(63,43,'</>',20)}
+  </>)
+
 }
 
 /** Compact hand-drawn card art per Cloud module (viewBox 160×110). */
 export function CloudModuleArt({id}: {id: string}) {
-  const wrap = (children: React.ReactNode) => (
-    <svg className="arch-mod-art" viewBox="0 0 160 110" fill="none" stroke="#263632" strokeWidth="2.02" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      {children}
-    </svg>
-  )
-  if (id === 'tcp-ip-packets-congestion') {
-    return wrap(<>
-      <rect x="16" y="28" width="34" height="24" rx="6" fill="#e8c977"/>
-      <rect x="62" y="28" width="34" height="24" rx="6" fill="#e7efec"/>
-      <rect x="108" y="28" width="34" height="24" rx="6" fill="#e5eedf"/>
-      <path d="M24 72h112m-10-8 10 8-10 8" stroke="#1c8a4c"/>
-    </>)
-  }
-  if (id === 'dns-bgp-anycast') {
-    return wrap(<>
-      <circle cx="80" cy="28" r="13" fill="#e8c977"/>
-      <circle cx="38" cy="76" r="13" fill="#e7efec"/>
-      <circle cx="80" cy="76" r="13" fill="#e5eedf"/>
-      <circle cx="122" cy="76" r="13" fill="#ece9f1"/>
-      <path d="M80 41v22M70 37 46 65M90 37l24 28"/>
-    </>)
-  }
-  if (id === 'http2-http3-quic') {
-    return wrap(<>
-      <rect x="18" y="20" width="124" height="20" rx="6" fill="#e7efec"/>
-      <rect x="18" y="46" width="124" height="20" rx="6" fill="#e8c977"/>
-      <rect x="18" y="72" width="124" height="20" rx="6" fill="#e5eedf"/>
-    </>)
-  }
-  if (id === 'linux-containers-docker') {
-    return wrap(<>
-      <rect x="26" y="18" width="108" height="22" rx="6" fill="#e5eedf"/>
-      <rect x="26" y="45" width="108" height="22" rx="6" fill="#f6e9be"/>
-      <rect x="26" y="72" width="108" height="22" rx="6" fill="#ece9f1"/>
-    </>)
-  }
-  if (id === 'kubernetes-pods-services') {
-    return wrap(<>
-      <rect x="44" y="16" width="72" height="26" rx="8" fill="#e8c977"/>
-      <path d="M80 42v14M40 56h80M40 56v12M80 56v12M120 56v12"/>
-      <rect x="22" y="68" width="36" height="26" rx="7" fill="#e5eedf"/>
-      <rect x="62" y="68" width="36" height="26" rx="7" fill="#e5eedf"/>
-      <rect x="102" y="68" width="36" height="26" rx="7" fill="#e5eedf"/>
-    </>)
-  }
-  if (id === 'deploys-probes-autoscaling') {
-    return wrap(<>
-      <circle cx="52" cy="55" r="22" fill="#e7efec"/>
-      <circle cx="108" cy="55" r="22" fill="#e5eedf"/>
-      <path d="M74 55h12m-5-6 5 6-5 6"/>
-      <path d="M98 55l7 7 14-15" stroke="#1c8a4c" strokeWidth="2.3"/>
-    </>)
-  }
-  if (id === 'terraform-iac-state') {
-    return wrap(<>
-      <rect x="20" y="22" width="52" height="66" rx="10" fill="#ece9f1"/>
-      <rect x="88" y="22" width="52" height="66" rx="10" fill="#e5eedf"/>
-      <path d="M72 55h16m-6-6 6 6-6 6"/>
-      <text x="46" y="62" textAnchor="middle" fill="#462bb0" stroke="none" fontFamily={hand} fontSize="22" fontWeight="600">HCL</text>
-      <text x="114" y="62" textAnchor="middle" fill="#124e2b" stroke="none" fontFamily={hand} fontSize="22" fontWeight="600">±0</text>
-    </>)
-  }
-  if (id === 'serverless-edge-compute') {
-    return wrap(<>
-      <polygon points="86,18 46,60 76,60 68,94 114,48 84,48" fill="#e8c977"/>
-    </>)
-  }
-  return wrap(<>
-    <rect x="18" y="22" width="124" height="66" rx="12" fill="#ece9f1"/>
-    <path d="M32 68 54 48 76 58 102 36 128 44" stroke="#462bb0" strokeWidth="2.52"/>
-    <circle cx="102" cy="36" r="5" fill="#e8c977"/>
+  if (id === 'tcp-ip-packets-congestion') return sketch(<>
+    {[1,2,3].map((n,i)=><g key={n}>{tile(14+46*i,25,39,33,i===1?gold:blue)}{mark(34+46*i,42,String(n))}</g>)}
+    <path d="M18 71h121l-9-8m9 8-9 8M98 87H24l7-7m-7 7 7 7"/>
   </>)
+  if (id === 'dns-bgp-anycast') return sketch(<>
+    <circle cx="77" cy="55" r="41" fill={blue}/><ellipse cx="77" cy="55" rx="19" ry="41"/>
+    <path d="M36 55h82M42 33q37 14 70 0M42 77q37-14 70 0"/>
+    <path d="M21 72Q52 5 128 35" strokeDasharray="4 6" strokeWidth="4"/>
+    {node(22,72,gold,'',10)}{node(129,35,mint,'',10)}
+  </>)
+  if (id === 'http2-http3-quic') return sketch(<>
+    {tile(12,17,135,77)}
+    {[31,55,79].map((y,i)=><g key={y}><path d={`M22 ${y}h114l-6-6m6 6-6 6`}/>{tile(27+[21,58,0][i],y-8,31,16,[blue,gold,mint][i])}</g>)}
+  </>)
+  if (id === 'linux-containers-docker') return sketch(<>
+    <path d="M19 37l36-21h82l-33 21Z" fill={paper}/><path d="M104 37l33-21v54l-33 22Z" fill={gold}/>
+    <path d="M19 37h85v55H19Z" fill={blue}/><path d="M31 48v33m14-33v33m15-33v33m15-33v33m15-33v33m25-42v33m11-41v33"/>
+  </>)
+  if (id === 'kubernetes-pods-services') return sketch(<>
+    <path d="M80 33v22H31v20m49-20v20m0-20h49v20"/>
+    {tile(43,10,74,30,blue)}{mark(80,25,'svc')}
+    {[31,80,129].map(x=><g key={x}>{tile(x-18,68,36,30,mint)}{node(x,83,paper,'',7)}</g>)}
+  </>)
+  if (id === 'deploys-probes-autoscaling') return sketch(<>
+    {tile(12,26,136,59)}
+    <path d="M22 55h22l10-16 12 32 12-39 10 23h13" strokeWidth="4"/>
+    {seal(122,56)}
+  </>)
+  if (id === 'terraform-iac-state') return sketch(<>
+    {sheet(13,14,blue)}{tile(47,60,43,30,gold)}{mark(68,76,'.tf',16)}
+    <path d="M80 39h27l-7-7m7 7-7 7M117 80H99l6-6m-6 6 6 6"/>
+    <path d="M114 29v31c0 10 32 10 32 0V29Z" fill={mint}/><ellipse cx="130" cy="29" rx="16" ry="7" fill={paper}/>
+  </>)
+  if (id === 'serverless-edge-compute') return sketch(<>
+    <path d="M39 80a24 24 0 0 1 0-48 34 34 0 0 1 65 6 22 22 0 1 1 10 42Z" fill={blue}/>
+    <path d="M75 31h28L84 53h22L61 99l10-34H51Z" fill={gold}/>
+  </>)
+  if (id === 'observability-otel-slos') return sketch(<>
+    {tile(17,15,126,78)}
+    <path d="M18 32h124m-113-9h2m8 0h2M30 80V44m0 36h99"/>
+    <path d="M32 66l21-8 21 10 26-24 27 9" strokeWidth="4"/>{node(100,44,gold,'',7)}
+  </>)
+  return sketch(node(80,55,paper,"?",22))
 }

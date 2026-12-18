@@ -1,3 +1,5 @@
+import {cover, bot, shield} from '../art/TrackSketch'
+import {sketch, node, paper, tile, mark, seal, sheet, lock, blue, gold, mint, lilac, coral} from '../art/ModuleSketch'
 import {DiagramPaper} from '../art/DiagramPaper'
 import type {FactoryTrackId} from './types'
 
@@ -63,126 +65,65 @@ export function FactoryHeroArt({compact = false}: {compact?: boolean}) {
 
 /** 3 Track cards for Picker Section 06 (viewBox 360×220 matching DbArt TrackCardArt). */
 export function FactoryTrackArt({kind}: {kind: FactoryTrackId}) {
-  if (kind === 'platform') {
-    return <svg viewBox="0 0 360 220" fill="none" stroke="#263632" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <rect x="24" y="26" width="312" height="168" rx="8" fill="#fffdf6" stroke="#c9cdc3" strokeWidth="1.2"/>
-      <rect x="44" y="64" width="76" height="66" rx="12" fill="#e7efec" strokeWidth="1.87"/>
-      <text x="82" y="103" textAnchor="middle" fill="#263632" stroke="none" fontFamily={hand} fontSize="21" fontWeight="600">Build</text>
-      <path d="M124 97h18m-6-6 6 6-6 6" strokeWidth="1.87"/>
-      <rect x="146" y="64" width="76" height="66" rx="12" fill="#e8c977" strokeWidth="1.87"/>
-      <text x="184" y="103" textAnchor="middle" fill="#263632" stroke="none" fontFamily={hand} fontSize="21" fontWeight="600">Verify</text>
-      <path d="M226 97h18m-6-6 6 6-6 6" strokeWidth="1.87"/>
-      <rect x="248" y="64" width="70" height="66" rx="12" fill="#e5eedf" strokeWidth="1.87"/>
-      <text x="283" y="103" textAnchor="middle" fill="#124e2b" stroke="none" fontFamily={hand} fontSize="21" fontWeight="600">Canary</text>
-      <text x="180" y="168" textAnchor="middle" fill="#124e78" stroke="none" fontFamily={hand} fontSize="21" fontWeight="600">Golden Paths · DORA · SLSA</text>
-    </svg>
-  }
-  if (kind === 'agentic') {
-    return <svg viewBox="0 0 360 220" fill="none" stroke="#263632" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <rect x="24" y="26" width="312" height="168" rx="8" fill="#fffdf6" stroke="#c9cdc3" strokeWidth="1.2"/>
-      <rect x="44" y="48" width="96" height="100" rx="12" fill="#ece9f1" strokeWidth="1.87"/>
-      <text x="92" y="84" textAnchor="middle" fill="#263632" stroke="none" fontFamily={hand} fontSize="20" fontWeight="600">Spec.md</text>
-      <path d="M62 104h60M62 122h42" strokeWidth="1.73"/>
-      <path d="M146 98h20m-6-6 6 6-6 6" strokeWidth="1.87"/>
-      <rect x="172" y="48" width="144" height="100" rx="12" fill="#f6e9be" strokeDasharray="6 4" strokeWidth="1.87"/>
-      <text x="244" y="80" textAnchor="middle" fill="#263632" stroke="none" fontFamily={hand} fontSize="19" fontWeight="600">Sandbox + Twin</text>
-      <rect x="190" y="94" width="108" height="38" rx="9" fill="#e7efec" strokeWidth="1.58"/>
-      <text x="244" y="119" textAnchor="middle" fill="#263632" stroke="none" fontFamily={hand} fontSize="18" fontWeight="600">Coder → Verify</text>
-      <text x="180" y="177" textAnchor="middle" fill="#5b3cd6" stroke="none" fontFamily={hand} fontSize="21" fontWeight="600">Light &amp; Dark Factories</text>
-    </svg>
-  }
-  return <svg viewBox="0 0 360 220" fill="none" stroke="#263632" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <rect x="24" y="26" width="312" height="168" rx="8" fill="#fffdf6" stroke="#c9cdc3" strokeWidth="1.2"/>
-    {/* Shield */}
-    <g transform="translate(0,-8)">
-      <path d="M106 54l44 16v34c0 30-19 52-44 62-25-10-44-32-44-62V70l44-16Z" fill="#e5eedf" strokeWidth="2.02"/>
-      <path d="M90 106l12 12 24-26" stroke="#1c8a4c" strokeWidth="2.59"/>
-    </g>
-    {/* Holdout + Proxy badges */}
-    <rect x="172" y="54" width="144" height="40" rx="10" fill="#f2e2d5" strokeWidth="1.73"/>
-    <text x="244" y="80" textAnchor="middle" fill="#263632" stroke="none" fontFamily={hand} fontSize="19" fontWeight="600">Hidden Holdouts</text>
-    <rect x="172" y="108" width="144" height="40" rx="10" fill="#e7efec" strokeWidth="1.73"/>
-    <text x="244" y="134" textAnchor="middle" fill="#263632" stroke="none" fontFamily={hand} fontSize="19" fontWeight="600">Zero-Trust Proxy</text>
-    <text x="180" y="178" textAnchor="middle" fill="#124e2b" stroke="none" fontFamily={hand} fontSize="20" fontWeight="600">Audit · Egress · Risk Gates</text>
-  </svg>
+  if (kind === 'platform') return cover(<>
+    {tile(16,63,148,28,blue)}
+    {[30,60,90,120,150].map(x=><g key={x}>{node(x,77,paper,'',8)}</g>)}
+    {tile(23,22,39,39,gold)}{mark(42,42,'<>',20)}{seal(90,42)}
+    <path d="M118 60V23h37v37Z" fill={mint}/><path d="M131 23v14h11V23" fill={paper}/>
+  </>)
+  if (kind === 'agentic') return cover(<>
+    {bot(48,59)}<path d="M82 56h16l-6-6m6 6-6 6"/>{sheet(104,17)}
+    {tile(114,52,40,29,gold)}{mark(134,67,'{}',18)}
+  </>,lilac)
+  return cover(<>
+    {shield(90,51,mint)}{lock(90,45)}
+    {seal(34,53)}{seal(146,53,false)}
+  </>,gold)
+
 }
 
 /** Compact hand-drawn card art per module (viewBox 160×110 matching ModuleArt). */
 export function FactoryModuleArt({id}: {id: string}) {
-  const wrap = (children: React.ReactNode) => (
-    <svg className="arch-mod-art" viewBox="0 0 160 110" fill="none" stroke="#263632" strokeWidth="2.02" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      {children}
-    </svg>
-  )
-  if (id === 'foundations-assembly-line') {
-    return wrap(<>
-      <rect x="12" y="34" width="38" height="36" rx="8" fill="#e7efec"/>
-      <rect x="61" y="34" width="38" height="36" rx="8" fill="#e8c977"/>
-      <rect x="110" y="34" width="38" height="36" rx="8" fill="#e5eedf"/>
-      <path d="M50 52h11M99 52h11"/>
-      <path d="M16 84h128" strokeDasharray="5 5"/>
-    </>)
-  }
-  if (id === 'golden-paths-idp') {
-    return wrap(<>
-      <path d="M24 92 58 24h44l34 68" fill="#f6e9be"/>
-      <path d="M80 28v60" strokeDasharray="6 6"/>
-      <circle cx="80" cy="24" r="10" fill="#e5eedf"/>
-    </>)
-  }
-  if (id === 'progressive-delivery') {
-    return wrap(<>
-      <rect x="18" y="64" width="26" height="28" rx="6" fill="#e7efec"/>
-      <rect x="52" y="48" width="26" height="44" rx="6" fill="#e8c977"/>
-      <rect x="86" y="32" width="26" height="60" rx="6" fill="#e5eedf"/>
-      <rect x="120" y="18" width="26" height="74" rx="6" fill="#7ee3a8"/>
-    </>)
-  }
-  if (id === 'specs-and-context') {
-    return wrap(<>
-      <rect x="34" y="14" width="92" height="82" rx="12" fill="#ece9f1"/>
-      <path d="M52 38h56M52 56h46M52 74h34"/>
-      <circle cx="110" cy="74" r="11" fill="#e8c977"/>
-      <path d="M105 74l4 4 7-8" stroke="#1c8a4c" strokeWidth="1.87"/>
-    </>)
-  }
-  if (id === 'sandboxes-digital-twins') {
-    return wrap(<>
-      <rect x="14" y="18" width="132" height="74" rx="14" fill="#e7efec" strokeDasharray="6 4"/>
-      <rect x="28" y="34" width="46" height="42" rx="8" fill="#f6e9be"/>
-      <rect x="86" y="34" width="46" height="42" rx="8" fill="#e5eedf"/>
-      <path d="M74 55h12"/>
-    </>)
-  }
-  if (id === 'agent-orchestration') {
-    return wrap(<>
-      <circle cx="80" cy="26" r="14" fill="#e8c977"/>
-      <circle cx="34" cy="82" r="14" fill="#e7efec"/>
-      <circle cx="80" cy="82" r="14" fill="#ece9f1"/>
-      <circle cx="126" cy="82" r="14" fill="#e5eedf"/>
-      <path d="M72 38 42 70M80 40v28M88 38l30 32"/>
-    </>)
-  }
-  if (id === 'verification-holdouts') {
-    return wrap(<>
-      <rect x="24" y="20" width="112" height="70" rx="14" fill="#f2e2d5"/>
-      <circle cx="56" cy="55" r="18" fill="#fffdf6"/>
-      <path d="M48 55l6 6 12-12" stroke="#1c8a4c" strokeWidth="2.3"/>
-      <path d="M84 44h38M84 58h30M84 72h34"/>
-    </>)
-  }
-  if (id === 'fleet-security-governance') {
-    return wrap(<>
-      <path d="M80 14l42 14v28c0 24-17 40-42 46-25-6-42-22-42-46V28l42-14Z" fill="#e5eedf"/>
-      <rect x="66" y="52" width="28" height="22" rx="5" fill="#e8c977"/>
-      <path d="M72 52v-8a8 8 0 0 1 16 0v8"/>
-    </>)
-  }
-  return wrap(<>
-    <rect x="14" y="22" width="132" height="66" rx="14" fill="#ece9f1"/>
-    <circle cx="42" cy="55" r="12" fill="#e7efec"/>
-    <circle cx="80" cy="55" r="12" fill="#e8c977"/>
-    <circle cx="118" cy="55" r="12" fill="#e5eedf"/>
-    <path d="M54 55h14M92 55h14"/>
+  if (id === 'foundations-assembly-line') return sketch(<>
+    {tile(12,65,136,26,blue)}
+    {[29,63,97,131].map(x=><g key={x}>{node(x,78,paper,'',7)}</g>)}
+    {tile(22,28,33,32,gold)}{mark(38,44,'<>')}{seal(79,44)}
+    <path d="M103 59V33h34v26Z" fill={mint}/><path d="M116 33v12h8V33" fill={paper}/>
   </>)
+  if (id === 'golden-paths-idp') return sketch(<>
+    <path d="M23 95Q132 60 55 39L91 16Q68 41 115 49Q161 67 94 95Z" fill={gold}/>
+    <path d="M58 95q77-38 27-44" strokeDasharray="6 7"/>
+    <path d="M92 33V8l35 9-35 8Z" fill={coral}/>
+  </>)
+  if (id === 'progressive-delivery') return sketch(<>
+    {[0,1,2,3].map((i)=><g key={i}>{tile(19+32*i,70-i*15,24,21+i*15,i===3?mint:blue)}</g>)}
+    <path d="M21 51l66-36-14-2m14 2-4 14"/>
+  </>)
+  if (id === 'specs-and-context') return sketch(<>
+    {sheet(30,18,blue)}{sheet(50,26)}
+    <path d="M79 71l42-59 14 10-42 59-20 11Z" fill={gold}/><path d="M79 71l14 10-20 11Z" fill={paper}/><path d="M114 22l14 10"/>
+  </>)
+  if (id === 'sandboxes-digital-twins') return sketch(<>
+    <rect x="11" y="14" width="138" height="82" rx="13" strokeDasharray="6 6" fill={paper}/>
+    {[21,91].map(x=><g key={x}>{tile(x,29,48,51,x===21?blue:lilac)}<path d={`M${x+9} 41h30m-30 13h30m-30 13h18`}/></g>)}
+    <path d="M80 24v61" strokeDasharray="3 6"/>
+  </>)
+  if (id === 'agent-orchestration') return sketch(<>
+    <path d="M80 41v12H30v15m50-15v15m0-15h50v15"/>
+    {node(80,25,gold,'',16)}<path d="M74 23v4m12-4v4" strokeWidth="4"/>
+    {[30,80,130].map((x,i)=><g key={x}>{tile(x-19,68,38,27,[lilac,blue,mint][i])}<path d={`M${x-6} 79v5m12-5v5`} strokeWidth="4"/></g>)}
+  </>)
+  if (id === 'verification-holdouts') return sketch(<>
+    {sheet(26,17)}{tile(77,23,53,68,lilac)}
+    <path d="M88 37h28M88 49h19"/>{seal(120,78)}
+  </>)
+  if (id === 'fleet-security-governance') return sketch(<>
+    <path d="M80 8l47 17v26q0 33-47 51-47-18-47-51V25Z" fill={mint}/>{lock(80,43)}
+  </>)
+  if (id === 'capstone-factory') return sketch(<>
+    <path d="M20 92V22h22v31l31-21v21l32-21v60Z" fill={blue}/>
+    <path d="M32 66h15v14H32zm25 0h15v14H57Z" fill={paper}/>
+    <path d="M28 14q10-11 25-4m9 3h12"/>{seal(118,73)}
+  </>)
+  return sketch(node(80,55,paper,"?",22))
 }

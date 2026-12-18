@@ -1,3 +1,5 @@
+import {cover, tableGrid} from '../art/TrackSketch'
+import {sketch, node, paper, tile, mark, blue, gold, mint} from '../art/ModuleSketch'
 import {DiagramPaper} from '../art/DiagramPaper'
 import type {DsaTrackId} from './types'
 
@@ -83,147 +85,70 @@ export function DsaHeroArt({compact = false}: {compact?: boolean}) {
 
 /** 3 Track cards for Picker Section 08 (viewBox 360×220). */
 export function DsaTrackArt({kind}: {kind: DsaTrackId}) {
-  if (kind === 'linear') {
-    return <svg viewBox="0 0 360 220" fill="none" stroke="#263632" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <rect x="24" y="26" width="312" height="168" rx="8" fill="#fffdf6" stroke="#c9cdc3" strokeWidth="1.2"/>
-      <rect x="108" y="48" width="144" height="54" rx="11" fill="#f6e9be" stroke="#d97706" strokeDasharray="5 4" strokeWidth="1.73"/>
-      {[
-        {x: 48, v: '3', hi: false},
-        {x: 116, v: '8', hi: true},
-        {x: 184, v: '5', hi: true},
-        {x: 252, v: '2', hi: false},
-      ].map(c => (
-        <g key={c.x}>
-          <rect x={c.x} y="56" width="56" height="38" rx="8" fill={c.hi ? '#e8c977' : '#e7efec'} strokeWidth="1.73"/>
-          <text x={c.x + 28} y="82" textAnchor="middle" fill="#263632" stroke="none" fontFamily={hand} fontSize="22" fontWeight="600">{c.v}</text>
-        </g>
-      ))}
-      <rect x="54" y="118" width="112" height="30" rx="8" fill="#e5eedf" strokeWidth="1.58"/>
-      <text x="110" y="139" textAnchor="middle" fill="#124e2b" stroke="none" fontFamily={hand} fontSize="18" fontWeight="600">O(1) Lookup</text>
-      <rect x="178" y="118" width="128" height="30" rx="8" fill="#ece9f1" strokeWidth="1.58"/>
-      <text x="242" y="139" textAnchor="middle" fill="#462bb0" stroke="none" fontFamily={hand} fontSize="18" fontWeight="600">Window O(n)</text>
-      <text x="180" y="177" textAnchor="middle" fill="#124e78" stroke="none" fontFamily={hand} fontSize="20" fontWeight="600">Big-O · Arrays · Hash Maps</text>
-    </svg>
-  }
-  if (kind === 'trees-heaps') {
-    return <svg viewBox="0 0 360 220" fill="none" stroke="#263632" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <rect x="24" y="26" width="312" height="168" rx="8" fill="#fffdf6" stroke="#c9cdc3" strokeWidth="1.2"/>
-      <path d="M132 72l-44 44M132 72l44 44" strokeWidth="2.02"/>
-      <circle cx="132" cy="70" r="22" fill="#e8c977" strokeWidth="1.87"/>
-      <text x="132" y="77" textAnchor="middle" fill="#263632" stroke="none" fontFamily={hand} fontSize="20" fontWeight="600">10</text>
-      <circle cx="88" cy="118" r="19" fill="#e5eedf" strokeWidth="1.73"/>
-      <text x="88" y="124" textAnchor="middle" fill="#124e2b" stroke="none" fontFamily={hand} fontSize="19" fontWeight="600">4</text>
-      <circle cx="176" cy="118" r="19" fill="#e7efec" strokeWidth="1.73"/>
-      <text x="176" y="124" textAnchor="middle" fill="#124e78" stroke="none" fontFamily={hand} fontSize="19" fontWeight="600">15</text>
-      <rect x="218" y="54" width="96" height="34" rx="9" fill="#ece9f1" strokeWidth="1.58"/>
-      <text x="266" y="77" textAnchor="middle" fill="#462bb0" stroke="none" fontFamily={hand} fontSize="18" fontWeight="600">LRU O(1)</text>
-      <rect x="218" y="98" width="96" height="34" rx="9" fill="#f2e2d5" strokeWidth="1.58"/>
-      <text x="266" y="121" textAnchor="middle" fill="#8a3912" stroke="none" fontFamily={hand} fontSize="18" fontWeight="600">Min-Heap</text>
-      <text x="180" y="177" textAnchor="middle" fill="#462bb0" stroke="none" fontFamily={hand} fontSize="20" fontWeight="600">LRU · BST · Heaps · Tries</text>
-    </svg>
-  }
-  return <svg viewBox="0 0 360 220" fill="none" stroke="#263632" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <rect x="24" y="26" width="312" height="168" rx="8" fill="#fffdf6" stroke="#c9cdc3" strokeWidth="1.2"/>
-    <path d="M74 96l52-28 56 32" stroke="#1c8a4c" strokeWidth="2.88"/>
-    <path d="M74 96l52 34 56-30" strokeWidth="1.73" strokeOpacity=".45"/>
-    <circle cx="74" cy="96" r="18" fill="#e8c977" strokeWidth="1.8"/>
-    <text x="74" y="102" textAnchor="middle" fill="#263632" stroke="none" fontFamily={hand} fontSize="18" fontWeight="600">S</text>
-    <circle cx="126" cy="68" r="18" fill="#e5eedf" strokeWidth="1.8"/>
-    <text x="126" y="74" textAnchor="middle" fill="#124e2b" stroke="none" fontFamily={hand} fontSize="18" fontWeight="600">B</text>
-    <circle cx="182" cy="100" r="18" fill="#e8c977" strokeWidth="1.8"/>
-    <text x="182" y="106" textAnchor="middle" fill="#263632" stroke="none" fontFamily={hand} fontSize="18" fontWeight="600">T</text>
-    <circle cx="126" cy="130" r="16" fill="#fffdf6" strokeWidth="1.58"/>
-    <text x="126" y="136" textAnchor="middle" fill="#263632" stroke="none" fontFamily={hand} fontSize="16" fontWeight="600">C</text>
-    <rect x="218" y="54" width="96" height="34" rx="9" fill="#e5eedf" strokeWidth="1.58"/>
-    <text x="266" y="77" textAnchor="middle" fill="#124e2b" stroke="none" fontFamily={hand} fontSize="18" fontWeight="600">Dijkstra</text>
-    <rect x="218" y="98" width="96" height="34" rx="9" fill="#f6e9be" strokeWidth="1.58"/>
-    <text x="266" y="121" textAnchor="middle" fill="#263632" stroke="none" fontFamily={hand} fontSize="18" fontWeight="600">DP Table</text>
-    <text x="180" y="177" textAnchor="middle" fill="#124e2b" stroke="none" fontFamily={hand} fontSize="20" fontWeight="600">BFS/DFS · Shortest path</text>
-  </svg>
+  if (kind === 'linear') return cover(<>
+    {tableGrid(105,26,blue)}
+    {[26,48,70].map((y,i)=><g key={y}>{tile(17,y,43,19,i===1?gold:paper)}{mark(39,y+10,String(i),14)}</g>)}
+    <path d="M60 58h19V48h26m-6-6 6 6-6 6"/>
+  </>,mint)
+  if (kind === 'trees-heaps') return cover(<>
+    <path d="M26 81l28-30 36-31 36 31 28 30M54 51l21 30m51-30-21 30"/>
+    {node(90,20,gold,'8')}{node(54,51,blue,'4')}{node(126,51,mint,'12')}
+    {[2,6,10,14].map((n,i)=> <g key={n}>{node([26,75,105,154][i],81,paper,String(n),12)}</g>)}
+  </>)
+  return cover(<>
+    <path d="M24 59l41-32 49 54 40-41-89-13 1 55-42-23m42 23 48-1" strokeDasharray="4 4"/>
+    <path d="M24 59l41-32 89 13" strokeWidth="5"/>
+    {node(24,59,gold,'S')}{node(65,27,mint,'A')}{node(66,82,paper,'B',12)}
+    {node(114,81,paper,'C',12)}{node(154,40,blue,'T')}
+  </>,gold)
+
 }
 
 /** Compact hand-drawn card art per DSA module (viewBox 160×110). */
 export function DsaModuleArt({id}: {id: string}) {
-  const wrap = (children: React.ReactNode) => (
-    <svg className="arch-mod-art" viewBox="0 0 160 110" fill="none" stroke="#263632" strokeWidth="2.02" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      {children}
-    </svg>
-  )
-  if (id === 'big-o-complexity') {
-    return wrap(<>
-      <path d="M24 88h114M24 88V20" strokeWidth="1.87"/>
-      <path d="M26 84c36-2 72-4 106-8" stroke="#1c8a4c" strokeWidth="2.16"/>
-      <path d="M26 84c30-16 64-32 106-52" stroke="#2563eb" strokeWidth="2.16"/>
-      <path d="M26 84c40-2 68-14 90-62" stroke="#dc2626" strokeWidth="2.16"/>
-    </>)
-  }
-  if (id === 'arrays-two-pointers') {
-    return wrap(<>
-      <rect x="44" y="34" width="72" height="38" rx="9" fill="#f6e9be" stroke="#d97706" strokeDasharray="4 4"/>
-      {[16, 48, 80, 112].map((x, i) => (
-        <rect key={x} x={x} y="40" width="28" height="26" rx="6" fill={i === 1 || i === 2 ? '#e8c977' : '#e7efec'}/>
-      ))}
-      <path d="M62 84v-12M94 84v-12" strokeWidth="1.87"/>
-    </>)
-  }
-  if (id === 'hash-maps-stacks-queues') {
-    return wrap(<>
-      <rect x="16" y="24" width="52" height="26" rx="7" fill="#f6e9be"/>
-      <rect x="16" y="60" width="52" height="26" rx="7" fill="#e7efec"/>
-      <path d="M68 37h26M68 73h26"/>
-      <rect x="94" y="20" width="50" height="70" rx="10" fill="#e5eedf"/>
-      <path d="M104 42h30M104 58h30M104 74h30"/>
-    </>)
-  }
-  if (id === 'linked-lists-lru') {
-    return wrap(<>
-      <rect x="14" y="38" width="34" height="32" rx="8" fill="#ece9f1"/>
-      <rect x="64" y="38" width="34" height="32" rx="8" fill="#e8c977"/>
-      <rect x="114" y="38" width="34" height="32" rx="8" fill="#e5eedf"/>
-      <path d="M48 54h16M98 54h16"/>
-    </>)
-  }
-  if (id === 'binary-trees-bst') {
-    return wrap(<>
-      <path d="M80 30 46 60M80 30l34 30M46 60 30 86M46 60l18 26"/>
-      <circle cx="80" cy="28" r="13" fill="#e8c977"/>
-      <circle cx="46" cy="60" r="12" fill="#e5eedf"/>
-      <circle cx="114" cy="60" r="12" fill="#e7efec"/>
-      <circle cx="30" cy="86" r="10" fill="#fffdf6"/>
-      <circle cx="64" cy="86" r="10" fill="#fffdf6"/>
-    </>)
-  }
-  if (id === 'heaps-tries') {
-    return wrap(<>
-      <polygon points="80,18 26,88 134,88" fill="#e7efec"/>
-      <circle cx="80" cy="36" r="11" fill="#e8c977"/>
-      <circle cx="56" cy="70" r="10" fill="#e5eedf"/>
-      <circle cx="104" cy="70" r="10" fill="#e5eedf"/>
-    </>)
-  }
-  if (id === 'graphs-bfs-dfs') {
-    return wrap(<>
-      <path d="M40 55 80 28 122 55 80 84Z"/>
-      <path d="M40 55h82" strokeDasharray="4 4"/>
-      <circle cx="40" cy="55" r="12" fill="#e8c977"/>
-      <circle cx="80" cy="28" r="12" fill="#e5eedf"/>
-      <circle cx="122" cy="55" r="12" fill="#e7efec"/>
-      <circle cx="80" cy="84" r="12" fill="#ece9f1"/>
-    </>)
-  }
-  if (id === 'shortest-paths-union-find') {
-    return wrap(<>
-      <path d="M30 74 74 34 130 46" stroke="#1c8a4c" strokeWidth="2.88"/>
-      <path d="M30 74 96 84 130 46" strokeOpacity=".4"/>
-      <circle cx="30" cy="74" r="11" fill="#e8c977"/>
-      <circle cx="74" cy="34" r="11" fill="#e5eedf"/>
-      <circle cx="130" cy="46" r="11" fill="#e8c977"/>
-      <circle cx="96" cy="84" r="10" fill="#fffdf6"/>
-    </>)
-  }
-  return wrap(<>
-    <rect x="24" y="20" width="112" height="70" rx="10" fill="#ece9f1"/>
-    <path d="M62 20v70M98 20v70M24 55h112"/>
-    <rect x="98" y="55" width="38" height="35" rx="6" fill="#e8c977"/>
+  if (id === 'big-o-complexity') return sketch(<>
+    <path d="M22 13v79h117M16 20l6-7 6 7m104 66 7 6-7 6"/>
+    <path d="M23 80h109" stroke="#24715b" strokeWidth="4"/><path d="M23 89l107-62" stroke="#207ba2" strokeWidth="4"/>
+    <path d="M23 89Q98 87 107 12" stroke="#c55436" strokeWidth="4"/>{mark(81,24,'n²')}{mark(137,44,'n')}
   </>)
+  if (id === 'arrays-two-pointers') return sketch(<>
+    {[2,5,4,1].map((v,i)=><g key={v}>{tile(11+i*35,34,32,39,i===1||i===2?gold:paper)}{mark(27+i*35,54,String(v))}</g>)}
+    <path d="M62 98V80l-6 7m6-7 6 7m29 11V80l-6 7m6-7 6 7M46 27V15h67v12"/>
+  </>)
+  if (id === 'hash-maps-stacks-queues') return sketch(<>
+    {['A','B','C'].map((v,i)=><g key={v}>{tile(24,11+i*32,36,25,[mint,gold,blue][i])}{mark(42,23+i*32,v)}
+    {tile(99,11+i*32,36,25)}{mark(117,23+i*32,String([4,7,2][i]))}</g>)}
+    <path d="M60 23l39 32M60 55l39-32M60 87h39"/>
+  </>)
+  if (id === 'linked-lists-lru') return sketch(<>
+    <path d="M42 53h20l-6-6m6 6-6 6m41-6h20l-6-6m6 6-6 6"/>
+    {node(25,53,blue,'A',17)}{node(80,53,gold,'B',17)}{node(135,53,mint,'C',17)}
+    <path d="M135 77q-55 37-110 0l4 12m-4-12 13-1" strokeDasharray="5 5"/>
+  </>)
+  if (id === 'binary-trees-bst') return sketch(<>
+    <path d="M79 22L43 55 22 87m21-32 24 32m12-65 40 33 19 32"/>
+    {node(79,22,gold,'8')}{node(43,55,blue,'4')}{node(22,87,paper,'2',13)}{node(67,87,paper,'6',13)}
+    {node(119,55,mint,'10')}{node(138,87,paper,'12',13)}
+  </>)
+  if (id === 'heaps-tries') return sketch(<>
+    <path d="M22 88L48 55 84 21 123 55"/>
+    {node(84,21,gold,'1',17)}{node(48,55,mint,'5')}{node(123,55,mint,'3')}{node(22,88,paper,'9',13)}
+  </>)
+  if (id === 'graphs-bfs-dfs') return sketch(<>
+    <path d="M25 55l52-33 57 33-57 33-52-33m52-33v66"/>
+    {node(25,55,gold,'1')}{node(77,22,blue,'2')}{node(77,88,blue,'3')}{node(134,55,mint,'4')}
+  </>)
+  if (id === 'shortest-paths-union-find') return sketch(<>
+    <path d="M22 56l60 31 55-31" strokeDasharray="5 5"/>
+    <path d="M22 56l60-32 55 32" stroke="#248059" strokeWidth="6"/>
+    {node(22,56,gold,'A')}{node(82,24,mint,'B')}{node(137,56,gold,'D')}{node(82,87,paper,'C')}
+    {mark(44,22,'2',16)}{mark(119,22,'3',16)}{mark(44,88,'6',16)}{mark(119,88,'4',16)}
+  </>)
+  if (id === 'dynamic-programming') return sketch(<>
+    {[1,1,1,1,2,3,1,3,6].map((v,i)=>{
+      const x=21+41*(i%3),y=9+31*Math.floor(i/3)
+      return <g key={i}>{tile(x,y,36,28,i===8?gold:v===3?mint:paper)}{mark(x+18,y+14,String(v))}</g>
+    })}
+  </>)
+  return sketch(node(80,55,paper,"?",22))
 }

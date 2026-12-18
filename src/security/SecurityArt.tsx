@@ -1,3 +1,5 @@
+import {cover, shield, browserFrame} from '../art/TrackSketch'
+import {sketch, node, paper, tile, mark, seal, sheet, lock, ink, blue, gold, mint, coral} from '../art/ModuleSketch'
 import {DiagramPaper} from '../art/DiagramPaper'
 import type {SecurityTrackId} from './types'
 
@@ -63,115 +65,60 @@ export function SecurityHeroArt({compact = false}: {compact?: boolean}) {
 
 /** 3 Track cards for Picker Section 09 (viewBox 360×220). */
 export function SecurityTrackArt({kind}: {kind: SecurityTrackId}) {
-  if (kind === 'crypto') {
-    return <svg viewBox="0 0 360 220" fill="none" stroke="#263632" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <rect x="24" y="26" width="312" height="168" rx="8" fill="#fffdf6" stroke="#c9cdc3" strokeWidth="1.2"/>
-      <rect x="48" y="64" width="66" height="68" rx="12" fill="#e8c977" strokeWidth="1.87"/>
-      <path d="M66 64V52a15 15 0 0 1 30 0v12" strokeWidth="2.02"/>
-      <circle cx="81" cy="94" r="6" fill="#263632" stroke="none"/>
-      <path d="M81 100v12" strokeWidth="2.16"/>
-      <rect x="134" y="50" width="180" height="36" rx="10" fill="#e7efec" strokeWidth="1.58"/>
-      <text x="224" y="74" textAnchor="middle" fill="#124e78" stroke="none" fontFamily={hand} fontSize="19" fontWeight="600">Argon2id + AES-GCM</text>
-      <rect x="134" y="98" width="180" height="36" rx="10" fill="#e5eedf" strokeWidth="1.58"/>
-      <text x="224" y="122" textAnchor="middle" fill="#124e2b" stroke="none" fontFamily={hand} fontSize="19" fontWeight="600">TLS 1.3 · 1-RTT PFS</text>
-      <text x="180" y="177" textAnchor="middle" fill="#124e78" stroke="none" fontFamily={hand} fontSize="20" fontWeight="600">Hashes · AEAD · Certificates</text>
-    </svg>
-  }
-  if (kind === 'auth-browser') {
-    return <svg viewBox="0 0 360 220" fill="none" stroke="#263632" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <rect x="24" y="26" width="312" height="168" rx="8" fill="#fffdf6" stroke="#c9cdc3" strokeWidth="1.2"/>
-      <rect x="44" y="50" width="124" height="40" rx="10" fill="#ece9f1" strokeWidth="1.73"/>
-      <text x="106" y="76" textAnchor="middle" fill="#462bb0" stroke="none" fontFamily={hand} fontSize="19" fontWeight="600">PKCE + Passkey</text>
-      <rect x="186" y="50" width="130" height="40" rx="10" fill="#f6e9be" strokeWidth="1.73"/>
-      <text x="251" y="76" textAnchor="middle" fill="#263632" stroke="none" fontFamily={hand} fontSize="19" fontWeight="600">HttpOnly Cookie</text>
-      <rect x="64" y="106" width="232" height="36" rx="10" fill="#e5eedf" strokeWidth="1.58"/>
-      <text x="180" y="130" textAnchor="middle" fill="#124e2b" stroke="none" fontFamily={hand} fontSize="19" fontWeight="600">CSP Nonce · SameSite · CORS</text>
-      <text x="180" y="177" textAnchor="middle" fill="#462bb0" stroke="none" fontFamily={hand} fontSize="20" fontWeight="600">Sessions · OAuth · Browser Defense</text>
-    </svg>
-  }
-  return <svg viewBox="0 0 360 220" fill="none" stroke="#263632" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <rect x="24" y="26" width="312" height="168" rx="8" fill="#fffdf6" stroke="#c9cdc3" strokeWidth="1.2"/>
-    <path d="M90 52l38 13v28c0 22-16 36-38 44-22-8-38-22-38-44V65l38-13Z" fill="#e5eedf" strokeWidth="2.02"/>
-    <path d="M76 96l10 10 20-22" stroke="#1c8a4c" strokeWidth="2.59"/>
-    <rect x="148" y="50" width="166" height="38" rx="10" fill="#f2e2d5" strokeWidth="1.58"/>
-    <text x="231" y="75" textAnchor="middle" fill="#8a3912" stroke="none" fontFamily={hand} fontSize="19" fontWeight="600">SQL $1 · SSRF Guard</text>
-    <rect x="148" y="100" width="166" height="38" rx="10" fill="#e7efec" strokeWidth="1.58"/>
-    <text x="231" y="125" textAnchor="middle" fill="#124e78" stroke="none" fontFamily={hand} fontSize="19" fontWeight="600">Tenant RLS · OIDC CI</text>
-    <text x="180" y="177" textAnchor="middle" fill="#124e2b" stroke="none" fontFamily={hand} fontSize="20" fontWeight="600">Injection · IDOR · Secrets</text>
-  </svg>
+  if (kind === 'crypto') return cover(<>
+    {shield(90,51,blue)}{lock(90,45)}
+    <path d="M24 33h20M16 50h26M27 67h18m88-34h21m-17 17h27m-29 17h15"/>
+  </>)
+  if (kind === 'auth-browser') return cover(<>
+    {browserFrame()}{node(56,52,blue,'',10)}<path d="M37 77q19-29 38 0Z" fill={blue}/>
+    <path d="M90 49h44M90 62h27"/>{seal(142,74)}
+  </>,mint)
+  return cover(<>
+    {sheet(28,16)}{shield(115,51,mint)}<path d="M99 50l11 12 21-24" strokeWidth="6"/>
+  </>,gold)
+
 }
 
 /** Compact hand-drawn card art per Security module (viewBox 160×110). */
 export function SecurityModuleArt({id}: {id: string}) {
-  const wrap = (children: React.ReactNode) => (
-    <svg className="arch-mod-art" viewBox="0 0 160 110" fill="none" stroke="#263632" strokeWidth="2.02" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      {children}
-    </svg>
-  )
-  if (id === 'hashing-passwords-hmac') {
-    return wrap(<>
-      <rect x="16" y="34" width="46" height="42" rx="9" fill="#f6e9be"/>
-      <path d="M62 55h28m-8-8 8 8-8 8"/>
-      <rect x="92" y="28" width="52" height="54" rx="10" fill="#e7efec"/>
-      <text x="118" y="61" textAnchor="middle" fill="#124e78" stroke="none" fontFamily={hand} fontSize="22" fontWeight="600">#9f2a</text>
-    </>)
-  }
-  if (id === 'encryption-aes-rsa') {
-    return wrap(<>
-      <rect x="48" y="46" width="64" height="46" rx="11" fill="#e8c977"/>
-      <path d="M62 46V34a18 18 0 0 1 36 0v12"/>
-      <circle cx="80" cy="66" r="6" fill="#263632" stroke="none"/>
-      <path d="M80 72v10"/>
-    </>)
-  }
-  if (id === 'https-tls-certificates') {
-    return wrap(<>
-      <circle cx="34" cy="55" r="16" fill="#e7efec"/>
-      <circle cx="126" cy="55" r="16" fill="#e5eedf"/>
-      <path d="M52 46h56m-8-7 8 7-8 7" stroke="#1c8a4c"/>
-      <path d="M108 64H52m8-7-8 7 8 7" stroke="#2563eb"/>
-    </>)
-  }
-  if (id === 'sessions-cookies-jwt') {
-    return wrap(<>
-      <rect x="14" y="32" width="38" height="44" rx="8" fill="#f2e2d5"/>
-      <rect x="60" y="32" width="40" height="44" rx="8" fill="#ece9f1"/>
-      <rect x="108" y="32" width="38" height="44" rx="8" fill="#e5eedf"/>
-      <circle cx="56" cy="54" r="3" fill="#263632" stroke="none"/>
-      <circle cx="104" cy="54" r="3" fill="#263632" stroke="none"/>
-    </>)
-  }
-  if (id === 'oauth2-oidc-passkeys') {
-    return wrap(<>
-      <circle cx="52" cy="55" r="22" fill="#e8c977"/>
-      <circle cx="52" cy="55" r="8" fill="#fffdf6"/>
-      <path d="M74 55h54m-16 0v14m14-14v10"/>
-    </>)
-  }
-  if (id === 'xss-csrf-cors-csp') {
-    return wrap(<>
-      <path d="M80 18l44 16v28c0 24-18 36-44 42-26-6-44-18-44-42V34l44-16Z" fill="#e7efec"/>
-      <text x="80" y="64" textAnchor="middle" fill="#124e78" stroke="none" fontFamily={hand} fontSize="22" fontWeight="600">CSP</text>
-    </>)
-  }
-  if (id === 'injection-sqli-ssrf') {
-    return wrap(<>
-      <rect x="16" y="24" width="128" height="28" rx="8" fill="#e5eedf"/>
-      <rect x="16" y="62" width="76" height="26" rx="8" fill="#f6e9be"/>
-      <rect x="100" y="62" width="44" height="26" rx="8" fill="#ffe5e5"/>
-      <text x="80" y="44" textAnchor="middle" fill="#124e2b" stroke="none" fontFamily={hand} fontSize="19" fontWeight="600">WHERE id = $1</text>
-    </>)
-  }
-  if (id === 'authz-idor-rate-limits') {
-    return wrap(<>
-      <rect x="20" y="22" width="52" height="66" rx="10" fill="#e5eedf"/>
-      <rect x="88" y="22" width="52" height="66" rx="10" fill="#ffe5e5"/>
-      <path d="M36 56l8 8 16-18" stroke="#1c8a4c" strokeWidth="2.52"/>
-      <path d="M104 46l20 20m0-20-20 20" stroke="#c63434" strokeWidth="2.52"/>
-    </>)
-  }
-  return wrap(<>
-    <rect x="22" y="20" width="116" height="70" rx="14" fill="#ece9f1"/>
-    <text x="80" y="64" textAnchor="middle" fill="#462bb0" stroke="none" fontFamily={hand} fontSize="34" fontWeight="600">A+</text>
+  if (id === 'hashing-passwords-hmac') return sketch(<>
+    {tile(9,34,57,42,blue)}{mark(37,56,'•••')}
+    <path d="M72 55h19l-6-6m6 6-6 6"/>{tile(98,34,54,42,gold)}{mark(125,55,'a9f',20)}
   </>)
+  if (id === 'encryption-aes-rsa') return sketch(<>
+    {sheet(35,12,blue)}{lock(100,57)}
+    <path d="M23 22l-8-7m7 21H10m107-8 9-9m-1 19 12-3"/>
+  </>)
+  if (id === 'https-tls-certificates') return sketch(<>
+    {tile(13,17,134,77)}
+    <path d="M14 36h132M25 27h2m9 0h2"/>{mark(61,64,'https',21)}
+    <g transform="translate(115 61) scale(.66)">{lock(0,0,mint)}</g>
+  </>)
+  if (id === 'sessions-cookies-jwt') return sketch(<>
+    <path d="M87 17q-5 18 16 19-4 18 17 20A42 42 0 1 1 87 17Z" fill={gold}/>
+    {[[58,38],[87,55],[53,69],[79,82],[109,20],[127,36]].map(([x,y])=><g key={x}>{node(x,y,ink,'',4)}</g>)}
+    {seal(118,80)}
+  </>)
+  if (id === 'oauth2-oidc-passkeys') return sketch(<>
+    <g transform="rotate(-28 80 55)"><path d="M64 47h75v18h-11v13h-14V65h-12v9H89v-9H64" fill={gold}/>
+    <circle cx="46" cy="56" r="29" fill={gold}/><circle cx="39" cy="56" r="10" fill={paper}/></g>{seal(116,78)}
+  </>)
+  if (id === 'xss-csrf-cors-csp') return sketch(<>
+    {tile(14,19,106,70)}<path d="M14 36h106M24 28h2m8 0h2"/>{mark(54,63,'</>',24)}
+    <path d="M115 34l31 11v18q0 23-31 35-31-12-31-35V45Z" fill={mint}/><path d="M101 64l10 10 17-22" strokeWidth="5"/>
+  </>)
+  if (id === 'injection-sqli-ssrf') return sketch(<>
+    {tile(15,15,130,36,blue)}{mark(80,33,'id = $1',20)}
+    <path d="M48 53v29h26l-7-7m7 7-7 7"/>{tile(83,66,52,30,gold)}{mark(109,81,'42')}
+  </>)
+  if (id === 'authz-idor-rate-limits') return sketch(<>
+    {tile(15,22,108,69)}{node(42,46,blue,'',11)}
+    <path d="M24 74q18-30 36 0Z" fill={blue}/><path d="M71 42h39m-39 12h28"/>{seal(118,76,false)}
+  </>)
+  if (id === 'secrets-supply-chain-headers') return sketch(<>
+    <path d="M24 34l48-21 46 21-46 21Z" fill={paper}/><path d="M24 34l48 21v42L24 76Z" fill={gold}/>
+    <path d="M72 55l46-21v42L72 97Z" fill={coral}/><path d="M42 26l46 22v15l12-5V42L54 21Z" fill={paper}/>
+    <g transform="translate(118 63) scale(.85)">{lock(0,0,mint)}</g>
+  </>)
+  return sketch(node(80,55,paper,"?",22))
 }

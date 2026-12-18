@@ -1,3 +1,5 @@
+import {cover, bot} from '../art/TrackSketch'
+import {sketch, node, paper, tile, mark, seal, sheet, blue, gold, coral, mint, lilac} from '../art/ModuleSketch'
 import {DiagramPaper} from '../art/DiagramPaper'
 import type {AiTrackId} from './types'
 
@@ -67,119 +69,71 @@ export function AiHeroArt({compact = false}: {compact?: boolean}) {
 
 /** 3 Track cards for Picker Section 07 (viewBox 360×220). */
 export function AiTrackArt({kind}: {kind: AiTrackId}) {
-  if (kind === 'foundations') {
-    return <svg viewBox="0 0 360 220" fill="none" stroke="#263632" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <rect x="24" y="26" width="312" height="168" rx="8" fill="#fffdf6" stroke="#c9cdc3" strokeWidth="1.2"/>
-      <rect x="44" y="54" width="74" height="44" rx="10" fill="#ece9f1" strokeWidth="1.73"/>
-      <text x="81" y="82" textAnchor="middle" fill="#263632" stroke="none" fontFamily={hand} fontSize="20" fontWeight="600">Tok 1</text>
-      <rect x="128" y="54" width="74" height="44" rx="10" fill="#f6e9be" strokeWidth="1.73"/>
-      <text x="165" y="82" textAnchor="middle" fill="#263632" stroke="none" fontFamily={hand} fontSize="20" fontWeight="600">KV Hit</text>
-      <rect x="212" y="54" width="104" height="44" rx="10" fill="#e5eedf" strokeWidth="1.73"/>
-      <text x="264" y="82" textAnchor="middle" fill="#124e2b" stroke="none" fontFamily={hand} fontSize="19" fontWeight="600">{'{ Schema }'}</text>
-      <rect x="64" y="114" width="232" height="32" rx="9" fill="#e7efec" strokeWidth="1.58"/>
-      <text x="180" y="136" textAnchor="middle" fill="#124e78" stroke="none" fontFamily={hand} fontSize="19" fontWeight="600">Stable Prefix → 90% Cheaper</text>
-      <text x="180" y="176" textAnchor="middle" fill="#5b3cd6" stroke="none" fontFamily={hand} fontSize="21" fontWeight="600">Tokens · Context · JSON</text>
-    </svg>
-  }
-  if (kind === 'rag-tools') {
-    return <svg viewBox="0 0 360 220" fill="none" stroke="#263632" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <rect x="24" y="26" width="312" height="168" rx="8" fill="#fffdf6" stroke="#c9cdc3" strokeWidth="1.2"/>
-      <rect x="44" y="48" width="104" height="44" rx="10" fill="#e7efec" strokeWidth="1.73"/>
-      <text x="96" y="76" textAnchor="middle" fill="#263632" stroke="none" fontFamily={hand} fontSize="19" fontWeight="600">BM25 + Vec</text>
-      <rect x="44" y="102" width="104" height="44" rx="10" fill="#f6e9be" strokeWidth="1.73"/>
-      <text x="96" y="130" textAnchor="middle" fill="#263632" stroke="none" fontFamily={hand} fontSize="19" fontWeight="600">MCP Tools</text>
-      <path d="M154 70l28 24M154 124l28-24" strokeWidth="1.87"/>
-      <rect x="188" y="64" width="128" height="68" rx="12" fill="#e5eedf" strokeWidth="1.87"/>
-      <text x="252" y="94" textAnchor="middle" fill="#124e2b" stroke="none" fontFamily={hand} fontSize="20" fontWeight="600">Rerank Top 5</text>
-      <text x="252" y="118" textAnchor="middle" fill="#263632" stroke="none" fontFamily={hand} fontSize="18" fontWeight="600">Cited Answer</text>
-      <text x="180" y="177" textAnchor="middle" fill="#8a3912" stroke="none" fontFamily={hand} fontSize="21" fontWeight="600">Hybrid RAG &amp; Tool Calling</text>
-    </svg>
-  }
-  return <svg viewBox="0 0 360 220" fill="none" stroke="#263632" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <rect x="24" y="26" width="312" height="168" rx="8" fill="#fffdf6" stroke="#c9cdc3" strokeWidth="1.2"/>
-    <circle cx="96" cy="96" r="38" fill="#e5eedf" strokeWidth="2.02"/>
-    <path d="M80 96l12 12 22-24" stroke="#1c8a4c" strokeWidth="2.59"/>
-    <rect x="158" y="48" width="156" height="42" rx="10" fill="#ece9f1" strokeWidth="1.73"/>
-    <text x="236" y="75" textAnchor="middle" fill="#263632" stroke="none" fontFamily={hand} fontSize="19" fontWeight="600">Bounded ReAct</text>
-    <rect x="158" y="102" width="156" height="42" rx="10" fill="#f6e9be" strokeWidth="1.73"/>
-    <text x="236" y="129" textAnchor="middle" fill="#263632" stroke="none" fontFamily={hand} fontSize="19" fontWeight="600">Rubric Evals · CI</text>
-    <text x="180" y="177" textAnchor="middle" fill="#124e2b" stroke="none" fontFamily={hand} fontSize="20" fontWeight="600">Memory · Traces · Guardrails</text>
-  </svg>
+  if (kind === 'foundations') return cover(<>
+    {bot(89,51)}
+    <path d="M30 67V41h23m71 0h25v26m-7-7 7 7 7-7"/>
+    {['A','B','C'].map((v,i)=><g key={v}>{tile(14+i*34,71,29,21,[gold,mint,blue][i])}{mark(28+i*34,82,v,15)}</g>)}
+    {tile(135,71,29,21,lilac)}{mark(149,82,'D',15)}
+  </>,lilac)
+  if (kind === 'rag-tools') return cover(<>
+    {sheet(24,12,blue)}{sheet(41,19)}
+    <circle cx="103" cy="47" r="28" fill={mint}/>
+    <path d="M123 67l23 21" strokeWidth="10"/><path d="M123 67l23 21" stroke={gold} strokeWidth="5"/>
+    <path d="M88 40h27m-27 13h17" strokeWidth="4"/>
+  </>)
+  return cover(<>
+    {bot(50,55)}{tile(90,13,65,77)}
+    {[30,50,70].map(y=><path key={y} d={`M99 ${y}l4 4 8-10m8 6h23`}/>)}
+    {seal(145,78)}
+  </>,mint)
+
 }
 
 /** Compact hand-drawn card art per module (viewBox 160×110). */
 export function AiModuleArt({id}: {id: string}) {
-  const wrap = (children: React.ReactNode) => (
-    <svg className="arch-mod-art" viewBox="0 0 160 110" fill="none" stroke="#263632" strokeWidth="2.02" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      {children}
-    </svg>
-  )
-  if (id === 'tokens-context-kv') {
-    return wrap(<>
-      <rect x="14" y="34" width="36" height="36" rx="8" fill="#ece9f1"/>
-      <rect x="62" y="34" width="36" height="36" rx="8" fill="#e8c977"/>
-      <rect x="110" y="34" width="36" height="36" rx="8" fill="#e7efec"/>
-      <path d="M50 52h12M98 52h12"/>
-    </>)
-  }
-  if (id === 'context-engineering') {
-    return wrap(<>
-      <rect x="26" y="14" width="108" height="24" rx="7" fill="#f6e9be"/>
-      <rect x="26" y="44" width="108" height="24" rx="7" fill="#e7efec"/>
-      <rect x="26" y="74" width="108" height="22" rx="7" fill="#e5eedf"/>
-    </>)
-  }
-  if (id === 'structured-outputs') {
-    return wrap(<>
-      <rect x="24" y="18" width="112" height="74" rx="14" fill="#e5eedf"/>
-      <text x="80" y="64" textAnchor="middle" fill="#124e2b" stroke="none" fontFamily={hand} fontSize="34" fontWeight="600">{'{ }'}</text>
-    </>)
-  }
-  if (id === 'embeddings-chunking') {
-    return wrap(<>
-      <circle cx="44" cy="40" r="10" fill="#e8c977"/>
-      <circle cx="72" cy="34" r="10" fill="#e8c977"/>
-      <circle cx="56" cy="64" r="10" fill="#e8c977"/>
-      <circle cx="118" cy="70" r="11" fill="#e7efec"/>
-      <path d="M52 40h10M48 48l6 8" strokeWidth="1.58"/>
-    </>)
-  }
-  if (id === 'hybrid-rag-reranking') {
-    return wrap(<>
-      <rect x="16" y="20" width="50" height="28" rx="8" fill="#e7efec"/>
-      <rect x="16" y="62" width="50" height="28" rx="8" fill="#f6e9be"/>
-      <path d="M66 34l26 21M66 76l26-21"/>
-      <rect x="94" y="36" width="50" height="38" rx="10" fill="#e5eedf"/>
-    </>)
-  }
-  if (id === 'tool-calling-mcp') {
-    return wrap(<>
-      <circle cx="44" cy="55" r="22" fill="#ece9f1"/>
-      <path d="M66 55h28"/>
-      <rect x="94" y="24" width="48" height="24" rx="7" fill="#f6e9be"/>
-      <rect x="94" y="62" width="48" height="24" rx="7" fill="#e5eedf"/>
-      <path d="M80 55v-19h14M80 55v19h14"/>
-    </>)
-  }
-  if (id === 'agent-loops-memory') {
-    return wrap(<>
-      <circle cx="80" cy="55" r="30" fill="#e7efec" strokeDasharray="8 5"/>
-      <circle cx="80" cy="25" r="10" fill="#e8c977"/>
-      <circle cx="106" cy="70" r="10" fill="#e5eedf"/>
-      <circle cx="54" cy="70" r="10" fill="#ece9f1"/>
-    </>)
-  }
-  if (id === 'llm-evals-observability') {
-    return wrap(<>
-      <rect x="22" y="20" width="116" height="70" rx="14" fill="#e5eedf"/>
-      <path d="M44 68V48m22 20V38m22 30V54m22 14V32" stroke="#1c8a4c" strokeWidth="3.6"/>
-    </>)
-  }
-  return wrap(<>
-    <rect x="14" y="22" width="132" height="66" rx="14" fill="#fff3d6"/>
-    <circle cx="42" cy="55" r="12" fill="#ece9f1"/>
-    <circle cx="80" cy="55" r="12" fill="#e7efec"/>
-    <circle cx="118" cy="55" r="12" fill="#e5eedf"/>
-    <path d="M54 55h14M92 55h14"/>
+  if (id === 'tokens-context-kv') return sketch(<>
+    {tile(11,25,46,33,blue)}{mark(34,41,'tea')}{tile(62,25,42,33,gold)}{mark(83,41,'pot')}{tile(109,25,36,33,mint)}{mark(127,41,'!')}
+    <path d="M14 65v9h87v-9M58 75v15h39l-6-6m6 6-6 6"/>{mark(119,89,'KV',17)}
   </>)
+  if (id === 'context-engineering') return sketch(<>
+    {sheet(34,13,lilac)}{sheet(50,22,blue)}{sheet(66,30)}
+    <path d="M74 58h40" stroke={gold} strokeWidth="9"/><path d="M74 58h40M25 37l-10-4m10 16H12"/>
+  </>)
+  if (id === 'structured-outputs') return sketch(<>
+    {tile(26,15,100,79)}{mark(75,56,'{ }',38)}
+    <path d="M69 47h13m-13 11h9m-9 10h13"/>{seal(123,79)}
+  </>)
+  if (id === 'embeddings-chunking') return sketch(<>
+    {sheet(11,18)}<path d="M7 54h68" strokeDasharray="4 5"/>
+    <path d="M79 54h16l-6-6m6 6-6 6"/>
+    {node(111,31,blue,'',8)}{node(131,22,blue,'',7)}{node(135,42,blue,'',6)}
+    {node(108,77,gold,'',7)}{node(128,84,gold,'',9)}{node(136,65,gold,'',6)}
+  </>)
+  if (id === 'hybrid-rag-reranking') return sketch(<>
+    {sheet(17,15,blue)}{sheet(38,25)}
+    <circle cx="94" cy="48" r="29" fill={gold}/><circle cx="94" cy="48" r="22" fill={paper}/>
+    <path d="M115 69l24 23" strokeWidth="10"/><path d="M115 69l24 23" stroke={coral} strokeWidth="5"/>
+    <path d="M82 40h24m-24 9h17m-17 9h10"/>
+  </>)
+  if (id === 'tool-calling-mcp') return sketch(<>
+    {tile(12,28,65,54,blue)}{mark(44,55,'</>',23)}
+    <path d="M77 55h14m26-12v-9a18 18 0 0 0-21-18l10 12-11 10-11-10a18 18 0 0 0 20 22l24 38q11 9 16-4Z" fill={gold}/>
+    <circle cx="135" cy="81" r="3" fill={paper}/>
+  </>)
+  if (id === 'agent-loops-memory') return sketch(<>
+    <path d="M36 48a45 41 0 0 1 82-16l-15-5m15 5 1-15M124 63a45 41 0 0 1-82 15l15 5m-15-5-1 16"/>
+    {tile(54,36,52,38,lilac)}<path d="M68 49v6m23-6v6m-18 8h13M80 35v-9"/>
+    {node(36,50,gold,'',8)}{node(124,61,mint,'',8)}
+  </>)
+  if (id === 'llm-evals-observability') return sketch(<>
+    {tile(19,21,113,69)}
+    <path d="M31 78V59h14v19zm25 0V46h14v32zm25 0V36h14v42Z" fill={blue}/>
+    <path d="M26 49h96" strokeDasharray="5 5"/>{seal(124,29)}
+  </>)
+  if (id === 'capstone-ai-system') return sketch(<>
+    <path d="M40 31h39v49h39M40 80h39V31h39"/>
+    {node(32,31,blue,'?')}{node(32,80,lilac,'+',15)}{node(79,55,gold,'AI',21)}
+    {seal(126,31)}{node(126,80,mint,'{}')}
+  </>)
+  return sketch(node(80,55,paper,"?",22))
 }
