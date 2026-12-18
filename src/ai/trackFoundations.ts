@@ -732,37 +732,37 @@ def extract_invoice_safely(ocr_text: str, max_attempts: int = 2) -> InvoiceExtra
     },
     steps: [
       {
-        title: '1. Define one typed schema in Zod or Pydantic',
-        body: 'Model every output contract with explicit field descriptions, closed enums for routing, and nullable types for optional extractions so app code and the LLM share one contract.',
+        title: 'Define the ticket in Zod or Pydantic',
+        body: 'Start with “I was charged twice for ORD-1234.” Give the ticket a route, an order ID, a confidence score and a short explanation. List the allowed routes and let the ID be `null` when the customer leaves it out.',
       },
       {
-        title: '2. Turn on strict constrained decoding',
-        body: 'Pass the compiled JSON Schema via `response_format` / structured output mode (`strict: true`) so grammar masking eliminates syntax and key-name errors at the token level.',
+        title: 'Ask for a strict response',
+        body: 'Pass the schema through `response_format` with `strict: true` on a supported model. A completed response must use an allowed route such as `billing_refund`. Send refusals or incomplete results to review.',
       },
       {
-        title: '3. Put `reasoning` before `decision` fields',
-        body: 'Order schema keys so short evidence or step-by-step analysis is generated before final labels, scores, or routing enums—boosting accuracy without extra API round trips.',
+        title: 'Connect the evidence to the route',
+        body: 'In the `reasoning` field, ask for the words that support the decision. Here, “charged twice” points to `billing_refund`. Check that the evidence matches the original ticket.',
       },
       {
-        title: '4. Add semantic checks & a bounded fallback',
-        body: 'Verify cross-field math, allowlisted IDs, and confidence thresholds in application code. Cap repair retries at 1–2 attempts and always define a safe fallback path.',
+        title: 'Check the order before routing',
+        body: 'Look up `ORD-1234` in your records. If the ID is unknown or confidence falls below the example threshold of `0.7`, choose `human_review`. If you retry a correctable error, set a limit.',
       },
     ],
     tradeoffs: [
       {
-        option: 'Strict Constrained Decoding (JSON Schema FSM)',
-        bestFor: 'Extraction, classification, routing, tool arguments, and any output consumed by typed application code.',
-        watchOut: 'Very deep recursive schemas or giant unions can slow first-request schema compilation; keep schemas flat, clean, and shallow.',
+        option: 'Strict JSON Schema',
+        bestFor: 'Your app needs predictable fields to route a ticket to the right queue.',
+        watchOut: 'A valid response can still name the wrong order. Check the ID against your records.',
       },
       {
-        option: 'Tool / Function Calling for Structured Output',
-        bestFor: 'Agent loops where the model must choose dynamically among multiple distinct actions or reply in plain prose when no action fits.',
-        watchOut: 'Slightly higher prompt token overhead for tool specs, and some providers need `strict: true` enabled explicitly per tool.',
+        option: 'Tool calling',
+        bestFor: 'The assistant needs to choose an action, such as looking up an order or opening a case.',
+        watchOut: 'Tool definitions add tokens. Check each tool’s arguments and permissions before running it.',
       },
       {
-        option: 'Unconstrained Prose + Post-Hoc Parsing',
-        bestFor: 'Human-facing essays, creative drafts, or streaming chat answers where strict structure would hurt readability.',
-        watchOut: 'Never reliable enough for automated workflows—even a 1% parse failure rate equals thousands of broken jobs at scale.',
+        option: 'Free-form text',
+        bestFor: 'A person will read the result, such as a draft reply explaining a duplicate charge.',
+        watchOut: 'Wording can vary. Parsing a reply for a queue name can send a ticket to the wrong team.',
       },
     ],
     pitfalls: [
