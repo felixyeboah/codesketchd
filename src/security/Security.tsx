@@ -1,7 +1,8 @@
+import {Tradeoffs} from '../architecture/Tradeoffs'
 import {Playbook} from '../architecture/Playbook'
 import {ConceptNotes} from '../architecture/ConceptNotes'
 import {useEffect, useState, type CSSProperties} from 'react'
-import {AlertTriangle, ArrowLeft, ArrowRight, Bug, Check, CheckCircle2, Clock, Code2, Eye, Layers, Lightbulb, Moon, Scale, ShieldCheck, Sparkles, Sun} from 'lucide-react'
+import {AlertTriangle, ArrowLeft, ArrowRight, Bug, Check, CheckCircle2, Clock, Code2, Eye, Layers, Lightbulb, Moon, ShieldCheck, Sparkles, Sun} from 'lucide-react'
 import {findSecurityModule, securityModules, securityTracks} from './catalog'
 import type {SecurityModule, SecurityTrackId} from './types'
 import {SecurityHeroArt, SecurityModuleArt} from './SecurityArt'
@@ -296,25 +297,7 @@ export default function Security({topicId}: {topicId?: string}) {
 
         <Playbook key={mod.id} title="Production hardening checklist" steps={mod.steps}/>
 
-        <section className="arch-section">
-          <h2><Scale size={21}/>Trade-offs: choosing the right defense</h2>
-          <div className="arch-table-wrap">
-            <table className="arch-table">
-              <thead>
-                <tr><th>Defense / Primitive</th><th>Best for</th><th>Watch out for</th></tr>
-              </thead>
-              <tbody>
-                {mod.tradeoffs.map(t => (
-                  <tr key={t.option}>
-                    <td><strong>{t.option}</strong></td>
-                    <td><RichText text={t.bestFor}/></td>
-                    <td><RichText text={t.watchOut}/></td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </section>
+        <Tradeoffs options={mod.tradeoffs} title="Which defense fits?"/>
 
         <section className="arch-section arch-pitfalls">
           <h2><AlertTriangle size={20}/>Common mistakes attackers love</h2>

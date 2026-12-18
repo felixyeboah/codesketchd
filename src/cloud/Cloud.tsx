@@ -1,7 +1,8 @@
+import {Tradeoffs} from '../architecture/Tradeoffs'
 import {Playbook} from '../architecture/Playbook'
 import {ConceptNotes} from '../architecture/ConceptNotes'
 import {useEffect, useState, type CSSProperties} from 'react'
-import {AlertTriangle, ArrowLeft, ArrowRight, Bug, Check, CheckCircle2, Clock, Cloud as CloudIcon, Code2, Eye, Layers, Lightbulb, Moon, Scale, Sparkles, Sun} from 'lucide-react'
+import {AlertTriangle, ArrowLeft, ArrowRight, Bug, Check, CheckCircle2, Clock, Cloud as CloudIcon, Code2, Eye, Layers, Lightbulb, Moon, Sparkles, Sun} from 'lucide-react'
 import {cloudModules, cloudTracks, findCloudModule} from './catalog'
 import type {CloudModule, CloudTrackId} from './types'
 import {CloudHeroArt, CloudModuleArt} from './CloudArt'
@@ -296,25 +297,7 @@ export default function Cloud({topicId}: {topicId?: string}) {
 
         <Playbook key={mod.id} title="Production runbook checklist" steps={mod.steps}/>
 
-        <section className="arch-section">
-          <h2><Scale size={21}/>Trade-offs: picking the right tool</h2>
-          <div className="arch-table-wrap">
-            <table className="arch-table">
-              <thead>
-                <tr><th>Option</th><th>Best for</th><th>Watch out for</th></tr>
-              </thead>
-              <tbody>
-                {mod.tradeoffs.map(t => (
-                  <tr key={t.option}>
-                    <td><strong>{t.option}</strong></td>
-                    <td><RichText text={t.bestFor}/></td>
-                    <td><RichText text={t.watchOut}/></td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </section>
+        <Tradeoffs options={mod.tradeoffs}/>
 
         <section className="arch-section arch-pitfalls">
           <h2><AlertTriangle size={20}/>Common production traps</h2>

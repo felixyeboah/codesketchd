@@ -1,7 +1,8 @@
+import {Tradeoffs} from '../architecture/Tradeoffs'
 import {Playbook} from '../architecture/Playbook'
 import {ConceptNotes} from '../architecture/ConceptNotes'
 import {useEffect, useState, type CSSProperties} from 'react'
-import {AlertTriangle, ArrowLeft, ArrowRight, Brain, Bug, Check, CheckCircle2, Clock, Code2, Eye, Layers, Lightbulb, Moon, Scale, Sparkles, Sun} from 'lucide-react'
+import {AlertTriangle, ArrowLeft, ArrowRight, Brain, Bug, Check, CheckCircle2, Clock, Code2, Eye, Layers, Lightbulb, Moon, Sparkles, Sun} from 'lucide-react'
 import {aiModules, aiTracks, findAiModule} from './catalog'
 import type {AiModule, AiTrackId} from './types'
 import {AiHeroArt, AiModuleArt} from './AiArt'
@@ -296,25 +297,7 @@ export default function AiEngineering({topicId}: {topicId?: string}) {
 
         <Playbook key={mod.id} title="Step-by-step playbook" steps={mod.steps}/>
 
-        <section className="arch-section">
-          <h2><Scale size={21}/>Trade-offs: when to use what</h2>
-          <div className="arch-table-wrap">
-            <table className="arch-table">
-              <thead>
-                <tr><th>Approach</th><th>Best for</th><th>Watch out for</th></tr>
-              </thead>
-              <tbody>
-                {mod.tradeoffs.map(t => (
-                  <tr key={t.option}>
-                    <td><strong>{t.option}</strong></td>
-                    <td><RichText text={t.bestFor}/></td>
-                    <td><RichText text={t.watchOut}/></td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </section>
+        <Tradeoffs options={mod.tradeoffs}/>
 
         <section className="arch-section arch-pitfalls">
           <h2><AlertTriangle size={20}/>Common pitfalls to avoid</h2>

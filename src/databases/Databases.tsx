@@ -1,6 +1,7 @@
+import {Tradeoffs} from '../architecture/Tradeoffs'
 import {ConceptNotes} from '../architecture/ConceptNotes'
 import {useEffect, useState, type CSSProperties} from 'react'
-import {AlertTriangle, ArrowLeft, ArrowRight, BookOpen, Check, CheckCircle2, Clock, Code2, Database, Layers, Lightbulb, Moon, Scale, Sun} from 'lucide-react'
+import {AlertTriangle, ArrowLeft, ArrowRight, BookOpen, Check, CheckCircle2, Clock, Code2, Database, Layers, Lightbulb, Moon, Sun} from 'lucide-react'
 import {dbComparison, dbLessons, dbTopics, findDbLesson, findDbTopic} from './topics'
 import type {DbQuizItem} from './types'
 import {DbHeroArt, TrackCardArt} from './DbArt'
@@ -235,25 +236,7 @@ export default function Databases({topicId, lessonParam}: {topicId?: string, les
           <DbSimulator id={topic.id}/>
         </section>
 
-        <section className="arch-section">
-          <h2><Scale size={21}/>When to use {topic.name}</h2>
-          <div className="arch-table-wrap">
-            <table className="arch-table">
-              <thead>
-                <tr><th>Approach</th><th>Best for</th><th>Watch out for</th></tr>
-              </thead>
-              <tbody>
-                {topic.tradeoffs.map(t => (
-                  <tr key={t.option}>
-                    <td><strong>{t.option}</strong></td>
-                    <td data-label="Best for">{t.bestFor}</td>
-                    <td data-label="Watch out for">{t.watchOut}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </section>
+        <Tradeoffs options={topic.tradeoffs} title={`When to use ${topic.name}`}/>
 
         <section className="arch-section arch-pitfalls">
           <h2><AlertTriangle size={20}/>Common pitfalls</h2>

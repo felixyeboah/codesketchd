@@ -1,7 +1,8 @@
+import {Tradeoffs} from './Tradeoffs'
 import {Playbook} from './Playbook'
 import {ConceptNotes} from './ConceptNotes'
 import {useEffect, useState, type CSSProperties} from 'react'
-import {AlertTriangle, ArrowLeft, ArrowRight, Bug, Check, CheckCircle2, Clock, Code2, Compass, Eye, Layers, Lightbulb, Moon, Scale, Sparkles, Sun} from 'lucide-react'
+import {AlertTriangle, ArrowLeft, ArrowRight, Bug, Check, CheckCircle2, Clock, Code2, Compass, Eye, Layers, Lightbulb, Moon, Sparkles, Sun} from 'lucide-react'
 import {allArchTopics, archDeepStudies, archTiers, findAnyArchTopic} from './catalog'
 import type {ArchTopic} from './topics'
 import type {ArchDeepStudy} from './studyTypes'
@@ -304,25 +305,7 @@ export default function Architecture({topicId}: {topicId?: string}) {
 
         <Playbook key={topic.id} title="Step-by-step playbook" steps={topic.steps}/>
 
-        <section className="arch-section">
-          <h2><Scale size={21}/>Trade-offs: when to use what</h2>
-          <div className="arch-table-wrap">
-            <table className="arch-table">
-              <thead>
-                <tr><th>Approach</th><th>Best for</th><th>Watch out for</th></tr>
-              </thead>
-              <tbody>
-                {topic.tradeoffs.map(t => (
-                  <tr key={t.option}>
-                    <td><strong>{t.option}</strong></td>
-                    <td><RichText text={t.bestFor}/></td>
-                    <td><RichText text={t.watchOut}/></td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </section>
+        <Tradeoffs options={topic.tradeoffs}/>
 
         <section className="arch-section arch-pitfalls">
           <h2><AlertTriangle size={20}/>Common pitfalls to avoid</h2>
