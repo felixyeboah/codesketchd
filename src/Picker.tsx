@@ -1,7 +1,7 @@
-import EngineeringScene from './art/EngineeringScenes'
+import type {scenes as engineering} from './art/EngineeringScenes'
 import {useEffect, useState} from 'react'
 import {ArrowLeft, ArrowRight, BookOpen, BookmarkCheck, ChartNoAxesColumn, Check, Compass, Layers, Moon, RotateCcw, Sparkles, Sun, X} from 'lucide-react'
-import LanguageScene from './art/LanguageScenes'
+import type {scenes as languagesArt} from './art/LanguageScenes'
 import {dbTopics} from './databases/topics'
 import {factoryTracks} from './factories/catalog'
 import {aiTracks} from './ai/catalog'
@@ -36,6 +36,10 @@ function loadSavedPlan(): SavedPlan | null {
   return null
 }
 
+function CardSketch({kind}: {kind: keyof typeof engineering | keyof typeof languagesArt}) {
+  return <img src={`/sketches/${kind}.webp`} loading="lazy" decoding="async" alt=""/>
+}
+
 function Choice({language, wide = false}: {language: Language, wide?: boolean}) {
   const {name, chapters, lessons} = languages[language]
   const meta = courseMeta[language]
@@ -43,7 +47,7 @@ function Choice({language, wide = false}: {language: Language, wide?: boolean}) 
   const count = tracks[language].completed.length
   const pct = Math.floor(count / lessons.length * 100)
   return <a data-sound={language} className={`choice ${language}${wide ? ' wide' : ''}`} href={hrefFor(language)} aria-label={'Learn ' + name}>
-    <div className="scene"><LanguageScene language={language}/></div>
+    <div className="scene"><CardSketch kind={language}/></div>
     <div className="choice-info">
       <div className="choice-top">
         <h2>{name}</h2>
@@ -197,7 +201,7 @@ export default function Picker() {
           </div>
           <div className="language-trio">
             <a className="choice arch-core" href="/architecture" aria-label="Learn Systems Architecture">
-              <div className="scene"><EngineeringScene kind="core"/></div>
+              <div className="scene"><CardSketch kind="core"/></div>
               <div className="choice-info">
                 <div className="choice-top">
                   <h2>Systems Architecture</h2>
@@ -213,7 +217,7 @@ export default function Picker() {
             </a>
 
             <a className="choice arch-backend" href="/architecture/backend" aria-label="Learn Backend System Design">
-              <div className="scene"><EngineeringScene kind="backend"/></div>
+              <div className="scene"><CardSketch kind="backend"/></div>
               <div className="choice-info">
                 <div className="choice-top">
                   <h2>Backend Design</h2>
@@ -229,7 +233,7 @@ export default function Picker() {
             </a>
 
             <a className="choice arch-frontend" href="/architecture/frontend" aria-label="Learn Frontend System Design">
-              <div className="scene"><EngineeringScene kind="frontend"/></div>
+              <div className="scene"><CardSketch kind="frontend"/></div>
               <div className="choice-info">
                 <div className="choice-top">
                   <h2>Frontend Design</h2>
@@ -258,7 +262,7 @@ export default function Picker() {
           <div className="language-pair db-grid">
             {dbTopics.map(db => (
               <a key={db.id} className={`choice db-card db-${db.id}`} href={`/databases/${db.id}`} aria-label={'Learn ' + db.name}>
-                <div className="scene"><EngineeringScene kind={db.id}/></div>
+                <div className="scene"><CardSketch kind={db.id}/></div>
                 <div className="choice-info">
                   <div className="choice-top">
                     <h2>{db.name}</h2>
@@ -288,7 +292,7 @@ export default function Picker() {
           <div className="language-trio">
             {factoryTracks.map(tr => (
               <a key={tr.id} className={`choice factory-${tr.id}`} href={`/factories/${tr.id}`} aria-label={'Learn ' + tr.title}>
-                <div className="scene"><EngineeringScene kind={tr.id}/></div>
+                <div className="scene"><CardSketch kind={tr.id}/></div>
                 <div className="choice-info">
                   <div className="choice-top">
                     <h2>{tr.title}</h2>
@@ -318,7 +322,7 @@ export default function Picker() {
           <div className="language-trio">
             {aiTracks.map(tr => (
               <a key={tr.id} className={`choice ai-${tr.id}`} href={`/ai-engineering/${tr.id}`} aria-label={'Learn ' + tr.title}>
-                <div className="scene"><EngineeringScene kind={tr.id}/></div>
+                <div className="scene"><CardSketch kind={tr.id}/></div>
                 <div className="choice-info">
                   <div className="choice-top">
                     <h2>{tr.title}</h2>
@@ -348,7 +352,7 @@ export default function Picker() {
           <div className="language-trio">
             {dsaTracks.map(tr => (
               <a key={tr.id} className={`choice dsa-${tr.id}`} href={`/dsa/${tr.id}`} aria-label={'Learn ' + tr.title}>
-                <div className="scene"><EngineeringScene kind={tr.id}/></div>
+                <div className="scene"><CardSketch kind={tr.id}/></div>
                 <div className="choice-info">
                   <div className="choice-top">
                     <h2>{tr.title}</h2>
@@ -378,7 +382,7 @@ export default function Picker() {
           <div className="language-trio">
             {securityTracks.map(tr => (
               <a key={tr.id} className={`choice security-${tr.id}`} href={`/security/${tr.id}`} aria-label={'Learn ' + tr.title}>
-                <div className="scene"><EngineeringScene kind={tr.id}/></div>
+                <div className="scene"><CardSketch kind={tr.id}/></div>
                 <div className="choice-info">
                   <div className="choice-top">
                     <h2>{tr.title}</h2>
@@ -408,7 +412,7 @@ export default function Picker() {
           <div className="language-trio">
             {cloudTracks.map(tr => (
               <a key={tr.id} className={`choice cloud-${tr.id}`} href={`/cloud/${tr.id}`} aria-label={'Learn ' + tr.title}>
-                <div className="scene"><EngineeringScene kind={tr.id}/></div>
+                <div className="scene"><CardSketch kind={tr.id}/></div>
                 <div className="choice-info">
                   <div className="choice-top">
                     <h2>{tr.title}</h2>
@@ -437,7 +441,7 @@ export default function Picker() {
           </div>
           <div className="language-single">
             <a className="choice wide practice-arena" href="/practice" aria-label="Open Mock Interview and Drill Arena">
-              <div className="scene"><EngineeringScene kind="practice"/></div>
+              <div className="scene"><CardSketch kind="practice"/></div>
               <div className="choice-info">
                 <div className="choice-top">
                   <h2>Practice Arena</h2>

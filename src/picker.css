@@ -121,7 +121,7 @@
 .choice.wide .choice-top{flex-direction:column;align-items:flex-start}
 
 .scene{display:flex;align-items:center;justify-content:center;aspect-ratio:1.52}
-.scene svg{height:100%;width:100%;max-width:none;transform:none;margin:0}
+.scene img{display:block;height:100%;width:100%;object-fit:contain}
 .choice-info{display:flex;flex-direction:column;align-items:flex-start;flex:1;gap:10px}
 .choice-top{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 12px;width:100%}
 .choice h2{font-size:clamp(32px,3vw,42px);font-weight:850;letter-spacing:-1.7px}
