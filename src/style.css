@@ -71,7 +71,7 @@ nav a:hover,.progress-link:hover,.preview:hover,.back:hover,footer a:hover{color
 .tools svg{width:22px;height:22px}
 .dotted{background-image:radial-gradient(circle,var(--dots) .9px,transparent 1.15px);background-size:21px 21px;background-position:center}
 .hero{border-bottom:1px solid var(--line)}
-.hero-inner{display:grid;grid-template-columns:45% 55%;align-items:center;padding:32px 0 40px}
+.hero-inner{display:grid;grid-template-columns:45% minmax(0,1fr);align-items:center;padding:32px 0 40px}
 /* Fit the title to its text column, including when the artwork stacks below. */
 .hero-copy{padding-block:8px;min-width:0;container-type:inline-size}
 .hero h1{font-size:clamp(1.875rem,10.75cqi,3.5rem);line-height:1.09;letter-spacing:-.05em;font-weight:800;text-wrap:balance;margin-left:-.04em}
@@ -188,7 +188,7 @@ footer a:first-child{font-weight:800;color:var(--ink)}
  .brand{font-size:24px;gap:6px}.brand img{width:40px}
  nav{gap:23px}nav a,.progress-link{font-size:15px}
  nav a{gap:6px}nav a svg{display:none}
- .hero-inner{grid-template-columns:48% 52%;padding:34px 0}
+ .hero-inner{grid-template-columns:48% minmax(0,1fr);padding:34px 0}
  .hero-copy p{margin:24px 0;font-size:17px}
  .actions .button{font-size:15px;padding:12px 17px;gap:10px;min-height:48px}
  .preview{font-size:15px;gap:8px}.preview>span{width:28px;height:28px}
@@ -214,7 +214,7 @@ footer a:first-child{font-weight:800;color:var(--ink)}
  .bar .tools .sound-toggle{margin-right:0}
 }
 @media(max-width:355px){
- .bar .course-brand .brand img{display:none}
+ .bar .course-brand .brand img,.picker-bar>.brand img{display:none}
 }
 @media(max-width:760px){
  .bar{height:auto;padding-top:13px;flex-wrap:wrap;gap:6px}
