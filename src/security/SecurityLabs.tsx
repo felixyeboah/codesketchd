@@ -372,23 +372,23 @@ export function SecuritySummaryBanner() {
   return <div className="arch-compare-cards">
     <div className="arch-mini-card">
       <Lock size={20}/>
-      <strong>Modern Cryptography</strong>
-      <p>Argon2id passwords, AES-256-GCM AEAD, Ed25519 signatures, and 1-RTT TLS 1.3 forward secrecy.</p>
+      <strong>Passwords and encryption</strong>
+      <p>Compare password hashing with encryption and see how a browser verifies a server.</p>
     </div>
     <div className="arch-mini-card">
       <KeyRound size={20}/>
-      <strong>Auth &amp; Browser Isolation</strong>
-      <p>HttpOnly cookies, OAuth 2.1 + PKCE, phishing-proof Passkeys, strict nonce CSP, and safe CORS.</p>
+      <strong>Signing in</strong>
+      <p>Follow a login from the first redirect to a session cookie or passkey.</p>
     </div>
     <div className="arch-mini-card">
       <ShieldAlert size={20}/>
-      <strong>Attack-vs-Defense Labs</strong>
-      <p>Test SQLi, SSRF, IDOR/BOLA, JWT tampering, and nonce reuse safely in 9 interactive labs.</p>
+      <strong>Access control</strong>
+      <p>Check whether two people can see only the records that belong to them.</p>
     </div>
     <div className="arch-mini-card">
       <ShieldCheck size={20}/>
-      <strong>Production Hardening</strong>
-      <p>Tenant RLS, keyless OIDC CI deploys, SHA-pinned actions, and A+ HTTP security headers.</p>
+      <strong>Safer releases</strong>
+      <p>Review a deployment for leaked keys and unnecessary permissions.</p>
     </div>
   </div>
 }

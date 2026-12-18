@@ -299,24 +299,23 @@ export function AiSimulator({id}: {id: string}) {
 export function AiSummaryBanner() {
   return <div className="arch-sim dotted">
     <div className="arch-sim-head">
-      <strong>Demo Prompt vs. Production AI System</strong>
-      <span>Getting a cool prototype takes 10 minutes; making it reliable, fast, and cheap takes real systems engineering</span>
+      <strong>From a demo to a reliable assistant</strong>
     </div>
     <div className="arch-compare-cards">
       <div className="arch-mini-card">
-        <strong><Zap size={15}/> Weekend AI Demo</strong>
+        <strong><Zap size={15}/> First prototype</strong>
         <ul>
-          <li><strong>Context:</strong> Raw string concatenation, no token budget, uncached prefix.</li>
-          <li><strong>Retrieval:</strong> Naive 500-char vector chunks with no tenant filter or reranker.</li>
-          <li><strong>Quality:</strong> Tested on 3 happy-path prompts; silent regressions on model updates.</li>
+          <li>Write a prompt for one customer question.</li>
+          <li>Send the first few search results to the model.</li>
+          <li>Try three familiar questions by hand.</li>
         </ul>
       </div>
       <div className="arch-mini-card">
-        <strong><Layers size={15}/> Production AI Engineering</strong>
+        <strong><Layers size={15}/> Production assistant</strong>
         <ul>
-          <li><strong>Context:</strong> Byte-stable KV prefix, structured JSON schemas, bounded compaction.</li>
-          <li><strong>Retrieval &amp; Tools:</strong> Hybrid BM25 + vector RRF, cross-encoder rerank, scoped MCP tools.</li>
-          <li><strong>Quality:</strong> Golden evals in CI, OpenTelemetry traces, tiered routing, and injection guardrails.</li>
+          <li>Set a token budget and reuse shared instructions.</li>
+          <li>Filter results by customer and rank the best matches.</li>
+          <li>Run a repeatable test set whenever the model changes.</li>
         </ul>
       </div>
     </div>

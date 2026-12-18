@@ -367,23 +367,23 @@ export function CloudSummaryBanner() {
   return <div className="arch-compare-cards">
     <div className="arch-mini-card">
       <Network size={20}/>
-      <strong>Packets to HTTP/3</strong>
-      <p>Master TCP congestion control, DNS Anycast, and why QUIC beats mobile packet loss.</p>
+      <strong>Networks</strong>
+      <p>Follow a request from a DNS lookup to a response over HTTP/3.</p>
     </div>
     <div className="arch-mini-card">
       <Box size={20}/>
-      <strong>Docker &amp; Kubernetes</strong>
-      <p>Multi-stage non-root builds, Pods &amp; Services, Readiness probes, and zero-502 rolling deploys.</p>
+      <strong>Containers</strong>
+      <p>Build a small image and watch Kubernetes replace a running pod.</p>
     </div>
     <div className="arch-mini-card">
       <Cloud size={20}/>
-      <strong>IaC &amp; Right-Sized Compute</strong>
-      <p>Locked Terraform state, drift detection, and choosing cleanly between Edge, Lambda, and containers.</p>
+      <strong>Infrastructure</strong>
+      <p>Compare a function, a container and an edge worker for the same task.</p>
     </div>
     <div className="arch-mini-card">
       <Activity size={20}/>
-      <strong>OTel &amp; SLO Budgets</strong>
-      <p>Structured <code>trace_id</code> logs, p99 histograms, and burn-rate alerting that kills pager fatigue.</p>
+      <strong>Monitoring</strong>
+      <p>Trace a slow request and calculate how much downtime is left this month.</p>
     </div>
   </div>
 }

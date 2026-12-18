@@ -395,24 +395,23 @@ export function FactorySimulator({id}: {id: string}) {
 export function FactorySummaryBanner() {
   return <div className="arch-sim dotted">
     <div className="arch-sim-head">
-      <strong>Agent vs. Software Factory — What’s the difference?</strong>
-      <span>A coding agent writes a diff; a Software Factory safely delivers hundreds of diffs a week</span>
+      <strong>From one code change to a release</strong>
     </div>
     <div className="arch-compare-cards">
       <div className="arch-mini-card">
-        <strong><Zap size={15}/> Single Coding Agent (IDE / CLI)</strong>
+        <strong><Zap size={15}/> Coding agent</strong>
         <ul>
-          <li><strong>Scope:</strong> One prompt, one developer’s laptop, manual context pasting.</li>
-          <li><strong>Bottleneck:</strong> Generates code faster than teammates can review it.</li>
-          <li><strong>Safety:</strong> Runs with the developer’s local credentials and shell access.</li>
+          <li>Give an agent a task and the files it needs.</li>
+          <li>Inspect the change it proposes.</li>
+          <li>Decide which tools the agent can use.</li>
         </ul>
       </div>
       <div className="arch-mini-card">
-        <strong><Layers size={15}/> Software Factory (Orchestrated Pipeline)</strong>
+        <strong><Layers size={15}/> Software factory</strong>
         <ul>
-          <li><strong>Scope:</strong> Ticket intake → Spec gate → Ephemeral Sandbox + Digital Twin → Holdout Evals → Canary.</li>
-          <li><strong>Bottleneck solved:</strong> Automates verification, review hygiene, and progressive rollout.</li>
-          <li><strong>Safety:</strong> Credential proxies, egress allowlists, immutable audit trails, and risk-tiered gates.</li>
+          <li>Turn the ticket into a small, testable change.</li>
+          <li>Run checks in an isolated environment.</li>
+          <li>Release to a small group and watch for regressions.</li>
         </ul>
       </div>
     </div>
