@@ -80,11 +80,16 @@ function shade(c,p,color,w,bounds) {
   c.restore()
 }
 
-function render(c,node,unit,style={}){
+function render(c,node,unit,style={},overlay){
   if(!node) return
-  if(Array.isArray(node))return node.forEach(item=>render(c,item,unit,style))
+  if(Array.isArray(node))return node.forEach(item=>render(c,item,unit,style,overlay))
   const {type,props:a}=node
-  if(typeof type==='function')return render(c,type(a),unit,style)
+  if(typeof type==='function')return render(c,type(a),unit,style,overlay)
+  // Moving parts share the same drawing coordinates as the paper beneath them.
+  if(overlay && a['data-motion']!==undefined){
+    overlay.setTransform(c.getTransform())
+    return render(overlay,a.children,unit,style)
+  }
   const {stroke=style.stroke,strokeWidth=style.strokeWidth,fill=style.fill}=a
   c.save()
   for(const [,name,args] of (a.transform||'').matchAll(/(translate|rotate|scale)\((.*?)\)/g)){
@@ -100,7 +105,7 @@ function render(c,node,unit,style={}){
     c.fillStyle=ink
     c.fillText(a.children,a.x,a.y+a.fontSize*.34)
   }else if(a.children){
-    render(c,a.children,unit,{stroke,strokeWidth,fill})
+    render(c,a.children,unit,{stroke,strokeWidth,fill},overlay)
   }else{
     let p=new Path2D(a.d||'')
     if(type==='rect'){
@@ -163,7 +168,10 @@ try{
         line.lineTo(x+unit*(3+rand()*8),y-6*unit)
         stroke(c,line,ink,unit*.46,.32)
       }
-      render(c,svg,unit)
+      const overlay=prop==='kind'?createCanvas(canvas.width,canvas.height).getContext('2d'):undefined
+      if(overlay)overlay.lineCap=overlay.lineJoin='round'
+      render(c,svg,unit,{},overlay)
+      if(overlay)writeFileSync(folder+'/'+key+'-motion.webp',overlay.canvas.toBuffer('image/webp',90))
       const image=c.getImageData(0,0,canvas.width,canvas.height)
       const data=image.data
       for(let i=0;i<data.length;i+=4){

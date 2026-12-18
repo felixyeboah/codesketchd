@@ -41,7 +41,7 @@ function Core(){
     <path d="M103 75h35V35h32m-32 40v36h32" strokeDasharray="5 5"/>
     {server(158,42,green)}<g transform="translate(34 45) rotate(-7 30 30)">{server(0,0,gold)}</g>
     <path d="M39 86q-27-3-19-31m80 31q22-2 18-26" strokeWidth="5"/>
-    {letter(27,40)}{letter(139,37,coral)}{letter(135,110,blue)}
+    {letter(27,40)}<g data-motion="">{letter(139,37,coral)}{letter(135,110,blue)}</g>
     <path d="M44 120v9h-9m52-9v9h10M174 115v14h-8m43-14v14h8" strokeWidth="4"/>
     {star(92,20)}
   </>
@@ -55,9 +55,11 @@ function Backend(){
     <path d="M126 56h78M126 88h78M158 56v32"/>
     {label(165,44,'API',17)}{label(142,72,'{}')}{label(181,72,'<>')}
     <path d="M137 102h28" strokeWidth="5"/>{check(198,105)}
+      <g data-motion="">
     <path d="M89 96l33-36" strokeWidth="11"/><path d="M89 96l33-36" stroke={gold} strokeWidth="7"/>
-    <path d="M117 64q-13-19 8-24l-4 12 10 5 8-9q6 18-15 22Z" fill={paper}/>
-    <circle cx="102" cy="82" r="7" fill={green}/>
+      <path d="M117 64q-13-19 8-24l-4 12 10 5 8-9q6 18-15 22Z" fill={paper}/>
+      <circle cx="102" cy="82" r="7" fill={green}/>
+    </g>
     {star(25,28)}
   </>
 }
@@ -74,7 +76,7 @@ function Frontend(){
       {box(166,57,36,31,violet)}{face(184,71,.55,-2)}{box(166,94,36,12,gold)}
       <path d="M177 114h14"/>
     </g>
-    <path d="M122 61l4 43 10-13 10 16 9-6-10-16 15-3Z" fill={coral}/>
+    <g data-motion=""><path d="M122 61l4 43 10-13 10 16 9-6-10-16 15-3Z" fill={coral}/></g>
     {star(198,24)}
   </>
 }
@@ -87,7 +89,7 @@ function Sql(){
       <path d="M16 92v10h-8m50-10v10h8" strokeWidth="4"/>
     </g>)}
     <path d="M95 58q23-12 26 8m24 5q-17 15-24-5" strokeWidth="5"/>
-    <g transform="rotate(45 119 72)"><path d="M115 76v39h18v-9h-8v-7h8v-9h-8V76" fill={gold}/><circle cx="120" cy="63" r="15" fill={gold}/><circle cx="120" cy="62" r="6" fill={paper}/></g>
+    <g data-motion=""><g transform="rotate(45 119 72)"><path d="M115 76v39h18v-9h-8v-7h8v-9h-8V76" fill={gold}/><circle cx="120" cy="63" r="15" fill={gold}/><circle cx="120" cy="62" r="6" fill={paper}/></g></g>
     {star(119,26)}
   </>
 }
@@ -100,7 +102,7 @@ function Postgres(){
     {face(112,64,1.23)}<path d="M111 93q14 23 27 9-17-5-15-14Z" fill={paper}/>
     <path d="M166 32v38c0 11 52 11 52 0V32" fill={gold}/><ellipse cx="192" cy="32" rx="26" ry="9" fill={paper}/>
     <path d="M166 44c0 11 52 11 52 0m-52 13c0 11 52 11 52 0M160 91l8-2m-4 11 7-3"/>
-    {check(202,112)}
+    <g data-motion="">{check(202,112)}</g>
   </>
 }
 function Sqlite(){
@@ -109,8 +111,8 @@ function Sqlite(){
       <path d="M41 17h81l27 27v79H41Z" fill={paper}/><path d="M122 17v27h27" fill={green}/>
       {face(88,58,1.24)}{box(58,85,72,27,gold)}{label(94,98,'.db',21)}
     </g>
-    <path d="M151 83C141 53 174 22 219 15Q221 47 198 58l-23 3 15 5-34 23" fill={blue}/>
-    <path d="M123 127q44-68 82-98M146 126q51-17 66 0" strokeWidth="3"/>
+    <g data-motion=""><path d="M151 83C141 53 174 22 219 15Q221 47 198 58l-23 3 15 5-34 23" fill={blue}/></g>
+    <g data-motion=""><path d="M123 127q44-68 82-98" strokeWidth="3"/></g><path d="M146 126q51-17 66 0" strokeWidth="3"/>
     <path d="M119 80q12 24 36 4" strokeWidth="5"/>
     {star(31,102)}
   </>
@@ -123,7 +125,7 @@ function Mongo(){
     <g transform="rotate(12 135 70)">{file(124,18,gold)}</g>
     <path d="M80 78V29h62l16 16v32Z" fill={paper}/>{label(118,54,'{ }',23)}
     <path d="M48 70h146l-16 60H65Z" fill="#42c791"/>
-    {face(119,95,1.1)}<path d="M48 70h146" strokeWidth="6"/>
+    <g data-motion="">{face(119,95,1.1)}</g><path d="M48 70h146" strokeWidth="6"/>
     {star(185,22)}
   </>
 }
@@ -139,14 +141,14 @@ function Platform(){
   return <>
     {box(19,93,204,35,blue,17)}
     {[38,70,102,134,166,198].map(x=><circle key={x} cx={x} cy="110" r="9" fill={paper}/>)}
-    {parcel(151,42)}
+    <g data-motion="">{parcel(151,42)}</g>
     <path d="M50 85L35 48l49-21 40 21" strokeWidth="17"/>
     <path d="M50 85L35 48l49-21 40 21" stroke={coral} strokeWidth="12"/>
     <circle cx="35" cy="48" r="10" fill={gold}/>
     {box(24,73,53,19,coral)}
     {box(67,15,50,39,paper,14)}{face(92,33,.78)}
     <path d="M117 50l-11 18 9 10m14-28 11 18-9 10" strokeWidth="4"/>
-    {check(188,76)}{star(145,23)}
+    <g data-motion="">{check(188,76)}</g>{star(145,23)}
   </>
 }
 function Agent(){
@@ -160,8 +162,9 @@ function Agent(){
     <path d="M152 50h32m-32 11h55m-55 39h41m-41 13h53"/>
     {label(182,81,'{ }',22)}
     <path d="M91 110q18 22 49-8" strokeWidth="10"/>
+      <g data-motion="">
     <path d="M128 115l45-84 12 7-46 84-14 8Z" fill={gold}/>
-    <circle cx="133" cy="108" r="11" fill={violet}/>{star(205,20)}
+      <circle cx="133" cy="108" r="11" fill={violet}/></g>{star(205,20)}
   </>
 }
 function Verification(){
@@ -174,8 +177,10 @@ function Verification(){
     <path d="M119 13l40 13q0 49-40 65-40-16-40-65Z" fill={gold}/>
     {face(118,44,1.08,-2)}
     <path d="M112 105h15m-15 9h15"/>
+      <g data-motion="">
     <path d="M155 70l47-36" strokeWidth="13"/><path d="M155 70l47-36" stroke={paper} strokeWidth="9"/>
-    <path d="M164 64l31-24" strokeDasharray="6 9" stroke={coral} strokeWidth="10"/>
+      <path d="M164 64l31-24" strokeDasharray="6 9" stroke={coral} strokeWidth="10"/>
+    </g>
     {star(50,35)}
   </>
 }
@@ -185,7 +190,7 @@ function Foundations(){
     <path d="M62 39q23-5 19 15m45-33q-11 4-7 16m44-5q-15-1-15 11m38 17q-17-10-21 6"/>
     {face(119,56,1.3)}
     <path d="M52 96l18-16m87-2 21 17m-68 6V86" strokeWidth="4"/>
-    {['rain','bow','!'].map((t,i)=><g key={t}>{box(21+i*69,97,61,34,[blue,gold,green][i])}{label(52+i*69,114,t,17)}</g>)}
+    <g data-motion="">{['rain','bow','!'].map((t,i)=><g key={t}>{box(21+i*69,97,61,34,[blue,gold,green][i])}{label(52+i*69,114,t,17)}</g>)}</g>
     {star(30,54)}{star(209,36)}
   </>
 }
@@ -194,9 +199,10 @@ function Retrieval(){
     {box(20,38,122,90,coral)}
     {[blue,gold,green].map((c,i)=><g key={c}>{box(27+i*34,25+i*8,32,92-i*8,c)}<path d={`M34 ${39+i*8}h18m-18 58h18`}/></g>)}
     <g transform="rotate(10 167 77)">{file(141,20)}</g>
+      <g data-motion="">
     <path d="M168 94l40 32" strokeWidth="17"/><path d="M168 94l40 32" stroke={gold} strokeWidth="11"/>
-    <circle cx="140" cy="73" r="44" fill={violet}/><circle cx="140" cy="73" r="36" fill={paper}/>
-    {face(138,70,1.2,-3)}{star(212,49)}
+      <circle cx="140" cy="73" r="44" fill={violet}/><circle cx="140" cy="73" r="36" fill={paper}/>
+      {face(138,70,1.2,-3)}</g>{star(212,49)}
   </>
 }
 function Evaluate(){
@@ -209,26 +215,26 @@ function Evaluate(){
     <path d="M34 111L19 81l19 5Q15 41 65 30Q112 39 90 87l14 11-18 4-3 23H44Z" fill={gold}/>
     <path d="M52 34l-4-13 15 8 10-11 2 16" fill={coral}/>
     {face(64,62)}<path d="M55 79l12 9 14-10Z" fill={coral}/>
-    <path d="M76 99q19 11 40-8" strokeWidth="5"/>{check(113,90)}
+    <path d="M76 99q19 11 40-8" strokeWidth="5"/><g data-motion="">{check(113,90)}</g>
     {star(212,22)}
   </>
 }
 function Linear(){
   return <>
-    <path d="M77 65V42h86v23"/>
-    {box(87,12,66,43,green,17)}{face(120,31,.98)}
+    <g data-motion=""><path d="M77 65V42h86v23"/></g>
+    <g data-motion="">{box(87,12,66,43,green,17)}{face(120,31,.98)}</g>
     {[2,5,4,1].map((n,i)=><g key={n}>
       {box(21+i*51,69,45,47,i===1||i===2?gold:paper)}
       {label(43+i*51,92,String(n),24)}
     </g>)}
-    <path d="M71 57l6 8 6-8m74 0 6 8 6-8M74 121v8h92v-8" strokeWidth="3"/>
+    <g data-motion=""><path d="M71 57l6 8 6-8m74 0 6 8 6-8" strokeWidth="3"/></g><path d="M74 121v8h92v-8" strokeWidth="3"/>
     {star(43,37)}{star(202,42)}
   </>
 }
 function Trees(){
   return <>
     <path d="M119 32L67 71 32 113m35-42 30 42m22-81 53 39-31 42m31-42 35 42" strokeWidth="6"/>
-    <path d="M87 34Q59 5 44 26q9 23 43 8M160 37q17-33 43-19-4 28-43 19" fill={green}/>
+    <g data-motion=""><path d="M87 34Q59 5 44 26q9 23 43 8M160 37q17-33 43-19-4 28-43 19" fill={green}/></g>
     {[[67,71,4],[172,71,12],[32,113,2],[97,113,6],[141,113,10],[207,113,14]].map(([x,y,n],i)=><g key={x}><circle cx={x} cy={y} r="17" fill={i<2?blue:paper}/>{label(x,y,String(n))}</g>)}
     {box(87,13,64,41,gold,19)}{face(107,32,.75)}{label(137,34,'8',20)}
   </>
@@ -240,7 +246,7 @@ function Graphs(){
     <path d="M46 99l77-8 60-24m-60 24L90 60" strokeDasharray="4 6"/>
     <path d="M46 99l44-39 93 7" stroke={ink} strokeWidth="8"/><path d="M46 99l44-39 93 7" stroke={gold} strokeWidth="4"/>
     {[[46,99],[90,60],[123,91]].map(([x,y])=><circle key={x} cx={x} cy={y} r="10" fill={y===91?blue:green}/>)}
-    <path d="M183 69Q132 15 183 11Q234 15 183 69Z" fill={coral}/>{face(183,31,.76,-2)}
+    <g data-motion=""><path d="M183 69Q132 15 183 11Q234 15 183 69Z" fill={coral}/>{face(183,31,.76,-2)}</g>
     {star(118,24)}
   </>
 }
@@ -252,7 +258,7 @@ function Crypto(){
     <path d="M89 69V47a31 31 0 0 1 62 0v22" strokeWidth="16"/>
     <path d="M89 69V47a31 31 0 0 1 62 0v22" stroke={blue} strokeWidth="11"/>
     {box(70,53,99,76,gold,14)}{face(119,79,1.2)}
-    {box(86,103,66,19,ink)}<path d="M101 112h1m16 0h1m16 0h1" stroke="white" strokeWidth="6"/>
+    {box(86,103,66,19,ink)}<g data-motion=""><path d="M101 112h1m16 0h1m16 0h1" stroke="white" strokeWidth="6"/></g>
     {star(177,20)}
   </>
 }
@@ -262,9 +268,11 @@ function Auth(){
     <path d="M30 46h156M43 35h1m9 0h1m9 0h1"/>
     <circle cx="76" cy="85" r="31" fill={violet}/>{face(76,82)}
     <path d="M120 63h50m-50 13h34"/>
+      <g data-motion="">
     <g transform="rotate(-23 162 100)">
-      <path d="M106 95h76v13h-57v12h-9v-12h-10Z" fill={gold}/>
-      <circle cx="189" cy="101" r="23" fill={gold}/><circle cx="193" cy="101" r="10" fill={paper}/>
+        <path d="M106 95h76v13h-57v12h-9v-12h-10Z" fill={gold}/>
+        <circle cx="189" cy="101" r="23" fill={gold}/><circle cx="193" cy="101" r="10" fill={paper}/>
+      </g>
     </g>
     {check(185,33)}{star(214,62)}
   </>
@@ -273,7 +281,7 @@ function Defense(){
   return <>
     {server(153,52,blue)}
     <path d="M19 52l46 18-20-26 34-3m-55 69 49-18" strokeDasharray="6 6"/>
-    <path d="M65 61l11 13-16 1m5 29 12-14-17-1"/>
+    <g data-motion=""><path d="M37 56l12 12-16 1M37 96l13-13-17-1"/></g>
     <path d="M105 16l51 17q0 75-51 100Q54 108 54 33Z" fill={green}/>
     <path d="M68 42l37-12 36 12" stroke={paper} strokeWidth="5"/>
     {face(104,69,1.27,-3)}
@@ -287,7 +295,7 @@ function Networking(){
     <path d="M69 48q12-24 43-30l11 17-18 14-21-2-10 13ZM64 94l28 3 15 15-6 16q-26-8-37-34ZM142 24q34 21 31 51l-14-7-9-22-16-7Z" fill={green}/>
     {face(116,69,1.3)}
     <path d="M61 66C-65 148 190 121 215 51Q226 23 165 34" strokeDasharray="5 5"/>
-    <g transform="rotate(-22 190 79)">{letter(190,79,gold)}</g>
+    <g data-motion=""><g transform="rotate(-22 190 79)">{letter(190,79,gold)}</g></g>
     {star(36,39)}{star(191,120)}
   </>
 }
@@ -295,7 +303,7 @@ function Containers(){
   return <>
     <path d="M27 96h158q5-32 39-38l-8 22 16 9-23 10q-49 44-137 30-33-3-45-33Z" fill={blue}/>
     {face(68,110,.78,-2)}
-    <path d="M111 111q17 25 39 1M30 81Q5 57 20 55q12 0 10 26m6-7q0-42 14-29 6 7-14 29" fill={blue}/>
+    <path d="M111 111q17 25 39 1" fill={blue}/><g data-motion=""><path d="M30 81Q5 57 20 55q12 0 10 26m6-7q0-42 14-29 6 7-14 29" fill={blue}/></g>
     {[green,gold,coral].map((c,i)=><g key={c} transform={`translate(${[47,114,82][i]} ${i===2?25:61})`}>
       {box(0,0,64,34,c,4)}<path d="M12 7v20m13-20v20m14-20v20m13-20v20"/>
     </g>)}
@@ -306,7 +314,7 @@ function Ops(){
   return <>
     <path d="M49 97C11 97 12 44 49 44c9-48 82-39 83 4 42-11 46 49 13 49Z" fill={paper}/>
     {face(86,64,1.3)}
-    <path d="M49 104l-8 17m31-17-9 24m33-24-7 16" stroke="#388aca" strokeWidth="5"/>
+    <g data-motion=""><path d="M49 104l-8 17m31-17-9 24m33-24-7 16" stroke="#388aca" strokeWidth="5"/></g>
     {box(112,69,106,55,ink,9)}
     <path d="M120 99h18l9-16 10 28 13-22 8 10h29" stroke={green} strokeWidth="4"/>
     <path d="M107 124h117l-10 9h-97Z" fill={blue}/>
@@ -323,7 +331,7 @@ function Practice(){
     {box(77,114,86,19,violet)}
     <path d="M91 123h58"/>
     {check(184,108)}
-    <path d="M23 82l6 12m22 15 4 9M180 30l11-13m20 60 10 7" stroke={coral} strokeWidth="5"/>
+    <g data-motion=""><path d="M23 82l6 12m22 15 4 9M180 30l11-13m20 60 10 7" stroke={coral} strokeWidth="5"/></g>
     {star(45,23)}{star(214,39)}{star(79,95)}
   </>
 }

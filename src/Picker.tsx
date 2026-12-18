@@ -37,7 +37,10 @@ function loadSavedPlan(): SavedPlan | null {
 }
 
 function CardSketch({kind}: {kind: keyof typeof engineering}) {
-  return <img src={`/sketches/${kind}.webp`} loading="lazy" decoding="async" alt=""/>
+  return <span className="sketch-layers" data-scene={kind}>
+    <img src={`/sketches/${kind}.webp`} loading="lazy" decoding="async" alt=""/>
+    <img className="moving-part" src={`/sketches/${kind}-motion.webp`} loading="lazy" decoding="async" alt=""/>
+  </span>
 }
 
 function Choice({language, wide = false}: {language: Language, wide?: boolean}) {
