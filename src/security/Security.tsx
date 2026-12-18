@@ -1,3 +1,4 @@
+import {Playbook} from '../architecture/Playbook'
 import {ConceptNotes} from '../architecture/ConceptNotes'
 import {useEffect, useState, type CSSProperties} from 'react'
 import {AlertTriangle, ArrowLeft, ArrowRight, Bug, Check, CheckCircle2, Clock, Code2, Eye, Layers, Lightbulb, Moon, Scale, ShieldCheck, Sparkles, Sun} from 'lucide-react'
@@ -293,17 +294,7 @@ export default function Security({topicId}: {topicId?: string}) {
           <FlawChallenge flaw={mod.flawChallenge}/>
         </section>
 
-        <section className="arch-section">
-          <h2>Production hardening checklist</h2>
-          <ol className="arch-steps-list">
-            {mod.steps.map(s => (
-              <li key={s.title}>
-                <strong>{s.title}</strong>
-                <p><RichText text={s.body}/></p>
-              </li>
-            ))}
-          </ol>
-        </section>
+        <Playbook key={mod.id} title="Production hardening checklist" steps={mod.steps}/>
 
         <section className="arch-section">
           <h2><Scale size={21}/>Trade-offs: choosing the right defense</h2>

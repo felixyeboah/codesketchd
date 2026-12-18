@@ -1,3 +1,4 @@
+import {Playbook} from './Playbook'
 import {ConceptNotes} from './ConceptNotes'
 import {useEffect, useState, type CSSProperties} from 'react'
 import {AlertTriangle, ArrowLeft, ArrowRight, Bug, Check, CheckCircle2, Clock, Code2, Compass, Eye, Layers, Lightbulb, Moon, Scale, Sparkles, Sun} from 'lucide-react'
@@ -301,17 +302,7 @@ export default function Architecture({topicId}: {topicId?: string}) {
           </section>
         )}
 
-        <section className="arch-section">
-          <h2>Step-by-step playbook</h2>
-          <ol className="arch-steps-list">
-            {topic.steps.map(s => (
-              <li key={s.title}>
-                <strong>{s.title}</strong>
-                <p><RichText text={s.body}/></p>
-              </li>
-            ))}
-          </ol>
-        </section>
+        <Playbook key={topic.id} title="Step-by-step playbook" steps={topic.steps}/>
 
         <section className="arch-section">
           <h2><Scale size={21}/>Trade-offs: when to use what</h2>

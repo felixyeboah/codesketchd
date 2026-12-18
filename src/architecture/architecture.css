@@ -189,7 +189,7 @@ a.arch-progress-chip:hover{background:var(--yellow);color:var(--dark);border-col
 .arch-mini-card{padding:18px 20px;border-radius:16px;border:2px solid var(--dark);background:var(--bg)}
 .arch-mini-card>strong{display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:15.5px;line-height:1.3}
 .arch-mini-card ul{margin:10px 0 0;padding-left:18px;display:grid;gap:7px;font-size:14.5px;line-height:1.5}
-.arch-sim-out code,.arch-mini-card code,.idea-notes code,.arch-section>p code,.arch-analogy code,.arch-lead code,.db-lesson-meta code,.arch-quiz code,.study-ex-goal code,.study-case-scenario code,.study-bug-card>p code,.study-practice-card>p code,.study-walkthrough code,.study-fix-steps code,.study-fix-reveal p code,.study-root-cause code,.study-takeaway code,.study-hint-box code,.study-check-result code,.arch-pitfalls code,.arch-steps-list code{
+.arch-sim-out code,.arch-mini-card code,.idea-notes code,.arch-section>p code,.arch-analogy code,.arch-lead code,.db-lesson-meta code,.arch-quiz code,.study-ex-goal code,.study-case-scenario code,.study-bug-card>p code,.study-practice-card>p code,.study-walkthrough code,.study-fix-steps code,.study-fix-reveal p code,.study-root-cause code,.study-takeaway code,.study-hint-box code,.study-check-result code,.arch-pitfalls code,.lesson-guide code{
   font-family:var(--mono);font-size:.86em;font-weight:620;padding:1.5px 6px;border-radius:5px;
   background:color-mix(in srgb,var(--ink) 9%,transparent);color:var(--ink)
 }
@@ -263,12 +263,36 @@ a.arch-progress-chip:hover{background:var(--yellow);color:var(--dark);border-col
   .idea-switch button{flex:1;padding-inline:6px}
 }
 
-.arch-steps-list{list-style:none;padding:0;margin:0;display:grid;gap:14px}
-.arch-steps-list li{
-  padding:17px 20px;border-radius:16px;border:1.6px solid var(--line);background:var(--surface)
+.lesson-guide{overflow-wrap:anywhere}
+.guide-head,.guide-actions,.guide-track,.lesson-guide button{display:flex;align-items:center;gap:8px}
+.guide-head,.guide-actions{justify-content:space-between;flex-wrap:wrap;gap:12px}
+.guide-head h2{margin:0}
+.lesson-guide button{font-size:14px;font-weight:700;color:var(--ink);min-height:42px}
+.lesson-guide button:disabled{opacity:.42;cursor:default}
+.guide-toggle,.guide-actions button{padding:8px 14px;background:var(--surface);border:1px solid var(--ring);border-radius:11px}
+.guide-actions button:last-child{background:var(--yellow);color:var(--dark);border:1.5px solid var(--dark);box-shadow:2px 2px var(--dark)}
+.guide-toggle:hover,.guide-actions button:enabled:hover{border-color:var(--ink)}
+.guide-track{margin:18px 0 12px;position:relative;justify-content:space-between;gap:0}
+.guide-track::before{content:"";position:absolute;left:20px;right:20px;border-top:2px dashed var(--ring)}
+.guide-track button{position:relative;justify-content:center;width:44px;padding:0}
+.guide-track span{display:grid;place-items:center;width:36px;height:36px;border-radius:49% 52% 47% 54%;border:1.5px solid var(--outline);background:var(--surface);font:750 23px var(--drawn)}
+.guide-track button:hover span{background:var(--subtle)}
+.guide-track button[aria-current] span{background:var(--yellow);color:var(--dark);border-color:var(--dark);box-shadow:2px 2px var(--dark);transform:rotate(-5deg)}
+.guide-list{list-style:none;margin:16px 0;padding:0}
+.guide-list li{padding:18px 22px 22px;border-left:4px solid var(--yellow);border-radius:0 16px 16px 0;background:color-mix(in srgb,var(--yellow) 10%,var(--surface))}
+.guide-list li:not([hidden])+li{margin-top:14px}
+.guide-number{font:700 21px var(--drawn);color:var(--muted)}
+.guide-list h3{margin:5px 0 9px;font-size:19px;line-height:1.35;letter-spacing:-.025em}
+.guide-list p{margin:0;color:var(--muted);font-size:16px;line-height:1.62;max-width:76ch}
+@media(max-width:540px){
+  .guide-list li{padding:14px 16px 18px}
+  .guide-list p{font-size:15px}
+  .guide-list h3{font-size:17px}
 }
-.arch-steps-list strong{display:block;margin-bottom:5px;font-size:16px}
-.arch-steps-list p{margin:0;color:var(--muted);line-height:1.58}
+@media print{
+  .lesson-guide .guide-track,.lesson-guide button{display:none}
+  .guide-list li[hidden]{display:list-item}
+}
 
 .arch-table-wrap{overflow-x:auto;border:2px solid var(--dark);border-radius:16px;background:var(--surface)}
 .arch-table{width:100%;border-collapse:collapse;font-size:14.5px;line-height:1.5}
