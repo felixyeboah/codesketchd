@@ -1,9 +1,10 @@
+import {ProjectArt} from './ProjectArt'
 import {ArrowLeft,ArrowRight,Check,ArrowLeftRight,Square} from 'lucide-react'
 import {hrefFor} from '../course'
 import {Back,useProgress} from '../progress'
 import {useBrowserValue} from '../browserState'
 import {Sparks,celebrate} from '../Sparks'
-import {Cup,ProjectSteps,savedStages,stages,stageTitle} from './ProjectPath'
+import {ProjectSteps,savedStages,stages,stageTitle} from './ProjectPath'
 import {getProject,getStage} from './catalog'
 import {Command,DownloadProject,Explorer} from './Workbench'
 import Counter from './Counter'
@@ -172,7 +173,7 @@ export default function Projects({stage,section}:{stage?:string,section?:string}
           <a key={l} href={hrefFor(l,url)} aria-label={'Try in '+labels[l]}>{labels[l]}</a>)}
       </div>
     </div>
-    <div className="cafe-title"><Cup/><div><span className="chapter-num">{name} · {proj.domain}</span><h1>{title}</h1></div></div>
+    <div className="cafe-title"><ProjectArt language={language}/><div><span className="chapter-num">{name} · {proj.domain}</span><h1>{title}</h1></div></div>
     <ProjectSteps current={id} done={done}/>
     <div className="cafe-lesson" key={id+part}>
       {!simple && level===2 && <div className="service-parts" role="navigation" aria-label="Microservices lessons">
