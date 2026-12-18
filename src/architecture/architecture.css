@@ -19,8 +19,8 @@ a.arch-progress-chip:hover{background:var(--yellow);color:var(--dark);border-col
 
 /* Hero */
 .arch-eyebrow{
-  display:inline-flex;align-items:center;gap:7px;padding:6px 14px;border-radius:999px;
-  font-size:12.5px;font-weight:800;line-height:1.15;white-space:nowrap;
+  max-width:100%;display:inline-flex;align-items:center;gap:7px;padding:6px 14px;border-radius:999px;
+  font-size:12.5px;font-weight:800;line-height:1.15;white-space:normal;
   text-transform:uppercase;letter-spacing:.55px;
   background:#fff2c2;color:#5c3a00;border:1.6px solid var(--dark);
   box-shadow:2px 2px 0 var(--dark);margin-bottom:16px
@@ -29,7 +29,7 @@ a.arch-progress-chip:hover{background:var(--yellow);color:var(--dark);border-col
 .arch-hero-art{width:100%;height:auto;display:block}
 .arch-card-art{width:100%;height:auto;display:block}
 .arch-home .hero-inner{padding:32px 0 48px;gap:32px}
-.arch-home .hero-copy p{margin:22px 0 26px}
+.arch-home .hero-copy p{margin-block:24px}
 
 /* Cheat sheet */
 .arch-cheatsheet{padding-block:48px 16px}

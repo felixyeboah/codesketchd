@@ -2,7 +2,7 @@
 .picker-bar .brand img{width:43px}
 .picker{padding:clamp(34px,5.5vh,68px) 0 76px;text-align:center}
 .pick-heading{position:relative;width:fit-content;max-width:90%;margin:0 auto 28px}
-.pick-heading h1{font-size:clamp(46px,5.5vw,76px);letter-spacing:-.06em;font-weight:850;line-height:1.08}
+.pick-heading h1{font-size:clamp(40px,4.5vw,56px);letter-spacing:-.05em;font-weight:800;line-height:1.08}
 .pick-heading h1 span{position:relative;isolation:isolate;white-space:nowrap}
 .pick-heading h1 svg{position:absolute;z-index:-1;bottom:-.07em;left:0;width:100%;fill:var(--yellow)}
 .pick-heading p{font-size:clamp(16px,1.45vw,19.5px);letter-spacing:-.3px;color:var(--muted);margin:17px auto 0;line-height:1.48;max-width:54ch}
@@ -290,23 +290,18 @@ body:has(.guide[open]){overflow:hidden}
 :root[data-language=python][data-theme=dark]{--blue:#6adcb5;--blue-text:#74e3bb}
 [data-language=python] .run{background:#7ae1ba}
 [data-language=python] .run:enabled:hover{background:#91ebcb}
-[data-language=python] .hero h1{font-size:clamp(50px,6.3vw,84px)}
 :root[data-language=html-css]{--blue:#7c5cff;--blue-text:#5b3cd6}
 :root[data-language=html-css][data-theme=dark]{--blue:#b49eff;--blue-text:#c4b3ff}
 [data-language=html-css] .run{background:#c8b6ff}
 [data-language=html-css] .run:enabled:hover{background:#d7caff}
-[data-language=html-css] .hero h1{font-size:clamp(40px,4.5vw,66px)}
-[data-language=html-css] .hero h1>span:first-child{white-space:nowrap}
 :root[data-language=javascript]{--blue:#c97a00;--blue-text:#995c00}
 :root[data-language=javascript][data-theme=dark]{--blue:#ffcb57;--blue-text:#ffd67a}
 [data-language=javascript] .run{background:#ffd24c}
 [data-language=javascript] .run:enabled:hover{background:#ffdf78}
-[data-language=javascript] .hero h1{font-size:clamp(42px,5vw,70px)}
 :root[data-language=typescript]{--blue:#2f6feb;--blue-text:#1d57c9}
 :root[data-language=typescript][data-theme=dark]{--blue:#79b2ff;--blue-text:#9ac5ff}
 [data-language=typescript] .run{background:#8fc0ff}
 [data-language=typescript] .run:enabled:hover{background:#a8cfff}
-[data-language=typescript] .hero h1{font-size:clamp(42px,5vw,70px)}
 :root[data-language=csharp]{--blue:#9b3dc7;--blue-text:#7c24a8}
 :root[data-language=csharp][data-theme=dark]{--blue:#d396ff;--blue-text:#dfadff}
 [data-language=csharp] .run{background:#dfa8ff}
@@ -355,7 +350,7 @@ body:has(.guide[open]){overflow:hidden}
   .picker-bar .brand img{width:36px}
   .course-brand{gap:6px}
   .pick-heading{margin-bottom:22px}
-  .pick-heading h1{font-size:clamp(32px,9vw,48px)}
+  .pick-heading h1{font-size:clamp(30px,8vw,44px)}
   .pick-heading p{font-size:15.5px;margin-top:12px}
   .picker{padding-top:26px}
   .language-pair,.language-trio{grid-template-columns:1fr;gap:20px}
@@ -371,8 +366,6 @@ body:has(.guide[open]){overflow:hidden}
   .step-num{width:28px;height:28px;font-size:12.5px}
   .journey-step-action{grid-column:2 / -1;display:flex;align-items:center;justify-content:space-between;width:100%;padding-top:8px;border-top:1px solid var(--line)}
   .guide>div{padding:20px}
-  [data-language=python] .hero h1{font-size:clamp(43px,11vw,74px)}
-  [data-language=html-css] .hero h1,[data-language=javascript] .hero h1,[data-language=typescript] .hero h1{font-size:clamp(34px,8.5vw,58px)}
 }
 @media(max-width:420px){
   .course-brand .brand,.picker-bar .brand{font-size:21px}
