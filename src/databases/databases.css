@@ -1,0 +1,52 @@
+.db-home h2{font-size:clamp(26px,3vw,36px);letter-spacing:-.04em;margin:0 0 22px}
+.db-courses{padding-top:44px}
+.db-home .arch-topic-top{justify-content:flex-start;font-size:14px;font-weight:700}
+.db-home .arch-topic-card h3{font-size:25px;letter-spacing:-.03em}
+.db-home .arch-topic-foot{margin-top:auto}
+.db-courses>.arch-sim{margin-top:40px}
+.db-home .arch-cheatsheet{padding-bottom:80px}
+.db-page{max-width:1080px;overflow-wrap:anywhere}
+.db-page .arch-lesson-banner{grid-template-columns:minmax(0,1fr) 26%;padding:clamp(20px,3vw,38px)}
+.db-page .db-banner-art{width:100%}
+.db-page .arch-analogy{border:0;border-left:4px solid var(--yellow);border-radius:0 14px 14px 0;box-shadow:none;padding:18px 22px}
+.db-page .arch-section{scroll-margin-top:22px;margin-top:44px}
+.db-page .arch-section h2{letter-spacing:-.03em;font-size:clamp(23px,2vw,28px)}
+.db-page h2 svg,.db-page .arch-analogy-title svg{flex:none}
+.db-page .db-lesson-list{gap:0;border:1px solid var(--ring);border-radius:18px;overflow:hidden}
+.db-page .db-lesson-row{border:0;border-radius:0;box-shadow:none;transform:none;align-items:center}
+.db-page .db-lesson-row+.db-lesson-row{border-top:1px solid var(--line)}
+.db-page .db-lesson-row:is(:hover,:focus-visible){background:var(--subtle);outline-offset:-4px}
+.db-duration{display:flex;align-items:center;gap:6px;margin-top:10px;font-size:13px;color:var(--muted);font-weight:600}
+.db-reading{display:grid;grid-template-columns:185px minmax(0,1fr);gap:40px;align-items:start;margin-top:40px}
+.db-index{position:sticky;top:24px;display:grid;gap:3px}
+.db-index strong{margin-bottom:10px}
+.db-index a{display:flex;align-items:center;gap:10px;padding:10px 8px;border-radius:8px;color:var(--muted);font-size:15px;font-weight:600}
+.db-index a span{font:13px var(--mono);color:var(--blue-text)}
+.db-index a:is(:hover,:focus-visible){background:var(--subtle);color:var(--ink)}
+.db-body{min-width:0}
+.db-body :is(.arch-concept-card,.study-example-card,.study-case-card,.study-practice-card,.study-bug-card,.arch-quiz){
+  border:1px solid var(--ring);box-shadow:none;border-radius:16px
+}
+.db-body .arch-concept-top{flex-wrap:wrap}
+.db-body .arch-num-badge{white-space:normal}
+.db-body .arch-plain,.db-body .arch-detail{line-height:1.6}
+.db-body .arch-section:target>h2{text-decoration:underline var(--yellow) 4px;text-underline-offset:6px}
+@media(max-width:960px){
+  .db-reading{display:block;margin-top:0}
+  .db-index{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));position:static;margin-bottom:24px;gap:5px}
+  .db-index strong{grid-column:1/-1;width:100%;margin:0 0 6px}
+  .db-index a{justify-content:center;background:var(--surface);border:1px solid var(--line);font-size:14px}
+  .db-index a span{display:none}
+}
+@media(max-width:700px){
+  .db-page .arch-lesson-banner{grid-template-columns:1fr}
+  .db-page .db-banner-art{width:145px;justify-self:center;grid-row:1}
+  .db-page .db-lesson-row{align-items:flex-start;gap:10px;padding:18px 14px}
+  .db-page .db-lesson-row>svg{display:none}
+  .db-home .db-thumb{grid-row:1;justify-self:center;width:155px}
+  :is(.db-home,.db-page>.arch-section) .arch-table:has(td[data-label]){display:block;min-width:0}
+  .arch-table:has(td[data-label]) thead{position:absolute;clip-path:inset(50%);width:1px;overflow:hidden}
+  .arch-table:has(td[data-label]) :is(tbody,tr,td){display:block;width:100%}
+  .arch-table:has(td[data-label]) td:first-child{background:var(--subtle)}
+  .arch-table td[data-label]::before{content:attr(data-label);display:block;font-weight:700;color:var(--blue-text)}
+}

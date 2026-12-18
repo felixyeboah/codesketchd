@@ -14,6 +14,7 @@ import {useProgress} from '../progress'
 import {useBrowserValue} from '../browserState'
 import {track} from '../analytics'
 import '../architecture/architecture.css'
+import './databases.css'
 
 const DONE_KEY = 'gosketch-db-lessons-done'
 const TOTAL_LESSONS = Object.values(dbLessons).reduce((n, list) => n + list.length, 0)
@@ -29,8 +30,8 @@ function MultiQuiz({quizzes, completed, onComplete, resetKey}: {quizzes: DbQuizI
   const [answers, setAnswers] = useState<Record<number, number>>({})
   useEffect(() => { setAnswers({}) }, [resetKey])
 
-  return <section className="arch-section arch-quiz">
-    <h2><CheckCircle2 size={22}/>Mastery checks ({quizzes.length} questions)</h2>
+  return <section className="arch-section arch-quiz" id="quiz">
+    <h2><CheckCircle2 size={22}/>Knowledge check</h2>
     <div style={{display: 'grid', gap: 24}}>
       {quizzes.map((q, qi) => {
         const picked = answers[qi]
@@ -110,7 +111,7 @@ export default function Databases({topicId, lessonParam}: {topicId?: string, les
     </div></header>
 
     {!topic ? (
-      <main className="arch-home">
+      <main className="arch-home db-home">
         <section className="hero dotted">
           <div className="wrap hero-inner">
             <div className="hero-copy">
@@ -122,17 +123,45 @@ export default function Databases({topicId, lessonParam}: {topicId?: string, les
               <p>Master SQL, PostgreSQL, SQLite, and MongoDB through 24 structured lessons with worked input/output tables, interactive query practice, bug hunts, and production case studies.</p>
               <div className="actions">
                 <a className="button primary" href="/databases/sql/1.1">Start SQL Lesson 1 <ArrowRight size={20}/></a>
-                <a className="button outline" href="/architecture">Systems Architecture</a>
+                <a className="button outline" href="#courses" onClick={event => event.stopPropagation()}>Browse courses</a>
               </div>
             </div>
             <DbHeroArt/>
           </div>
         </section>
 
+        <section className="wrap db-courses" id="courses">
+          <h2>Choose a course</h2>
+          <div className="arch-topic-grid">
+            {dbTopics.map(item => {
+              const lessons = dbLessons[item.id]
+              const countDone = lessons.filter(l => done.includes(`${item.id}/${l.id}`)).length
+              return <a key={item.id} href={`/databases/${item.id}`} style={{'--wash': item.paper} as CSSProperties} className={`arch-topic-card ${countDone === lessons.length ? 'done' : ''}`}>
+                <div className="arch-topic-top">
+                  <span className="arch-step-num">{countDone === lessons.length ? <Check size={16}/> : item.step}</span>
+                  <span>{item.category === 'relational' ? 'Relational' : 'Document database'}</span>
+                </div>
+                <div className="arch-topic-main db-card-main">
+                  <div>
+                    <h3>{item.name}</h3>
+                    <p>{item.description}</p>
+                  </div>
+                  <div className="db-thumb"><TrackCardArt kind={item.id}/></div>
+                </div>
+                <div className="arch-topic-foot">
+                  <span>{countDone ? `${countDone} of ${lessons.length} complete` : `${lessons.length} lessons`}</span>
+                  <ArrowRight size={17}/>
+                </div>
+              </a>
+            })}
+          </div>
+          <DbPickerHelper/>
+        </section>
+
         <section className="wrap arch-cheatsheet">
           <div className="arch-cheat-head">
-            <h2>Relational vs Non-Relational — in plain English</h2>
-            <p>Every database makes a trade-off between strict structure + joins (Relational) and flexible self-contained documents (Non-Relational).</p>
+            <h2>Tables or documents?</h2>
+            <p>Compare how relational databases and MongoDB organize and retrieve data.</p>
           </div>
           <div className="arch-table-wrap">
             <table className="arch-table">
@@ -143,64 +172,27 @@ export default function Databases({topicId, lessonParam}: {topicId?: string, les
                 {dbComparison.map(row => (
                   <tr key={row.feature}>
                     <td><strong>{row.feature}</strong></td>
-                    <td>{row.relational}</td>
-                    <td>{row.nonRelational}</td>
+                    <td data-label="Relational">{row.relational}</td>
+                    <td data-label="MongoDB">{row.nonRelational}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-          <div style={{marginTop: 22}}><DbPickerHelper/></div>
         </section>
 
-        <section className="wrap arch-curriculum">
-          {([
-            {cat: 'relational', pill: '01 · Relational Databases', note: 'Structured tables, foreign keys, joins, indexes, MVCC, WAL mode, and ACID guarantees.'},
-            {cat: 'non-relational', pill: '02 · Non-Relational (NoSQL) Databases', note: 'Flexible BSON documents, embedding vs referencing patterns, aggregation pipelines, and sharding.'},
-          ] as const).map(group => (
-            <div key={group.cat} className="arch-tier-block">
-              <div className="arch-tier-head">
-                <span className="arch-tier-pill">{group.pill}</span>
-                <p>{group.note}</p>
-              </div>
-              <div className="arch-topic-grid">
-                {dbTopics.filter(t => t.category === group.cat).map(item => {
-                  const lessons = dbLessons[item.id]
-                  const countDone = lessons.filter(l => done.includes(`${item.id}/${l.id}`)).length
-                  return <a key={item.id} href={`/databases/${item.id}`} style={{'--wash': item.paper} as CSSProperties} className={`arch-topic-card ${countDone === lessons.length ? 'done' : ''}`}>
-                    <div className="arch-topic-top">
-                      <span className="arch-step-num">{countDone === lessons.length ? <Check size={16}/> : item.step}</span>
-                      <span className="arch-read-time"><BookOpen size={14}/>{lessons.length} lessons · {countDone > 0 ? `${countDone}/${lessons.length} done` : item.category === 'relational' ? 'Relational' : 'NoSQL'}</span>
-                    </div>
-                    <div className="arch-topic-main db-card-main">
-                      <div>
-                        <h3>{item.name}</h3>
-                        <p>{item.description}</p>
-                      </div>
-                      <div className="db-thumb"><TrackCardArt kind={item.id}/></div>
-                    </div>
-                    <div className="arch-topic-foot">
-                      <span>{lessons.length} progressive lessons · practice &amp; case studies</span>
-                      <ArrowRight size={17}/>
-                    </div>
-                  </a>
-                })}
-              </div>
-            </div>
-          ))}
-        </section>
       </main>
     ) : !lesson ? (
-      <main className="wrap narrow subpage arch-lesson">
+      <main className="wrap subpage arch-lesson db-page">
         <div className="arch-lesson-nav">
           <a className="back" href="/databases"><ArrowLeft size={17}/>All 4 database courses</a>
-          <span className="arch-read-time"><BookOpen size={14}/>{courseLessons.length} structured lessons · {topic.categoryLabel}</span>
+          <span className="arch-read-time"><BookOpen size={14}/>{courseLessons.filter(l => done.includes(`${topic.id}/${l.id}`)).length} of {courseLessons.length} complete</span>
         </div>
 
         <div className="arch-lesson-banner" style={{'--wash': topic.paper} as CSSProperties}>
           <div className="arch-lesson-head">
             <span className="arch-tier-pill">{topic.categoryLabel}</span>
-            <h1>Learn {topic.name} in Depth</h1>
+            <h1>{topic.name}</h1>
             <p className="arch-lead">{topic.tagline}</p>
             <div style={{marginTop: 14}}>
               <a className="button primary" href={`/databases/${topic.id}/${courseLessons.find(l => !done.includes(`${topic.id}/${l.id}`))?.id ?? courseLessons[0].id}`}>
@@ -217,7 +209,7 @@ export default function Databases({topicId, lessonParam}: {topicId?: string, les
         </aside>
 
         <section className="arch-section">
-          <h2><BookOpen size={21}/>{topic.name} Curriculum ({courseLessons.length} Lessons)</h2>
+          <h2><BookOpen size={21}/>Course outline</h2>
           <p><RichText text={topic.summary}/></p>
           <div className="db-lesson-list">
             {courseLessons.map(l => {
@@ -228,12 +220,7 @@ export default function Databases({topicId, lessonParam}: {topicId?: string, les
                 <div className="db-lesson-meta">
                   <h3>{l.title}</h3>
                   <p><RichText text={l.subtitle}/></p>
-                  <div className="db-lesson-tags">
-                    <span>{l.examples.length} worked examples</span>
-                    <span>Case study</span>
-                    <span>Spot the bug</span>
-                    <span>Query practice</span>
-                    <span className="db-tag-time"><Clock size={12}/>{l.readTime}</span>
+                  <div className="db-duration"><Clock size={14}/>{l.readTime} · {l.examples.length} examples
                   </div>
                 </div>
                 <ArrowRight size={20}/>
@@ -248,7 +235,7 @@ export default function Databases({topicId, lessonParam}: {topicId?: string, les
         </section>
 
         <section className="arch-section">
-          <h2><Scale size={21}/>Trade-offs &amp; when to choose {topic.name}</h2>
+          <h2><Scale size={21}/>When to use {topic.name}</h2>
           <div className="arch-table-wrap">
             <table className="arch-table">
               <thead>
@@ -258,8 +245,8 @@ export default function Databases({topicId, lessonParam}: {topicId?: string, les
                 {topic.tradeoffs.map(t => (
                   <tr key={t.option}>
                     <td><strong>{t.option}</strong></td>
-                    <td>{t.bestFor}</td>
-                    <td>{t.watchOut}</td>
+                    <td data-label="Best for">{t.bestFor}</td>
+                    <td data-label="Watch out for">{t.watchOut}</td>
                   </tr>
                 ))}
               </tbody>
@@ -268,14 +255,14 @@ export default function Databases({topicId, lessonParam}: {topicId?: string, les
         </section>
 
         <section className="arch-section arch-pitfalls">
-          <h2><AlertTriangle size={20}/>Top {topic.name} pitfalls to watch for</h2>
+          <h2><AlertTriangle size={20}/>Common pitfalls</h2>
           <ul>
             {topic.pitfalls.map(p => <li key={p}><RichText text={p}/></li>)}
           </ul>
         </section>
       </main>
     ) : (
-      <main className="wrap narrow subpage arch-lesson">
+      <main className="wrap subpage arch-lesson db-page">
         <div className="arch-lesson-nav">
           <a className="back" href={`/databases/${topic.id}`}><ArrowLeft size={17}/>All {topic.name} lessons ({courseLessons.length})</a>
           <span className="arch-read-time"><Clock size={14}/>{lesson.readTime} study · Lesson {lessonIdx + 1} of {courseLessons.length}</span>
@@ -290,54 +277,64 @@ export default function Databases({topicId, lessonParam}: {topicId?: string, les
           <div className="db-banner-art"><TrackCardArt kind={topic.id}/></div>
         </div>
 
-        <aside className="arch-analogy">
-          <div className="arch-analogy-title"><Lightbulb size={20}/><strong>{lesson.analogyTitle}</strong></div>
-          <p><RichText text={lesson.analogy}/></p>
-        </aside>
+        <div className="db-reading">
+          <nav aria-label="In this lesson" className="db-index">
+            <strong>In this lesson</strong>
+            {Object.entries({concepts:'Key concepts',examples:'Examples',practice:'Practice',case:'Case study',debug:'Find the bug',quiz:'Quiz'}).map(([id,label],i) =>
+              <a key={id} href={`#${id}`} onClick={event => event.stopPropagation()}><span>0{i+1}</span>{label}</a>
+            )}
+          </nav>
+          <div className="db-body">
+            <aside className="arch-analogy">
+              <div className="arch-analogy-title"><Lightbulb size={20}/><strong>{lesson.analogyTitle}</strong></div>
+              <p><RichText text={lesson.analogy}/></p>
+            </aside>
 
-        <section className="arch-section">
-          <h2><BookOpen size={21}/>Core mental model</h2>
-          <div className="arch-concept-grid">
-            {lesson.concepts.map(c => (
-              <article key={c.name} className="arch-concept-card">
-                <div className="arch-concept-top">
-                  <h3>{c.name}</h3>
-                  {c.badge && <span className="arch-num-badge">{c.badge}</span>}
-                </div>
-                <p className="arch-plain"><RichText text={c.plain}/></p>
-                <p className="arch-detail"><RichText text={c.detail}/></p>
-              </article>
-            ))}
+            <section className="arch-section" id="concepts">
+              <h2><BookOpen size={21}/>Key concepts</h2>
+              <div className="arch-concept-grid">
+                {lesson.concepts.map(c => (
+                  <article key={c.name} className="arch-concept-card">
+                    <div className="arch-concept-top">
+                      <h3>{c.name}</h3>
+                      {c.badge && <span className="arch-num-badge">{c.badge}</span>}
+                    </div>
+                    <p className="arch-plain"><RichText text={c.plain}/></p>
+                    <p className="arch-detail"><RichText text={c.detail}/></p>
+                  </article>
+                ))}
+              </div>
+            </section>
+
+            <section className="arch-section" id="examples">
+              <h2><Code2 size={21}/>Worked examples</h2>
+              <WorkedExamples examples={lesson.examples}/>
+            </section>
+
+            <section className="arch-section" id="practice">
+              <h2><Layers size={21}/>Query practice</h2>
+              <QueryWorkbench practice={lesson.practice} langLabel={topic.name}/>
+            </section>
+
+            <section className="arch-section" id="case">
+              <h2>Case study</h2>
+              <CaseStudyCard study={lesson.caseStudy}/>
+            </section>
+
+            <section className="arch-section" id="debug">
+              <h2>Find the bug</h2>
+              <BugHuntCard bug={lesson.bugHunt}/>
+            </section>
+
+            <MultiQuiz
+              quizzes={lesson.quizzes}
+              completed={done.includes(lessonKey)}
+              onComplete={() => toggleDone(lessonKey, true)}
+              resetKey={lessonKey}
+            />
+
           </div>
-        </section>
-
-        <section className="arch-section">
-          <h2><Code2 size={21}/>Worked examples ({lesson.examples.length})</h2>
-          <WorkedExamples examples={lesson.examples}/>
-        </section>
-
-        <section className="arch-section">
-          <h2><Layers size={21}/>Practice &amp; check your query</h2>
-          <QueryWorkbench practice={lesson.practice} langLabel={topic.name}/>
-        </section>
-
-        <section className="arch-section">
-          <h2>Real-world production study</h2>
-          <CaseStudyCard study={lesson.caseStudy}/>
-        </section>
-
-        <section className="arch-section">
-          <h2>Debug a real mistake</h2>
-          <BugHuntCard bug={lesson.bugHunt}/>
-        </section>
-
-        <MultiQuiz
-          quizzes={lesson.quizzes}
-          completed={done.includes(lessonKey)}
-          onComplete={() => toggleDone(lessonKey, true)}
-          resetKey={lessonKey}
-        />
-
+        </div>
         <div className="arch-footer-actions">
           <button
             data-sound={done.includes(lessonKey) ? 'back' : 'finish'}
@@ -360,7 +357,7 @@ export default function Databases({topicId, lessonParam}: {topicId?: string, les
 
     <footer className="wrap">
       <a href="/">All coding languages</a>
-      <a href="/architecture">Systems Architecture</a>
+      <a href="#courses" onClick={event => event.stopPropagation()}>Browse courses</a>
       <a href="/databases">Databases</a>
       <a href="/factories">Software Factories</a>
       <a href="/ai-engineering">AI Engineering</a>
