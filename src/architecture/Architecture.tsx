@@ -1,5 +1,6 @@
+import {ConceptNotes} from './ConceptNotes'
 import {useEffect, useState, type CSSProperties} from 'react'
-import {AlertTriangle, ArrowLeft, ArrowRight, BookOpen, Bug, Check, CheckCircle2, Clock, Code2, Compass, Eye, Layers, Lightbulb, Moon, Scale, Sparkles, Sun} from 'lucide-react'
+import {AlertTriangle, ArrowLeft, ArrowRight, Bug, Check, CheckCircle2, Clock, Code2, Compass, Eye, Layers, Lightbulb, Moon, Scale, Sparkles, Sun} from 'lucide-react'
 import {allArchTopics, archDeepStudies, archTiers, findAnyArchTopic} from './catalog'
 import type {ArchTopic} from './topics'
 import type {ArchDeepStudy} from './studyTypes'
@@ -254,22 +255,7 @@ export default function Architecture({topicId}: {topicId?: string}) {
           <TopicSimulator id={topic.id}/>
         </section>
 
-        <section className="arch-section">
-          <h2><BookOpen size={21}/>Key building blocks</h2>
-          <p><RichText text={topic.summary}/></p>
-          <div className="arch-concept-grid">
-            {topic.concepts.map(c => (
-              <article key={c.name} className="arch-concept-card">
-                <div className="arch-concept-top">
-                  <h3>{c.name}</h3>
-                  {c.number && <span className="arch-num-badge">{c.number}</span>}
-                </div>
-                <p className="arch-plain"><RichText text={c.plain}/></p>
-                <p className="arch-detail"><RichText text={c.detail}/></p>
-              </article>
-            ))}
-          </div>
-        </section>
+        <ConceptNotes key={topic.id} items={topic.concepts} summary={topic.summary}/>
 
         {deep && (
           <section className="arch-section">

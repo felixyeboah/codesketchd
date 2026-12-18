@@ -1,5 +1,6 @@
+import {ConceptNotes} from '../architecture/ConceptNotes'
 import {useEffect, useState, type CSSProperties} from 'react'
-import {AlertTriangle, ArrowLeft, ArrowRight, BookOpen, Bug, Check, CheckCircle2, Clock, Code2, Eye, Layers, Lightbulb, Moon, Scale, ShieldCheck, Sparkles, Sun} from 'lucide-react'
+import {AlertTriangle, ArrowLeft, ArrowRight, Bug, Check, CheckCircle2, Clock, Code2, Eye, Layers, Lightbulb, Moon, Scale, ShieldCheck, Sparkles, Sun} from 'lucide-react'
 import {findSecurityModule, securityModules, securityTracks} from './catalog'
 import type {SecurityModule, SecurityTrackId} from './types'
 import {SecurityHeroArt, SecurityModuleArt} from './SecurityArt'
@@ -252,22 +253,7 @@ export default function Security({topicId}: {topicId?: string}) {
           <SecurityLab id={mod.id}/>
         </section>
 
-        <section className="arch-section">
-          <h2><BookOpen size={21}/>Core security building blocks</h2>
-          <p><RichText text={mod.summary}/></p>
-          <div className="arch-concept-grid">
-            {mod.concepts.map(c => (
-              <article key={c.name} className="arch-concept-card">
-                <div className="arch-concept-top">
-                  <h3>{c.name}</h3>
-                  {c.badge && <span className="arch-num-badge">{c.badge}</span>}
-                </div>
-                <p className="arch-plain"><RichText text={c.plain}/></p>
-                <p className="arch-detail"><RichText text={c.detail}/></p>
-              </article>
-            ))}
-          </div>
-        </section>
+        <ConceptNotes key={mod.id} items={mod.concepts} summary={mod.summary}/>
 
         <section className="arch-section">
           <h2><Code2 size={21}/>Hardened production code ({mod.examples.length})</h2>

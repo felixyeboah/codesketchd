@@ -24,12 +24,9 @@
 .db-index a span{font:13px var(--mono);color:var(--blue-text)}
 .db-index a:is(:hover,:focus-visible){background:var(--subtle);color:var(--ink)}
 .db-body{min-width:0}
-.db-body :is(.arch-concept-card,.study-example-card,.study-case-card,.study-practice-card,.study-bug-card,.arch-quiz){
+.db-body :is(.study-example-card,.study-case-card,.study-practice-card,.study-bug-card,.arch-quiz){
   border:1px solid var(--ring);box-shadow:none;border-radius:16px
 }
-.db-body .arch-concept-top{flex-wrap:wrap}
-.db-body .arch-num-badge{white-space:normal}
-.db-body .arch-plain,.db-body .arch-detail{line-height:1.6}
 .db-body .arch-section:target>h2{text-decoration:underline var(--yellow) 4px;text-underline-offset:6px}
 @media(max-width:960px){
   .db-reading{display:block;margin-top:0}

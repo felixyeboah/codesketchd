@@ -1,5 +1,6 @@
+import {ConceptNotes} from '../architecture/ConceptNotes'
 import {useEffect, useState, type CSSProperties} from 'react'
-import {AlertTriangle, ArrowLeft, ArrowRight, BookOpen, Bug, Check, CheckCircle2, Clock, Code2, Eye, Factory, Layers, Lightbulb, Moon, Scale, Sparkles, Sun} from 'lucide-react'
+import {AlertTriangle, ArrowLeft, ArrowRight, Bug, Check, CheckCircle2, Clock, Code2, Eye, Factory, Layers, Lightbulb, Moon, Scale, Sparkles, Sun} from 'lucide-react'
 import {factoryModules, factoryTracks, findFactoryModule} from './catalog'
 import type {FactoryModule, FactoryTrackId} from './types'
 import {FactoryHeroArt, FactoryModuleArt} from './FactoryArt'
@@ -252,22 +253,7 @@ export default function Factories({topicId}: {topicId?: string}) {
           <FactorySimulator id={mod.id}/>
         </section>
 
-        <section className="arch-section">
-          <h2><BookOpen size={21}/>Key building blocks</h2>
-          <p><RichText text={mod.summary}/></p>
-          <div className="arch-concept-grid">
-            {mod.concepts.map(c => (
-              <article key={c.name} className="arch-concept-card">
-                <div className="arch-concept-top">
-                  <h3>{c.name}</h3>
-                  {c.number && <span className="arch-num-badge">{c.number}</span>}
-                </div>
-                <p className="arch-plain"><RichText text={c.plain}/></p>
-                <p className="arch-detail"><RichText text={c.detail}/></p>
-              </article>
-            ))}
-          </div>
-        </section>
+        <ConceptNotes key={mod.id} items={mod.concepts} summary={mod.summary}/>
 
         <section className="arch-section">
           <h2><Code2 size={21}/>Real production code &amp; config ({mod.examples.length})</h2>

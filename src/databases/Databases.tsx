@@ -1,3 +1,4 @@
+import {ConceptNotes} from '../architecture/ConceptNotes'
 import {useEffect, useState, type CSSProperties} from 'react'
 import {AlertTriangle, ArrowLeft, ArrowRight, BookOpen, Check, CheckCircle2, Clock, Code2, Database, Layers, Lightbulb, Moon, Scale, Sun} from 'lucide-react'
 import {dbComparison, dbLessons, dbTopics, findDbLesson, findDbTopic} from './topics'
@@ -290,21 +291,7 @@ export default function Databases({topicId, lessonParam}: {topicId?: string, les
               <p><RichText text={lesson.analogy}/></p>
             </aside>
 
-            <section className="arch-section" id="concepts">
-              <h2><BookOpen size={21}/>Key concepts</h2>
-              <div className="arch-concept-grid">
-                {lesson.concepts.map(c => (
-                  <article key={c.name} className="arch-concept-card">
-                    <div className="arch-concept-top">
-                      <h3>{c.name}</h3>
-                      {c.badge && <span className="arch-num-badge">{c.badge}</span>}
-                    </div>
-                    <p className="arch-plain"><RichText text={c.plain}/></p>
-                    <p className="arch-detail"><RichText text={c.detail}/></p>
-                  </article>
-                ))}
-              </div>
-            </section>
+            <ConceptNotes key={lessonKey} items={lesson.concepts}/>
 
             <section className="arch-section" id="examples">
               <h2><Code2 size={21}/>Worked examples</h2>
