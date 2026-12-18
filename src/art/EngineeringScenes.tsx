@@ -328,7 +328,7 @@ function Practice(){
   </>
 }
 
-const scenes = {
+export const scenes = {
   core:Core, backend:Backend, frontend:Frontend,
   sql:Sql, postgresql:Postgres, sqlite:Sqlite, mongodb:Mongo,
   platform:Platform, agentic:Agent, verification:Verification,

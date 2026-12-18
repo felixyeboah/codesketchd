@@ -242,7 +242,7 @@ function Iguana() {
   </>
 }
 
-const scenes = {'html-css':Web, javascript:Duck, python:Snake, typescript:Owl, csharp:Fox, go:Gophers, rust:Rust, cpp:Wolf, zig:Iguana}
+export const scenes = {'html-css':Web, javascript:Duck, python:Snake, typescript:Owl, csharp:Fox, go:Gophers, rust:Rust, cpp:Wolf, zig:Iguana}
 
 export default function LanguageScene({language}:{language:Language}) {
   const Scene = scenes[language]
