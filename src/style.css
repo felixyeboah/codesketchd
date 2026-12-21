@@ -1,6 +1,6 @@
 /* Local fonts scaled to the web fonts' widths and line metrics (measured with
    scripts/font-metrics.mjs), so text keeps its size and wrapping while the web fonts load. */
-@font-face{font-family:"Inter Fallback";src:local("Arial"),local("ArialMT"),local("Helvetica"),local("Roboto");size-adjust:107.60%;ascent-override:90.15%;descent-override:22.31%;line-gap-override:0%}
+@font-face{font-family:"Source Sans 3 Fallback";src:local("Arial"),local("ArialMT"),local("Helvetica"),local("Roboto");size-adjust:93.29%;ascent-override:109.33%;descent-override:42.88%;line-gap-override:0%}
 @font-face{font-family:"JetBrains Mono Fallback";src:local("Menlo"),local("Menlo-Regular"),local("Courier New"),local("CourierNewPSMT"),local("Roboto Mono");size-adjust:99.66%;ascent-override:102.35%;descent-override:30.1%;line-gap-override:0%}
 /* Drawn lettering (the sketch canvas, the mascots' SVG speech bubbles) sits in fixed-size boxes,
    so a late Caveat can't move anything. Unlike page text (`optional`, see vite.config.ts), it
@@ -8,7 +8,7 @@
 @font-face{font-family:"Caveat Sketch";src:url("@fontsource-variable/caveat/files/caveat-latin-wght-normal.woff2") format("woff2-variations");font-weight:100 900;font-display:swap}
 @font-face{font-family:"Caveat Fallback";src:local("Arial"),local("ArialMT"),local("Helvetica"),local("Roboto");size-adjust:78.64%;ascent-override:122.08%;descent-override:38.15%;line-gap-override:0%}
 :root {
-  font-family: "Inter Variable","Inter Fallback",system-ui,sans-serif;
+  font-family: "Source Sans 3 Variable","Source Sans 3 Fallback",system-ui,sans-serif;
   color-scheme:light;
   --bg:#fffef9; --surface:#fff; --ink:#182028; --muted:#49515a; --line:#dfdfd8;
   --subtle:#f3f3ed; --ring:#d7dcd9; --blue:#02afd2; --blue-text:#007d99; --yellow:#ffd04f;
@@ -28,7 +28,7 @@
 }
 *{box-sizing:border-box}
 body,h1,h2,h3,p{margin:0}
-body{font-size:16px;line-height:1.5}
+body{font-size:17px;line-height:1.5}
 button,input,select{font:inherit;color:inherit}
 button{padding:0;border:0;background:none;cursor:pointer}
 button:disabled{opacity:.5;cursor:default}
@@ -74,7 +74,7 @@ nav a:hover,.progress-link:hover,.preview:hover,.back:hover,footer a:hover{color
 .hero-inner{display:grid;grid-template-columns:45% minmax(0,1fr);align-items:center;padding:32px 0 40px}
 /* Fit the title to its text column, including when the artwork stacks below. */
 .hero-copy{padding-block:8px;min-width:0;container-type:inline-size}
-.hero h1{font-size:clamp(1.875rem,10.75cqi,3.5rem);line-height:1.09;letter-spacing:-.05em;font-weight:800;text-wrap:balance;margin-left:-.04em}
+.hero h1{font-size:clamp(1.875rem,10.75cqi,3.5rem);line-height:1.09;letter-spacing:-.035em;font-weight:800;text-wrap:balance;margin-left:-.04em}
 .hero h1>span:first-child{color:var(--blue)}
 .under{position:relative}
 .under svg{bottom:-.056em;left:1%;position:absolute;width:100%;color:var(--yellow);transform:rotate(-1.5deg)}
@@ -97,7 +97,7 @@ nav a:hover,.progress-link:hover,.preview:hover,.back:hover,footer a:hover{color
 @keyframes steam{0%,100%{opacity:.42;transform:translateY(2px)}50%{opacity:.94;transform:translateY(-6px)}}
 .path{padding-block:36px 70px}
 .path-heading{margin-bottom:26px;gap:18px}
-h2,.subpage h1,h3{font-weight:800;letter-spacing:-.045em;line-height:1.2}
+h2,.subpage h1,h3{font-weight:800;letter-spacing:-.03em;line-height:1.2}
 h2{font-size:30px}
 .path h2{font-size:34px;letter-spacing:-1.65px}
 .stats,.section-head span,.note{color:var(--muted);font-size:15px;font-weight:500;letter-spacing:-.15px}
@@ -109,7 +109,7 @@ h2{font-size:30px}
 .search:focus-within{outline:2px solid var(--blue-text)}
 .search input{font-size:15px;outline:none;background:none;border:0;padding:0;width:154px;letter-spacing:-.15px;color:var(--ink)}
 .search input::placeholder{color:var(--muted);opacity:.85}
-kbd,.search button{font:500 14px "Inter Variable","Inter Fallback",sans-serif;border:1px solid var(--line);border-radius:5px;width:22px;height:24px;display:grid;place-items:center;background:var(--bg)}
+kbd,.search button{font:500 14px "Source Sans 3 Variable","Source Sans 3 Fallback",sans-serif;border:1px solid var(--line);border-radius:5px;width:22px;height:24px;display:grid;place-items:center;background:var(--bg)}
 .views{padding:3px;gap:2px}
 .views button{width:36px;height:35px;justify-content:center;border-radius:7px}
 .views button[aria-pressed=true]{background:var(--ink);color:var(--bg)}

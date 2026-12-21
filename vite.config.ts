@@ -22,9 +22,10 @@ export default defineConfig({
   }, {
     // Fontsource declares `swap`: a font that lands after first paint replaces the metric-matched
     // fallback, and text that wraps differently in it moves everything below. `optional` keeps
-    // whichever font was ready at first paint for that load; the preload makes that Inter
+    // whichever font was ready at first paint for that load; the preload makes that Source Sans 3
     // on most connections, and a slow first visit gets it from cache on the next one.
     name: 'fonts-without-swap',
+    apply: 'build',
     enforce: 'pre',
     transform: (code, id) => id.includes('@fontsource-variable/') && id.endsWith('.css')
       ? code.replaceAll('font-display: swap', 'font-display: optional') : undefined,

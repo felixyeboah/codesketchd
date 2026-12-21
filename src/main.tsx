@@ -1,7 +1,7 @@
 import {SoundButton} from './SoundButton'
 import { useState, useEffect, useRef, lazy, Suspense, startTransition, type CSSProperties } from 'react'
 import { ArrowRight, ArrowUpRight, ArrowLeftRight, FlaskConical, BookOpen, Bookmark, ChartNoAxesColumn, Check, ChevronRight, LayoutGrid, List, Moon, Play, Search, SquareTerminal, Sun, X } from 'lucide-react'
-import '@fontsource-variable/inter'
+import '@fontsource-variable/source-sans-3'
 import '@fontsource/kalam/latin-700.css'
 import '@fontsource-variable/dm-sans'
 import '@fontsource-variable/caveat'

@@ -124,6 +124,7 @@
 .scene img{display:block;height:100%;width:100%;object-fit:contain}
 .choice-info{display:flex;flex-direction:column;align-items:flex-start;flex:1;gap:10px}
 .choice-top{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 12px;width:100%}
+.language-trio .choice-top{flex-direction:column;align-items:flex-start}
 .choice h2{font-size:clamp(32px,3vw,42px);font-weight:850;letter-spacing:-1.7px}
 .counts,.learn-link,.track a{display:flex;align-items:center}
 .counts{font-size:13.5px;gap:5px;row-gap:4px;flex-wrap:wrap;font-weight:650;letter-spacing:-.2px;color:#2c3944}

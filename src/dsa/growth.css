@@ -13,7 +13,7 @@
 .growth-row{border-top:1px solid var(--line);padding:16px 0;font-size:15px}
 .growth-row strong,.growth-count{font:650 16px var(--mono)}
 .growth-count,.growth-labels span:last-child{text-align:right}
-.growth-count small{display:block;font:500 13px "Inter Variable",sans-serif;color:var(--muted)}
+.growth-count small{display:block;font:500 13px "Source Sans 3 Variable",sans-serif;color:var(--muted)}
 .growth-track{height:12px;background:var(--subtle);border-radius:6px}
 .growth-track div{height:100%;border-radius:6px}
 @media(prefers-reduced-motion:no-preference){.growth-track div{transition:width .28s ease}}
