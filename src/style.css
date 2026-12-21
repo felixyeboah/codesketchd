@@ -2,9 +2,7 @@
    scripts/font-metrics.mjs), so text keeps its size and wrapping while the web fonts load. */
 @font-face{font-family:"Source Sans 3 Fallback";src:local("Arial"),local("ArialMT"),local("Helvetica"),local("Roboto");size-adjust:93.29%;ascent-override:109.33%;descent-override:42.88%;line-gap-override:0%}
 @font-face{font-family:"JetBrains Mono Fallback";src:local("Menlo"),local("Menlo-Regular"),local("Courier New"),local("CourierNewPSMT"),local("Roboto Mono");size-adjust:99.66%;ascent-override:102.35%;descent-override:30.1%;line-gap-override:0%}
-/* Drawn lettering (the sketch canvas, the mascots' SVG speech bubbles) sits in fixed-size boxes,
-   so a late Caveat can't move anything. Unlike page text (`optional`, see vite.config.ts), it
-   swaps the font in whenever the file lands. Same file as Caveat Variable, so one download. */
+/* Sketch lettering uses the same file as Caveat Variable, so the browser downloads it once. */
 @font-face{font-family:"Caveat Sketch";src:url("@fontsource-variable/caveat/files/caveat-latin-wght-normal.woff2") format("woff2-variations");font-weight:100 900;font-display:swap}
 @font-face{font-family:"Caveat Fallback";src:local("Arial"),local("ArialMT"),local("Helvetica"),local("Roboto");size-adjust:78.64%;ascent-override:122.08%;descent-override:38.15%;line-gap-override:0%}
 :root {
