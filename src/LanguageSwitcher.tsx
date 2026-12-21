@@ -1,5 +1,5 @@
 import {useEffect, useId, useRef, useState} from 'react'
-import {ArrowRight, Binary, Brain, Check, ChevronsUpDown, Cloud, Compass, Database, Factory, Layers, ShieldCheck, Target} from 'lucide-react'
+import {ArrowRight, Binary, Brain, Check, ChevronsUpDown, Cloud, GitBranch, Compass, Database, Factory, Layers, ShieldCheck, Target} from 'lucide-react'
 import {hrefFor, type Language} from './course'
 import {languages} from './languages'
 import {useProgress} from './progress'
@@ -209,6 +209,17 @@ export function LanguageSwitcher({page, param}: {page: string, param?: string}) 
         >
           <Cloud size={16}/>
           <span>Cloud, Docker &amp; Kubernetes</span>
+          <ArrowRight size={15}/>
+        </a>
+        <a
+          href="/git"
+          role="menuitem"
+          data-switch-item=""
+          className="switcher-footer"
+          onClick={() => setOpen(false)}
+        >
+          <GitBranch size={16}/>
+          <span>Git &amp; GitHub</span>
           <ArrowRight size={15}/>
         </a>
         <a

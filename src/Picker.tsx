@@ -1,3 +1,4 @@
+import {Graph} from './git/Graph'
 import type {scenes as engineering} from './art/EngineeringScenes'
 import {useEffect, useState} from 'react'
 import {ArrowLeft, ArrowRight, BookOpen, BookmarkCheck, ChartNoAxesColumn, Check, Compass, Layers, Moon, RotateCcw, Sparkles, Sun, X} from 'lucide-react'
@@ -456,6 +457,23 @@ export default function Picker() {
                 </ul>
                 <div className="learn-link">Launch Practice Arena<ArrowRight size={21}/></div>
                 <span className="score">Interview prep</span>
+              </div>
+            </a>
+          </div>
+        </section>
+        <section className="level-section" aria-labelledby="tier-git">
+          <div className="tier-head">
+            <span className="tier-badge practice-badge"><b>12</b>Git</span>
+            <div><h2 id="tier-git">Git &amp; GitHub</h2><p>From your first commit to a team release.</p></div>
+          </div>
+          <div className="language-single">
+            <a className="choice wide practice-arena" href="/git">
+              <div className="scene"><Graph/></div>
+              <div className="choice-info">
+                <div className="choice-top"><h2>Version control</h2><div className="counts"><BookOpen/>20 lessons</div></div>
+                <p>Follow two branches, resolve a conflict and take a café menu through review and deployment.</p>
+                <ul className="choice-tags"><li>Git CLI</li><li>Pull requests</li><li>Actions</li><li>Copilot</li></ul>
+                <div className="learn-link">Explore Git &amp; GitHub<ArrowRight size={21}/></div>
               </div>
             </a>
           </div>
