@@ -1,3 +1,4 @@
+import {gitLessons} from './git/catalog'
 import {languages} from './languages'
 import {allArchTopics, findAnyArchTopic} from './architecture/catalog'
 import {dbLessons, dbTopics, findDbLesson, findDbTopic} from './databases/topics'
@@ -107,6 +108,17 @@ export function pageMeta(pathname: string): Meta | null {
       image: '/og/practice.png', imageAlt: 'CodeSketch Mock Interview and Drill Arena across 7 engineering pillars',
       card: {eyebrow: '195 questions · 7 engineering pillars', title: 'Mock Interview & Drill Arena', note: 'Quick 10, Timed 15-min Mock, Production Scenarios & Weak-Spot Review'},
     }
+  }
+  if (parts[0] === 'git') {
+    const lesson=gitLessons.find(l=>l.id===parts[1])
+    if (parts.length>2 || (parts.length===2 && !lesson)) return null
+    const path=lesson?'/git/'+lesson.id:'/git'
+    const heading=lesson?.title ?? 'Git & GitHub, visually'
+    const description=lesson?.goal ?? 'Learn Git and GitHub through 20 lessons, a visual branch simulator and a release project.'
+    return {path,kind:'page',index:true,sitemap:true,heading,description,
+      title:heading+' · '+SITE_NAME, image:'/og/git.png',imageAlt:heading,
+      crumbs:[{name:'Git & GitHub',path:'/git'},...(lesson?[{name:heading,path}]:[])],
+      card:{eyebrow:'Git & GitHub',title:heading,note:description}}
   }
   if (parts[0] === 'cloud') {
     if (parts.length === 1 || (parts.length === 2 && cloudTracks.some(t => t.id === parts[1]))) {
@@ -384,6 +396,7 @@ export function allPaths() {
     '/security',
     ...securityTracks.map(t => '/security/' + t.id),
     ...securityModules.map(m => '/security/' + m.id),
+    '/git', ...gitLessons.map(l=>'/git/'+l.id),
     '/cloud',
     ...cloudTracks.map(t => '/cloud/' + t.id),
     ...cloudModules.map(m => '/cloud/' + m.id),

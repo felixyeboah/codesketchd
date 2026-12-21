@@ -1,0 +1,26 @@
+.git-course{padding-bottom:80px;overflow-wrap:anywhere}
+.git-index{display:grid;gap:40px;padding-top:36px}
+.git-course h2{font-size:clamp(22px,3vw,28px);margin:5px 0 16px}
+.git-note{font:700 20px/1.4 var(--hand);color:var(--blue-text)}
+.git-links,.git-demo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.git-links a,.git-demo,.git-course details{border:1px solid var(--ring);border-radius:16px;background-color:var(--surface);padding:18px}
+.git-links a{display:flex;align-items:center;gap:14px;font-weight:700}
+.git-links a:hover,.git-course details[open]{border-color:var(--blue-text)}
+.git-links span{font:700 18px var(--hand);background:#ffdc79;padding:5px 9px 0;border-radius:10px;color:var(--dark)}
+.git-links svg{margin-left:auto;flex:none;width:18px}
+.git-demo{align-items:center;gap:26px;padding:clamp(16px,3vw,32px);border:2px solid var(--outline);box-shadow:3px 4px var(--dark)}
+.git-course pre{padding:16px;background:#182028;color:#ecfff8;font:14px/1.7 var(--mono);border-radius:12px;white-space:pre-wrap;margin:14px 0}
+.git-course summary{font-weight:700;line-height:1.6;cursor:pointer}
+.git-course details{margin:12px 0}
+.git-course p{line-height:1.65}
+.git-demo p,.git-lesson>p,.git-index section>p{color:var(--muted);margin:12px 0 20px}
+.git-lesson .arch-analogy{margin-top:24px}
+.git-row{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0}
+.git-row button:disabled{opacity:.5;cursor:default}
+.git-row button[aria-pressed=true]{background:var(--yellow);color:var(--dark)}
+.git-source{display:block;margin:18px 0;color:var(--blue-text);font-weight:650;text-decoration:underline;text-underline-offset:4px}
+@media(max-width:760px){.git-links,.git-demo{grid-template-columns:minmax(0,1fr)}.git-lesson .git-row .button{font-size:14px;padding:10px 12px}}
+.git-staging{border:1px solid var(--ring);border-radius:16px;background:var(--surface);padding:20px}
+.git-files{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:20px 0}
+.git-files pre{min-height:106px;margin:6px 0}
+@media(max-width:650px){.git-files{grid-template-columns:1fr}.git-files pre{min-height:0;padding:10px}}

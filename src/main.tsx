@@ -34,6 +34,7 @@ const Factories = preloadable(() => import('./factories/Factories'))
 const AiEngineering = preloadable(() => import('./ai/AiEngineering'))
 const Dsa = preloadable(() => import('./dsa/Dsa'))
 const Security = preloadable(() => import('./security/Security'))
+const GitCourse = preloadable(() => import('./git/GitCourse'))
 const Cloud = preloadable(() => import('./cloud/Cloud'))
 const Practice = preloadable(() => import('./practice/Practice'))
 const ProgressHub = preloadable(() => import('./ProgressHub'))
@@ -51,6 +52,7 @@ export function preloadParts(path: string) {
   if (page === 'ai-engineering') return AiEngineering.preload()
   if (page === 'dsa') return Dsa.preload()
   if (page === 'security') return Security.preload()
+  if (page === 'git') return GitCourse.preload()
   if (page === 'cloud') return Cloud.preload()
   if (page === 'practice') return Practice.preload()
   if (page === 'progress-hub') return ProgressHub.preload()
@@ -245,7 +247,7 @@ function Library({progress}: {progress:boolean}) {
 }
 
 const route = () => location.pathname
-const appPath = /^\/(?:(?:go|rust|python|html-css|javascript|typescript|csharp|cpp|zig|architecture|databases|factories|ai-engineering|dsa|security|cloud|practice|progress)(?:\/.*)?)?$/
+const appPath = /^\/(?:(?:go|rust|python|html-css|javascript|typescript|csharp|cpp|zig|architecture|databases|factories|ai-engineering|dsa|security|cloud|git|practice|progress)(?:\/.*)?)?$/
 
 function NotFound() {
   return <main className="wrap narrow subpage"><div className="empty">
@@ -307,7 +309,7 @@ export function App({url}: {url?: string}) {
     applyMeta(meta ?? notFound)
   },[path])
   return <Course.Provider value={progress}>
-    {!meta ? <NotFound/> : picker ? <Picker/> : hub ? <Suspense fallback={<div className="wrap subpage">Opening My Progress…</div>}><ProgressHub/></Suspense> : prac ? <Suspense fallback={<div className="wrap subpage">Opening Practice Arena…</div>}><Practice/></Suspense> : arch ? <Suspense fallback={<div className="wrap subpage">Opening Systems Architecture…</div>}><Architecture topicId={param}/></Suspense> : dbs ? <Suspense fallback={<div className="wrap subpage">Opening Databases…</div>}><Databases topicId={param} lessonParam={section}/></Suspense> : fact ? <Suspense fallback={<div className="wrap subpage">Opening Software Factories…</div>}><Factories topicId={param}/></Suspense> : ai ? <Suspense fallback={<div className="wrap subpage">Opening AI Engineering…</div>}><AiEngineering topicId={param}/></Suspense> : dsa ? <Suspense fallback={<div className="wrap subpage">Opening Visual DSA…</div>}><Dsa topicId={param}/></Suspense> : sec ? <Suspense fallback={<div className="wrap subpage">Opening Security &amp; Cryptography…</div>}><Security topicId={param}/></Suspense> : cld ? <Suspense fallback={<div className="wrap subpage">Opening Cloud &amp; Networking…</div>}><Cloud topicId={param}/></Suspense> : <>
+    {!meta ? <NotFound/> : picker ? <Picker/> : hub ? <Suspense fallback={<div className="wrap subpage">Opening My Progress…</div>}><ProgressHub/></Suspense> : prac ? <Suspense fallback={<div className="wrap subpage">Opening Practice Arena…</div>}><Practice/></Suspense> : arch ? <Suspense fallback={<div className="wrap subpage">Opening Systems Architecture…</div>}><Architecture topicId={param}/></Suspense> : dbs ? <Suspense fallback={<div className="wrap subpage">Opening Databases…</div>}><Databases topicId={param} lessonParam={section}/></Suspense> : fact ? <Suspense fallback={<div className="wrap subpage">Opening Software Factories…</div>}><Factories topicId={param}/></Suspense> : ai ? <Suspense fallback={<div className="wrap subpage">Opening AI Engineering…</div>}><AiEngineering topicId={param}/></Suspense> : dsa ? <Suspense fallback={<div className="wrap subpage">Opening Visual DSA…</div>}><Dsa topicId={param}/></Suspense> : sec ? <Suspense fallback={<div className="wrap subpage">Opening Security &amp; Cryptography…</div>}><Security topicId={param}/></Suspense> : page==='git' ? <Suspense fallback={<div className="wrap subpage">Opening Git…</div>}><GitCourse key={path} id={param}/></Suspense> : cld ? <Suspense fallback={<div className="wrap subpage">Opening Cloud &amp; Networking…</div>}><Cloud topicId={param}/></Suspense> : <>
     <Header page={page} param={param}/>
     <main>{study ? <Suspense fallback={<div className="wrap subpage">Opening editor…</div>}><Study key={path} lesson={lesson ?? lessons[0]} playground={playground} section={section}/></Suspense> :
       page==='projects' ? <Suspense fallback={<div className="wrap subpage">Opening the café…</div>}><Projects key={language} stage={param} section={section}/></Suspense> :
