@@ -1,7 +1,7 @@
 import {Staging} from './Staging'
 import {useState} from 'react'
 import {ArrowLeft, ArrowRight, ArrowUpRight, Check, ChevronDown, Coffee, GitBranch,
-  GitPullRequest, Moon, Rocket, Sun, Terminal, X} from 'lucide-react'
+  GitPullRequest, Lightbulb, Moon, Rocket, Sun, Terminal, X} from 'lucide-react'
 import {useBrowserValue} from '../browserState'
 import {useProgress} from '../progress'
 import {SearchTrigger} from '../CommandPalette'
@@ -130,27 +130,42 @@ export default function GitCourse({id}:{id?:string}){
       </div>
     </main> : <main className="wrap narrow subpage git-course git-lesson">
       <a className="back" href="/git"><ArrowLeft size={17}/>Git &amp; GitHub</a>
-      <div className="git-note">Lesson {index+1} · {lesson.track}</div>
+      <div className="git-note">Lesson {index+1} of {gitLessons.length} · {lesson.track}</div>
       <h1>{lesson.title}</h1><p>{lesson.goal}</p>
       {lesson.id==='branches'&&<Simulator/>}
       {lesson.id==='staging'&&<Staging/>}
-      <section className="arch-section"><h2>Try it step by step</h2>
-        <p>Expand each step for a worked example. Commands are shown for practice in a disposable repository. Nothing runs here.</p>
-        {lesson.steps.map(([code,body],i)=><details key={code} open={i===0}>
-          <summary>Step {i+1} · {code.split('\n')[0]}</summary>
+      <section className="git-steps">
+        <h2>Try it step by step</h2>
+        <p>Follow along in a practice repository. These examples won’t run in your browser.</p>
+        {lesson.steps.map(([code,body,heading],i)=><details key={heading} open={i===0}>
+          <summary>
+            <span className="git-number">{i+1}</span>{heading}
+            <ChevronDown className="git-chevron" size={18}/>
+          </summary>
           <pre><code>{code}</code></pre><p>{body}</p>
         </details>)}
       </section>
-      <aside className="arch-analogy"><strong>Watch out</strong><p>{lesson.trap}</p></aside>
-      <section className="arch-section arch-quiz">
+      <aside className="arch-analogy">
+        <strong className="arch-analogy-title"><Lightbulb size={19}/>Watch out</strong>
+        <p>{lesson.trap}</p>
+      </aside>
+      <section className="arch-quiz">
+        <span className="git-note">Quick check</span>
         <h2>{lesson.question}</h2>
-        <div className="git-row">{lesson.choices.map((c,i)=><button key={c} className="button" aria-pressed={i===answer} onClick={()=>attempt(i)}>{c}</button>)}</div>
-        <p role="status">{answer!==undefined ? (answer===lesson.answer?'Correct! ':'Try again. ')+lesson.why : done.includes(id!)?'Completed':'Answer correctly to complete the lesson.'}</p>
+        <div className="git-answers">{lesson.choices.map((c,i)=>
+          <button key={c} aria-pressed={i===answer}
+            data-result={i!==answer?undefined:i===lesson.answer?'right':'wrong'}
+            onClick={()=>attempt(i)}>
+            <span className="git-number">{i!==answer?(i?'B':'A'):i===lesson.answer?<Check size={16}/>:<X size={16}/>}</span>
+            {c}
+          </button>
+        )}</div>
+        <p role="status">{answer!==undefined ? (answer===lesson.answer?'Correct! ':'Try again. ')+lesson.why : done.includes(lesson.id)?'Completed':'Answer correctly to complete the lesson.'}</p>
         {notice&&<p>Storage unavailable. Progress will only last on this page.</p>}
       </section>
-      <a className="git-source" href={lesson.source}>Read the official guide ↗</a>
-      <div className="git-row">
-        {index>0&&<a className="button" href={'/git/'+gitLessons[index-1].id}>Previous</a>}
+      <a className="git-source" href={lesson.source}>Read the official guide <ArrowUpRight size={16}/></a>
+      <div className="git-row git-pagination">
+        {index>0&&<a className="button" href={'/git/'+gitLessons[index-1].id}><ArrowLeft size={16}/>Previous</a>}
         <a className="button primary" href={next?'/git/'+next.id:'/git'}>{next?'Next lesson':'Course overview'} <ArrowRight size={16}/></a>
       </div>
     </main>}

@@ -81,5 +81,35 @@
 .git-lesson h1{margin:6px 0 12px}
 .git-lesson>p{margin-bottom:26px;max-width:72ch}
 .git-lesson .arch-analogy{margin-top:24px}
-.git-lesson details{margin:12px 0;background:var(--surface);border:1px solid var(--ring);border-radius:16px;padding:18px}
-.git-lesson .git-row button[aria-pressed=true]{background:var(--yellow);color:var(--dark)}
+.git-steps{margin-top:34px}
+.git-steps h2{margin-bottom:6px}
+.git-steps>p{font-size:15px;margin-bottom:18px}
+.git-steps details{position:relative;padding-left:46px}
+.git-steps details:not(:last-child)::before{content:"";position:absolute;top:34px;bottom:-18px;left:15px;border-left:2px dashed var(--ring)}
+.git-steps summary{margin-left:-46px;padding-block:12px;gap:14px;font-size:17px}
+.git-steps .git-chevron{margin-left:auto}
+.git-steps .git-number{width:32px;height:32px;color:var(--ink);border:1px solid var(--outline);z-index:1}
+.git-steps details[open] .git-number{background:#ffceaa;color:var(--dark);border-color:var(--dark);box-shadow:1px 2px var(--dark)}
+.git-steps pre{margin-top:0;padding:16px 20px;border:1px solid #37404b}
+.git-steps code{font:inherit}
+.git-steps details p{font-size:15px;padding-bottom:10px}
+.git-lesson .arch-analogy p{color:inherit}
+.git-lesson .arch-quiz{border:1.5px solid var(--outline)}
+.git-lesson .arch-quiz h2{font-size:clamp(19px,2.5vw,23px)}
+.git-lesson .arch-quiz p{margin-top:16px;font-size:15px}
+.git-answers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.git-answers button{display:flex;align-items:center;gap:12px;text-align:left;padding:12px;border:1.5px solid var(--ring);border-radius:12px;font-weight:600}
+.git-answers button:hover{border-color:var(--blue-text)}
+.git-answers [data-result=right]{background:#d9f9e9;border-color:#28815b;color:#144b35}
+.git-answers [data-result=wrong]{background:#ffeadb;border-color:#c95531;color:#823414}
+.git-answers [data-result] .git-number{color:inherit;background:white;padding:0}
+.git-pagination{border-top:1px dashed var(--ring);padding-top:22px;margin-top:28px}
+.git-pagination .primary{margin-left:auto}
+@media(max-width:620px){
+  .git-steps summary{font-size:16px;gap:10px}
+  .git-steps details{padding-left:40px}
+  .git-steps summary{margin-left:-40px}
+  .git-steps pre{padding:12px;font-size:13px}
+  .git-lesson .arch-analogy{padding:17px}
+  .git-answers{grid-template-columns:minmax(0,1fr)}
+}
