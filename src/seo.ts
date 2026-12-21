@@ -114,7 +114,7 @@ export function pageMeta(pathname: string): Meta | null {
     if (parts.length>2 || (parts.length===2 && !lesson)) return null
     const path=lesson?'/git/'+lesson.id:'/git'
     const heading=lesson?.title ?? 'Git & GitHub, visually'
-    const description=lesson?.goal ?? 'Learn Git and GitHub through 20 lessons, a visual branch simulator and a release project.'
+    const description=lesson?.goal ?? 'Learn Git and GitHub with 20 café case studies, 10 interactive labs and a release project.'
     return {path,kind:'page',index:true,sitemap:true,heading,description,
       title:heading+' · '+SITE_NAME, image:'/og/git.png',imageAlt:heading,
       crumbs:[{name:'Git & GitHub',path:'/git'},...(lesson?[{name:heading,path}]:[])],

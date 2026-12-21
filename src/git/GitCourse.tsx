@@ -1,7 +1,12 @@
-import {Staging} from './Staging'
-import {useState} from 'react'
+import {PracticeLab, labIds} from './Labs'
+import {Concepts, Walkthrough, CaseStudy, Mastery} from './Study'
+import {foundations} from './foundations'
+import {teamwork} from './teamwork'
+import {delivery} from './delivery'
+import type {Study} from './studyTypes'
+import {useEffect, useState} from 'react'
 import {ArrowLeft, ArrowRight, ArrowUpRight, Check, ChevronDown, Coffee, GitBranch,
-  GitPullRequest, Lightbulb, Moon, Rocket, Sun, Terminal, X} from 'lucide-react'
+  GitPullRequest, Moon, Rocket, Sun, Terminal, X} from 'lucide-react'
 import {useBrowserValue} from '../browserState'
 import {useProgress} from '../progress'
 import {SearchTrigger} from '../CommandPalette'
@@ -12,6 +17,7 @@ import {Graph} from './Graph'
 import '../architecture/architecture.css'
 import './git.css'
 
+const studies:Record<string,Study>={...foundations,...teamwork,...delivery}
 const chapterIcons = [Coffee, GitBranch, GitPullRequest, Rocket, Terminal]
 const key='gosketch-git-done'
 function read(){
@@ -49,10 +55,37 @@ function Simulator(){
   </section>
 }
 
+const sections=['Sketch','Example','Lab','Case study','Quiz']
+function LessonGuide({lab}:{lab:boolean}){
+  const [current,set]=useState('Sketch')
+  useEffect(()=>{
+    const targets=sections.map(label=>document.getElementById('git-'+label.split(' ')[0]))
+    function update(){
+      let visible='Sketch'
+      targets.forEach((target,i)=>{
+        if(target&&target.getBoundingClientRect().top<innerHeight*0.32)visible=sections[i]
+      })
+      set(innerHeight+scrollY>=document.documentElement.scrollHeight-2?'Quiz':visible)
+    }
+    update()
+    window.addEventListener('scroll',update,{passive:true})
+    return ()=>window.removeEventListener('scroll',update)
+  },[])
+  return <div className="git-guide" role="group" aria-label="Jump to a lesson section">
+    <strong>In this lesson</strong>
+    {sections.filter(label=>lab||label!=='Lab').map((label,i)=>
+      <button key={label} aria-current={current===label?'location':undefined} onClick={()=>{
+        const target=document.getElementById('git-'+label.split(' ')[0])
+        target?.focus({preventScroll:true})
+        target?.scrollIntoView()
+      }}><span>{i+1}</span>{label}</button>
+    )}
+  </div>
+}
+
 export default function GitCourse({id}:{id?:string}){
   const {dark,setDark}=useProgress()
   const [done,save]=useBrowserValue(read,[])
-  const [answer,pick]=useState<number>()
   const [labOpen,showLab]=useState(false)
   function toggleLab(){
     showLab(!labOpen)
@@ -65,11 +98,12 @@ export default function GitCourse({id}:{id?:string}){
   const [notice,warn]=useState(false)
   const index=gitLessons.findIndex(l=>l.id===id)
   const lesson=gitLessons[index]
+  const study=lesson&&studies[lesson.id]
+  const lab=lesson&&labIds.has(lesson.id)
   const next=gitLessons[index+1]
   const resume=gitLessons.find(l=>!done.includes(l.id))
-  function attempt(i:number){
-    pick(i)
-    if(i!==lesson.answer||done.includes(lesson.id))return
+  function complete(){
+    if(done.includes(lesson.id))return
     const updated=[...done,lesson.id]
     save(updated)
     try{localStorage.setItem(key,JSON.stringify(updated))}catch{warn(true)}
@@ -84,9 +118,9 @@ export default function GitCourse({id}:{id?:string}){
     </div></header>
     {!lesson ? <main className="git-course">
       <section className="hero dotted"><div className="wrap hero-inner"><div className="hero-copy">
-        <span className="git-note">{tracks.length} chapters · {gitLessons.length} lessons · 2 labs</span>
+        <span className="git-note">{tracks.length} chapters · {gitLessons.length} lessons · {labIds.size} labs</span>
         <h1>Git <span>&amp;</span> GitHub</h1>
-        <p>Build a café menu with a teammate. Save your work, untangle a conflict and ship your first release.</p>
+        <p>Build a café menu with a teammate. Practice on simulated files, review pull requests and solve a case in every lesson.</p>
         <div className="git-row">
           <a className="button primary" href={'/git/'+(resume??gitLessons[0]).id}>{!resume?'Review course':done.length?'Continue learning':'Start lesson one'} <ArrowRight size={18}/></a>
           <button className="button" id="lab-trigger" aria-controls="branch-lab" aria-expanded={labOpen} onClick={toggleLab}>
@@ -118,7 +152,7 @@ export default function GitCourse({id}:{id?:string}){
               <a key={l.id} href={'/git/'+l.id} className={l===resume?'git-current':undefined}>
                 <span className="git-number">{done.includes(l.id)?<Check size={17} aria-label="Completed"/>:String(gitLessons.indexOf(l)+1).padStart(2,'0')}</span>
                 <span>{l.title}</span>
-                {(l.id==='branches'||l.id==='staging')&&<small>Lab</small>}
+                {labIds.has(l.id)&&<small>Lab</small>}
                 <ArrowRight size={17}/>
               </a>
             )}</div>
@@ -134,45 +168,30 @@ export default function GitCourse({id}:{id?:string}){
           ['Read the latest GitHub changelog','https://github.blog/changelog/']
         ].map(([label,url])=><a key={url} className="git-source" href={url}>{label}<ArrowUpRight size={16}/></a>)}</details>
       </div>
-    </main> : <main className="wrap narrow subpage git-course git-lesson">
+    </main> : <main className="wrap subpage git-course git-lesson">
       <a className="back" href="/git"><ArrowLeft size={17}/>Git &amp; GitHub</a>
-      <div className="git-note">Lesson {index+1} of {gitLessons.length} · {lesson.track}</div>
-      <h1>{lesson.title}</h1><p>{lesson.goal}</p>
-      {lesson.id==='branches'&&<Simulator/>}
-      {lesson.id==='staging'&&<Staging/>}
-      <section className="git-steps">
-        <h2>Try it step by step</h2>
-        <p>Follow along in a practice repository. These examples won’t run in your browser.</p>
-        {lesson.steps.map(([code,body,heading],i)=><details key={heading} open={i===0}>
-          <summary>
-            <span className="git-number">{i+1}</span>{heading}
-            <ChevronDown className="git-chevron" size={18}/>
-          </summary>
-          <pre><code>{code}</code></pre><p>{body}</p>
-        </details>)}
-      </section>
-      <aside className="arch-analogy">
-        <strong className="arch-analogy-title"><Lightbulb size={19}/>Watch out</strong>
-        <p>{lesson.trap}</p>
-      </aside>
-      <section className="arch-quiz">
-        <span className="git-note">Quick check</span>
-        <h2>{lesson.question}</h2>
-        <div className="git-answers">{lesson.choices.map((c,i)=>
-          <button key={c} aria-pressed={i===answer}
-            data-result={i!==answer?undefined:i===lesson.answer?'right':'wrong'}
-            onClick={()=>attempt(i)}>
-            <span className="git-number">{i!==answer?(i?'B':'A'):i===lesson.answer?<Check size={16}/>:<X size={16}/>}</span>
-            {c}
-          </button>
-        )}</div>
-        <p role="status">{answer!==undefined ? (answer===lesson.answer?'Correct! ':'Try again. ')+lesson.why : done.includes(lesson.id)?'Completed':'Answer correctly to complete the lesson.'}</p>
-        {notice&&<p>Storage unavailable. Progress will only last on this page.</p>}
-      </section>
-      <a className="git-source" href={lesson.source}>Read the official guide <ArrowUpRight size={16}/></a>
-      <div className="git-row git-pagination">
-        {index>0&&<a className="button" href={'/git/'+gitLessons[index-1].id}><ArrowLeft size={16}/>Previous</a>}
-        <a className="button primary" href={next?'/git/'+next.id:'/git'}>{next?'Next lesson':'Course overview'} <ArrowRight size={16}/></a>
+      <div className="git-layout">
+        <LessonGuide lab={lab}/>
+        <article>
+          <div className="git-part" id="git-Sketch" tabIndex={-1}>
+            <div className="git-note">Lesson {index+1} of {gitLessons.length} · {lesson.track}</div>
+            <h1>{lesson.title}</h1>
+            <Concepts study={study} id={lesson.id}/>
+          </div>
+          <div className="git-part" id="git-Example" tabIndex={-1}><Walkthrough study={study} lesson={lesson}/></div>
+          {lab&&<div className="git-part" id="git-Lab" tabIndex={-1}>
+            {lesson.id==='branches'?<Simulator/>:<PracticeLab id={lesson.id}/>}
+          </div>}
+          <div className="git-part" id="git-Case" tabIndex={-1}><CaseStudy study={study}/></div>
+          <div className="git-part" id="git-Quiz" tabIndex={-1}>
+            <Mastery lesson={lesson} study={study} complete={complete} done={done.includes(lesson.id)} notice={notice}/>
+          </div>
+          <a className="git-source" href={lesson.source}>Read the official guide <ArrowUpRight size={16}/></a>
+          <div className="git-row git-pagination">
+            {index>0&&<a className="button" href={'/git/'+gitLessons[index-1].id}><ArrowLeft size={16}/>Previous</a>}
+            <a className="button primary" href={next?'/git/'+next.id:'/git'}>{next?'Next lesson':'Course overview'} <ArrowRight size={16}/></a>
+          </div>
+        </article>
       </div>
     </main>}
   </>

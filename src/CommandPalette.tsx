@@ -39,7 +39,7 @@ function buildIndex(): SearchItem[] {
     {id: 'hub-ai', category: 'ai', badge: 'Hub', title: 'AI Engineering & LLM Systems', subtitle: '9 deep modules · Tokens, KV Cache, Hybrid RAG, MCP & Evals', href: '/ai-engineering', keywords: 'ai engineering llm rag embeddings mcp agents evals prompt cache', priority: 10},
     {id: 'hub-dsa', category: 'dsa', badge: 'Hub', title: 'Data Structures & Algorithms, Visually', subtitle: '9 visual modules · Interactive steppers & Python, TS, Go, Rust, C++', href: '/dsa', keywords: 'dsa algorithms data structures big o sliding window lru bst heap trie dijkstra dp', priority: 10},
     {id: 'hub-sec', category: 'security', badge: 'Hub', title: 'Web Security & Cryptography, Visually', subtitle: '9 visual modules · TLS 1.3, Passkeys, CSP, SQLi, SSRF & IDOR', href: '/security', keywords: 'security cryptography argon2 aes gcm tls https jwt oauth pkce passkeys xss csrf cors csp sqli ssrf idor bola oidc headers', priority: 10},
-    {id:'hub-git',category:'git',badge:'Hub',title:'Git & GitHub',subtitle:'20 lessons and a visual branch lab',href:'/git',keywords:'version control git github',priority:10},
+    {id:'hub-git',category:'git',badge:'Hub',title:'Git & GitHub',subtitle:'20 case studies and 10 interactive labs',href:'/git',keywords:'version control git github',priority:10},
     {id: 'hub-cloud', category: 'cloud', badge: 'Hub', title: 'Cloud, Containers & Networking, Visually', subtitle: '9 visual modules · TCP, DNS, HTTP/3, Docker, Kubernetes, Terraform & OTel', href: '/cloud', keywords: 'cloud docker kubernetes k8s pods services probes tcp dns bgp anycast http3 quic terraform iac serverless workers otel slo', priority: 10},
   ]
 
