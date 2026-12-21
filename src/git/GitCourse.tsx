@@ -34,7 +34,13 @@ function Simulator(){
     <div>
       <span className="git-note">Branch lab · {phase+1} / 5</span>
       <h2>Watch two branches meet</h2>
-      <div aria-live="polite"><pre>{demo[phase][0]}</pre><p>{demo[phase][1]}</p></div>
+      <div className="git-frames" aria-live="polite" aria-atomic="true">
+        {demo.map(([command,description],i)=>
+          <div key={command} aria-hidden={i!==phase}>
+            <pre>{command}</pre><p>{description}</p>
+          </div>
+        )}
+      </div>
       <div className="git-row">
         <button className="button" disabled={!phase} onClick={()=>set(phase-1)}>Back</button>
         <button className="button primary" onClick={()=>set((phase+1)%5)}>{phase===4?'Replay':'Next step'} <ArrowRight size={16}/></button>

@@ -46,9 +46,13 @@
 .git-updates{margin-top:32px;border-top:1px dashed var(--ring)}
 .git-updates summary{padding:20px 0;font-size:18px}
 #branch-lab{position:relative;margin-bottom:36px;scroll-margin:24px}
-#branch-lab>.icon-btn{position:absolute;top:8px;right:8px;width:32px;height:32px}
+#branch-lab>.icon-btn{position:absolute;top:-12px;right:-8px;width:36px;height:36px;background:var(--surface);border:1.5px solid var(--outline);box-shadow:1px 2px var(--dark)}
 .git-demo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;gap:24px;padding:clamp(18px,3vw,32px);background-color:var(--surface);border-radius:20px;border:1.5px solid var(--outline);box-shadow:3px 4px var(--dark)}
-.git-demo h2{font-size:22px}
+.git-demo h2{font-size:22px;margin-bottom:0}
+/* Overlap the five frames so the controls stay put as commands wrap. */
+.git-frames{display:grid;grid-template-columns:minmax(0,1fr)}
+.git-frames>div{grid-area:1/1}
+.git-frames [aria-hidden=true]{visibility:hidden}
 .git-demo>svg{border:1px solid var(--ring);border-radius:16px;background:#fffdf4}
 .git-course pre{padding:16px;background:#182028;color:#ecfff8;font:14px/1.7 var(--mono);border-radius:12px;white-space:pre-wrap;margin:14px 0}
 @media(prefers-reduced-motion:no-preference){
