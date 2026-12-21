@@ -33,7 +33,7 @@ try {
     ai: (await vite.ssrLoadModule('/src/ai/AiArt.tsx')).AiHeroArt,
     dsa: (await vite.ssrLoadModule('/src/dsa/DsaArt.tsx')).DsaHeroArt,
     security: (await vite.ssrLoadModule('/src/security/SecurityArt.tsx')).SecurityHeroArt,
-    git: (await vite.ssrLoadModule('/src/git/Graph.tsx')).Graph,
+    git: (await vite.ssrLoadModule('/src/git/CafeArt.tsx')).CafeArt,
     cloud: (await vite.ssrLoadModule('/src/cloud/CloudArt.tsx')).CloudHeroArt,
     practice: (await vite.ssrLoadModule('/src/practice/PracticeArt.tsx')).PracticeHeroArt,
   }
@@ -232,7 +232,7 @@ try {
     } else if (m.path.startsWith('/security')) {
       ctx.drawImage(await svgImage(createElement(art.security), 680, 440), 650, 118, 540, 350)
     } else if (m.path.startsWith('/git')) {
-      ctx.drawImage(await svgImage(createElement(art.git), 520, 282), 650, 170, 520, 282)
+      ctx.drawImage(await svgImage(createElement(art.git), 560, 320), 650, 150, 532, 304)
     } else if (m.path.startsWith('/cloud')) {
       ctx.drawImage(await svgImage(createElement(art.cloud), 680, 440), 650, 118, 540, 350)
     } else if (m.path.startsWith('/practice')) {

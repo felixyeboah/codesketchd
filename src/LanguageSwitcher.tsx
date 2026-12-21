@@ -135,6 +135,17 @@ export function LanguageSwitcher({page, param}: {page: string, param?: string}) 
 
       <div className="switcher-footers">
         <a
+          href="/git"
+          role="menuitem"
+          data-switch-item=""
+          className="switcher-footer"
+          onClick={() => setOpen(false)}
+        >
+          <GitBranch size={16}/>
+          <span>Git &amp; GitHub</span>
+          <ArrowRight size={15}/>
+        </a>
+        <a
           href="/architecture"
           role="menuitem"
           data-switch-item=""
@@ -209,17 +220,6 @@ export function LanguageSwitcher({page, param}: {page: string, param?: string}) 
         >
           <Cloud size={16}/>
           <span>Cloud, Docker &amp; Kubernetes</span>
-          <ArrowRight size={15}/>
-        </a>
-        <a
-          href="/git"
-          role="menuitem"
-          data-switch-item=""
-          className="switcher-footer"
-          onClick={() => setOpen(false)}
-        >
-          <GitBranch size={16}/>
-          <span>Git &amp; GitHub</span>
           <ArrowRight size={15}/>
         </a>
         <a

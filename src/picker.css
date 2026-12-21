@@ -375,3 +375,40 @@ body:has(.guide[open]){overflow:hidden}
   .count-dot{display:inline}
   .counts svg{display:none}
 }
+
+/* Git accompanies the first visible language tier. */
+.git-feature{
+  display:grid;grid-template-columns:1.06fr 1fr;gap:4%;align-items:center;
+  padding:20px 5% 20px 3%;background:#ffeadb;color:var(--dark);
+  border:2.5px solid var(--dark);border-radius:24px;box-shadow:4px 5px var(--dark)
+}
+.git-feature h2{font-size:clamp(28px,3vw,38px);margin:4px 0 8px}
+.git-feature p{line-height:1.55;color:#414955;max-width:45ch}
+.git-feature .git-label{font:700 19px/1.3 var(--hand);color:#953c23}
+.git-feature .git-start{display:inline-flex;align-items:center;gap:16px;padding:13px 19px;background:var(--dark);color:white;font-weight:700;border-radius:12px;margin-top:18px}
+.cafe-panda{display:block;width:100%;height:auto}
+@media(max-width:760px){
+  .git-feature{grid-template-columns:minmax(0,1fr);gap:12px;padding:18px 22px 24px}
+  .git-feature .cafe-panda{max-width:360px;justify-self:center}
+  .git-feature p{font-size:15px}
+  .git-feature .git-start{width:100%;justify-content:space-between}
+}
+@media(prefers-reduced-motion:no-preference){
+  .git-feature{transition:transform .2s,box-shadow .2s}
+  .git-feature:is(:hover,:focus-visible){transform:translateY(-4px);box-shadow:4px 9px var(--dark)}
+  .panda-eye{transform-box:fill-box;transform-origin:center;animation:panda-blink 5s ease-in-out infinite}
+  .panda-paw{transform-origin:144px 235px;animation:panda-tap 1.8s ease-in-out infinite}
+  .panda-steam{animation:panda-steam 2.6s ease-in-out infinite}
+  .panda-tail{transform-origin:138px 223px;animation:panda-swish 5s ease-in-out infinite}
+  .panda-fork{stroke-dasharray:1;animation:panda-path 5s ease-in-out infinite}
+  .panda-check{stroke-dasharray:1;animation:panda-check 5s ease-in-out infinite}
+  .panda-commit,.panda-rays{transform-box:fill-box;transform-origin:center;animation:panda-pop 5s ease-in-out infinite}
+  .panda-rays{animation-delay:1.45s}
+}
+@keyframes panda-blink{0%,62%,66%,100%{transform:scaleY(1)}64%{transform:scaleY(.06)}}
+@keyframes panda-tap{0%,22%,45%,100%{transform:rotate(0)}12%,34%{transform:rotate(-6deg)}}
+@keyframes panda-steam{0%{opacity:0;transform:translateY(5px)}35%,65%{opacity:1}100%{opacity:0;transform:translate(4px,-12px)}}
+@keyframes panda-swish{50%{transform:rotate(-9deg)}}
+@keyframes panda-path{0%,4%{stroke-dashoffset:1;opacity:1}52%,92%{stroke-dashoffset:0;opacity:1}100%{opacity:0;stroke-dashoffset:0}}
+@keyframes panda-check{0%,50%{stroke-dashoffset:1}60%,94%{stroke-dashoffset:0}100%{stroke-dashoffset:1}}
+@keyframes panda-pop{0%,23%,99%,100%{transform:scale(0)}30%{transform:scale(1.2)}34%,93%{transform:scale(1)}}

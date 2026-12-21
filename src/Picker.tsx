@@ -1,6 +1,6 @@
-import {Graph} from './git/Graph'
+import {CafeArt} from './git/CafeArt'
 import type {scenes as engineering} from './art/EngineeringScenes'
-import {useEffect, useState} from 'react'
+import {Fragment, useEffect, useState} from 'react'
 import {ArrowLeft, ArrowRight, BookOpen, BookmarkCheck, ChartNoAxesColumn, Check, Compass, Layers, Moon, RotateCcw, Sparkles, Sun, X} from 'lucide-react'
 import {LanguagePortrait} from './LanguagePortrait'
 import {dbTopics} from './databases/topics'
@@ -179,8 +179,8 @@ export default function Picker() {
 
       {/* Beginner -> Intermediate -> Advanced sections */}
       <div className="level-sections">
-        {visibleTiers.map(tier => (
-          <section key={tier.id} className={'level-section ' + tier.id} aria-labelledby={'tier-' + tier.id}>
+        {visibleTiers.map((tier, i) => <Fragment key={tier.id}>
+          <section className={'level-section ' + tier.id} aria-labelledby={'tier-' + tier.id}>
             <div className="tier-head">
               <span className={'tier-badge ' + tier.id}><b>{tier.step}</b>{tier.label}</span>
               <div>
@@ -192,7 +192,16 @@ export default function Picker() {
               {tier.languages.map(lang => <Choice key={lang} language={lang} wide={tier.languages.length === 1}/>)}
             </div>
           </section>
-        ))}
+          {i===0 && <a className="git-feature" href="/git">
+            <CafeArt/>
+            <div>
+              <span className="git-label">For every language</span>
+              <h2>Git &amp; GitHub</h2>
+              <p>Save your first commit, work on a branch and merge a teammate’s changes. Try it all with a little café project.</p>
+              <span className="git-start">Explore 20 lessons <ArrowRight size={18}/></span>
+            </div>
+          </a>}
+        </Fragment>)}
 
         {/* 04 · Systems Architecture & System Design (Core + Backend + Frontend) */}
         <section className="level-section architecture" aria-labelledby="tier-architecture">
@@ -457,23 +466,6 @@ export default function Picker() {
                 </ul>
                 <div className="learn-link">Launch Practice Arena<ArrowRight size={21}/></div>
                 <span className="score">Interview prep</span>
-              </div>
-            </a>
-          </div>
-        </section>
-        <section className="level-section" aria-labelledby="tier-git">
-          <div className="tier-head">
-            <span className="tier-badge practice-badge"><b>12</b>Git</span>
-            <div><h2 id="tier-git">Git &amp; GitHub</h2><p>From your first commit to a team release.</p></div>
-          </div>
-          <div className="language-single">
-            <a className="choice wide practice-arena" href="/git">
-              <div className="scene"><Graph/></div>
-              <div className="choice-info">
-                <div className="choice-top"><h2>Version control</h2><div className="counts"><BookOpen/>20 lessons</div></div>
-                <p>Follow two branches, resolve a conflict and take a café menu through review and deployment.</p>
-                <ul className="choice-tags"><li>Git CLI</li><li>Pull requests</li><li>Actions</li><li>Copilot</li></ul>
-                <div className="learn-link">Explore Git &amp; GitHub<ArrowRight size={21}/></div>
               </div>
             </a>
           </div>
