@@ -93,6 +93,10 @@ try {
   // Body text font: fetched alongside the stylesheet instead of after it is parsed.
   const bodyFont = readdirSync(out + '/assets').find(f => /^source-sans-3-latin-wght-normal-.*\.woff2$/.test(f))
   assert(bodyFont, 'Source Sans 3 latin font missing from the build')
+  // A preload can still arrive after first paint. Check the emitted CSS, including build transforms.
+  const entryCss = manifest['index.html'].css.map(file => readFileSync(out + '/' + file, 'utf8')).join('\n')
+  const bodyFace = entryCss.match(/@font-face\s*\{[^}]*\}/g)?.find(face => face.includes(bodyFont))
+  assert(bodyFace && /font-display\s*:\s*swap\b/.test(bodyFace), 'Source Sans 3 must replace the fallback even on slow connections')
   const fontTag = `<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/${bodyFont}">`
   // What App sets on <html> after it starts, written into the page so styles that depend
   // on it (course colours, hero sizes) apply from the first paint instead of at hydration.
