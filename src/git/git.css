@@ -1,26 +1,85 @@
 .git-course{padding-bottom:80px;overflow-wrap:anywhere}
-.git-index{display:grid;gap:40px;padding-top:36px}
-.git-course h2{font-size:clamp(22px,3vw,28px);margin:5px 0 16px}
-.git-note{font:700 20px/1.4 var(--hand);color:var(--blue-text)}
-.git-links,.git-demo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.git-links a,.git-demo,.git-course details{border:1px solid var(--ring);border-radius:16px;background-color:var(--surface);padding:18px}
-.git-links a{display:flex;align-items:center;gap:14px;font-weight:700}
-.git-links a:hover,.git-course details[open]{border-color:var(--blue-text)}
-.git-links span{font:700 18px var(--hand);background:#ffdc79;padding:5px 9px 0;border-radius:10px;color:var(--dark)}
-.git-links svg{margin-left:auto;flex:none;width:18px}
-.git-demo{align-items:center;gap:26px;padding:clamp(16px,3vw,32px);border:2px solid var(--outline);box-shadow:3px 4px var(--dark)}
+.git-course h2{font-size:clamp(21px,3vw,27px);margin:5px 0 16px}
+.git-course p{line-height:1.6;color:var(--muted)}
+.git-note{font:700 20px/1.4 var(--hand);color:#a14022}
+[data-theme=dark] .git-note{color:#ffaf83}
+.git-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:18px}
+.git-course .hero-inner{grid-template-columns:48% minmax(0,1fr);gap:3%}
+.git-course .hero h1{margin-top:10px}
+.git-course .hero h1 span{color:#db5328}
+[data-theme=dark] .git-course .hero h1 span{color:#ff9265}
+.git-course .hero p{margin:16px 0 23px}
+.git-course .cafe-panda{max-width:530px}
+[data-theme=dark] .git-course .cafe-panda{background:#ffeadb;border-radius:50% 46% 42% 37% / 59% 48% 38% 22%;padding:8px}
+.git-index{max-width:920px;padding-top:34px}
+.git-roadmap,.git-course summary,.git-links a,.git-source{display:flex;align-items:center;gap:16px}
+.git-roadmap,.git-updates summary{justify-content:space-between}
+.git-roadmap{margin-bottom:18px;flex-wrap:wrap;gap:8px}
+.git-roadmap h2{margin:0}
+.git-roadmap span,.git-count{color:var(--muted);font-size:14px;font-weight:550}
+.git-course summary{cursor:pointer;list-style:none;font-weight:750;line-height:1.3;letter-spacing:-.025em}
+.git-course summary::-webkit-details-marker{display:none}
+.git-course summary:focus-visible{border-radius:12px}
+.git-course details[open]>summary .git-chevron{transform:rotate(180deg)}
+.git-chapter{background:var(--surface);border:1.5px solid var(--ring);border-radius:18px;margin-bottom:14px}
+.git-chapter[open]{border-color:var(--outline);box-shadow:2px 3px var(--dark)}
+.git-chapter summary{padding:18px 22px;font-size:19px}
+.git-chapter summary small{display:block;color:var(--muted);font-size:13px;letter-spacing:0;font-weight:550;margin-bottom:3px}
+.git-badge,.git-number{display:grid;place-items:center;flex:none;color:var(--dark)}
+.git-badge{width:44px;height:44px;background:#ffceaa;border:1.6px solid var(--dark);border-radius:13px;transform:rotate(-5deg)}
+.git-chapter:nth-of-type(2) .git-badge{background:#d5c1ff;transform:rotate(4deg)}
+.git-chapter:nth-of-type(3) .git-badge{background:#abdfed}
+.git-chapter:nth-of-type(4) .git-badge{background:#a2e6c8;transform:rotate(4deg)}
+.git-chapter:nth-of-type(5) .git-badge{background:#ffe08b}
+.git-count{margin-left:auto;white-space:nowrap;font-variant-numeric:tabular-nums}
+.git-links{padding:0 18px 12px}
+.git-links a{padding:12px 16px;border-radius:11px;font-weight:600;letter-spacing:-.02em}
+.git-number{font:700 16px/1 var(--hand);padding-top:3px;width:28px;height:28px;background:var(--subtle);color:var(--muted);border-radius:50%}
+.git-number:has(svg){background:#abefd3;color:#174236;padding:0}
+.git-links a>svg{margin-left:auto}
+.git-links small{color:var(--blue-text);font:700 16px/1 var(--hand)}
+.git-current{background:color-mix(in srgb,#ffa366 17%,var(--surface))}
+.git-current .git-number{background:#ffceaa;color:var(--dark)}
+.git-links a:hover{background:var(--subtle);color:var(--blue-text)}
+.git-course summary:hover,.git-source{color:var(--blue-text)}
+.git-source{width:fit-content;gap:6px;margin:16px 0;font-weight:600;text-decoration:underline;text-underline-offset:4px}
+.git-updates{margin-top:32px;border-top:1px dashed var(--ring)}
+.git-updates summary{padding:20px 0;font-size:18px}
+#branch-lab{position:relative;margin-bottom:36px;scroll-margin:24px}
+#branch-lab>.icon-btn{position:absolute;top:8px;right:8px;width:32px;height:32px}
+.git-demo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;gap:24px;padding:clamp(18px,3vw,32px);background-color:var(--surface);border-radius:20px;border:1.5px solid var(--outline);box-shadow:3px 4px var(--dark)}
+.git-demo h2{font-size:22px}
+.git-demo>svg{border:1px solid var(--ring);border-radius:16px;background:#fffdf4}
 .git-course pre{padding:16px;background:#182028;color:#ecfff8;font:14px/1.7 var(--mono);border-radius:12px;white-space:pre-wrap;margin:14px 0}
-.git-course summary{font-weight:700;line-height:1.6;cursor:pointer}
-.git-course details{margin:12px 0}
-.git-course p{line-height:1.65}
-.git-demo p,.git-lesson>p,.git-index section>p{color:var(--muted);margin:12px 0 20px}
-.git-lesson .arch-analogy{margin-top:24px}
-.git-row{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0}
-.git-row button:disabled{opacity:.5;cursor:default}
-.git-row button[aria-pressed=true]{background:var(--yellow);color:var(--dark)}
-.git-source{display:block;margin:18px 0;color:var(--blue-text);font-weight:650;text-decoration:underline;text-underline-offset:4px}
-@media(max-width:760px){.git-links,.git-demo{grid-template-columns:minmax(0,1fr)}.git-lesson .git-row .button{font-size:14px;padding:10px 12px}}
+@media(prefers-reduced-motion:no-preference){
+  .git-draw{stroke-dasharray:1;animation:git-draw .4s ease-out}
+  .git-node{transform-box:fill-box;transform-origin:center;animation:git-node .28s .24s both}
+}
+@keyframes git-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes git-node{from{transform:scale(0)}70%{transform:scale(1.15)}to{transform:scale(1)}}
+@media(max-width:960px){
+  .git-course .button{font-size:14px;padding:10px 12px;gap:8px}
+}
+@media(max-width:760px){
+  .git-course .hero-inner{gap:20px;padding:26px 0 20px}
+  .git-course .hero .git-row{justify-content:center;gap:8px}
+  .git-course .cafe-panda{max-width:340px}
+  .git-note{font-size:18px}
+  .git-demo{grid-template-columns:minmax(0,1fr);gap:16px}
+  .git-index{padding-top:26px}
+  .git-chapter summary{padding:15px 12px;font-size:16px;gap:10px}
+  .git-badge{width:36px;height:36px;border-radius:10px}
+  .git-count,.git-chapter summary small,.git-roadmap span{font-size:12px}
+  .git-links{padding:0 7px 8px}
+  .git-links a{font-size:14px;gap:9px;padding:11px 7px}
+  .git-links small{font-size:14px}
+}
 .git-staging{border:1px solid var(--ring);border-radius:16px;background:var(--surface);padding:20px}
 .git-files{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:20px 0}
 .git-files pre{min-height:106px;margin:6px 0}
 @media(max-width:650px){.git-files{grid-template-columns:1fr}.git-files pre{min-height:0;padding:10px}}
+.git-lesson h1{margin:6px 0 12px}
+.git-lesson>p{margin-bottom:26px;max-width:72ch}
+.git-lesson .arch-analogy{margin-top:24px}
+.git-lesson details{margin:12px 0;background:var(--surface);border:1px solid var(--ring);border-radius:16px;padding:18px}
+.git-lesson .git-row button[aria-pressed=true]{background:var(--yellow);color:var(--dark)}

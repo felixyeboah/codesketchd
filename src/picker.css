@@ -403,7 +403,7 @@ body:has(.guide[open]){overflow:hidden}
   .panda-fork{stroke-dasharray:1;animation:panda-path 5s ease-in-out infinite}
   .panda-check{stroke-dasharray:1;animation:panda-check 5s ease-in-out infinite}
   .panda-commit,.panda-rays{transform-box:fill-box;transform-origin:center;animation:panda-pop 5s ease-in-out infinite}
-  .panda-rays{animation-delay:1.45s}
+  .panda-rays{animation-name:panda-rays}
 }
 @keyframes panda-blink{0%,62%,66%,100%{transform:scaleY(1)}64%{transform:scaleY(.06)}}
 @keyframes panda-tap{0%,22%,45%,100%{transform:rotate(0)}12%,34%{transform:rotate(-6deg)}}
@@ -412,3 +412,4 @@ body:has(.guide[open]){overflow:hidden}
 @keyframes panda-path{0%,4%{stroke-dashoffset:1;opacity:1}52%,92%{stroke-dashoffset:0;opacity:1}100%{opacity:0;stroke-dashoffset:0}}
 @keyframes panda-check{0%,50%{stroke-dashoffset:1}60%,94%{stroke-dashoffset:0}100%{stroke-dashoffset:1}}
 @keyframes panda-pop{0%,23%,99%,100%{transform:scale(0)}30%{transform:scale(1.2)}34%,93%{transform:scale(1)}}
+@keyframes panda-rays{0%,56%,92%,100%{transform:scale(0)}64%,82%{transform:scale(1)}}
