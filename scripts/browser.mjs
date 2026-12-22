@@ -33,7 +33,7 @@ const saved = {
 const routes = ['/', '/go', '/go/path', '/go/chapter/2', '/go/lesson/1.1', '/go/lesson/5.5/memory', '/go/playground', '/go/reference',
   '/go/bookmarks', '/go/progress', '/go/projects', '/rust/lesson/9.1', '/python/lesson/2.1', '/html-css/lesson/7.1', '/javascript/lesson/5.3',
   '/typescript/lesson/1.1', '/csharp/lesson/2.1', '/cpp/chapter/1', '/zig/lesson/2.1', '/zig', '/architecture', '/databases', '/databases/sql/1.1',
-  '/factories', '/ai-engineering', '/dsa', '/security', '/cloud', '/git', '/git/staging', '/practice', '/progress']
+  '/factories', '/ai-engineering', '/ai-engineering/llm-evals-observability', '/dsa', '/security', '/cloud', '/git', '/git/staging', '/git/pull-requests', '/practice', '/progress']
 
 const checks = routes.flatMap(route => [
   [`${route} first visit, phone`, async () => {
