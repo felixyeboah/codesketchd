@@ -1,4 +1,4 @@
-import {syllabus} from '../course.ts'
+import {syllabus} from '../syllabus.ts'
 import type {PythonLesson} from '../python/types.ts'
 import {tsChapters1} from './chapters1.ts'
 import {tsChapters2} from './chapters2.ts'

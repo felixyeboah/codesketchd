@@ -1,6 +1,6 @@
 /// <reference types="vite/client" />
 import {strToU8, zipSync} from 'fflate'
-import type {Language} from '../course'
+import type {Language} from '../route'
 
 // Only include the lesson files. Never bundle a learner's build output or environment.
 const sources = import.meta.glob<string>([

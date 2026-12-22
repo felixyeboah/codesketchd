@@ -1,7 +1,7 @@
 import {useEffect, useId, useRef, useState} from 'react'
 import {ArrowRight, Binary, Brain, Check, ChevronsUpDown, Cloud, GitBranch, Compass, Database, Factory, Layers, ShieldCheck, Target} from 'lucide-react'
-import {hrefFor, type Language} from './course'
-import {languages} from './languages'
+import {hrefFor, type Language} from './route'
+import outline from 'virtual:outline'
 import {useProgress} from './progress'
 import {track} from './analytics'
 import {courseTiers} from './roadmap'
@@ -99,7 +99,7 @@ export function LanguageSwitcher({page, param}: {page: string, param?: string}) 
             </div>
             <div className="switcher-list">
               {tier.languages.map(lang => {
-                const course = languages[lang]
+                const course = outline.languages[lang]
                 const done = tracks[lang].completed.length
                 const total = course.lessons.length
                 const pct = Math.round((done / total) * 100)

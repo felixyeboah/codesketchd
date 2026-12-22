@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import {readFileSync, writeFileSync, mkdirSync, rmSync, existsSync, readdirSync} from 'node:fs'
 import {dirname} from 'node:path'
 import {execSync} from 'node:child_process'
+import {gzipSync} from 'node:zlib'
 import {createElement} from 'react'
 import {renderToStaticMarkup} from 'react-dom/server'
 import {prerenderToNodeStream} from 'react-dom/static'
@@ -11,6 +12,7 @@ import {createCanvas, GlobalFonts, loadImage} from '@napi-rs/canvas'
 // Writes one HTML file per route with its own head, plus the sitemap, robots
 // file, icons and 1200×630 social cards. Runs after `vite build`.
 const out = 'dist'
+const ENTRY_BUDGET = 250 * 1024 // compressed JavaScript every page downloads
 const vite = await createServer({server: {middlewareMode: true, hmr: false, watch: null}, appType: 'custom', optimizeDeps: {noDiscovery: true}, logLevel: 'error'})
 try {
   const seo = await vite.ssrLoadModule('/src/seo.ts')
@@ -38,10 +40,11 @@ try {
     practice: (await vite.ssrLoadModule('/src/practice/PracticeArt.tsx')).PracticeHeroArt,
   }
   const {SITE, pageMeta, allPaths, privatePaths, headHtml, notFound} = seo
-  const {App} = await vite.ssrLoadModule('/src/main.tsx')
+  const {App, preloadParts} = await vite.ssrLoadModule('/src/main.tsx')
   // The page body is the app itself, rendered for this URL with lazy parts resolved,
   // so the browser adopts it as is and nothing on screen is replaced when scripts load.
   const render = async path => {
+    await preloadParts(path)
     const {prelude} = await prerenderToNodeStream(createElement(App, {url: path}), {
       // Large sections would otherwise ship as a fallback plus a script that swaps them in later.
       progressiveChunkSize: Infinity,
@@ -78,18 +81,48 @@ try {
       `<link rel="modulepreload" crossorigin href="/${chunk.file}">`]
   }
   const {parseRoute} = await vite.ssrLoadModule('/src/course.ts')
-  const lazyParts = path => {
-    const {page} = parseRoute(path)
-    if (page === 'databases') return ['src/databases/Databases.tsx']
-    if (page === 'dsa') return ['src/dsa/Dsa.tsx']
-    if (page === 'playground') return ['src/Study.tsx', 'src/ExamplePicker.tsx']
-    if (page === 'lesson') return ['src/Study.tsx']
-    if (page === 'projects') return ['src/projects/Projects.tsx']
-    if (page === 'git') return ['src/git/GitCourse.tsx']
-    if (page === 'practice') return ['src/practice/Practice.tsx']
-    if (page === 'progress-hub') return ['src/ProgressHub.tsx']
-    return []
+  // The same parts preloadParts() waits for, by their manifest names.
+  const views = {
+    architecture: 'src/architecture/Architecture.tsx', databases: 'src/databases/Databases.tsx', factories: 'src/factories/Factories.tsx',
+    'ai-engineering': 'src/ai/AiEngineering.tsx', dsa: 'src/dsa/Dsa.tsx', security: 'src/security/Security.tsx',
+    git: 'src/git/GitCourse.tsx', cloud: 'src/cloud/Cloud.tsx', practice: 'src/practice/Practice.tsx', 'progress-hub': 'src/ProgressHub.tsx',
   }
+  const lazyParts = path => {
+    const {language, page} = parseRoute(path)
+    if (path === '/' || path === '/404') return []
+    if (views[page]) return [views[page]]
+    const course = `src/courses/${language}.ts`
+    if (page === 'playground') return [course, 'src/Study.tsx', 'src/ExamplePicker.tsx']
+    if (page === 'lesson') return [course, `src/depth/packs/${language}.ts`, 'src/Study.tsx']
+    if (page === 'projects') return [course, 'src/projects/Projects.tsx']
+    return [course]
+  }
+
+  // Saved progress is keyed by lesson, so the light outline must list exactly the real lessons in order.
+  const {default: outline} = await vite.ssrLoadModule('virtual:outline')
+  for (const [id, course] of Object.entries(languages)) {
+    assert.deepEqual(outline.languages[id].lessons.map(l => l.id), course.lessons.map(l => l.id), `Outline of ${id} differs from its lessons`)
+  }
+
+  // Lessons load when they're opened. Fail the build if any reach the bundle every page downloads.
+  const bundle = (key, seen = new Set()) => {
+    if (!seen.has(key)) { seen.add(key); for (const k of manifest[key].imports ?? []) bundle(k, seen) }
+    return seen
+  }
+  const source = keys => [...keys].map(k => readFileSync(out + '/' + manifest[k].file, 'utf8')).join('\n')
+  const entryJs = source(bundle('index.html'))
+  const entrySize = gzipSync(entryJs).length
+  for (const [id, course] of Object.entries(languages)) {
+    // The longest stretch of plain words in the quiz explanations reads the same after minifying.
+    const sample = course.lessons.flatMap(l => l.why.match(/[A-Za-z ,]{30,}/g) ?? []).sort((a, b) => b.length - a.length)[0]
+    assert(source(bundle(`src/courses/${id}.ts`)).includes(sample), `The ${id} chunk is missing its lessons`)
+    assert(!entryJs.includes(sample), `The main bundle contains ${id} lessons. Import them through courseLoader.ts`)
+  }
+  assert(entrySize < ENTRY_BUDGET, `Main bundle is ${Math.round(entrySize / 1024)} KB compressed; the budget is ${ENTRY_BUDGET / 1024} KB`)
+  for (const path of ['/go/lesson/1.1', '/git', '/architecture', '/practice', '/progress']) {
+    for (const key of lazyParts(path)) assert(manifest[key], `${key} is not a separate chunk`)
+  }
+
   // Body text font: fetched alongside the stylesheet instead of after it is parsed.
   const bodyFont = readdirSync(out + '/assets').find(f => /^source-sans-3-latin-wght-normal-.*\.woff2$/.test(f))
   assert(bodyFont, 'Source Sans 3 latin font missing from the build')
@@ -196,7 +229,7 @@ try {
     // Right-hand art
     const textWidth = 600
     if (m.kind === 'lesson') {
-      const code = m.lesson.code.replace(/\n+$/, '').split('\n').slice(0, 12)
+      const code = languages[language].findLesson(m.lesson.id).code.replace(/\n+$/, '').split('\n').slice(0, 12)
       const height = Math.max(190, 92 + code.length * 29)
       const top = 315 - height / 2
       ctx.save(); ctx.translate(745, top); ctx.rotate(-0.03)

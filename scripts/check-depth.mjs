@@ -9,10 +9,8 @@ import {inspectHtmlCss} from '../src/web/preview.ts'
 import {runCSharp} from '../src/csharp/runtime.ts'
 import {runCpp} from '../src/cpp/runtime.ts'
 import {runZig} from '../src/zig/runtime.ts'
-import {cases} from '../src/depth/cases.ts'
-import {variableStories} from '../src/depth/variables.ts'
 import {labs} from '../src/depth/labs.ts'
-import {workshops,readings,chapterLab} from '../src/depth/catalog.ts'
+import {variableStories,cases,workshops,readings,chapterLab} from '../src/depth/catalog.ts'
 import {readFileSync} from 'node:fs'
 const results=JSON.parse(readFileSync('src/depth/results.json','utf8'))
 const tsc=resolve('node_modules/.bin/tsc')
@@ -29,7 +27,7 @@ try{
       for(const t of readings[language][l.id]) assert(t.trim() && t.split('`').length%2===1,l.id)
       assert.equal(typeof (l.experiment?.[3]??(language==='python'?pythonExperiments[l.id][3]:results[language][l.id])),'string')
     }
-    for(const n of chapters.keys())assert(findLesson(chapterLab(language,n+1)))
+    for(const n of chapters.keys())assert(findLesson(chapterLab(language,n+1,workshops[language])))
     const samples=[]
     if(!process.argv.includes('--cases')){
       const story=variableStories[language]

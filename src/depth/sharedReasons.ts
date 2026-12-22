@@ -1,4 +1,5 @@
-import type {Entry,Language} from '../course.ts'
+import type {Language} from '../route.ts'
+import type {Entry} from '../syllabus.ts'
 
 export type Reason=[why:string,change:string]
 

@@ -1,6 +1,6 @@
 import {ProjectArt} from './ProjectArt'
 import {ArrowUpRight, Check} from 'lucide-react'
-import type {Language} from '../course'
+import type {Language} from '../route'
 import {useProgress} from '../progress'
 import {useBrowserValue} from '../browserState'
 import {getProject, getStage, projectCatalog, type StageId} from './catalog'

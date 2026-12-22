@@ -4,16 +4,14 @@ import {javascriptLanguage, typescriptLanguage} from '@codemirror/lang-javascrip
 import {csharpLanguage} from '@replit/codemirror-lang-csharp'
 import {cppLanguage} from '@codemirror/lang-cpp'
 import {pythonLanguage} from '@codemirror/lang-python'
-import {linesPython} from '../python/course.ts'
 import {goLanguage} from '@codemirror/lang-go'
 import {rustLanguage} from '@codemirror/lang-rust'
 import {termPositions} from '../termPositions.ts'
-import type {Entry,Language} from '../course.ts'
+import type {Language} from '../route.ts'
+import type {Entry} from '../syllabus.ts'
+import {packFor} from './pack.ts'
 import {guide} from './lineGuide.ts'
 import {traces} from './traces.ts'
-import {linesGoFirst} from './linesGoFirst.ts'
-import {linesGoLast} from './linesGoLast.ts'
-import {linesRust} from './linesRust.ts'
 
 type Piece={text:string,style:string}
 export type Mark={word:string,from:number,to:number}
@@ -33,8 +31,7 @@ export function puzzleParts(text:string, starts:number[]){
 }
 
 export function prepare(lesson:Entry,language:Language){
-  const notes=language==='html-css'||language==='javascript'||language==='typescript'||language==='csharp'||language==='cpp'||language==='zig'?{}:language==='python'?linesPython:language==='rust'?linesRust:lesson.chapter<8?linesGoFirst:linesGoLast
-  const frames=guide(lesson,language,notes)
+  const frames=guide(lesson,language,packFor(language).lines?.(lesson)??{})
   const code=lesson.code
   const parser=language==='html-css'?htmlLanguage.parser:language==='javascript'?javascriptLanguage.parser:language==='typescript'?typescriptLanguage.parser:language==='csharp'?csharpLanguage.parser:language==='cpp'?cppLanguage.parser:language==='python'?pythonLanguage.parser:language==='rust'||language==='zig'?rustLanguage.parser:goLanguage.parser
   const tree=parser.parse(code)

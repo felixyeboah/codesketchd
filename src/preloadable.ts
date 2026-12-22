@@ -10,7 +10,8 @@ export function preloadable<M extends {default: ComponentType<any>}>(load: () =>
   type P = ComponentProps<M['default']>
   let loaded: ComponentType<P> | undefined
   let pending: Promise<M> | undefined
-  const preload = () => pending ??= load().then(module => { loaded = module.default; return module })
+  const preload = () => pending ??= load().then(module => { loaded = module.default; return module },
+    error => { pending = undefined; throw error }) // a failed fetch may be tried again
   const Lazy = lazy(preload) as unknown as ComponentType<P>
   const Part = (props: P) => createElement(loaded ?? Lazy, props)
   return Object.assign(Part, {preload})

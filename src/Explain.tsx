@@ -2,7 +2,7 @@ import { useCallback, useId, useLayoutEffect, useRef, useState } from 'react'
 import { Decoration, EditorView, StateEffect, StateField, type ReactCodeMirrorRef, type Text, type ViewUpdate } from '@uiw/react-codemirror'
 import { ArrowUpRight, ChevronDown, ChevronLeft, ChevronRight, Highlighter } from 'lucide-react'
 import {useProgress} from './progress'
-import type {Language} from './course'
+import type {Language} from './route'
 import { termPositions, type Positions } from './termPositions'
 import {Mascot} from './Mascot'
 

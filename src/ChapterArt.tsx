@@ -1,4 +1,4 @@
-import type { Language } from './course'
+import type {Language} from './route'
 import {hand} from './hand'
 
 export const paper = ['#e2f6fd', '#fff3d1', '#e1f7ea', '#f0e9ff', '#ffe9df', '#e3f7f5', '#e5eeff', '#ffebf1']

@@ -11,6 +11,7 @@ try{
   const {default:Study}=await vite.ssrLoadModule('/src/Study.tsx')
   const {Course,useCourse}=await vite.ssrLoadModule('/src/progress.tsx')
   const {languages}=await vite.ssrLoadModule('/src/languages.ts')
+  await vite.ssrLoadModule('/src/depth/catalog.ts')
   function LessonPage({language,lesson}){
     return createElement(Course.Provider,{value:useCourse(language)},
       createElement(Study,{lesson,playground:false}))

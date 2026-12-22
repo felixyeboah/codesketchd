@@ -1,5 +1,5 @@
 import {morePython} from '../more/python.ts'
-import {syllabus} from '../course.ts'
+import {syllabus} from '../syllabus.ts'
 import type {Notes} from '../depth/lineGuide.ts'
 import type {PythonLesson} from './types.ts'
 import {basics} from './basics.ts'

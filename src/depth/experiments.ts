@@ -1,8 +1,7 @@
-import type { Entry, Language } from '../course.ts'
 
 // Keep the rest of the original lesson intact so the learner can isolate one change.
 type Edit = [before:string, after:string, explanation:string]
-const go:Record<string, Edit> = {
+export const goExperiments:Record<string, Edit> = {
  '1.1':['fmt.Println("Hello, Go!")','fmt.Print("Hello, ")\n\tfmt.Println("Go!")','The screen looks exactly the same. The first call writes seven characters and leaves the cursor right after the space. The next call writes the rest and finishes the line. Output alone cannot tell us how many calls ran.'],
  '1.2':['Println("Hello")','Print("Hello")','The computer has no built-in pause between the two greetings. Print leaves the cursor at the end of Hello, so the G lands right beside the o. Try putting a space just inside the closing quote.'],
  '1.3':['"Tea", 2 + 3','"Tea", "2" + "3"','Both operands now have type string, so the same plus sign joins characters. Go settles the meaning of the operator from the operand types before the program runs.'],
@@ -105,7 +104,7 @@ const go:Record<string, Edit> = {
  '16.4':['"map", "slice"','"map", "Map"','The router accepts both paths, but the map compares exact keys. The handler recognizes only the lowercase spelling.'],
 }
 
-const rust:Record<string,Edit> = {
+export const rustExperiments:Record<string,Edit> = {
  '1.1':['println!("Hello, Rust!");','print!("Hello, ");\n    println!("Rust!");','Two calls can build one greeting. The first writes text without a line break. The next starts exactly where it left off.'],
  '1.2':['print!("Seat ");','println!("Seat ");','A line ending is part of what gets written. Adding one before A puts the seat letter on a separate line.'],
  '1.3':['// println!("Amber");','println!("// Amber");','Inside the quotes the two slashes are characters in the message. The call is now part of the program.'],
@@ -166,10 +165,4 @@ const rust:Record<string,Edit> = {
  '12.3':['bag[0].packed = true','bag[1].packed = true','The mutation now reaches the second record. The later shared loop reads the updated flags and prints the remaining first item.'],
  '12.4':['"18 ? 22"','"? ? ?"','No conversion succeeds. The zero count selects a message before any division, and every failed conversion contributes to the missing count.'],
  '12.5':['["Moon", "Moon", "Sun"]','["Sun", "Moon", "Moon"]','Looking up the missing title leaves the shelf unchanged. The first successful Moon request is the one that flips its availability flag.'],
-}
-
-import {pythonExperiments} from '../python/course.ts'
-export function experiment(lesson:Entry,language:Language) {
-  const [before,after,reason]=lesson.experiment??(language==='python'?pythonExperiments:language==='rust'?rust:go)[lesson.id]
-  return {before,after,reason,code:lesson.code.replace(before,()=>after)}
 }

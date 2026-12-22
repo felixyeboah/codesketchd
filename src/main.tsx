@@ -6,9 +6,14 @@ import '@fontsource/kalam/latin-700.css'
 import '@fontsource-variable/dm-sans'
 import '@fontsource-variable/caveat'
 import '@fontsource-variable/jetbrains-mono'
-import { parseRoute, pad, type Entry } from './course'
+import {isLanguage, parseRoute, pad} from './route'
 import { pageMeta, applyMeta, notFound } from './seo'
-import {chapterLab,collectionLesson,workshops} from './depth/workshops'
+import outline from 'virtual:outline'
+import type {OutlineLesson} from './outline/source'
+import {collectionLesson} from './depth/workshops'
+import {loadPack} from './depth/pack'
+import {loadCourse} from './courseLoader'
+import {recover} from './loadFailure'
 import { ChapterArt, paper } from './ChapterArt'
 import {LanguagePortrait} from './LanguagePortrait'
 import {Back, Save, useCourse, Course, useProgress} from './progress'
@@ -40,22 +45,24 @@ const Practice = preloadable(() => import('./practice/Practice'))
 const ProgressHub = preloadable(() => import('./ProgressHub'))
 const Intro = lazy(() => import('./Intro'))
 
-// The parts a page renders on arrival, fetched before a built page hydrates.
-export function preloadParts(path: string) {
-  const {page} = parseRoute(path)
-  if (page === 'lesson') return Study.preload()
-  if (page === 'playground') return Study.preload().then(m => m.preloadPlayground())
-  if (page === 'projects') return Projects.preload()
-  if (page === 'architecture') return Architecture.preload()
-  if (page === 'databases') return Databases.preload()
-  if (page === 'factories') return Factories.preload()
-  if (page === 'ai-engineering') return AiEngineering.preload()
-  if (page === 'dsa') return Dsa.preload()
-  if (page === 'security') return Security.preload()
-  if (page === 'git') return GitCourse.preload()
-  if (page === 'cloud') return Cloud.preload()
-  if (page === 'practice') return Practice.preload()
-  if (page === 'progress-hub') return ProgressHub.preload()
+const sections: Record<string, {preload: () => Promise<unknown>}> = {
+  architecture: Architecture, databases: Databases, factories: Factories, 'ai-engineering': AiEngineering, dsa: Dsa,
+  security: Security, git: GitCourse, cloud: Cloud, practice: Practice, 'progress-hub': ProgressHub,
+}
+
+/** Everything a page needs before it can render: its view and, for a language page, that
+ *  language's lessons. Runs before hydration, before each navigation and in the prerender. */
+export async function preloadParts(path: string) {
+  if (!pageMeta(path)) return
+  const {language, page} = parseRoute(path)
+  if (sections[page]) return void await sections[page].preload()
+  if (!isLanguage(path.split('/')[1])) return
+  await Promise.all([
+    loadCourse(language),
+    page === 'lesson' && Promise.all([Study.preload(), loadPack(language)]),
+    page === 'playground' && Study.preload().then(m => m.preloadPlayground()),
+    page === 'projects' && Projects.preload(),
+  ])
 }
 
 function Header({page, param}: {page: string, param?: string}) {
@@ -106,7 +113,7 @@ function Hero() {
   </div>
 }
 
-function LessonList({items, showChapter=true}: {items: Entry[], showChapter?:boolean}) {
+function LessonList({items, showChapter=true}: {items: OutlineLesson[], showChapter?:boolean}) {
   const {done,chapters,href} = useProgress()
   return <div className="lesson-list">
     {items.map(l => <div key={l.id} className="row">
@@ -200,7 +207,8 @@ function ChapterPage({n}:{n:number}) {
   const {completed,chapterOrder,chapters,chapterLessons,href,language}=useProgress()
   const c = chapters[n]
   const next=chapterOrder[chapterOrder.indexOf(n)+1]
-  const lab=chapterLab(language,n+1)
+  const chapterLab=outline.languages[language].chapters[n].lab
+  const lab=chapterLab?.id
   const memory=lab===collectionLesson[language]
   const count=completed.filter(l=>l.chapter===n).length
   return <div className="wrap narrow subpage">
@@ -214,7 +222,7 @@ function ChapterPage({n}:{n:number}) {
     {lab && <a className="chapter-lab" href={href('lesson/'+lab+(memory?'/memory':'/repair'))}>
       <FlaskConical size={24}/>
       <span><small>{memory?(language==='html-css'?'Box model lab':language==='typescript'?'Narrowing lab':'Memory lab'):'Bug hunt'}</small>
-        {memory?(language==='html-css'?'Inside a CSS box':language==='javascript'?'Two variables, one array':language==='typescript'?'Watch TypeScript narrow a union':language==='csharp'?'Value types vs reference types':language==='cpp'?'Stack values, references & unique ownership':language==='zig'?'Explicit allocators & defer':language==='python'?'Two names, one list':language==='rust'?'Inside a vector':'Inside a slice'):workshops[language][lab].title.replaceAll('`','')}</span>
+        {memory?(language==='html-css'?'Inside a CSS box':language==='javascript'?'Two variables, one array':language==='typescript'?'Watch TypeScript narrow a union':language==='csharp'?'Value types vs reference types':language==='cpp'?'Stack values, references & unique ownership':language==='zig'?'Explicit allocators & defer':language==='python'?'Two names, one list':language==='rust'?'Inside a vector':'Inside a slice'):chapterLab!.title.replaceAll('`','')}</span>
       <ArrowRight size={20}/>
     </a>}
     {next===undefined && <ProjectPath/>}
@@ -264,7 +272,7 @@ export function App({url}: {url?: string}) {
   const meta = pageMeta(path)
   const {language,page,param,section}=parseRoute(path)
   const progress = useCourse(language)
-  const {lessons, findLesson, name, docs, href} = progress
+  const {lessons, name, docs, href} = progress
   const picker = page==='languages'
   const arch = page==='architecture'
   const dbs = page==='databases'
@@ -276,11 +284,16 @@ export function App({url}: {url?: string}) {
   const prac = page==='practice'
   const hub = page==='progress-hub'
   const chapter = Number(param)-1
-  const lesson = findLesson(param)
+  const lesson = page==='lesson' && meta ? progress.findLesson(param ?? null) : undefined
   const playground = page === 'playground'
   const study = playground || (page === 'lesson' && lesson)
   useEffect(()=>{
-    const navigate=()=>{ firstPage.first=false; startTransition(()=>setPath(route())) }
+    // Load first, then switch, so the current page stays up meanwhile. The latest click wins.
+    const navigate=()=>{
+      firstPage.first=false
+      const to=route()
+      preloadParts(to).then(()=>{ if(to===route()) startTransition(()=>setPath(to)) }, recover)
+    }
     // Same-origin app links update history in place instead of reloading the page.
     const follow=(e:MouseEvent)=>{
       if (e.defaultPrevented || e.button!==0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return

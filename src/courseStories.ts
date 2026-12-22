@@ -1,4 +1,4 @@
-import type {Language} from './course'
+import type {Language} from './route'
 
 export interface HistoryBeat {
   year: string

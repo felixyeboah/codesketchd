@@ -4,7 +4,7 @@ import {useProgress} from '../progress'
 import Editor from '../Editor'
 import {Words} from '../Sketch'
 import {Repair} from './Repair'
-import {variableStories} from './variables'
+import {packFor} from './pack'
 import {usePlayback} from './usePlayback'
 import type {Frame} from './lineGuide'
 import './variables.css'
@@ -12,7 +12,7 @@ import './variables.css'
 function Scoreboard(){
   const {language}=useProgress()
   const web=language==='html-css'
-  const {name,start,initial,update}=variableStories[language]
+  const {name,start,initial,update}=packFor(language).story
   const frames=useMemo<Frame[]>(()=>web?[
     {line:1,note:['Start with `<article class="card">`. The browser attaches one class name.',name,'card']},
     {line:2,note:['Keep `card` so the element keeps its base padding, border and shadow.','Keep','card']},
@@ -57,7 +57,7 @@ function Scoreboard(){
 
 export function VariableLab(){
   const {language}=useProgress()
-  const s=variableStories[language]
+  const s=packFor(language).story
   return <section className="variable-lab" id="variables" tabIndex={-1}>
     <h2><span>{s.heading}</span></h2>
     <p><Words text={s.intro}/></p>

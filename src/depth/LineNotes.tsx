@@ -1,7 +1,7 @@
 import {useLayoutEffect,useRef,useState} from 'react'
 import {ArrowDown,ArrowRight,BookOpen,ChevronDown,CodeXml,PencilLine,Puzzle,X} from 'lucide-react'
 import Editor from '../Editor'
-import type {Entry} from '../course'
+import type {Entry} from '../syllabus'
 import {useProgress} from '../progress'
 import {Words} from '../Sketch'
 import type {Frame} from './lineGuide'

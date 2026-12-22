@@ -1,4 +1,4 @@
-import type {Language} from './course'
+import type {Language} from './route'
 
 export type LevelId = 'beginner' | 'intermediate' | 'advanced'
 export type Experience = 'new' | 'some' | 'coder'

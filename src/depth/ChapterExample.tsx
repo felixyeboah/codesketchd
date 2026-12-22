@@ -1,15 +1,15 @@
 import {useState} from 'react'
 import {ArrowRight, BookOpen, ChevronDown} from 'lucide-react'
 import {useProgress} from '../progress'
-import type {Entry} from '../course'
+import type {Entry} from '../syllabus'
 import {Words} from '../Sketch'
 import Editor from '../Editor'
-import {cases} from './cases'
+import {packFor} from './pack'
 import {Labels} from '../Labels'
 
 export function ChapterExample({lesson}:{lesson:Entry}){
   const {language,chapters}=useProgress()
-  const example=cases[language][lesson.chapter+1]
+  const example=packFor(language).cases[lesson.chapter+1]
   const last=lesson.index===chapters[lesson.chapter].lessons.length-1
   const [open,setOpen]=useState(last)
   const [visited,setVisited]=useState(last)

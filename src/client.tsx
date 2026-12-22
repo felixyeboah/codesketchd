@@ -1,7 +1,8 @@
 import {createRoot, hydrateRoot} from 'react-dom/client'
-import {legacyPath} from './course'
+import {legacyPath} from './route'
 import {startAnalytics} from './analytics'
 import {App, preloadParts} from './main'
+import {LoadBoundary, pageReady, recover} from './loadFailure'
 
 // Shared links from the hash-routing era land on their new paths.
 if (location.pathname==='/' && location.hash.length>1) history.replaceState(null,'',legacyPath(location.hash))
@@ -16,7 +17,10 @@ const built = root.dataset.path === location.pathname
   || root.dataset.path === '/404'
 // Its lazy parts load first (their files are preloaded in the head), so hydration covers the
 // whole page at once and no part can fall back to its loading placeholder.
-const hydrate = () => hydrateRoot(root, <App/>)
-if (built) Promise.resolve(preloadParts(location.pathname)).then(hydrate, hydrate)
-else { root.textContent = ''; createRoot(root).render(<App/>) }
+const app = <LoadBoundary><App/></LoadBoundary>
+preloadParts(location.pathname).then(() => {
+  if (built) hydrateRoot(root, app)
+  else { root.textContent = ''; createRoot(root).render(app) }
+  pageReady()
+}, recover)
 startAnalytics()

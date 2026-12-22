@@ -28,17 +28,9 @@ import {
   XCircle,
   Zap,
 } from 'lucide-react'
-import {
-  BANK_BY_ID,
-  PILLARS,
-  PILLAR_MAP,
-  PRACTICE_BANK,
-  buildDrillDeck,
-  emptyPracticeStore,
-  loadPracticeStore,
-  overallPracticeAccuracy,
-  savePracticeStore,
-} from './bank'
+import {BANK_BY_ID, PRACTICE_BANK, buildDrillDeck} from './bank'
+import {PILLARS, PILLAR_MAP} from './pillars'
+import {emptyPracticeStore, loadPracticeStore, overallPracticeAccuracy, savePracticeStore} from './store'
 import {SCENARIO_QUESTIONS} from './scenarios'
 import type {PillarId, PracticeMode, PracticeQuestion, PracticeSessionRecord, PracticeStore} from './types'
 import {PracticeHeroArt} from './PracticeArt'

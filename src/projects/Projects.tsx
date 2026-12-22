@@ -1,6 +1,6 @@
 import {ProjectArt} from './ProjectArt'
 import {ArrowLeft,ArrowRight,Check,ArrowLeftRight,Square} from 'lucide-react'
-import {hrefFor} from '../course'
+import {hrefFor} from '../route'
 import {Back,useProgress} from '../progress'
 import {useBrowserValue} from '../browserState'
 import {Sparks,celebrate} from '../Sparks'

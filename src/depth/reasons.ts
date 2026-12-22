@@ -1,9 +1,7 @@
-import {whyPython} from '../python/course.ts'
-import type {Entry,Language} from '../course.ts'
+import type {Entry} from '../syllabus.ts'
+import type {Language} from '../route.ts'
+import {packFor} from './pack.ts'
 import {sharedReason,type Reason} from './sharedReasons.ts'
-import {whyGoFirst} from './whyGoFirst.ts'
-import {whyGoLast} from './whyGoLast.ts'
-import {whyRust} from './whyRust.ts'
 
 export function reasonFor(lesson:Entry,language:Language,line:number):Reason {
   if(lesson.notes){
@@ -11,7 +9,6 @@ export function reasonFor(lesson:Entry,language:Language,line:number):Reason {
     const [,,,why,change]=lesson.notes[index]
     return [why,change]
   }
-  if(language==='python')return whyPython[lesson.id+':'+line]
-  const notes=language==='rust'?whyRust:lesson.chapter<8?whyGoFirst:whyGoLast
-  return notes[lesson.id+':'+line]??sharedReason(lesson,language,line)!
+  const note=packFor(language).why?.(lesson)[lesson.id+':'+line]
+  return language==='python'?note!:note??sharedReason(lesson,language,line)!
 }

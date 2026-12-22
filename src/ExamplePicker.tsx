@@ -2,7 +2,8 @@ import {useMemo} from 'react'
 import {Combobox} from '@base-ui/react/combobox'
 import {Check, ChevronsUpDown, Search} from 'lucide-react'
 import {useProgress} from './progress'
-import {pad, type Entry} from './course'
+import {pad} from './route'
+import type {Entry} from './syllabus'
 import './example-picker.css'
 
 type Group = {label:string, items:Entry[]}

@@ -1,8 +1,10 @@
 import { Sparks, celebrate } from './Sparks'
 import {useEffect, useRef, createContext, useContext, type ReactNode} from 'react'
 import {ArrowLeft, Bookmark} from 'lucide-react'
-import {hrefFor, type Language, type Entry} from './course'
-import {languages} from './languages'
+import {hrefFor, type Language} from './route'
+import outline from 'virtual:outline'
+import type {OutlineLesson} from './outline/source'
+import {loadedCourse, type FullCourse} from './courseLoader'
 import {useBrowserValue} from './browserState'
 import {track} from './analytics'
 
@@ -22,7 +24,8 @@ function useLocal<T>(key: string, fallback: T) {
 }
 
 function useTrack(language:Language) {
-  const {lessons, findLesson} = languages[language]
+  // Progress needs only ids and titles, so every language can be counted without its lessons.
+  const {lessons} = outline.languages[language]
   const prefix = language==='go' ? '' : language+'-'
   const [done, setDone] = useLocal<string[]>(prefix+'done', [])
   const [saved, setSaved] = useLocal<string[]>(prefix+'saved', [])
@@ -30,7 +33,7 @@ function useTrack(language:Language) {
   const completed = lessons.filter(l => done.includes(l.id))
   const bookmarks = lessons.filter(l => saved.includes(l.id))
   const next = lessons.find(l => !done.includes(l.id))
-  const resume = (!done.includes(last) && findLesson(last)) || next || lessons[0]
+  const resume = (!done.includes(last) && lessons.find(l => l.id === last)) || next || lessons[0]
   const toggle = (ids: string[], id: string) => ids.includes(id) ? ids.filter(x => x !== id) : [...ids, id]
   return {done, saved, completed, bookmarks, visit, last, resume,
     mark: (id: string) => setDone(prev => toggle(prev, id)),
@@ -51,15 +54,18 @@ export function useCourse(language:Language) {
   const cpp = useTrack('cpp')
   const zig = useTrack('zig')
   const tracks = {go, rust, python, 'html-css': web, javascript, typescript, csharp, cpp, zig}
+  // Section pages and the homepage show no lessons, so they run on the outline alone.
+  // App loads the full course before it renders any page under /go, /rust and so on.
+  const course = loadedCourse(language) ?? outline.languages[language] as unknown as FullCourse
   return {
-    ...languages[language], ...tracks[language], language, tracks, soundOn, setSoundOn, dark, setDark, list, setList,
+    ...course, ...tracks[language], language, tracks, soundOn, setSoundOn, dark, setDark, list, setList,
     href:(path='')=>hrefFor(language,path)
   }
 }
 
 export const Course = createContext<ReturnType<typeof useCourse> | null>(null)
 export const useProgress = () => useContext(Course)!
-export function Save({lesson}: {lesson: Entry}) {
+export function Save({lesson}: {lesson: Pick<OutlineLesson, 'id' | 'title'>}) {
   const {saved, save} = useProgress()
   const on = saved.includes(lesson.id)
   const label = (on ? 'Remove bookmark for ' : 'Bookmark ') + lesson.title

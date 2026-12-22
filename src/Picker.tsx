@@ -3,17 +3,10 @@ import type {scenes as engineering} from './art/EngineeringScenes'
 import {Fragment, useEffect, useState} from 'react'
 import {ArrowLeft, ArrowRight, BookOpen, BookmarkCheck, ChartNoAxesColumn, Check, Compass, Layers, Moon, RotateCcw, Sparkles, Sun, X} from 'lucide-react'
 import {LanguagePortrait} from './LanguagePortrait'
-import {dbTopics} from './databases/topics'
-import {factoryTracks} from './factories/catalog'
-import {aiTracks} from './ai/catalog'
-import {dsaTracks} from './dsa/catalog'
-import {securityTracks} from './security/catalog'
-import {cloudTracks} from './cloud/catalog'
-import {PRACTICE_BANK} from './practice/bank'
+import outline from 'virtual:outline'
 import {SearchTrigger} from './CommandPalette'
 import './architecture/architecture.css'
-import {languages} from './languages'
-import {hrefFor, type Language} from './course'
+import {hrefFor, type Language} from './route'
 import {useProgress} from './progress'
 import {track} from './analytics'
 import {SoundButton} from './SoundButton'
@@ -45,7 +38,7 @@ function CardSketch({kind}: {kind: keyof typeof engineering}) {
 }
 
 function Choice({language, wide = false}: {language: Language, wide?: boolean}) {
-  const {name, chapters, lessons} = languages[language]
+  const {name, chapters, lessons} = outline.languages[language]
   const meta = courseMeta[language]
   const {tracks} = useProgress()
   const count = tracks[language].completed.length
@@ -97,7 +90,7 @@ export default function Picker() {
   const isSavedCurrent = savedPlan?.experience === experience && savedPlan?.goal === goal
 
   // Determine the next incomplete step for the active saved plan banner
-  const nextSavedStep = activePlan?.steps.find(s => tracks[s.language].completed.length < languages[s.language].lessons.length) ?? activePlan?.steps[0]
+  const nextSavedStep = activePlan?.steps.find(s => tracks[s.language].completed.length < outline.languages[s.language].lessons.length) ?? activePlan?.steps[0]
   const nextSavedIndex = activePlan && nextSavedStep ? activePlan.steps.indexOf(nextSavedStep) + 1 : 1
 
   function savePlan(e: React.MouseEvent<HTMLButtonElement>) {
@@ -144,10 +137,10 @@ export default function Picker() {
       <div className="picker-toolbar">
         {activePlan && nextSavedStep ? (
           <div className="saved-banner">
-            <Mascot src={languages[nextSavedStep.language].mascot}/>
+            <Mascot src={outline.languages[nextSavedStep.language].mascot}/>
             <div>
               <span className="banner-eyebrow"><Sparkles size={14}/>Your saved learning plan · Step {nextSavedIndex} of {activePlan.steps.length}</span>
-              <strong>{languages[nextSavedStep.language].name} · {tracks[nextSavedStep.language].resume.title}</strong>
+              <strong>{outline.languages[nextSavedStep.language].name} · {tracks[nextSavedStep.language].resume.title}</strong>
             </div>
             <div className="banner-actions">
               <a className="button primary" href={hrefFor(nextSavedStep.language, 'lesson/' + tracks[nextSavedStep.language].resume.id)}>
@@ -273,7 +266,7 @@ export default function Picker() {
             </div>
           </div>
           <div className="language-pair db-grid">
-            {dbTopics.map(db => (
+            {outline.databases.map(db => (
               <a key={db.id} className={`choice db-card db-${db.id}`} href={`/databases/${db.id}`} aria-label={'Learn ' + db.name}>
                 <div className="scene"><CardSketch kind={db.id}/></div>
                 <div className="choice-info">
@@ -303,7 +296,7 @@ export default function Picker() {
             </div>
           </div>
           <div className="language-trio">
-            {factoryTracks.map(tr => (
+            {outline.factories.tracks.map(tr => (
               <a key={tr.id} className={`choice factory-${tr.id}`} href={`/factories/${tr.id}`} aria-label={'Learn ' + tr.title}>
                 <div className="scene"><CardSketch kind={tr.id}/></div>
                 <div className="choice-info">
@@ -333,7 +326,7 @@ export default function Picker() {
             </div>
           </div>
           <div className="language-trio">
-            {aiTracks.map(tr => (
+            {outline.ai.tracks.map(tr => (
               <a key={tr.id} className={`choice ai-${tr.id}`} href={`/ai-engineering/${tr.id}`} aria-label={'Learn ' + tr.title}>
                 <div className="scene"><CardSketch kind={tr.id}/></div>
                 <div className="choice-info">
@@ -363,7 +356,7 @@ export default function Picker() {
             </div>
           </div>
           <div className="language-trio">
-            {dsaTracks.map(tr => (
+            {outline.dsa.tracks.map(tr => (
               <a key={tr.id} className={`choice dsa-${tr.id}`} href={`/dsa/${tr.id}`} aria-label={'Learn ' + tr.title}>
                 <div className="scene"><CardSketch kind={tr.id}/></div>
                 <div className="choice-info">
@@ -393,7 +386,7 @@ export default function Picker() {
             </div>
           </div>
           <div className="language-trio">
-            {securityTracks.map(tr => (
+            {outline.security.tracks.map(tr => (
               <a key={tr.id} className={`choice security-${tr.id}`} href={`/security/${tr.id}`} aria-label={'Learn ' + tr.title}>
                 <div className="scene"><CardSketch kind={tr.id}/></div>
                 <div className="choice-info">
@@ -423,7 +416,7 @@ export default function Picker() {
             </div>
           </div>
           <div className="language-trio">
-            {cloudTracks.map(tr => (
+            {outline.cloud.tracks.map(tr => (
               <a key={tr.id} className={`choice cloud-${tr.id}`} href={`/cloud/${tr.id}`} aria-label={'Learn ' + tr.title}>
                 <div className="scene"><CardSketch kind={tr.id}/></div>
                 <div className="choice-info">
@@ -458,7 +451,7 @@ export default function Picker() {
               <div className="choice-info">
                 <div className="choice-top">
                   <h2>Practice Arena</h2>
-                  <div className="counts"><BookOpen/>{PRACTICE_BANK.length} questions<span className="count-dot">·</span><Layers/>7 engineering pillars</div>
+                  <div className="counts"><BookOpen/>{outline.practiceIds.length} questions<span className="count-dot">·</span><Layers/>7 engineering pillars</div>
                 </div>
                 <p>Drill Systems Architecture, Databases, Factories, AI Engineering, Visual DSA, Web Security, and Cloud &amp; K8s — with instant explanations linking straight back to every guide.</p>
                 <ul className="choice-tags" aria-label="Practice Arena modes">
@@ -597,12 +590,12 @@ export default function Picker() {
 
                 <ol className="journey-steps">
                   {plan.steps.map((step, idx) => {
-                    const course = languages[step.language]
+                    const course = outline.languages[step.language]
                     const meta = courseMeta[step.language]
                     const {completed, resume} = tracks[step.language]
                     const total = course.lessons.length
                     const doneAll = completed.length === total
-                    const firstIncomplete = plan.steps.findIndex(s => tracks[s.language].completed.length < languages[s.language].lessons.length)
+                    const firstIncomplete = plan.steps.findIndex(s => tracks[s.language].completed.length < outline.languages[s.language].lessons.length)
                     const isCurrent = idx === (firstIncomplete < 0 ? 0 : firstIncomplete)
 
                     return <li key={step.language} className={'journey-step' + (isCurrent ? ' current' : '') + (doneAll ? ' finished' : '')}>

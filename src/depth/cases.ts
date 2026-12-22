@@ -1,11 +1,3 @@
-import type {Language} from '../course.ts'
-import {webCases} from '../web/labs.ts'
-import {jsCases} from '../js/labs.ts'
-import {tsCases} from '../ts/labs.ts'
-import {csharpCases} from '../csharp/labs.ts'
-import {cppCases} from '../cpp/labs.ts'
-import {zigCases} from '../zig/labs.ts'
-
 // Cases use permanent chapter IDs so changing the reading order never moves
 // an example to another topic. Each pair differs in just one place.
 function pair(title:string,question:string,code:string,output:string,why:string,
@@ -21,14 +13,9 @@ const go=(body:string,imports='')=>'package main\n\nimport "fmt"\n'+
   '\nfunc main() {\n\t'+body.replaceAll('\n','\n\t')+'\n}'
 const rs=(body:string)=>'fn main() {\n    '+body.replaceAll('\n','\n    ')+'\n}'
 
-export const cases:Record<Language,Record<number,ReturnType<typeof pair>>>={
- 'html-css':webCases,
- javascript:jsCases,
- typescript:tsCases,
- csharp:csharpCases,
- cpp:cppCases,
- zig:zigCases,
- python:{
+export type Case=ReturnType<typeof pair>
+
+export const pythonCases:Record<number,Case>={
   1:pair('The ticket printer','The printer receives two pieces of text. Where does the space between them come from?',
     'print("Table", "07")','Table 07','A comma separates the arguments in your code. The space comes from the default separator that print puts between them.',
     '"07"','"07", sep="-"','Table-07','The named argument `sep` changes the separator for this call. The digits stay inside quotes to keep the leading zero.'),
@@ -74,8 +61,9 @@ export const cases:Record<Language,Record<number,ReturnType<typeof pair>>>={
   15:pair('A test that misses the bug','The sign says free delivery starts at 10. Can a passing test miss a mistake in that rule?',
     'def free(total):\n    return total > 10\n\nprint(free(11) == True)','True','Both a strict and an inclusive cutoff accept eleven. This check cannot tell the two implementations apart.',
     'free(11)','free(10)','False','The exact boundary exposes the missing equals sign. Change the comparison to `>=` and try both examples again.')
- },
- rust:{
+ }
+
+export const rustCases:Record<number,Case>={
   1:pair('One ticket or two lines?','A printer gets the table number and the meal in separate calls. How many lines of paper does it use?',
     rs('print!("Table 7 ");\nprintln!("Tea");'),'Table 7 Tea','The first macro leaves the cursor after the space. The second continues there, then ends the line.',
     'print!("Table 7 ")','println!("Table 7")','Table 7\nTea','The first call now ends its own line. The second starts at the left edge.'),
@@ -127,8 +115,9 @@ export const cases:Record<Language,Record<number,ReturnType<typeof pair>>>={
   17:pair('Who actually starts the work?','A little future can announce when the kitchen starts. Is creating it enough?',
     rs('let job = async { println!("Cooking"); };\nprintln!("Order taken");\ndrop(job);'),'Order taken','An async block returns a future. This one is dropped before anyone polls it, so the print inside never runs.',
     'async { println!("Cooking"); }','{ println!("Cooking"); 1 }','Cooking\nOrder taken','An ordinary block runs immediately to compute its value. A future needs a caller or an executor to poll it.')
- },
- go:{
+ }
+
+export const goCases:Record<number,Case>={
   1:pair('Printing the price','The till displays a little sum. Is the customer seeing the price or the arithmetic?',
     go('fmt.Println("2 + 3")'),'2 + 3','Quotes turn the characters into one string. The plus sign travels to the printer along with the digits.',
     '"2 + 3"','2 + 3','5','Outside the quotes, Go recognizes an addition. The printer receives its result.'),
@@ -190,4 +179,3 @@ export const cases:Record<Language,Record<number,ReturnType<typeof pair>>>={
     go('type Table int\nv := Table(7)\nt := reflect.TypeOf(v)\nfmt.Println(t.Name(), t.Kind())','reflect'),'Table int','Name reports the declared type. Kind describes the underlying category of value. A new named type can still use integer operations.',
     'type Table int','type Table = int','int int','An alias gives the existing int type an extra spelling in the source. Reflection sees the same type at runtime.')
  }
-}

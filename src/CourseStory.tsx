@@ -1,7 +1,7 @@
 import {useState} from 'react'
 import {ArrowRight, Clock, Lightbulb, Minus, Plus, Rocket, Sparkles} from 'lucide-react'
 import {useProgress} from './progress'
-import {pad} from './course'
+import {pad} from './route'
 import {courseStories} from './courseStories'
 import {Words} from './Sketch'
 import './courseStory.css'

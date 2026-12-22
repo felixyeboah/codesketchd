@@ -1,4 +1,4 @@
-import type { Language } from '../course'
+import type {Language} from '../route'
 
 const gold='#ffce62', mint='#81d7b5', sky='#86cfeb', rose='#ff987c', lilac='#b5a4ed', paper='#fffdf5'
 

@@ -1,0 +1,19 @@
+import type {ExtraLesson} from './more/types.ts'
+import type {Chapter, Lesson, Trio} from './types.ts'
+
+export type Entry = Lesson & Partial<Pick<ExtraLesson,"notes"|"reading"|"experiment">> & { chapter: number, index: number, id: string, board?: Trio }
+
+// Chapter indexes are permanent URL and progress keys. A new topic can
+// precede the capstone in reading order without taking over a saved lesson.
+export function syllabus(chapters: Chapter[], capstone?:number) {
+  const chapterOrder=chapters.map((_,i)=>i).filter(i=>i!==capstone)
+  if(capstone!==undefined)chapterOrder.push(capstone)
+  const lessons: Entry[] = chapterOrder.flatMap(chapter =>
+    chapters[chapter].lessons.map((lesson, index) => ({ ...lesson, chapter, index, id: `${chapter+1}.${index+1}` }))
+  )
+  return {
+    chapters, lessons, chapterOrder,
+    findLesson: (id: string | null) => lessons.find(l => l.id === id),
+    chapterLessons: (n: number) => lessons.filter(l => l.chapter === n)
+  }
+}

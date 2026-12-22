@@ -1,4 +1,4 @@
-import type {Language} from '../course'
+import type {Language} from '../route'
 
 const ink = '#202b42', cream = '#fffaf0', sun = '#ffcd48', mint = '#69dbad', red = '#ff785b', sky = '#81caff'
 

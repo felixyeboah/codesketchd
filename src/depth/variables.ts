@@ -1,16 +1,9 @@
-import {webVariableStory} from '../web/labs.ts'
-import {jsVariableStory} from '../js/labs.ts'
-import {tsVariableStory} from '../ts/labs.ts'
-import {csharpVariableStory} from '../csharp/labs.ts'
-import {cppVariableStory} from '../cpp/labs.ts'
-import {zigVariableStory} from '../zig/labs.ts'
 // These are complete programs. The same samples feed the editors and the
 // local compiler checks, including the errors we want learners to recognize.
 const rs=(body:string)=>'fn main() {\n    '+body.replaceAll('\n','\n    ')+'\n}'
 const go=(body:string)=>'package main\n\nimport "fmt"\n\nfunc main() {\n\t'+body.replaceAll('\n','\n\t')+'\n}'
 
-export const variableStories={
- rust:{
+export const rustStory={
    name:'stars',start:5,
    heading:'Can the player earn another star?',
    intro:'Imagine the player just won a round. Reading `stars` twice worked, so we try writing a new score. Run this version. Even the first print stays silent. Why?',
@@ -31,8 +24,9 @@ export const variableStories={
    lastIntro:'The ticket machine sends the word “five” as the text `"5"`. We need a number before we can award a bonus. A second `let` lets us reuse the spelling while giving the converted value its own type. This is called shadowing.',
    last:{code:rs('let stars = "5";\nlet stars: i32 = stars.parse().expect("use digits");\nprintln!("{}", stars + 1);'),output:'6'},
    takeaway:'`parse` tries to read the text as the requested type. `expect` takes the number on success and stops with a message on failure. Try `"five"`. For real user input you would usually offer another try. Reassigning a mutable text variable to the integer would fail a type check even when parsing succeeds. Use `mut` to update a value of the same type and `let` to name a new result.'
- },
- go:{
+}
+
+export const goStory={
    name:'score',start:3,
    heading:'Why did a second colon break the game?',
    intro:'A player earns one point. We copy the line that created the scoreboard, adjust the calculation and immediately get an error. Find the smallest difference between declaring a score and updating it.',
@@ -53,8 +47,9 @@ export const variableStories={
    lastIntro:'A game sometimes needs to update two counters together. A short declaration may reuse a name declared in the same block if at least one other non-blank name is new and the reused variable keeps its type.',
    last:{code:go('score := 3\nscore, previous := score + 1, score\nfmt.Println(previous, score)\nscore, previous = previous, score\nfmt.Println(previous, score)'),output:'3 4\n4 3'},
    takeaway:'The second line introduces previous. Both expressions on the right read the old score before either destination changes. The swap works for the same reason. Try replacing the swap with two separate assignments. The first write destroys one of the values the second one needs.'
- },
- python:{
+}
+
+export const pythonStory={
    name:'eggs',start:2,
    heading:'Can we add one to an unknown order?',
    intro:'Our first customer wants an extra egg. We know how to add one, but the first line of the order has disappeared. Before running this example, point to the name Python will look up first.',
@@ -75,11 +70,6 @@ export const variableStories={
    lastIntro:'Now keep the actual order on a list. The cook and the cashier can have two names for one list. A change to its contents can be seen through either name.',
    last:{code:'order = ["egg"]\ncashier = order\norder.append("tea")\nprint(cashier)\norder = ["toast"]\nprint(cashier)',output:"['egg', 'tea']\n['egg', 'tea']"},
    takeaway:'`append` changes the shared list. The later assignment points order at a new list and leaves cashier on the old one. Try `cashier = order.copy()` on the second line. Now the cashier gets a separate list before the tea arrives.'
- },
- 'html-css': webVariableStory,
- javascript: jsVariableStory,
- typescript: tsVariableStory,
- csharp: csharpVariableStory,
- cpp: cppVariableStory,
- zig: zigVariableStory,
 }
+
+export type Story=typeof rustStory|typeof goStory|typeof pythonStory

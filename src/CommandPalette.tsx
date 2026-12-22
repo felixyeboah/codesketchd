@@ -1,15 +1,7 @@
-import {gitLessons} from './git/catalog'
+import outline from 'virtual:outline'
 import {useEffect, useMemo, useRef, useState} from 'react'
 import {ArrowRight, Binary, BookOpen, Brain, Cloud, GitBranch, Compass, Database, Factory, Layers, Search, ShieldCheck, X} from 'lucide-react'
-import {hrefFor, type Language} from './course'
-import {languages} from './languages'
-import {allArchTopics} from './architecture/catalog'
-import {dbLessons, dbTopics} from './databases/topics'
-import {factoryModules} from './factories/catalog'
-import {aiModules} from './ai/catalog'
-import {dsaModules} from './dsa/catalog'
-import {securityModules} from './security/catalog'
-import {cloudModules} from './cloud/catalog'
+import {hrefFor, type Language} from './route'
 import './commandPalette.css'
 
 type Category = 'all' | 'languages' | 'architecture' | 'databases' | 'factories' | 'ai' | 'dsa' | 'security' | 'cloud' | 'git'
@@ -44,7 +36,7 @@ function buildIndex(): SearchItem[] {
   ]
 
   for (const lang of langOrder) {
-    const course = languages[lang]
+    const course = outline.languages[lang]
     items.push({
       id: `lang-${lang}`,
       category: 'languages',
@@ -70,7 +62,7 @@ function buildIndex(): SearchItem[] {
     }
   }
 
-  for (const t of allArchTopics) {
+  for (const t of outline.arch) {
     items.push({
       id: `arch-${t.id}`,
       category: 'architecture',
@@ -78,12 +70,12 @@ function buildIndex(): SearchItem[] {
       title: t.title,
       subtitle: t.subtitle,
       href: `/architecture/${t.id}`,
-      keywords: `${t.title} ${t.subtitle} ${t.tierLabel} ${t.summary} ${t.concepts.map(c => c.name).join(' ')}`,
+      keywords: `${t.title} ${t.subtitle} ${t.label} ${t.summary} ${t.concepts.join(' ')}`,
       priority: 7,
     })
   }
 
-  for (const db of dbTopics) {
+  for (const db of outline.databases) {
     items.push({
       id: `db-${db.id}`,
       category: 'databases',
@@ -94,7 +86,7 @@ function buildIndex(): SearchItem[] {
       keywords: `${db.name} ${db.categoryLabel} ${db.tagline} ${db.highlights.join(' ')}`,
       priority: 8,
     })
-    for (const l of dbLessons[db.id]) {
+    for (const l of db.lessons) {
       items.push({
         id: `dbl-${db.id}-${l.id}`,
         category: 'databases',
@@ -102,13 +94,13 @@ function buildIndex(): SearchItem[] {
         title: l.title,
         subtitle: l.subtitle,
         href: `/databases/${db.id}/${l.id}`,
-        keywords: `${db.name} ${l.title} ${l.subtitle} ${l.concepts.map(c => c.name).join(' ')}`,
+        keywords: `${db.name} ${l.title} ${l.subtitle} ${l.concepts.join(' ')}`,
         priority: 6,
       })
     }
   }
 
-  for (const m of factoryModules) {
+  for (const m of outline.factories.modules) {
     items.push({
       id: `fact-${m.id}`,
       category: 'factories',
@@ -116,12 +108,12 @@ function buildIndex(): SearchItem[] {
       title: m.title,
       subtitle: m.subtitle,
       href: `/factories/${m.id}`,
-      keywords: `${m.title} ${m.subtitle} ${m.trackLabel} ${m.summary} ${m.concepts.map(c => c.name).join(' ')}`,
+      keywords: `${m.title} ${m.subtitle} ${m.label} ${m.summary} ${m.concepts.join(' ')}`,
       priority: 7,
     })
   }
 
-  for (const m of aiModules) {
+  for (const m of outline.ai.modules) {
     items.push({
       id: `ai-${m.id}`,
       category: 'ai',
@@ -129,12 +121,12 @@ function buildIndex(): SearchItem[] {
       title: m.title,
       subtitle: m.subtitle,
       href: `/ai-engineering/${m.id}`,
-      keywords: `${m.title} ${m.subtitle} ${m.trackLabel} ${m.summary} ${m.concepts.map(c => c.name).join(' ')}`,
+      keywords: `${m.title} ${m.subtitle} ${m.label} ${m.summary} ${m.concepts.join(' ')}`,
       priority: 7,
     })
   }
 
-  for (const m of dsaModules) {
+  for (const m of outline.dsa.modules) {
     items.push({
       id: `dsa-${m.id}`,
       category: 'dsa',
@@ -142,12 +134,12 @@ function buildIndex(): SearchItem[] {
       title: m.title,
       subtitle: m.subtitle,
       href: `/dsa/${m.id}`,
-      keywords: `${m.title} ${m.subtitle} ${m.trackLabel} ${m.summary} ${m.concepts.map(c => c.name).join(' ')}`,
+      keywords: `${m.title} ${m.subtitle} ${m.label} ${m.summary} ${m.concepts.join(' ')}`,
       priority: 7,
     })
   }
 
-  for (const m of securityModules) {
+  for (const m of outline.security.modules) {
     items.push({
       id: `sec-${m.id}`,
       category: 'security',
@@ -155,12 +147,12 @@ function buildIndex(): SearchItem[] {
       title: m.title,
       subtitle: m.subtitle,
       href: `/security/${m.id}`,
-      keywords: `${m.title} ${m.subtitle} ${m.trackLabel} ${m.summary} ${m.concepts.map(c => c.name).join(' ')}`,
+      keywords: `${m.title} ${m.subtitle} ${m.label} ${m.summary} ${m.concepts.join(' ')}`,
       priority: 7,
     })
   }
 
-  for (const m of cloudModules) {
+  for (const m of outline.cloud.modules) {
     items.push({
       id: `cloud-${m.id}`,
       category: 'cloud',
@@ -168,14 +160,14 @@ function buildIndex(): SearchItem[] {
       title: m.title,
       subtitle: m.subtitle,
       href: `/cloud/${m.id}`,
-      keywords: `${m.title} ${m.subtitle} ${m.trackLabel} ${m.summary} ${m.concepts.map(c => c.name).join(' ')}`,
+      keywords: `${m.title} ${m.subtitle} ${m.label} ${m.summary} ${m.concepts.join(' ')}`,
       priority: 7,
     })
   }
 
-  gitLessons.forEach((l,i)=>items.push({
+  outline.git.forEach((l,i)=>items.push({
     id:'git-'+l.id,category:'git',badge:'Git '+(i+1),title:l.title,subtitle:l.goal,href:'/git/'+l.id,
-    keywords:'git github '+l.track+' '+l.steps.flat().join(' '),priority:7
+    keywords:'git github '+l.track+' '+l.steps,priority:7
   }))
   return items
 }

@@ -3,7 +3,7 @@ import {ArrowLeft,ArrowRight,Check,FileText,FolderOpen,GitCommitHorizontal,Rotat
 import {useProgress} from '../progress'
 import {Command} from './Workbench'
 import {pythonSetup} from './python'
-import type {Language} from '../course'
+import type {Language} from '../route'
 import type {ReactNode} from 'react'
 import './setupLab.css'
 

@@ -7,7 +7,7 @@ import TsArt from './TsArt'
 import CSharpArt from './CSharpArt'
 import CppArt from './CppArt'
 import ZigArt from './ZigArt'
-import type {Language} from './course'
+import type {Language} from './route'
 import './portraits.css'
 
 const portraits = {go:Illustration, rust:Crab, python:PythonArt, javascript:JsArt,

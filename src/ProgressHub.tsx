@@ -1,17 +1,9 @@
-import {gitLessons} from './git/catalog'
+import outline from 'virtual:outline'
 import {useEffect, useMemo, useRef, useState, type ChangeEvent, type CSSProperties} from 'react'
 import {ArrowRight, Award, Binary, Bookmark, Brain, Check, Cloud, GitBranch, Copy, Database, Download, Factory, Layers, Moon, Share2, ShieldCheck, Sparkles, Sun, Target, Upload} from 'lucide-react'
-import {hrefFor, type Language} from './course'
-import {languages} from './languages'
+import {hrefFor, type Language} from './route'
 import {courseMeta, courseTiers} from './roadmap'
-import {allArchTopics} from './architecture/catalog'
-import {dbLessons, dbTopics} from './databases/topics'
-import {factoryModules} from './factories/catalog'
-import {aiModules} from './ai/catalog'
-import {dsaModules} from './dsa/catalog'
-import {securityModules} from './security/catalog'
-import {cloudModules} from './cloud/catalog'
-import {PRACTICE_BANK, emptyPracticeStore, loadPracticeStore, overallPracticeAccuracy} from './practice/bank'
+import {emptyPracticeStore, loadPracticeStore, overallPracticeAccuracy} from './practice/store'
 import type {PracticeStore} from './practice/types'
 import {useProgress} from './progress'
 import {useBrowserValue} from './browserState'
@@ -24,7 +16,9 @@ import './switcher.css'
 import './progressHub.css'
 
 const ALL_LANGS: Language[] = ['html-css', 'javascript', 'python', 'typescript', 'csharp', 'go', 'rust', 'cpp', 'zig']
-const TOTAL_DB = Object.values(dbLessons).reduce((n, list) => n + list.length, 0)
+const {languages, arch: allArchTopics, databases, git: gitLessons} = outline
+const [factoryModules, aiModules, dsaModules, securityModules, cloudModules] = [outline.factories, outline.ai, outline.dsa, outline.security, outline.cloud].map(t => t.modules)
+const TOTAL_DB = databases.reduce((n, d) => n + d.lessons.length, 0)
 
 function readStringList(key: string): string[] {
   try {
@@ -294,7 +288,7 @@ export default function ProgressHub() {
 
   async function copyShareText() {
     const pAcc = overallPracticeAccuracy(practice)
-    const pPart = pAcc.attempts > 0 ? ` · Practice Arena ${practice.masteredIds.length}/${PRACTICE_BANK.length} (${pAcc.pct}% acc)` : ''
+    const pPart = pAcc.attempts > 0 ? ` · Practice Arena ${practice.masteredIds.length}/${outline.practiceIds.length} (${pAcc.pct}% acc)` : ''
     const text = `My CodeSketch progress: ${stats.totalDone}/${stats.totalItems} (${stats.pct}%) — Languages ${stats.langDone}/${stats.langTotal} · Systems Architecture ${stats.archDone}/${allArchTopics.length} · Databases ${stats.dbDone}/${TOTAL_DB} · Software Factories ${stats.factoryDone}/${factoryModules.length} · AI Engineering ${stats.aiDone}/${aiModules.length} · Visual DSA ${stats.dsaDone}/${dsaModules.length} · Security ${stats.secDone}/${securityModules.length} · Cloud & K8s ${stats.cloudDone}/${cloudModules.length} · Git ${stats.gitDone}/${gitLessons.length}${pPart}\nhttps://codesketchd.vercel.app`
     try {
       await navigator.clipboard.writeText(text)
@@ -421,13 +415,13 @@ export default function ProgressHub() {
         </div>
         {(() => {
           const pAcc = overallPracticeAccuracy(practice)
-          const masterPct = Math.round((practice.masteredIds.length / Math.max(1, PRACTICE_BANK.length)) * 100)
+          const masterPct = Math.round((practice.masteredIds.length / Math.max(1, outline.practiceIds.length)) * 100)
           return <div className="hub-practice-card">
             <div className="hub-practice-copy">
               <div className="hub-practice-title">
                 <span className="hub-pillar-icon"><Target size={19}/></span>
                 <div>
-                  <h3>{practice.masteredIds.length} of {PRACTICE_BANK.length} questions mastered</h3>
+                  <h3>{practice.masteredIds.length} of {outline.practiceIds.length} questions mastered</h3>
                   <small>
                     {pAcc.attempts > 0
                       ? `${pAcc.pct}% overall accuracy · ${practice.history.length} drill${practice.history.length === 1 ? '' : 's'} logged · ${practice.missedIds.length} weak spot${practice.missedIds.length === 1 ? '' : 's'} queued`
@@ -467,7 +461,7 @@ export default function ProgressHub() {
               total: TOTAL_DB,
               paper: '#dff7eb',
               icon: <Database size={18}/>,
-              note: dbTopics.map(d => `${d.name} ${dbLessons[d.id].filter(l => ext.db.includes(`${d.id}/${l.id}`)).length}/6`).join(' · '),
+              note: databases.map(d => `${d.name} ${d.lessons.filter(l => ext.db.includes(`${d.id}/${l.id}`)).length}/6`).join(' · '),
             },
             {
               title: 'Software Factories',

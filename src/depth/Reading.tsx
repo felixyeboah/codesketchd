@@ -5,12 +5,11 @@ import {track} from '../analytics'
 import {Sparks,celebrate} from '../Sparks'
 import Editor from '../Editor'
 import Sketch,{Words} from '../Sketch'
-import type {Entry} from '../course'
+import type {Entry} from '../syllabus'
 import {termPositions} from '../termPositions'
-import {pythonExperiments} from '../python/course'
 import results from './results.json'
-import {chapterLab, collectionLesson, readings, workshops} from './catalog'
-import {experiment} from './experiments'
+import {chapterLab, collectionLesson} from './workshops'
+import {experiment, packFor} from './pack'
 import {Collections} from './Collections'
 import {Repair} from './Repair'
 import Walkthrough from './Walkthrough'
@@ -35,7 +34,7 @@ export function LessonTabs({lesson}:{lesson:Entry}){
     {id:'notes',text:'Line notes',icon:BookOpen},
     {id:'compare',text:'Experiment',icon:FlaskConical},
     ...(collectionLesson[language]===lesson.id ? [{id:'memory',text:language==='html-css'?'Box lab':language==='typescript'?'Narrowing lab':'Memory lab',icon:Sparkles}] :
-      workshops[language][lesson.id] ? [{id:'repair',text:'Bug hunt',icon:Bug}]:[]),
+      packFor(language).workshops[lesson.id] ? [{id:'repair',text:'Bug hunt',icon:Bug}]:[]),
     {id:'quiz',text:'Quiz',icon:CircleHelp}
   ]
   useEffect(()=>{
@@ -192,11 +191,11 @@ function Quiz({lesson:l,label,literal,hint}:{hint?:(pick:number)=>string,literal
 export default function Reading({lesson:l}:{lesson:Entry}){
   const {language,mascot,href,findLesson,terms}=useProgress()
   const words=useWords(l)
-  const [heading,body,gotcha,puzzle,answer]=readings[language][l.id]
+  const [heading,body,gotcha,puzzle,answer]=packFor(language).readings[l.id]
   const variation=experiment(l,language)
-  const output=l.experiment?.[3]??(language==='python'?pythonExperiments[l.id][3]:language==='go'||language==='rust'?(results[language] as Record<string,string>)[l.id]:'')
-  const lab=workshops[language][l.id]
-  const other=chapterLab(language,l.chapter+1)
+  const output=l.experiment?.[3]??(language==='python'?packFor(language).experiments![l.id][3]!:language==='go'||language==='rust'?(results[language] as Record<string,string>)[l.id]:'')
+  const lab=packFor(language).workshops[l.id]
+  const other=chapterLab(language,l.chapter+1,packFor(language).workshops)
   const [reveal,setReveal]=useState(false)
   const data=useMemo(()=>prepare(l,language),[l,language])
   const [position,move]=useState<{line?:number,name?:string}>({})

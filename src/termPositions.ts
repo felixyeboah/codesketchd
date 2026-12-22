@@ -2,19 +2,11 @@ import { htmlLanguage } from '@codemirror/lang-html'
 import { javascriptLanguage, typescriptLanguage } from '@codemirror/lang-javascript'
 import { csharpLanguage } from '@replit/codemirror-lang-csharp'
 import { cppLanguage } from '@codemirror/lang-cpp'
-import { terms as webTerms } from './web/terms.ts'
-import { terms as jsTerms } from './js/terms.ts'
-import { terms as tsTerms } from './ts/terms.ts'
-import { terms as csharpTerms } from './csharp/terms.ts'
-import { terms as cppTerms } from './cpp/terms.ts'
-import { terms as zigTerms } from './zig/terms.ts'
 import { pythonLanguage } from '@codemirror/lang-python'
-import { terms as pythonTerms } from './python/terms.ts'
 import { goLanguage } from '@codemirror/lang-go'
 import { rustLanguage } from '@codemirror/lang-rust'
-import { terms as goTerms } from './terms.ts'
-import { terms as rustTerms } from './rust/terms.ts'
-import type { Language } from './course.ts'
+import {loadedCourse} from './courseLoader.ts'
+import type {Language} from './route.ts'
 
 export type Span = { from: number, to: number }
 export type Occurrence = Span[]
@@ -32,7 +24,7 @@ export function termPositions(source: string, language:Language='go'): Positions
   const cs = language==='csharp'
   const cpp = language==='cpp'
   const zig = language==='zig'
-  const terms = web ? webTerms : js ? jsTerms : ts ? tsTerms : cs ? csharpTerms : cpp ? cppTerms : zig ? zigTerms : language==='python' ? pythonTerms : rust ? rustTerms : goTerms
+  const terms = loadedCourse(language)!.terms
   const positions: Positions = new Map()
   const open = new Map<string, Occurrence[]>()
   function add(term: string, ...spans: Span[]) {

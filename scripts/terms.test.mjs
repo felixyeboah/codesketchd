@@ -2,6 +2,7 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {termPositions} from '../src/termPositions.ts'
 import {lessons} from '../src/course.ts'
+import '../src/languages.ts' // registers every glossary
 import {terms} from '../src/terms.ts'
 
 test('the two-greeting lesson highlights both print calls, the import and paired punctuation', () => {

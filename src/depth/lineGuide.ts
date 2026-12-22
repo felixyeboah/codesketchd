@@ -1,4 +1,5 @@
-import type {Entry,Language} from '../course.ts'
+import type {Language} from '../route.ts'
+import type {Entry} from '../syllabus.ts'
 
 export type Note = [explanation:string, label:string, value:string]
 export type Notes = Record<string,Note>

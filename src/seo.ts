@@ -1,22 +1,18 @@
-import {gitLessons} from './git/catalog'
-import {languages} from './languages'
-import {allArchTopics, findAnyArchTopic} from './architecture/catalog'
-import {dbLessons, dbTopics, findDbLesson, findDbTopic} from './databases/topics'
-import {factoryModules, factoryTracks, findFactoryModule} from './factories/catalog'
-import {aiModules, aiTracks, findAiModule} from './ai/catalog'
-import {dsaModules, dsaTracks, findDsaModule} from './dsa/catalog'
-import {securityModules, securityTracks, findSecurityModule} from './security/catalog'
-import {cloudModules, cloudTracks, findCloudModule} from './cloud/catalog'
+import outline from 'virtual:outline'
+import type {OutlineLesson} from './outline/source'
 import {stages, stageLabel, stageTitle} from './projects/ProjectPath'
 import {getStage} from './projects/catalog'
-import {pad, type Entry, type Language} from './course'
+import {isLanguage, lessonSections, pad, type Language} from './route'
+
+const {languages, databases, git} = outline
+const find = <T extends {id: string}>(list: T[], id?: string) => list.find(item => item.id === id)
+
 
 // One source of truth for page metadata. The browser updates the head on
 // navigation, and scripts/prerender.mjs writes the same tags into each page.
 export const SITE = 'https://codesketchd.vercel.app'
 export const SITE_NAME = 'CodeSketch'
 export const order = ['html-css', 'javascript', 'python', 'typescript', 'csharp', 'go', 'rust', 'cpp', 'zig'] as const
-export const lessonSections = ['variables', 'memory', 'repair', 'lines', 'notes', 'inside', 'compare', 'quiz']
 
 type Crumb = {name: string, path: string}
 export type Meta = {
@@ -32,11 +28,10 @@ export type Meta = {
   kind: 'root' | 'course' | 'chapter' | 'lesson' | 'page'
   language?: Language
   chapter?: number
-  lesson?: Entry
+  lesson?: OutlineLesson
   card: {eyebrow: string, title: string, note: string}
 }
 
-const isLanguage = (s: string): s is Language => s === 'go' || s === 'rust' || s === 'python' || s === 'html-css' || s === 'javascript' || s === 'typescript' || s === 'csharp' || s === 'cpp' || s === 'zig'
 export const plain = (s: string) => s.replace(/[`*_]/g, '').replace(/\s+/g, ' ').trim()
 export function clip(s: string, max = 158) {
   s = plain(s)
@@ -75,7 +70,7 @@ export function pageMeta(pathname: string): Meta | null {
         card: {eyebrow: '14 visual modules · Core, Backend & Frontend', title: label, note: 'Load Balancers, APIs, Caching, Queues, SSR & Core Web Vitals'},
       }
     }
-    const topic = parts.length === 2 ? findAnyArchTopic(parts[1]) : undefined
+    const topic = parts.length === 2 ? find(outline.arch, parts[1]) : undefined
     if (!topic) return null
     return {
       path: '/architecture/' + topic.id, kind: 'page', index: true, sitemap: true,
@@ -84,7 +79,7 @@ export function pageMeta(pathname: string): Meta | null {
       heading: topic.title,
       description: clip(topic.subtitle + ' ' + topic.summary),
       image: '/og/architecture.png', imageAlt: topic.title + ' — Systems Architecture on CodeSketch',
-      card: {eyebrow: `${topic.tierLabel} · Module ${topic.step}`, title: topic.shortTitle, note: topic.subtitle},
+      card: {eyebrow: `${topic.label} · Module ${topic.step}`, title: topic.shortTitle, note: topic.subtitle},
     }
   }
   if (parts[0] === 'progress' && parts.length === 1) {
@@ -110,7 +105,7 @@ export function pageMeta(pathname: string): Meta | null {
     }
   }
   if (parts[0] === 'git') {
-    const lesson=gitLessons.find(l=>l.id===parts[1])
+    const lesson=git.find(l=>l.id===parts[1])
     if (parts.length>2 || (parts.length===2 && !lesson)) return null
     const path=lesson?'/git/'+lesson.id:'/git'
     const heading=lesson?.title ?? 'Git & GitHub, visually'
@@ -121,8 +116,8 @@ export function pageMeta(pathname: string): Meta | null {
       card:{eyebrow:'Git & GitHub',title:heading,note:description}}
   }
   if (parts[0] === 'cloud') {
-    if (parts.length === 1 || (parts.length === 2 && cloudTracks.some(t => t.id === parts[1]))) {
-      const track = parts[1] ? cloudTracks.find(t => t.id === parts[1]) : undefined
+    if (parts.length === 1 || (parts.length === 2 && outline.cloud.tracks.some(t => t.id === parts[1]))) {
+      const track = parts[1] ? outline.cloud.tracks.find(t => t.id === parts[1]) : undefined
       const label = track ? `${track.title} · Cloud & Networking` : 'Cloud, Containers & Networking, Visually'
       const path = track ? '/cloud/' + track.id : '/cloud'
       return {
@@ -135,7 +130,7 @@ export function pageMeta(pathname: string): Meta | null {
         card: {eyebrow: '9 visual modules · 9 interactive infra labs', title: label, note: 'TCP, DNS, HTTP/3, Docker, Kubernetes, Terraform & OTel SLOs'},
       }
     }
-    const mod = parts.length === 2 ? findCloudModule(parts[1]) : undefined
+    const mod = parts.length === 2 ? find(outline.cloud.modules, parts[1]) : undefined
     if (!mod) return null
     return {
       path: '/cloud/' + mod.id, kind: 'page', index: true, sitemap: true,
@@ -144,12 +139,12 @@ export function pageMeta(pathname: string): Meta | null {
       heading: mod.title,
       description: clip(mod.subtitle + ' ' + mod.summary),
       image: '/og/cloud.png', imageAlt: mod.title + ' — Cloud & Networking on CodeSketch',
-      card: {eyebrow: `${mod.trackLabel} · Module ${mod.step}`, title: mod.shortTitle, note: mod.subtitle},
+      card: {eyebrow: `${mod.label} · Module ${mod.step}`, title: mod.shortTitle, note: mod.subtitle},
     }
   }
   if (parts[0] === 'security') {
-    if (parts.length === 1 || (parts.length === 2 && securityTracks.some(t => t.id === parts[1]))) {
-      const track = parts[1] ? securityTracks.find(t => t.id === parts[1]) : undefined
+    if (parts.length === 1 || (parts.length === 2 && outline.security.tracks.some(t => t.id === parts[1]))) {
+      const track = parts[1] ? outline.security.tracks.find(t => t.id === parts[1]) : undefined
       const label = track ? `${track.title} · Web Security & Crypto` : 'Web Security & Cryptography, Visually'
       const path = track ? '/security/' + track.id : '/security'
       return {
@@ -162,7 +157,7 @@ export function pageMeta(pathname: string): Meta | null {
         card: {eyebrow: '9 visual modules · 9 attack-vs-defense labs', title: label, note: 'TLS 1.3, Passkeys, Strict CSP, Parameterized SQL, SSRF & OIDC'},
       }
     }
-    const mod = parts.length === 2 ? findSecurityModule(parts[1]) : undefined
+    const mod = parts.length === 2 ? find(outline.security.modules, parts[1]) : undefined
     if (!mod) return null
     return {
       path: '/security/' + mod.id, kind: 'page', index: true, sitemap: true,
@@ -171,12 +166,12 @@ export function pageMeta(pathname: string): Meta | null {
       heading: mod.title,
       description: clip(mod.subtitle + ' ' + mod.summary),
       image: '/og/security.png', imageAlt: mod.title + ' — Web Security on CodeSketch',
-      card: {eyebrow: `${mod.trackLabel} · Module ${mod.step}`, title: mod.shortTitle, note: mod.subtitle},
+      card: {eyebrow: `${mod.label} · Module ${mod.step}`, title: mod.shortTitle, note: mod.subtitle},
     }
   }
   if (parts[0] === 'dsa') {
-    if (parts.length === 1 || (parts.length === 2 && dsaTracks.some(t => t.id === parts[1]))) {
-      const track = parts[1] ? dsaTracks.find(t => t.id === parts[1]) : undefined
+    if (parts.length === 1 || (parts.length === 2 && outline.dsa.tracks.some(t => t.id === parts[1]))) {
+      const track = parts[1] ? outline.dsa.tracks.find(t => t.id === parts[1]) : undefined
       const label = track ? `${track.title} · Visual DSA` : 'Data Structures & Algorithms, Visually'
       const path = track ? '/dsa/' + track.id : '/dsa'
       return {
@@ -189,7 +184,7 @@ export function pageMeta(pathname: string): Meta | null {
         card: {eyebrow: '9 visual modules · Interactive steppers & 5 langs', title: label, note: 'Sliding Windows, LRU, BSTs, Heaps, Dijkstra & Dynamic Programming'},
       }
     }
-    const mod = parts.length === 2 ? findDsaModule(parts[1]) : undefined
+    const mod = parts.length === 2 ? find(outline.dsa.modules, parts[1]) : undefined
     if (!mod) return null
     return {
       path: '/dsa/' + mod.id, kind: 'page', index: true, sitemap: true,
@@ -198,12 +193,12 @@ export function pageMeta(pathname: string): Meta | null {
       heading: mod.title,
       description: clip(mod.subtitle + ' ' + mod.summary),
       image: '/og/dsa.png', imageAlt: mod.title + ' — Visual DSA on CodeSketch',
-      card: {eyebrow: `${mod.trackLabel} · Module ${mod.step}`, title: mod.shortTitle, note: mod.subtitle},
+      card: {eyebrow: `${mod.label} · Module ${mod.step}`, title: mod.shortTitle, note: mod.subtitle},
     }
   }
   if (parts[0] === 'ai-engineering') {
-    if (parts.length === 1 || (parts.length === 2 && aiTracks.some(t => t.id === parts[1]))) {
-      const track = parts[1] ? aiTracks.find(t => t.id === parts[1]) : undefined
+    if (parts.length === 1 || (parts.length === 2 && outline.ai.tracks.some(t => t.id === parts[1]))) {
+      const track = parts[1] ? outline.ai.tracks.find(t => t.id === parts[1]) : undefined
       const label = track ? `${track.title} · AI Engineering` : 'AI Engineering & LLM Systems'
       const path = track ? '/ai-engineering/' + track.id : '/ai-engineering'
       return {
@@ -216,7 +211,7 @@ export function pageMeta(pathname: string): Meta | null {
         card: {eyebrow: '9 deep modules · Context, RAG, MCP & Evals', title: label, note: 'KV Cache, Hybrid Search, MCP Tools, Bounded Agents & Guardrails'},
       }
     }
-    const mod = parts.length === 2 ? findAiModule(parts[1]) : undefined
+    const mod = parts.length === 2 ? find(outline.ai.modules, parts[1]) : undefined
     if (!mod) return null
     return {
       path: '/ai-engineering/' + mod.id, kind: 'page', index: true, sitemap: true,
@@ -225,12 +220,12 @@ export function pageMeta(pathname: string): Meta | null {
       heading: mod.title,
       description: clip(mod.subtitle + ' ' + mod.summary),
       image: '/og/ai-engineering.png', imageAlt: mod.title + ' — AI Engineering on CodeSketch',
-      card: {eyebrow: `${mod.trackLabel} · Module ${mod.step}`, title: mod.shortTitle, note: mod.subtitle},
+      card: {eyebrow: `${mod.label} · Module ${mod.step}`, title: mod.shortTitle, note: mod.subtitle},
     }
   }
   if (parts[0] === 'factories') {
-    if (parts.length === 1 || (parts.length === 2 && factoryTracks.some(t => t.id === parts[1]))) {
-      const track = parts[1] ? factoryTracks.find(t => t.id === parts[1]) : undefined
+    if (parts.length === 1 || (parts.length === 2 && outline.factories.tracks.some(t => t.id === parts[1]))) {
+      const track = parts[1] ? outline.factories.tracks.find(t => t.id === parts[1]) : undefined
       const label = track ? `${track.title} · Software Factories` : 'Software Factories'
       const path = track ? '/factories/' + track.id : '/factories'
       return {
@@ -243,7 +238,7 @@ export function pageMeta(pathname: string): Meta | null {
         card: {eyebrow: '9 deep modules · CI/CD, AI Agents & Trust', title: label, note: 'Golden Paths, Digital Twins, Light vs. Dark Factories & Holdouts'},
       }
     }
-    const mod = parts.length === 2 ? findFactoryModule(parts[1]) : undefined
+    const mod = parts.length === 2 ? find(outline.factories.modules, parts[1]) : undefined
     if (!mod) return null
     return {
       path: '/factories/' + mod.id, kind: 'page', index: true, sitemap: true,
@@ -252,7 +247,7 @@ export function pageMeta(pathname: string): Meta | null {
       heading: mod.title,
       description: clip(mod.subtitle + ' ' + mod.summary),
       image: '/og/factories.png', imageAlt: mod.title + ' — Software Factories on CodeSketch',
-      card: {eyebrow: `${mod.trackLabel} · Module ${mod.step}`, title: mod.shortTitle, note: mod.subtitle},
+      card: {eyebrow: `${mod.label} · Module ${mod.step}`, title: mod.shortTitle, note: mod.subtitle},
     }
   }
   if (parts[0] === 'databases') {
@@ -267,7 +262,7 @@ export function pageMeta(pathname: string): Meta | null {
         card: {eyebrow: 'Relational & Non-Relational · 24 lessons', title: 'Databases visually', note: 'SQL, PostgreSQL, SQLite & MongoDB with live labs'},
       }
     }
-    const db = findDbTopic(parts[1])
+    const db = find(databases, parts[1])
     if (!db) return null
     if (parts.length === 2) {
       return {
@@ -280,7 +275,7 @@ export function pageMeta(pathname: string): Meta | null {
         card: {eyebrow: `${db.categoryLabel} · 6 deep lessons`, title: db.name, note: db.tagline},
       }
     }
-    const lesson = parts.length === 3 ? findDbLesson(db.id, parts[2]) : undefined
+    const lesson = parts.length === 3 ? find(db.lessons, parts[2]) : undefined
     if (!lesson) return null
     return {
       path: `/databases/${db.id}/${lesson.id}`, kind: 'page', index: true, sitemap: true,
@@ -295,7 +290,7 @@ export function pageMeta(pathname: string): Meta | null {
   const [language, page, param, section, ...extra] = parts
   if (!isLanguage(language) || extra.length) return null
   const course = languages[language]
-  const {name, chapters, lessons, chapterOrder, findLesson} = course
+  const {name, chapters, lessons, chapterOrder} = course
   const home: Crumb = {name: 'Learn ' + name, path: '/' + language}
   const base = {language, index: true, sitemap: true, crumbs: [home]}
   const courseImage = '/og/' + language + '.png'
@@ -328,14 +323,14 @@ export function pageMeta(pathname: string): Meta | null {
       ...base, path, kind: 'chapter', chapter: n,
       title: c.title + suffix(name),
       heading: c.title,
-      description: clip(`${c.description} ${c.lessons.length} interactive ${name} lessons.`),
+      description: clip(`${c.description} ${c.count} interactive ${name} lessons.`),
       image: `/og/${language}-chapter-${n + 1}.png`, imageAlt: `${name} chapter ${number}: ${c.title}`,
       crumbs: [home, {name: c.title, path}],
       card: {eyebrow: `${name} · Chapter ${number}`, title: c.title, note: plain(c.description)}
     }
   }
   if (page === 'lesson') {
-    const l = findLesson(param ?? null)
+    const l = find(lessons, param)
     if (!l || (section && !lessonSections.includes(section))) return null
     const path = `/${language}/lesson/${l.id}`
     const c = chapters[l.chapter]
@@ -381,33 +376,33 @@ export function allPaths() {
   const paths = [
     '/',
     '/architecture', '/architecture/backend', '/architecture/frontend',
-    ...allArchTopics.map(t => '/architecture/' + t.id),
+    ...outline.arch.map(t => '/architecture/' + t.id),
     '/databases',
-    ...dbTopics.flatMap(d => ['/databases/' + d.id, ...dbLessons[d.id].map(l => `/databases/${d.id}/${l.id}`)]),
+    ...databases.flatMap(d => ['/databases/' + d.id, ...d.lessons.map(l => `/databases/${d.id}/${l.id}`)]),
     '/factories',
-    ...factoryTracks.map(t => '/factories/' + t.id),
-    ...factoryModules.map(m => '/factories/' + m.id),
+    ...outline.factories.tracks.map(t => '/factories/' + t.id),
+    ...outline.factories.modules.map(m => '/factories/' + m.id),
     '/ai-engineering',
-    ...aiTracks.map(t => '/ai-engineering/' + t.id),
-    ...aiModules.map(m => '/ai-engineering/' + m.id),
+    ...outline.ai.tracks.map(t => '/ai-engineering/' + t.id),
+    ...outline.ai.modules.map(m => '/ai-engineering/' + m.id),
     '/dsa',
-    ...dsaTracks.map(t => '/dsa/' + t.id),
-    ...dsaModules.map(m => '/dsa/' + m.id),
+    ...outline.dsa.tracks.map(t => '/dsa/' + t.id),
+    ...outline.dsa.modules.map(m => '/dsa/' + m.id),
     '/security',
-    ...securityTracks.map(t => '/security/' + t.id),
-    ...securityModules.map(m => '/security/' + m.id),
-    '/git', ...gitLessons.map(l=>'/git/'+l.id),
+    ...outline.security.tracks.map(t => '/security/' + t.id),
+    ...outline.security.modules.map(m => '/security/' + m.id),
+    '/git', ...git.map(l=>'/git/'+l.id),
     '/cloud',
-    ...cloudTracks.map(t => '/cloud/' + t.id),
-    ...cloudModules.map(m => '/cloud/' + m.id),
+    ...outline.cloud.tracks.map(t => '/cloud/' + t.id),
+    ...outline.cloud.modules.map(m => '/cloud/' + m.id),
     '/practice',
   ]
   for (const language of order) {
-    const {chapterOrder, chapterLessons} = languages[language]
+    const {chapterOrder, lessons} = languages[language]
     paths.push('/' + language)
     for (const n of chapterOrder) {
       paths.push(`/${language}/chapter/${n + 1}`)
-      for (const l of chapterLessons(n)) paths.push(`/${language}/lesson/${l.id}`)
+      for (const l of lessons.filter(l => l.chapter === n)) paths.push(`/${language}/lesson/${l.id}`)
     }
     paths.push(...['playground', 'reference', 'projects', ...stages.slice(1).map(s => 'projects/' + s.id)].map(p => `/${language}/${p}`))
   }
@@ -435,7 +430,7 @@ function graph(m: Meta) {
   })
   if (m.kind === 'chapter' && language && m.chapter !== undefined) nodes.push({
     '@type': 'ItemList', name: m.heading, url: page,
-    itemListElement: language.chapterLessons(m.chapter).map((l, i) => ({'@type': 'ListItem', position: i + 1, name: plain(l.title), url: url(`/${m.language}/lesson/${l.id}`)}))
+    itemListElement: language.lessons.filter(l => l.chapter === m.chapter).map((l, i) => ({'@type': 'ListItem', position: i + 1, name: plain(l.title), url: url(`/${m.language}/lesson/${l.id}`)}))
   })
   if (m.crumbs.length) nodes.push({
     '@type': 'BreadcrumbList',

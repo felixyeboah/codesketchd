@@ -1,6 +1,6 @@
 import {useEffect, useRef, useState} from 'react'
 import {Play, Pause, ChevronLeft, ChevronRight, RotateCcw} from 'lucide-react'
-import type {Entry} from './course'
+import type {Entry} from './syllabus'
 import {draw, duration} from './drawing'
 import {useBrowserValue,prefersReducedMotion,useBeforePaint} from './browserState'
 import './sketch.css'
