@@ -15,6 +15,7 @@
   --mono:"JetBrains Mono Variable","JetBrains Mono Fallback",monospace;
   --hand:"Kalam","Caveat Variable","Caveat Fallback",cursive;
   --drawn:"Caveat Sketch","Caveat Variable","Caveat Fallback",cursive; /* SVG and canvas lettering, see @font-face above */
+  --chevron:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2349515a' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   background:var(--bg); color:var(--ink);
   font-synthesis:none; -webkit-font-smoothing:antialiased;
 }
@@ -23,16 +24,24 @@
   --bg:#151b22; --surface:#1e2733; --ink:#f5f6f7; --muted:#c1c8d0; --line:#37404b;
   --subtle:#242f39; --ring:#4a5867; --blue:#49d5eb; --blue-text:#53cce6;
   --dots:#e9f8ff17; --outline:#606975;
+  --chevron:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23c1c8d0' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 }
 *{box-sizing:border-box}
 body,h1,h2,h3,p{margin:0}
 body{font-size:17px;line-height:1.5}
-button,input,select{font:inherit;color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
+/* Set background-color, not background, on a select so its chevron stays. */
+select,input[type=number]{appearance:none;min-height:44px;padding:8px 14px;border:1.5px solid var(--outline);border-radius:10px;background-color:var(--surface)}
+select{padding-right:40px;background-image:var(--chevron);background-repeat:no-repeat;background-position:right 13px center;cursor:pointer}
+select:enabled:hover,input[type=number]:enabled:hover{border-color:var(--blue-text)}
+select:disabled{opacity:.5;cursor:default}
+code,pre,kbd,samp{font-family:var(--mono)}
+:is(h1,h2,h3) code{font-size:.9em}
 button{padding:0;border:0;background:none;cursor:pointer}
 button:disabled{opacity:.5;cursor:default}
 a{text-decoration:none;color:inherit}
-a,button,input,select{touch-action:manipulation}
-a:focus-visible,button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--blue-text);outline-offset:4px}
+a,button,input,select,textarea{touch-action:manipulation}
+a:focus-visible,button:focus-visible,select:focus-visible,textarea:focus-visible,input[type=number]:focus-visible,summary:focus-visible{outline:3px solid var(--blue-text);outline-offset:4px}
 ::selection{background:#87eaff;color:#17232c}
 svg{flex-shrink:0;display:block}
 /* width/height attributes give images their shape before they load; CSS sets the size.

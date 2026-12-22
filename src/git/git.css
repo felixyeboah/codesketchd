@@ -156,7 +156,7 @@
 .git-snaps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}
 .git-snaps pre,.git-snaps textarea{padding:12px;font-size:14px;margin:5px 0 0;min-height:106px}
 .git-buttons{flex-wrap:wrap;margin:18px 0}
-.git-buttons button,.git-patch select{font:600 14px/1.5 var(--mono);padding:9px 13px;border-radius:10px;border:1px solid var(--outline);background:var(--surface);overflow-wrap:anywhere}
+.git-buttons button{font:600 14px/1.5 var(--mono);padding:9px 13px;border-radius:10px;border:1px solid var(--outline);background:var(--surface);overflow-wrap:anywhere}
 .git-buttons button[aria-pressed=true],.git-buttons button:enabled:hover{background:#ffdfc7;color:var(--dark)}
 .git-feedback{margin-top:18px;background:color-mix(in srgb,var(--surface) 82%,#ffce55);border-radius:12px;padding:14px 16px}
 .git-feedback[data-success=true]{background:color-mix(in srgb,var(--surface) 77%,#7bdab6)}
@@ -165,7 +165,7 @@
 .git-patch{margin:16px 0}
 .git-patch pre span{color:#9aefc4}
 .git-patch label{font-weight:600}
-.git-patch select{padding:6px 16px}
+.git-patch select{font:600 15px/1.5 var(--mono)}
 .git-range{justify-content:space-between;gap:4px;margin:16px 0}
 .git-range span{border-radius:50%;background:var(--subtle);display:grid;place-items:center;width:min(9%,44px);aspect-ratio:1;font:600 14px var(--mono)}
 .git-range span[data-mark=good]{background:#9fe0bb;color:var(--dark)}

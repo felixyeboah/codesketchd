@@ -41,7 +41,7 @@
 .api-head b{font-weight:800;font-size:18px}
 .api-head button{font-size:14px;color:var(--blue-text);font-weight:700}
 .request-controls{justify-content:start;flex-wrap:wrap;margin-bottom:16px}
-.request-controls input{max-width:85px}
+.request-controls input{width:85px;margin-left:6px}
 .request-controls .lab-options button{min-width:38px;padding-inline:8px}
 .server-state{align-self:center;font-size:14px;color:var(--muted)}
 .request-send{border-block:1px solid var(--line);padding-block:14px;flex-wrap:wrap}
