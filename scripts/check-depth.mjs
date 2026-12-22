@@ -5,16 +5,16 @@ import {spawnSync} from 'node:child_process'
 import assert from 'node:assert/strict'
 import {languages} from '../src/languages.ts'
 import {pythonExperiments} from '../src/python/course.ts'
+import {runCSharp,runCpp,runZig} from './compilers.mjs'
 import {inspectHtmlCss} from '../src/web/inspect.ts'
-import {runCSharp} from '../src/csharp/runtime.ts'
-import {runCpp} from '../src/cpp/runtime.ts'
-import {runZig} from '../src/zig/runtime.ts'
 import {labs} from '../src/depth/labs.ts'
 import {variableStories,cases,workshops,readings,chapterLab} from '../src/depth/catalog.ts'
 import {readFileSync} from 'node:fs'
 const results=JSON.parse(readFileSync('src/depth/results.json','utf8'))
 const tsc=resolve('node_modules/.bin/tsc')
-const only=process.argv.includes('--python')?'python':process.argv.includes('--web')?'html-css':process.argv.includes('--js')?'javascript':process.argv.includes('--ts')?'typescript':process.argv.includes('--csharp')?'csharp':process.argv.includes('--cpp')?'cpp':process.argv.includes('--zig')?'zig':null
+// One language with a flag such as --rust, or every language without one.
+const flags={'--go':'go','--rust':'rust','--python':'python','--web':'html-css','--js':'javascript','--ts':'typescript','--csharp':'csharp','--cpp':'cpp','--zig':'zig'}
+const only=flags[process.argv.find(arg=>flags[arg])]??null
 
 // Compile only checked-in lesson sources. Intentionally broken snippets must fail.
 const root=mkdtempSync(join(tmpdir(),'codesketch-'))

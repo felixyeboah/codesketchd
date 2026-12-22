@@ -11,11 +11,9 @@ import {webCourse} from '../src/web/course.ts'
 import {jsCourse} from '../src/js/course.ts'
 import {tsCourse} from '../src/ts/course.ts'
 import {csharpCourse} from '../src/csharp/course.ts'
-import {runCSharp} from '../src/csharp/runtime.ts'
 import {cppCourse} from '../src/cpp/course.ts'
-import {runCpp} from '../src/cpp/runtime.ts'
 import {zigCourse} from '../src/zig/course.ts'
-import {runZig} from '../src/zig/runtime.ts'
+import {runCSharp,runCpp,runZig} from './compilers.mjs'
 import {inspectHtmlCss} from '../src/web/inspect.ts'
 const web = process.argv.includes('--web')
 const js = process.argv.includes('--js')

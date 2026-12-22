@@ -4,11 +4,9 @@ import {webExperiments} from '../src/web/course.ts'
 import {jsExperiments} from '../src/js/course.ts'
 import {tsExperiments} from '../src/ts/course.ts'
 import {csharpExperiments} from '../src/csharp/course.ts'
-import {runCSharp} from '../src/csharp/runtime.ts'
 import {cppExperiments} from '../src/cpp/course.ts'
-import {runCpp} from '../src/cpp/runtime.ts'
 import {zigExperiments} from '../src/zig/course.ts'
-import {runZig} from '../src/zig/runtime.ts'
+import {runCSharp,runCpp,runZig} from './compilers.mjs'
 import {inspectHtmlCss} from '../src/web/inspect.ts'
 import {languages} from '../src/languages.ts'
 import {experiment} from '../src/depth/pack.ts'
@@ -24,7 +22,9 @@ const root=mkdtempSync(join(tmpdir(),'codesketch-'))
 const update=process.argv.includes('--write')
 const outputs={go:{},rust:{}}
 const target='src/depth/results.json'
-const only=process.argv.includes('--python')?'python':process.argv.includes('--web')?'html-css':process.argv.includes('--js')?'javascript':process.argv.includes('--ts')?'typescript':process.argv.includes('--csharp')?'csharp':process.argv.includes('--cpp')?'cpp':process.argv.includes('--zig')?'zig':null
+// One language with a flag such as --rust, or every language without one.
+const flags={'--go':'go','--rust':'rust','--python':'python','--web':'html-css','--js':'javascript','--ts':'typescript','--csharp':'csharp','--cpp':'cpp','--zig':'zig'}
+const only=flags[process.argv.find(arg=>flags[arg])]??null
 try {
   for(const [language,{lessons,file}] of Object.entries(languages)){
     if(only && language!==only)continue
@@ -84,8 +84,9 @@ try {
     }
     console.log('Checked',lessons.length,language,'experiments')
   }
-  if(!process.exitCode && !only){
-    if(update) writeFileSync(target,JSON.stringify(outputs,null,2)+'\n')
-    else assert.deepEqual(outputs,JSON.parse(readFileSync(target,'utf8')))
+  if(!process.exitCode){
+    const saved=JSON.parse(readFileSync(target,'utf8'))
+    if(update && !only) writeFileSync(target,JSON.stringify(outputs,null,2)+'\n')
+    else for(const language of Object.keys(outputs)) if(!only || only===language) assert.deepEqual(outputs[language],saved[language])
   }
 } finally {rmSync(root,{recursive:true,force:true})}
