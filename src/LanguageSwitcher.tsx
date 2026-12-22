@@ -42,6 +42,17 @@ function nearestItem(items: HTMLElement[], from: HTMLElement, key: string) {
   return best
 }
 
+// Fetch the mascots as someone reaches for the button, so the menu opens with them in place.
+// Holding on to the images keeps the browser from dropping them before the menu shows.
+let mascots: HTMLImageElement[] | undefined
+function loadMascots() {
+  mascots ??= Object.values(outline.languages).map(({mascot}) => {
+    const image = new Image()
+    image.src = mascot
+    return image
+  })
+}
+
 const preservePages = new Set(['playground', 'reference', 'bookmarks', 'progress', 'path'])
 
 function destinationFor(target: Language, page: string, param?: string) {
@@ -106,6 +117,9 @@ export function LanguageSwitcher({page, param}: {page: string, param?: string}) 
       aria-controls={menuId}
       aria-label={`Switch course (currently ${name})`}
       title="Switch course"
+      onPointerEnter={loadMascots}
+      onPointerDown={loadMascots}
+      onFocus={loadMascots}
       onClick={() => setOpen(v => !v)}
     >
       <ChevronsUpDown size={16}/>
