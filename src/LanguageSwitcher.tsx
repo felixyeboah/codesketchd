@@ -1,5 +1,5 @@
 import {useEffect, useId, useRef, useState} from 'react'
-import {ArrowRight, Binary, Brain, ChevronsUpDown, Cloud, GitBranch, Compass, Database, Factory, Layers, ShieldCheck, Target} from 'lucide-react'
+import {Binary, Brain, ChevronsUpDown, Cloud, GitBranch, Compass, Database, Factory, Layers, ShieldCheck, Target} from 'lucide-react'
 import {hrefFor, type Language} from './route'
 import outline from 'virtual:outline'
 import {useProgress} from './progress'
@@ -7,6 +7,40 @@ import {track} from './analytics'
 import {courseTiers} from './roadmap'
 import './switcher.css'
 import {Mascot} from './Mascot'
+
+const topics = [
+  {href: '/git', name: 'Git & GitHub', Icon: GitBranch},
+  {href: '/architecture', name: 'System design', Icon: Layers},
+  {href: '/databases', name: 'Databases', Icon: Database},
+  {href: '/dsa', name: 'Algorithms', Icon: Binary},
+  {href: '/security', name: 'Security', Icon: ShieldCheck},
+  {href: '/cloud', name: 'Cloud', Icon: Cloud},
+  {href: '/ai-engineering', name: 'AI engineering', Icon: Brain},
+  {href: '/factories', name: 'Software factories', Icon: Factory},
+  {href: '/practice', name: 'Interviews', Icon: Target},
+]
+
+// The menu is a grid, so arrow keys go to the nearest item in that direction.
+function nearestItem(items: HTMLElement[], from: HTMLElement, key: string) {
+  const centre = (el: HTMLElement) => {
+    const box = el.getBoundingClientRect()
+    return {x: box.left + box.width / 2, y: box.top + box.height / 2}
+  }
+  const start = centre(from)
+  const sideways = key === 'ArrowLeft' || key === 'ArrowRight'
+  const sign = key === 'ArrowRight' || key === 'ArrowDown' ? 1 : -1
+  let best: HTMLElement | undefined
+  let bestScore = Infinity
+  for (const item of items) {
+    const {x, y} = centre(item)
+    const along = (sideways ? x - start.x : y - start.y) * sign
+    const across = Math.abs(sideways ? y - start.y : x - start.x)
+    if (along < 4 || (sideways && across > 4)) continue
+    const score = along + across * 2
+    if (score < bestScore) {best = item; bestScore = score}
+  }
+  return best
+}
 
 const preservePages = new Set(['playground', 'reference', 'bookmarks', 'progress', 'path'])
 
@@ -42,16 +76,16 @@ export function LanguageSwitcher({page, param}: {page: string, param?: string}) 
         triggerRef.current?.focus()
         return
       }
-      if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) return
+      if (!['ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return
       const items = [...(panelRef.current?.querySelectorAll<HTMLAnchorElement>('a[data-switch-item]') ?? [])]
       if (!items.length) return
       e.preventDefault()
-      const idx = items.indexOf(document.activeElement as HTMLAnchorElement)
-      const next = e.key === 'Home' ? 0
-        : e.key === 'End' ? items.length - 1
-        : e.key === 'ArrowDown' ? (idx + 1) % items.length
-        : (idx <= 0 ? items.length - 1 : idx - 1)
-      items[next]?.focus()
+      const from = items.find(item => item === document.activeElement)
+      const next = e.key === 'Home' ? items[0]
+        : e.key === 'End' ? items[items.length - 1]
+        : from ? nearestItem(items, from, e.key)
+        : items[0]
+      next?.focus()
     }
     document.addEventListener('pointerdown', onPointerDown)
     document.addEventListener('keydown', onKeyDown)
@@ -60,13 +94,6 @@ export function LanguageSwitcher({page, param}: {page: string, param?: string}) 
       document.removeEventListener('keydown', onKeyDown)
     }
   }, [open])
-
-  const contextHint = page === 'playground' ? 'Stays in Playground'
-    : page === 'reference' ? 'Stays in Glossary'
-    : page === 'projects' ? 'Stays in Sketch Café'
-    : page === 'bookmarks' ? 'Stays in Bookmarks'
-    : page === 'progress' ? 'Stays in My progress'
-    : 'Jump to any course'
 
   return <div className="lang-switcher" ref={rootRef}>
     <button
@@ -77,19 +104,14 @@ export function LanguageSwitcher({page, param}: {page: string, param?: string}) 
       aria-expanded={open}
       aria-haspopup="menu"
       aria-controls={menuId}
-      aria-label={`Switch language (currently ${name})`}
-      title="Switch language"
+      aria-label={`Switch course (currently ${name})`}
+      title="Switch course"
       onClick={() => setOpen(v => !v)}
     >
       <ChevronsUpDown size={16}/>
     </button>
 
-    {open && <div id={menuId} ref={panelRef} className="switcher-menu" role="menu" aria-label="Switch programming language">
-      <div className="switcher-head">
-        <span>Switch language</span>
-        <small>{contextHint}</small>
-      </div>
-
+    {open && <div id={menuId} ref={panelRef} className="switcher-menu" role="menu" aria-label="Switch course">
       <div className="switcher-groups">
         {courseTiers.map(tier => (
           <div key={tier.id} className="switcher-group" role="group" aria-label={tier.label}>
@@ -102,7 +124,6 @@ export function LanguageSwitcher({page, param}: {page: string, param?: string}) 
                 const course = outline.languages[lang]
                 const done = tracks[lang].completed.length
                 const total = course.lessons.length
-                const pct = Math.round((done / total) * 100)
                 const active = lang === language
                 return <a
                   key={lang}
@@ -119,7 +140,9 @@ export function LanguageSwitcher({page, param}: {page: string, param?: string}) 
                   </span>
                   <span className="switcher-copy">
                     <strong>{course.name}</strong>
-                    <small>{done > 0 ? `${done} / ${total} done · ${pct}%` : `${total} lessons`}</small>
+                    {done > 0 && <span className="switcher-progress" role="img" aria-label={`${done} of ${total} lessons done`}>
+                      <i style={{width: `${done / total * 100}%`}}/>
+                    </span>}
                   </span>
                 </a>
               })}
@@ -128,118 +151,19 @@ export function LanguageSwitcher({page, param}: {page: string, param?: string}) 
         ))}
       </div>
 
-      <div className="switcher-footers">
-        <a
-          href="/git"
-          role="menuitem"
-          data-switch-item=""
-          className="switcher-footer"
-          onClick={() => setOpen(false)}
-        >
-          <GitBranch size={16}/>
-          <span>Git &amp; GitHub</span>
-          <ArrowRight size={15}/>
-        </a>
-        <a
-          href="/architecture"
-          role="menuitem"
-          data-switch-item=""
-          className="switcher-footer"
-          onClick={() => setOpen(false)}
-        >
-          <Layers size={16}/>
-          <span>Architecture &amp; System Design</span>
-          <ArrowRight size={15}/>
-        </a>
-        <a
-          href="/databases"
-          role="menuitem"
-          data-switch-item=""
-          className="switcher-footer"
-          onClick={() => setOpen(false)}
-        >
-          <Database size={16}/>
-          <span>Databases · SQL &amp; NoSQL</span>
-          <ArrowRight size={15}/>
-        </a>
-        <a
-          href="/factories"
-          role="menuitem"
-          data-switch-item=""
-          className="switcher-footer"
-          onClick={() => setOpen(false)}
-        >
-          <Factory size={16}/>
-          <span>Software Factories</span>
-          <ArrowRight size={15}/>
-        </a>
-        <a
-          href="/ai-engineering"
-          role="menuitem"
-          data-switch-item=""
-          className="switcher-footer"
-          onClick={() => setOpen(false)}
-        >
-          <Brain size={16}/>
-          <span>AI Engineering &amp; LLM Systems</span>
-          <ArrowRight size={15}/>
-        </a>
-        <a
-          href="/dsa"
-          role="menuitem"
-          data-switch-item=""
-          className="switcher-footer"
-          onClick={() => setOpen(false)}
-        >
-          <Binary size={16}/>
-          <span>Visual DSA &amp; Algorithms</span>
-          <ArrowRight size={15}/>
-        </a>
-        <a
-          href="/security"
-          role="menuitem"
-          data-switch-item=""
-          className="switcher-footer"
-          onClick={() => setOpen(false)}
-        >
-          <ShieldCheck size={16}/>
-          <span>Web Security &amp; Cryptography</span>
-          <ArrowRight size={15}/>
-        </a>
-        <a
-          href="/cloud"
-          role="menuitem"
-          data-switch-item=""
-          className="switcher-footer"
-          onClick={() => setOpen(false)}
-        >
-          <Cloud size={16}/>
-          <span>Cloud, Docker &amp; Kubernetes</span>
-          <ArrowRight size={15}/>
-        </a>
-        <a
-          href="/practice"
-          role="menuitem"
-          data-switch-item=""
-          className="switcher-footer"
-          onClick={() => setOpen(false)}
-        >
-          <Target size={16}/>
-          <span>Mock Interview &amp; Practice Arena</span>
-          <ArrowRight size={15}/>
-        </a>
-        <a
-          href="/"
-          role="menuitem"
-          data-switch-item=""
-          className="switcher-footer"
-          onClick={() => setOpen(false)}
-        >
-          <Compass size={16}/>
-          <span>All courses &amp; learning planner</span>
-          <ArrowRight size={15}/>
-        </a>
+      <div className="switcher-topics" role="group" aria-label="Topics">
+        {topics.map(({href, name, Icon}) => (
+          <a key={href} href={href} role="menuitem" data-switch-item="" className="switcher-topic" onClick={() => setOpen(false)}>
+            <Icon size={17}/>
+            <span>{name}</span>
+          </a>
+        ))}
       </div>
+
+      <a href="/" role="menuitem" data-switch-item="" className="switcher-all" onClick={() => setOpen(false)}>
+        <Compass size={16}/>
+        All courses
+      </a>
     </div>}
   </div>
 }
