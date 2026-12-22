@@ -1,7 +1,7 @@
 import {inject} from '@vercel/analytics'
 import type {PostHog} from 'posthog-js'
 import {SITE} from './seo'
-import {parseRoute} from './course'
+import {describeRoute} from './route'
 
 // Two layers:
 // - Vercel Web Analytics counts page views for everyone, without cookies or stored IDs.
@@ -28,13 +28,8 @@ if (import.meta.env.DEV && missing && typeof window !== 'undefined') console.err
 let client: PostHog | undefined
 let loading: Promise<void> | undefined
 
-const LANGUAGES = ['go', 'rust', 'python', 'html-css', 'javascript', 'typescript']
 /** Where the learner is, read from the address when each event is sent, so it can never lag a navigation. */
-function where(): Props {
-  const {language, page, param} = parseRoute(location.pathname)
-  if (!LANGUAGES.includes(location.pathname.split('/')[1])) return {page: location.pathname === '/' ? 'languages' : 'not-found'}
-  return {language, page, lesson: page === 'lesson' ? param : undefined}
-}
+const where = (): Props => describeRoute(location.pathname)
 const queue: [string, Props][] = []
 
 export function startAnalytics() {

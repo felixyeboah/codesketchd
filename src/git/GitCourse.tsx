@@ -12,6 +12,7 @@ import {useProgress} from '../progress'
 import {SearchTrigger} from '../CommandPalette'
 import {Mascot} from '../Mascot'
 import {gitLessons,tracks} from './catalog'
+import {track} from '../analytics'
 import {CafeArt} from './CafeArt'
 import {Graph} from './Graph'
 import '../architecture/architecture.css'
@@ -106,6 +107,7 @@ export default function GitCourse({id}:{id?:string}){
     if(done.includes(lesson.id))return
     const updated=[...done,lesson.id]
     save(updated)
+    track('lesson_completed',{course:'git',lesson:lesson.id})
     try{localStorage.setItem(key,JSON.stringify(updated))}catch{warn(true)}
   }
   return <>

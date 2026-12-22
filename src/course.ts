@@ -6,7 +6,7 @@ import { advanced } from './advanced.ts'
 import { applied } from './applied.ts'
 import type { Chapter, Lesson, Trio } from './types'
 
-export type Language = 'go' | 'rust' | 'python' | 'html-css' | 'javascript' | 'typescript' | 'csharp' | 'cpp' | 'zig'
+export type {Language} from './route.ts'
 export type Entry = Lesson & Partial<Pick<ExtraLesson,"notes"|"reading"|"experiment">> & { chapter: number, index: number, id: string, board?: Trio }
 
 // Chapter indexes are permanent URL and progress keys. A new topic can
@@ -26,31 +26,4 @@ export function syllabus(chapters: Chapter[], capstone?:number) {
 
 export const goCourse = syllabus([...basics, ...core, ...advanced, ...applied, ...moreGo],15)
 export const {chapters, lessons} = goCourse
-export const pad = (n: number) => String(n).padStart(2,'0')
-
-export function hrefFor(language:Language, path='') {
-  return '/'+language+(path ? '/'+path : '')
-}
-
-// Parts of a lesson page that a URL can open directly: /go/lesson/1.1/quiz (see vercel.json).
-export const lessonSections = ['variables','memory','repair','lines','notes','inside','compare','quiz']
-
-export function parseRoute(pathname:string) {
-  const [first='', ...rest] = pathname.replace(/^\/+|\/+$/g,'').split('/')
-  if (first === 'progress') {
-    return {language: 'go' as Language, page: 'progress-hub', param: rest[0], ...(rest[1] ? {section: rest[1]} : {})}
-  }
-  if (first === 'architecture' || first === 'databases' || first === 'factories' || first === 'ai-engineering' || first === 'dsa' || first === 'security' || first === 'git' || first === 'cloud' || first === 'practice') {
-    return {language: 'go' as Language, page: first, param: rest[0], ...(rest[1] ? {section: rest[1]} : {})}
-  }
-  const language:Language = first==='rust'||first==='python'||first==='html-css'||first==='javascript'||first==='typescript'||first==='csharp'||first==='cpp'||first==='zig' ? first : 'go'
-  const [page='home', param, section] = first ? rest : ['languages']
-  return {language, page, param, ...(section ? {section} : {})}
-}
-
-// Links shared before CodeSketch used paths: #lesson/1.2 (Go), #rust/chapter/3, #languages.
-export function legacyPath(hash:string) {
-  const route = hash.replace(/^#\/?/,'')
-  if (!route || route==='languages') return '/'
-  return /^(go|rust|python|html-css|javascript|typescript|csharp|cpp|zig)(\/|$)/.test(route) ? '/'+route : '/go/'+route
-}
+export {pad, hrefFor, lessonSections, parseRoute, legacyPath} from './route.ts'
