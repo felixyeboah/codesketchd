@@ -8,8 +8,8 @@ const server = await preview({preview: {port: 0, host: '127.0.0.1'}, logLevel: '
 const base = `http://127.0.0.1:${server.httpServer.address().port}`
 const browser = await chromium.launch()
 
-async function open({progress, width = 1280} = {}) {
-  const context = await browser.newContext({viewport: {width, height: 800}, reducedMotion: 'reduce'})
+async function open({progress, width = 1280, height = 800} = {}) {
+  const context = await browser.newContext({viewport: {width, height}, reducedMotion: 'reduce'})
   if (progress) await context.addInitScript(saved => {
     for (const [key, value] of Object.entries(saved)) localStorage.getItem(key) ?? localStorage.setItem(key, JSON.stringify(value))
   }, progress)
@@ -155,6 +155,30 @@ for (const start of ['/architecture', '/']) for (const forever of [false, true])
     }
     assert.equal(loads, 2, 'reloads exactly once')
     await close()
+  }])
+}
+
+for (const [width, height] of [[1280, 720], [375, 667]]) {
+  checks.push([`course menu fits a ${width}×${height} screen without scrolling`, async () => {
+    const {page, errors, close} = await open({width, height, progress: saved})
+    await page.goto(base + '/go'); await ready(page)
+    await page.locator('.switch-course').click()
+    const menu = page.locator('.switcher-menu')
+    const {hidden, bottom, rows} = await menu.evaluate(el => ({
+      hidden: el.scrollHeight - el.clientHeight,
+      bottom: el.getBoundingClientRect().bottom,
+      rows: new Set([...el.querySelectorAll('.switcher-icon')].map(icon => Math.round(icon.getBoundingClientRect().top))).size,
+    }))
+    assert(hidden <= 0, `${hidden}px of the menu needs scrolling`)
+    assert(bottom <= height, 'the menu ends below the screen')
+    assert.equal(rows, 3, 'languages line up across the three levels')
+    for (const [key, name] of [['ArrowDown', 'HTML & CSS'], ['ArrowRight', 'TypeScript'], ['ArrowDown', 'C#'], ['ArrowLeft', 'JavaScript'], ['End', 'All courses']]) {
+      await page.keyboard.press(key)
+      assert.equal(await page.evaluate(() => document.activeElement.textContent.trim()), name, key)
+    }
+    await page.keyboard.press('Escape')
+    assert.equal(await menu.count(), 0)
+    assert.deepEqual(errors, []); await close()
   }])
 }
 
