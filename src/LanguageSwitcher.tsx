@@ -1,5 +1,5 @@
 import {useEffect, useId, useRef, useState} from 'react'
-import {ArrowRight, Binary, Brain, Check, ChevronsUpDown, Cloud, GitBranch, Compass, Database, Factory, Layers, ShieldCheck, Target} from 'lucide-react'
+import {ArrowRight, Binary, Brain, ChevronsUpDown, Cloud, GitBranch, Compass, Database, Factory, Layers, ShieldCheck, Target} from 'lucide-react'
 import {hrefFor, type Language} from './route'
 import outline from 'virtual:outline'
 import {useProgress} from './progress'
@@ -119,13 +119,8 @@ export function LanguageSwitcher({page, param}: {page: string, param?: string}) 
                   </span>
                   <span className="switcher-copy">
                     <strong>{course.name}</strong>
-                    <small>{done > 0 ? `${done} / ${total} done · ${pct}%` : `${course.chapters.length} ch · ${total} lessons`}</small>
+                    <small>{done > 0 ? `${done} / ${total} done · ${pct}%` : `${total} lessons`}</small>
                   </span>
-                  {active ? (
-                    <span className="switcher-check" aria-label="Current course"><Check size={15}/></span>
-                  ) : done > 0 ? (
-                    <span className="switcher-mini-bar" aria-hidden="true"><b style={{width: pct + '%'}}/></span>
-                  ) : null}
                 </a>
               })}
             </div>
