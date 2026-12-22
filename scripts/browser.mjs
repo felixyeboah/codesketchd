@@ -182,6 +182,26 @@ for (const [width, height] of [[1280, 720], [375, 667]]) {
   }])
 }
 
+for (const [how, reach] of [['hovering over', button => button.hover()], ['tabbing to', button => button.focus()]]) {
+  checks.push([`${how} the course menu button loads the mascots once`, async () => {
+    const {page, errors, close} = await open()
+    const loads = []
+    page.on('request', r => { if (/\/(octopus|duck|snake|owl|fox|gopher|crab|wolf|iguana)\.svg$/.test(r.url())) loads.push(new URL(r.url()).pathname) })
+    await page.goto(base + '/go'); await ready(page)
+    const button = page.locator('.switch-course')
+    assert(!loads.includes('/crab.svg'), 'waits until someone reaches for the menu')
+    await reach(button)
+    await page.waitForLoadState('networkidle')
+    await page.waitForTimeout(300)
+    const before = loads.length
+    assert.equal(new Set(loads).size, 9, 'all nine are requested before opening')
+    await button.click()
+    assert.equal(await page.locator('.switcher-icon img').evaluateAll(all => all.filter(i => i.complete && i.naturalWidth).length), 9)
+    assert.equal(loads.length, before, 'opening requests nothing again')
+    assert.deepEqual(errors, []); await close()
+  }])
+}
+
 let failed = 0, passed = 0
 const queue = [...checks]
 await Promise.all(Array.from({length: 6}, async () => {
