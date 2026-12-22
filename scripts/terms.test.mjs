@@ -3,6 +3,9 @@ import assert from 'node:assert/strict'
 import {termPositions} from '../src/termPositions.ts'
 import {lessons} from '../src/course.ts'
 import '../src/languages.ts' // registers every glossary
+import {loadParser} from '../src/parserLoader.ts'
+import {languageIds} from '../src/route.ts'
+await Promise.all(languageIds.map(loadParser))
 import {terms} from '../src/terms.ts'
 
 test('the two-greeting lesson highlights both print calls, the import and paired punctuation', () => {

@@ -42,6 +42,9 @@ for(const [key,frames] of Object.entries(traces)){
 import {prepare,puzzleParts} from '../src/depth/noteTools.ts'
 import {reasonFor} from '../src/depth/reasons.ts'
 import '../src/depth/catalog.ts' // registers every language's study notes
+import {loadParser} from '../src/parserLoader.ts'
+import {languageIds} from '../src/route.ts'
+await Promise.all(languageIds.map(loadParser))
 
 for(const [lang,course] of Object.entries(languages)){
   test(lang+' line notes include reasoning and an edit, with accurate source and puzzle pieces',()=>{

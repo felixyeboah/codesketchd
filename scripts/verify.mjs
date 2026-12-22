@@ -16,7 +16,7 @@ import {cppCourse} from '../src/cpp/course.ts'
 import {runCpp} from '../src/cpp/runtime.ts'
 import {zigCourse} from '../src/zig/course.ts'
 import {runZig} from '../src/zig/runtime.ts'
-import {inspectHtmlCss} from '../src/web/preview.ts'
+import {inspectHtmlCss} from '../src/web/inspect.ts'
 const web = process.argv.includes('--web')
 const js = process.argv.includes('--js')
 const ts = process.argv.includes('--ts')

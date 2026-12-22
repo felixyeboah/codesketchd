@@ -13,6 +13,7 @@ import type {OutlineLesson} from './outline/source'
 import {collectionLesson} from './depth/workshops'
 import {loadPack} from './depth/pack'
 import {loadCourse} from './courseLoader'
+import {loadParser} from './parserLoader'
 import {recover} from './loadFailure'
 import { ChapterArt, paper } from './ChapterArt'
 import {LanguagePortrait} from './LanguagePortrait'
@@ -59,7 +60,7 @@ export async function preloadParts(path: string) {
   if (!isLanguage(path.split('/')[1])) return
   await Promise.all([
     loadCourse(language),
-    page === 'lesson' && Promise.all([Study.preload(), loadPack(language)]),
+    page === 'lesson' && Promise.all([Study.preload(), loadPack(language), loadParser(language)]),
     page === 'playground' && Study.preload().then(m => m.preloadPlayground()),
     page === 'projects' && Projects.preload(),
   ])

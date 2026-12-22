@@ -93,7 +93,7 @@ try {
     if (views[page]) return [views[page]]
     const course = `src/courses/${language}.ts`
     if (page === 'playground') return [course, 'src/Study.tsx', 'src/ExamplePicker.tsx']
-    if (page === 'lesson') return [course, `src/depth/packs/${language}.ts`, 'src/Study.tsx']
+    if (page === 'lesson') return [course, `src/depth/packs/${language}.ts`, `src/parsers/${language === 'zig' ? 'rust' : language}.ts`, 'src/Study.tsx']
     if (page === 'projects') return [course, 'src/projects/Projects.tsx']
     return [course]
   }
@@ -121,6 +121,14 @@ try {
   assert(entrySize < ENTRY_BUDGET, `Main bundle is ${Math.round(entrySize / 1024)} KB compressed; the budget is ${ENTRY_BUDGET / 1024} KB`)
   for (const path of ['/go/lesson/1.1', '/git', '/architecture', '/practice', '/progress']) {
     for (const key of lazyParts(path)) assert(manifest[key], `${key} is not a separate chunk`)
+  }
+
+  // The code editor is fetched when a learner scrolls near it, never as part of opening a lesson.
+  const editorMark = 'cm-lineWrapping'
+  assert(source(bundle('src/editor/CodeView.tsx')).includes(editorMark), 'The editor chunk no longer contains its marker')
+  for (const id of Object.keys(languages)) {
+    const lesson = new Set(['index.html', ...lazyParts(`/${id}/lesson/1.1`)].flatMap(key => [...bundle(key)]))
+    assert(!source(lesson).includes(editorMark), `Opening a ${id} lesson downloads the code editor. Import it through editor/load.ts`)
   }
 
   // Body text font: fetched alongside the stylesheet instead of after it is parsed.

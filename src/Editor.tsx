@@ -1,24 +1,15 @@
-import { useCallback, useMemo, useEffect, useRef, useState } from 'react'
-import CodeMirror from '@uiw/react-codemirror'
-import { EditorView } from '@codemirror/view'
-import { html } from '@codemirror/lang-html'
-import { javascript } from '@codemirror/lang-javascript'
-import { csharp } from '@replit/codemirror-lang-csharp'
-import { cpp } from '@codemirror/lang-cpp'
-import { zig } from './zig/highlight'
-import { rust } from '@codemirror/lang-rust'
-import { python } from '@codemirror/lang-python'
-import { go } from '@codemirror/lang-go'
+import { useCallback, useEffect, useRef, useState, type MouseEvent, type RefObject } from 'react'
 import { Play, RotateCcw, Copy, Check, LoaderCircle, SquareTerminal, CircleCheck, CircleAlert, Globe } from 'lucide-react'
-import { Explain, useExplanation } from './Explain'
+import { Explain } from './Explain'
+import {editorFor, loadEditor, type EditorHandle, type LoadedEditor} from './editor/load'
+import type {Highlight, Selection} from './editor/explanation'
 import type { Example } from './depth/labs'
 import { useProgress } from './progress'
-import { buildPreviewDoc, inspectHtmlCss } from './web/preview'
+import { buildPreviewDoc } from './web/preview'
 import {Labels} from './Labels'
 import {track} from './analytics'
+import type {Language} from './route'
 
-const setup = {foldGutter:false, highlightActiveLine:false, highlightActiveLineGutter:false, autocompletion:false, indentOnInput:false}
-const practiceSetup = {...setup,highlightActiveLine:true}
 type Output = {text: string, html?:string, problem?:boolean, example?:boolean}
 interface Result {
   Errors: string
@@ -26,14 +17,50 @@ interface Result {
   Status: number
 }
 
+/** Loads the editor when it is about to be seen, or as soon as the learner reaches for it. */
+function useLazyEditor(language:Language, host:RefObject<HTMLDivElement|null>) {
+  const [loaded,setLoaded]=useState<LoadedEditor|undefined>(()=>editorFor(language))
+  const [active,setActive]=useState<Highlight>(null)
+  const handle=useRef<EditorHandle|null>(null)
+  // What to do once it arrives: open an explanation, or put the cursor where the learner clicked.
+  const waiting=useRef<{choice?:Selection|null, point?:{x:number,y:number}}>({})
+  const mounted=useRef(true)
+  // If the file can't be fetched the code stays readable and runnable, and the next click tries again.
+  const load=useCallback(()=>{
+    loadEditor(language).then(editor=>{if(mounted.current)setLoaded(editor)},()=>{waiting.current={}})
+  },[language])
+  useEffect(()=>{
+    mounted.current=true
+    return ()=>{mounted.current=false}
+  },[])
+  useEffect(()=>{
+    if(loaded || !host.current) return
+    const near=new IntersectionObserver(([entry])=>{if(entry.isIntersecting){near.disconnect();load()}},{rootMargin:'800px 0px'})
+    near.observe(host.current)
+    return ()=>near.disconnect()
+  },[loaded,load,host])
+  const ready=useCallback((next:EditorHandle|null)=>{
+    handle.current=next
+    if(!next) return
+    const {choice,point}=waiting.current
+    waiting.current={}
+    if(choice) next.show(choice)
+    if(point) next.focusAt(point)
+  },[])
+  function show(choice:Selection|null) {
+    if(handle.current) handle.current.show(choice)
+    else { waiting.current.choice=choice; load() }
+  }
+  function wake(e:MouseEvent) {
+    waiting.current.point={x:e.clientX,y:e.clientY}
+    load()
+  }
+  return {loaded,active,setActive,show,ready,wake}
+}
+
 export default function Editor({lesson, startLine, onChange}: {lesson:Example, startLine?:number, onChange?:(changed:boolean)=>void}) {
-  const {editor, extension, update, active, show} = useExplanation()
   const {dark,language,name,file,playground} = useProgress()
   const web = language==='html-css'
-  const extensions=useMemo(()=>[
-    web?html():language==='javascript'?javascript():language==='typescript'?javascript({typescript:true}):language==='csharp'?csharp():language==='cpp'?cpp():language==='zig'?zig():language==='python'?python():language==='rust'?rust():go(), extension, EditorView.lineWrapping,
-    EditorView.contentAttributes.of({'aria-label':name+' code'})
-  ],[web,language,name,extension])
   const [source,setSource] = useState(lesson.code)
   const [result,setResult] = useState<Output>()
   const [running,setRunning] = useState(false)
@@ -43,6 +70,9 @@ export default function Editor({lesson, startLine, onChange}: {lesson:Example, s
   const controller=useRef<AbortController|null>(null)
   const copyTimer=useRef<number>(0)
   useEffect(()=>()=>{controller.current?.abort();clearTimeout(copyTimer.current)},[])
+
+  const host=useRef<HTMLDivElement>(null)
+  const {loaded, active, setActive, show, ready, wake} = useLazyEditor(language, host)
 
   const change = useCallback((value:string) => {
     controller.current?.abort()
@@ -78,7 +108,9 @@ export default function Editor({lesson, startLine, onChange}: {lesson:Example, s
     const timer=setTimeout(()=>abort.abort('timeout'),20000)
     try {
       if (web) {
+        const {inspectHtmlCss}=await import('./web/inspect')
         const check = inspectHtmlCss(source)
+        if(abort.signal.aborted)return
         if (!check.ok) {
           setResult({text: check.problem ?? 'Check your HTML and CSS syntax.', problem: true})
           return
@@ -173,25 +205,20 @@ export default function Editor({lesson, startLine, onChange}: {lesson:Example, s
         <button className="run" disabled={running} onClick={run}><span className="run-icon">{running?<LoaderCircle size={16}/>:<Play size={14} fill="currentColor"/>}</span><Labels current={running?'Running':'Run'} all={['Run','Running']}/></button>
       </div>
       {copied && <span className="copy-feedback" role="status">{copied}</span>}
-      <div className="cm-host">
-      {/* CodeMirror builds its editor in the browser. Until then this copy of the code,
-          laid out with the editor's own classes, holds exactly the space the editor takes. */}
-      <div className="cm-editor cm-static" aria-hidden="true" style={{maxHeight:active?'min(480px, 42svh)':'480px'}}>
+      <div className="cm-host" ref={host}>
+      {/* The editor is a separate download. Until it arrives this copy of the code, laid out
+          with the editor's own classes, is readable and holds exactly the space the editor takes. */}
+      <div className="cm-editor cm-static" onClick={wake} style={{maxHeight:active?'min(480px, 42svh)':'480px'}}>
         <div className="cm-scroller">
-          <div className="cm-gutters"><div className="cm-gutter cm-lineNumbers">
+          <div className="cm-gutters" aria-hidden="true"><div className="cm-gutter cm-lineNumbers">
             {source.split('\n').map((_,i)=><div className="cm-gutterElement" key={i}>{i+1}</div>)}
           </div></div>
           <div className="cm-content">{source.split('\n').map((line,i)=><div className="cm-line" key={i}>{line || <br/>}</div>)}</div>
         </div>
       </div>
-      <CodeMirror ref={editor} onUpdate={update}
-        onCreateEditor={startLine?view=>{
-          const at=view.state.doc.line(startLine).to
-          view.dispatch({selection:{anchor:at},effects:EditorView.scrollIntoView(at,{y:'center'})})
-        }:undefined}
-        value={source} onChange={change} theme={dark?'dark':'light'} extensions={extensions}
-        basicSetup={startLine?practiceSetup:setup} minHeight='0px'
-        maxHeight={active?"min(480px, 42svh)":"480px"} indentWithTab={false}/>
+      {loaded && <loaded.CodeView language={language} support={loaded.support} label={name+' code'} dark={dark}
+        source={source} onChange={change} startLine={startLine} maxHeight={active?'min(480px, 42svh)':'480px'}
+        onReady={ready} onHighlight={setActive}/>}
       </div>
       <Explain active={active} show={show}/>
       <div className={compare?'output-pair':undefined}>

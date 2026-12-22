@@ -9,7 +9,7 @@ import {cppExperiments} from '../src/cpp/course.ts'
 import {runCpp} from '../src/cpp/runtime.ts'
 import {zigExperiments} from '../src/zig/course.ts'
 import {runZig} from '../src/zig/runtime.ts'
-import {inspectHtmlCss} from '../src/web/preview.ts'
+import {inspectHtmlCss} from '../src/web/inspect.ts'
 import {languages} from '../src/languages.ts'
 import {experiment} from '../src/depth/pack.ts'
 import '../src/depth/catalog.ts' // registers every language's study notes

@@ -28,10 +28,24 @@ const courseOutline = (): Plugin => ({
   },
 })
 
+// The C# package ships its parser and its editor language in one file, which would tie the whole
+// editor to every C# lesson. Keep the parser; src/editor/csharp.ts builds the editor language.
+const csharpParserOnly = (): Plugin => ({
+  name: 'csharp-parser-only',
+  apply: 'build',
+  transform(code, id) {
+    if (!/@replit\/codemirror-lang-csharp\/dist\/index\.js$/.test(id)) return
+    const end = code.indexOf('const csharpLanguage')
+    const trimmed = code.slice(0, end).replace(/^import .*'@codemirror\/language';\n/m, '')
+    if (end < 0 || trimmed.includes('@codemirror') || !trimmed.includes('const parser =')) this.error('The C# parser package changed. Update csharpParserOnly in vite.config.ts')
+    return {code: trimmed + 'export {parser}\n', map: null}
+  },
+})
+
 export default defineConfig({
   // The prerender step reads this to link each page's lazy styles and scripts in its HTML.
   build: {manifest: true},
-  plugins: [courseOutline(), {
+  plugins: [courseOutline(), csharpParserOnly(), {
     name: 'course-routes',
     configureServer: server => { server.middlewares.use(courseRoutes()) },
     configurePreviewServer: server => { server.middlewares.use(courseRoutes(resolve(server.config.root, server.config.build.outDir))) },

@@ -124,7 +124,7 @@ try {
   for(const name of ['README.md','.gitignore','index.html','menu.html','styles/tokens.css','styles/layout.css','styles/components.css']){
     assert(webFiles['cafe-html-css/'+name],'Missing cafe-html-css/'+name)
   }
-  const {inspectHtmlCss}=await vite.ssrLoadModule('/src/web/preview.ts')
+  const {inspectHtmlCss}=await vite.ssrLoadModule('/src/web/inspect.ts')
   for(const page of ['index.html','menu.html']){
     const html=new TextDecoder().decode(webFiles['cafe-html-css/'+page])
     const res=inspectHtmlCss(html)

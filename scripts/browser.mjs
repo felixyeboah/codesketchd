@@ -79,6 +79,54 @@ checks.push(['a completed lesson is remembered', async () => {
   assert.deepEqual(errors, []); await close()
 }])
 
+checks.push(['the editor loads as it comes near, and a click lands in the code', async () => {
+  const {page, errors, close} = await open()
+  const files = []
+  page.on('request', r => { if (/CodeView/.test(r.url())) files.push(r.url()) })
+  await page.goto(base + '/csharp/lesson/2.1'); await ready(page)
+  const lastEditor = page.locator('.repair .editor, .editor').last()
+  await lastEditor.scrollIntoViewIfNeeded()
+  await lastEditor.locator('.cm-editor:not(.cm-static)').waitFor()
+  assert.equal(files.length, 1)
+  assert.equal(await lastEditor.locator('.cm-static').isVisible(), false)
+  const first = page.locator('.editor').first()
+  await first.scrollIntoViewIfNeeded()
+  await first.locator('.cm-content[contenteditable=true]').click()
+  await page.keyboard.type('// hi')
+  assert.match(await first.locator('.cm-content[contenteditable=true]').innerText(), /\/\/ hi/)
+  assert.deepEqual(errors, []); await close()
+}])
+
+checks.push(['explaining code before the editor arrives still opens the explanation', async () => {
+  const {page, errors, close} = await open()
+  let release
+  const held = new Promise(done => { release = done })
+  await page.route(/\/assets\/CodeView-/, async r => { await held; await r.continue() })
+  await page.goto(base + '/go/playground'); await ready(page)
+  assert.match(await page.locator('.cm-static').innerText(), /package main/)
+  await page.locator('.explain-toggle').click()
+  release()
+  await page.locator('.explain-toggle[aria-expanded=true]').waitFor()
+  assert(await page.locator('.terms button').count() > 1)
+  assert(await page.locator('.term-mark').count() > 0)
+  assert.deepEqual(errors, []); await close()
+}])
+
+checks.push(['without the editor file, code stays readable and runs', async () => {
+  const {page, close} = await open()
+  let missing = true
+  await page.route(/\/assets\/CodeView-/, r => missing ? r.abort() : r.continue())
+  await page.goto(base + '/javascript/playground'); await ready(page)
+  await page.locator('.editor .run').click()
+  await page.locator('.output.success pre').waitFor()
+  assert.equal(await page.locator('.load-failure').count(), 0)
+  assert.equal(await page.locator('.cm-static').isVisible(), true)
+  missing = false
+  await page.reload(); await ready(page)
+  await page.locator('.cm-editor:not(.cm-static)').waitFor()
+  await close()
+}])
+
 // A deploy removes the files an open tab points to.
 for (const start of ['/architecture', '/']) for (const forever of [false, true]) {
   checks.push([`missing file from ${start}, ${forever ? 'still missing' : 'back'} after a reload`, async () => {

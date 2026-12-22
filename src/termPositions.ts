@@ -1,10 +1,4 @@
-import { htmlLanguage } from '@codemirror/lang-html'
-import { javascriptLanguage, typescriptLanguage } from '@codemirror/lang-javascript'
-import { csharpLanguage } from '@replit/codemirror-lang-csharp'
-import { cppLanguage } from '@codemirror/lang-cpp'
-import { pythonLanguage } from '@codemirror/lang-python'
-import { goLanguage } from '@codemirror/lang-go'
-import { rustLanguage } from '@codemirror/lang-rust'
+import {parserFor} from './parserLoader.ts'
 import {loadedCourse} from './courseLoader.ts'
 import type {Language} from './route.ts'
 
@@ -36,8 +30,7 @@ export function termPositions(source: string, language:Language='go'): Positions
   // The Rust grammar omits some punctuation between named nodes, including
   // method dots and range operators. Only inspect gaps outside literals.
   let last=0
-  const parser = web ? htmlLanguage.parser : js ? javascriptLanguage.parser : ts ? typescriptLanguage.parser : cs ? csharpLanguage.parser : cpp ? cppLanguage.parser : language==='python' ? pythonLanguage.parser : rust || zig ? rustLanguage.parser : goLanguage.parser
-  parser.parse(source).iterate({enter(node) {
+  parserFor(language).parse(source).iterate({enter(node) {
     const {from, to, name} = node
     if (from === to || from<last) return
     if (web) {

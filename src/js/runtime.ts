@@ -1,4 +1,4 @@
-import {typescriptLanguage} from '@codemirror/lang-javascript'
+import parser from '../parsers/typescript.ts'
 
 export type RunResult = {text: string, problem?: boolean}
 
@@ -79,7 +79,7 @@ export async function runJavaScript(source: string, signal?: AbortSignal): Promi
 // Lightweight static check for common TypeScript mistakes in browser lessons
 // before Sucrase strips types and runs the program in the isolated worker.
 export function checkTypeScript(source: string): string | null {
-  const tree = typescriptLanguage.parser.parse(source)
+  const tree = parser.parse(source)
   let syntaxErr: string | null = null
   tree.iterate({
     enter(node) {
