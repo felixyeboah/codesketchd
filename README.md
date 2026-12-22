@@ -95,7 +95,7 @@ To add a language or section, list it in `src/route.ts`. Links and analytics lab
 
 - `npm run check` runs the fast tests and renders every language lesson. Vercel runs it before each build, so a failure stops the deploy.
 - `npm run test:browser` opens the production build in Chromium. It checks loading, saved progress, navigation and recovery from missing files. Run `npm run build` first, and `npx playwright-core install chromium` once.
-- `npm run test:csharp`, `npm run test:cpp` and `npm run test:zig` check those courses through Compiler Explorer, so they need internet access.
+- `npm run test:csharp`, `npm run test:cpp` and `npm run test:zig` check those courses through Compiler Explorer, so they need internet access. Set `LOCAL_COMPILERS=1` to use installed compilers instead, as GitHub Actions does: the .NET 10 SDK, GCC 15 (`CXX` picks another) and Zig 0.14.1.
 - `npm run test:js` checks all 36 JavaScript lessons, experiments, readings, chapter pairs and bug hunts using Node.js. `npm run sketches:js` writes [the JavaScript contact sheet](media/js-storyboards.png).
 - `npm run test:ts` checks all 36 TypeScript lessons, experiments, readings, chapter pairs and bug hunts using strict `tsc --noEmit` and Node's native TypeScript runner. `npm run sketches:ts` writes [the TypeScript contact sheet](media/ts-storyboards.png).
 - `npm run test:web` checks the 36 HTML & CSS lessons, experiments, readings, chapter pairs and bug hunts. `npm run sketches:web` writes [the HTML & CSS contact sheet](media/web-storyboards.png).
@@ -103,7 +103,7 @@ To add a language or section, list it in `src/route.ts`. Links and analytics lab
 - `npm run test:terms` checks highlight positions and punctuation pairs across every language and verifies routing without running example programs.
 - `npm run test:lines` checks the explanations, values and proposed changes on each nonblank source line. It checks name highlights, reconstructs puzzle lines from their pieces and compares walkthrough endings with the expected output.
 - `npm test` runs `npm run check`, then runs the Go examples with the local Go toolchain and checks exact output, IDs and quiz structure. Use a recent Go release. Review changes to examples before running this command.
-- `npm run test:rust` compiles and runs the reviewed Rust examples locally with `rustc` on your PATH and the 2024 edition. It checks output, IDs and quiz structure.
+- `npm run test:rust` compiles and runs the reviewed Rust examples, experiments and bug hunts locally with `rustc` on your PATH and the 2024 edition. It checks output, compiler errors, IDs and quiz structure.
 - `node --experimental-strip-types --test scripts/sounds.test.mjs` checks the sound samples, playback limits, muting and fallback behavior.
 - `node scripts/check-pages.mjs` renders every lesson and checks reading order, line notes, chapter examples and quiz coverage.
 - `npm run test:depth` checks reading and chapter coverage, then verifies lab output, both versions of each chapter example and expected errors. Use `npm run test:depth -- --cases` to check just the chapter examples and reading coverage.
@@ -141,7 +141,9 @@ Ideas, fixes and new lessons are welcome.
 - Found a mistake in a lesson? Open an issue with the lesson URL, or send a pull request.
 - Before a pull request, run `npm run build` and the checks for the language you changed (see [Check and extend the course](#check-and-extend-the-course)).
 
-Every push to `main` deploys to the live site once `npm run check` and the build pass on Vercel. [GitHub Actions](.github/workflows/checks.yml) also runs the browser checks and the lesson programs on each push and pull request.
+Every push to `main` deploys to the live site once `npm run check` and the build pass on Vercel. [GitHub Actions](.github/workflows/checks.yml) also runs the browser checks and the lesson programs in all nine languages on each push and pull request.
+
+Lesson pages open without the code editor. `src/editor/load.ts` fetches CodeMirror when an editor is about to scroll into view, and `src/parserLoader.ts` fetches one language's parser for colouring and explanations. Import `@codemirror/*` only from files reached through `load.ts`; the build fails if a lesson downloads the editor up front.
 
 ## Credits
 
