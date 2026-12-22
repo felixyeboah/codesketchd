@@ -129,9 +129,9 @@ The curriculum uses the [Go specification](https://go.dev/ref/spec), [Go tutoria
 
 ## Sketch Café
 
-The three-stage workshop is available at `/go/projects`, `/rust/projects` and `/python/projects`. The project stages are independent of chapter IDs. Completion is saved locally for each language. The interactive sketches simulate the programs in the browser.
+Every language has a three-stage workshop at `/<language>/projects`, such as `/go/projects` or `/zig/projects`. The project stages are independent of chapter IDs. Completion is saved locally for each language. The interactive sketches simulate the programs in the browser.
 
-The source browser and ZIP downloads use the same files in `examples/go`, `examples/rust` and `examples/python`. Run `npm run test:projects` with Go 1.22+, stable Cargo, Python 3 and free loopback ports 8080 and 8081. It unpacks all three archives in a temporary directory, runs their tests, checks the receipt, and verifies successful orders before and after a Menu outage. Cargo needs network access on its first build.
+The source browser and ZIP downloads use the same files in `examples/`, one folder per language. Run `npm run test:projects` with Go 1.22+, stable Cargo, Python 3 and free loopback ports 8080 and 8081. It unpacks the archives in a temporary directory. For JavaScript, TypeScript, Python, Go and Rust it runs their tests, checks the receipt, and verifies successful orders before and after a Menu outage. For C#, C++ and Zig it checks the packaged files. Cargo needs network access on its first build.
 
 ## Contributing
 

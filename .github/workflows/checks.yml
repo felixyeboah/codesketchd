@@ -30,6 +30,7 @@ jobs:
 
   # Runs the programs shown in lessons and compares their real output.
   # C#, C++ and Zig are left out because their checks call the public Compiler Explorer.
+  # Rust (test:rust) is not included yet.
   lessons:
     runs-on: ubuntu-latest
     timeout-minutes: 15
