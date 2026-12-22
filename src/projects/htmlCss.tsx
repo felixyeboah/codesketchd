@@ -47,7 +47,7 @@ function LiveCafePreview() {
     .replace('</head>', `<style>${combinedCss}</style></head>`)
   return <div className="project-code">
     <div>
-      Live preview · {page}
+      Live preview
       <span className="preview-tabs">
         <button aria-pressed={page==='index.html'} onClick={()=>setPage('index.html')}>index.html</button>
         <button aria-pressed={page==='menu.html'} onClick={()=>setPage('menu.html')}>menu.html</button>

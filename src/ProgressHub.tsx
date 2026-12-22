@@ -566,7 +566,7 @@ export default function ProgressHub() {
                     </div>
                     <div className="hub-lang-links">
                       <a className="hub-continue" href={hrefFor(lang, 'lesson/' + resume.id)}>
-                        {completed.length === total ? 'Review' : completed.length > 0 ? 'Continue' : 'Start'} · {resume.title} <ArrowRight size={15}/>
+                        <span>{completed.length === total ? 'Review' : completed.length > 0 ? 'Continue' : 'Start'} · {resume.title}</span> <ArrowRight size={15}/>
                       </a>
                       <a className="hub-sub-link" href={hrefFor(lang, 'progress')}>Details</a>
                     </div>

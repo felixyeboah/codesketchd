@@ -189,6 +189,7 @@ a.arch-progress-chip:hover{background:var(--yellow);color:var(--dark);border-col
 .arch-node strong{font-size:14.5px;line-height:1.25}
 .arch-node small{font-size:12.5px;color:var(--muted);line-height:1.35}
 .arch-node.current small{color:#4d3b00}
+.arch-node.current em{color:#006077}
 .arch-node em{font-style:normal;font-family:var(--mono);font-size:12.5px;font-weight:750;color:var(--blue-text)}
 .arch-arrow{color:var(--muted)}
 .arch-arrow.lit{color:var(--ink)}
@@ -226,11 +227,13 @@ a.arch-progress-chip:hover{background:var(--yellow);color:var(--dark);border-col
 :root[data-theme=dark] .arch-analogy code,:root[data-theme=dark] .arch-lead code{background:#ffffff1a;color:inherit}
 .study-check-result.retry code,.study-hint-box code{background:color-mix(in srgb,var(--dark) 12%,transparent);color:inherit}
 
+.arch-sim-note{overflow-wrap:anywhere}
 .arch-breaker-bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .arch-pill{
-  display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;
-  font-weight:800;font-size:13.5px;line-height:1.15;white-space:nowrap;border:1.6px solid var(--dark)
+  display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:18px;
+  font-weight:800;font-size:13.5px;line-height:1.25;border:1.6px solid var(--dark)
 }
+.arch-pill svg{flex-shrink:0}
 .arch-pill.ok{background:#d4f7e2;color:#0e4727}
 .arch-pill.warn{background:#fff0b8;color:#664200}
 .arch-pill.bad{background:#ffd9d9;color:#6e1414}
@@ -437,8 +440,8 @@ a.arch-progress-chip:hover{background:var(--yellow);color:var(--dark);border-col
 }
 .study-ex-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .study-ex-num,.study-case-kicker,.study-bug-kicker{
-  display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;
-  font-size:12px;font-weight:800;line-height:1.15;white-space:nowrap;
+  display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:14px;
+  font-size:12px;font-weight:800;line-height:1.25;
   text-transform:uppercase;letter-spacing:.55px;
   border:1.5px solid var(--dark);background:var(--yellow);color:var(--dark);width:fit-content
 }
@@ -447,7 +450,7 @@ a.arch-progress-chip:hover{background:var(--yellow);color:var(--dark);border-col
 :root[data-theme=dark] .study-case-kicker{background:#153824;color:#a8f5c7}
 :root[data-theme=dark] .study-bug-kicker{background:#3d1b15;color:#ffbfb3}
 .study-ex-head h3,.study-case-card h3,.study-bug-card h3,.study-practice-card h3{margin:0;font-size:19.5px;line-height:1.28}
-.study-bug-head>div,.study-practice-head>div{display:flex;flex-direction:column;gap:6px}
+.study-bug-head>div,.study-practice-head>div{display:flex;flex-direction:column;gap:6px;min-width:0}
 .study-ex-goal,.study-case-scenario{margin:0;color:var(--muted);line-height:1.58;font-size:15.5px}
 .study-code{
   margin:0;padding:15px 18px;border-radius:14px;background:#141e27;color:#eef6ff;
