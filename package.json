@@ -8,7 +8,9 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build && node scripts/prerender.mjs",
     "preview": "vite preview",
-    "test": "npm run test:route && npm run test:terms && npm run test:lines && npm run test:git && node --experimental-strip-types scripts/verify.mjs",
+    "check": "node --experimental-strip-types --test scripts/*.test.mjs && node scripts/check-pages.mjs",
+    "test": "npm run check && npm run test:go",
+    "test:go": "node --experimental-strip-types scripts/verify.mjs",
     "test:route": "node --experimental-strip-types --test scripts/route.test.mjs",
     "test:git": "node --experimental-strip-types --test scripts/git.test.mjs",
     "test:terms": "node --experimental-strip-types --test scripts/terms.test.mjs",
@@ -33,7 +35,8 @@
     "test:cpp": "node --experimental-strip-types scripts/verify.mjs --cpp && node --experimental-strip-types scripts/experiments.mjs --cpp && node --experimental-strip-types scripts/check-depth.mjs --cpp",
     "sketches:cpp": "node --experimental-strip-types scripts/sketches.mjs --check --cpp",
     "test:zig": "node --experimental-strip-types scripts/verify.mjs --zig && node --experimental-strip-types scripts/experiments.mjs --zig && node --experimental-strip-types scripts/check-depth.mjs --zig",
-    "sketches:zig": "node --experimental-strip-types scripts/sketches.mjs --check --zig"
+    "sketches:zig": "node --experimental-strip-types scripts/sketches.mjs --check --zig",
+    "test:browser": "node scripts/browser.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -66,6 +69,7 @@
     "@napi-rs/canvas": "^1.2.1",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
+    "playwright-core": "1.65.2",
     "typescript": "^7.0.2",
     "vite": "^8.4.2"
   }

@@ -1,0 +1,52 @@
+name: Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm run build
+      - run: npx playwright-core install --with-deps --only-shell chromium
+      - run: npm run test:browser
+
+  # Runs the programs shown in lessons and compares their real output.
+  # C#, C++ and Zig are left out because their checks call the public Compiler Explorer.
+  lessons:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: ['test:web', 'test:js', 'test:ts', 'test:python', 'test:go']
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-go@v7
+        if: matrix.suite == 'test:go'
+        with:
+          go-version: stable
+          cache: false
+      - run: npm ci
+      - run: npm run ${{ matrix.suite }}
