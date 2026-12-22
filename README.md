@@ -1,10 +1,26 @@
 # CodeSketch
 
-Learn HTML & CSS, JavaScript, TypeScript, Python, C#, Go and Rust with animated sketches, runnable code and quick challenges. Free, no sign-up: **[codesketchd.vercel.app](https://codesketchd.vercel.app)**
+Learn nine languages and the engineering around them with animated sketches, runnable code and quick challenges. Free, no sign-up: **[codesketchd.vercel.app](https://codesketchd.vercel.app)**
 
-Choose from **7 visual courses** organized from Beginner to Advanced (**376 lessons across 102 chapters**): **WebSketch** (36 HTML & CSS lessons), **JSSketch** (36 JavaScript lessons), **PythonSketch** (45 Python lessons), **TSSketch** (36 TypeScript lessons), **C#Sketch** (36 C# lessons), **GoSketch** (112 Go lessons) and **RustSketch** (75 Rust lessons). Use the **Learning Steps Planner** on `/` to pick a guided order or **My progress** to resume any course. Each course opens with an interactive History, Why Learn It & What You Can Build card, followed by Beginner, Intermediate and Advanced chapters, visual labs or bug hunts, and a downloadable **Sketch Café** workshop.
+**Nine language courses** run from Beginner to Advanced, with **448 lessons across 124 chapters**:
 
-Sound effects are on by default. Use the speaker beside the theme button to mute them across all seven courses. The browser remembers this setting. Code taps, buttons and quiz answers play short sounds generated locally. Typing and automatic playback stay silent.
+| Course | Lessons | Course | Lessons | Course | Lessons |
+|---|---|---|---|---|---|
+| [HTML & CSS](https://codesketchd.vercel.app/html-css) | 36 | [TypeScript](https://codesketchd.vercel.app/typescript) | 36 | [Rust](https://codesketchd.vercel.app/rust) | 75 |
+| [JavaScript](https://codesketchd.vercel.app/javascript) | 36 | [C#](https://codesketchd.vercel.app/csharp) | 36 | [C++](https://codesketchd.vercel.app/cpp) | 36 |
+| [Python](https://codesketchd.vercel.app/python) | 45 | [Go](https://codesketchd.vercel.app/go) | 112 | [Zig](https://codesketchd.vercel.app/zig) | 36 |
+
+**Engineering courses** cover the work around the code:
+
+- [Git & GitHub](https://codesketchd.vercel.app/git): 20 lessons with interactive labs
+- [Databases](https://codesketchd.vercel.app/databases): 24 lessons on SQL, PostgreSQL, SQLite and MongoDB
+- [Systems Architecture](https://codesketchd.vercel.app/architecture): 16 modules
+- [Software Factories](https://codesketchd.vercel.app/factories), [AI Engineering](https://codesketchd.vercel.app/ai-engineering), [Data Structures & Algorithms](https://codesketchd.vercel.app/dsa), [Security](https://codesketchd.vercel.app/security) and [Cloud](https://codesketchd.vercel.app/cloud): 9 modules each
+- [Practice Arena](https://codesketchd.vercel.app/practice): 195 interview questions drawn from these courses
+
+Use the **Learning Steps Planner** on `/` to pick a guided order, or [**My progress**](https://codesketchd.vercel.app/progress) to resume, back up or restore your work. Each language opens with its history and what you can build, and ends with a downloadable **Sketch Café** workshop.
+
+Sound effects are on by default. Use the speaker beside the theme button to mute them across every course. The browser remembers this setting. Code taps, buttons and quiz answers play short sounds generated locally. Typing and automatic playback stay silent.
 
 ## Run locally
 
@@ -60,19 +76,33 @@ JavaScript and TypeScript run locally in an isolated Blob Web Worker with networ
 
 Python runs locally in a fresh [Pyodide worker](https://pyodide.org/en/stable/usage/webworker.html) inside an isolated frame. The first run fetches the interpreter and standard library from the site. Subsequent runs reuse the assets. The editor stops after 20 seconds and limits output to 30,000 characters. Use fixed inputs in the editor. Run the downloadable HTTP services on your computer.
 
-For Go and Rust, pressing **Run** submits the displayed source to the [Go Playground](https://go.dev/play/) or [Rust Playground](https://play.rust-lang.org/) over HTTPS according to the selected course. Use public example code. Execution requires internet access and follows the Playground’s limits. Each lesson has a known example output that can be displayed when that service is unreachable. The app labels this fallback and never substitutes it for edited code.
+For C#, C++ and Zig, pressing **Run** sends the displayed source to [Compiler Explorer](https://godbolt.org/). For Go and Rust, pressing **Run** submits the displayed source to the [Go Playground](https://go.dev/play/) or [Rust Playground](https://play.rust-lang.org/) over HTTPS according to the selected course. Use public example code. Execution requires internet access and follows the Playground’s limits. Each lesson has a known example output that can be displayed when that service is unreachable. The app labels this fallback and never substitutes it for edited code.
 
 The illustrations explain the original lesson. They do not attempt to trace arbitrary changes to the program. The glossary uses the selected language’s parser in the editor to find terms in the current text.
 
+## How the site loads
+
+Every page is prerendered, then picks up only the code it needs:
+
+- `src/outline/source.ts` builds titles, summaries and counts from the full courses at build time. Search, the homepage, progress and page metadata read it through `virtual:outline`.
+- `src/courseLoader.ts` loads one language's lessons and glossary when its pages open. `src/depth/pack.ts` adds that language's study notes on lesson pages.
+- `src/languages.ts` and `src/depth/catalog.ts` import everything. They are for the build and `scripts/`; importing them from the app would put every lesson in the main bundle. The build fails if that happens, or if the main bundle passes its size budget.
+- `src/loadFailure.tsx` reloads once when a deploy has replaced a file an open tab needs, then offers a retry.
+
+To add a language or section, list it in `src/route.ts`. Links and analytics labels follow from there.
+
 ## Check and extend the course
 
+- `npm run check` runs the fast tests and renders every language lesson. Vercel runs it before each build, so a failure stops the deploy.
+- `npm run test:browser` opens the production build in Chromium. It checks loading, saved progress, navigation and recovery from missing files. Run `npm run build` first, and `npx playwright-core install chromium` once.
+- `npm run test:csharp`, `npm run test:cpp` and `npm run test:zig` check those courses through Compiler Explorer, so they need internet access.
 - `npm run test:js` checks all 36 JavaScript lessons, experiments, readings, chapter pairs and bug hunts using Node.js. `npm run sketches:js` writes [the JavaScript contact sheet](media/js-storyboards.png).
 - `npm run test:ts` checks all 36 TypeScript lessons, experiments, readings, chapter pairs and bug hunts using strict `tsc --noEmit` and Node's native TypeScript runner. `npm run sketches:ts` writes [the TypeScript contact sheet](media/ts-storyboards.png).
 - `npm run test:web` checks the 36 HTML & CSS lessons, experiments, readings, chapter pairs and bug hunts. `npm run sketches:web` writes [the HTML & CSS contact sheet](media/web-storyboards.png).
 - `npm run test:python` checks the 45 Python lessons, experiments, explanations and bug hunts using Python 3. `npm run sketches:python` writes [the Python contact sheet](media/python-storyboards.png).
-- `npm run test:terms` checks highlight positions and punctuation pairs across all three courses and verifies routing without running example programs.
+- `npm run test:terms` checks highlight positions and punctuation pairs across every language and verifies routing without running example programs.
 - `npm run test:lines` checks the explanations, values and proposed changes on each nonblank source line. It checks name highlights, reconstructs puzzle lines from their pieces and compares walkthrough endings with the expected output.
-- `npm test` runs the highlight and walkthrough checks, then runs the Go examples with the local Go toolchain and checks exact output, IDs and quiz structure. Use a recent Go release. Review changes to examples before running this command.
+- `npm test` runs `npm run check`, then runs the Go examples with the local Go toolchain and checks exact output, IDs and quiz structure. Use a recent Go release. Review changes to examples before running this command.
 - `npm run test:rust` compiles and runs the reviewed Rust examples locally with `rustc` on your PATH and the 2024 edition. It checks output, IDs and quiz structure.
 - `node --experimental-strip-types --test scripts/sounds.test.mjs` checks the sound samples, playback limits, muting and fallback behavior.
 - `node scripts/check-pages.mjs` renders every lesson and checks reading order, line notes, chapter examples and quiz coverage.
@@ -89,7 +119,7 @@ Python lessons, experiments and notes live in `src/python/basics.ts` and `src/py
 
 Rust lessons and their drawing instructions live in `src/rust/basics.ts`, `src/rust/core.ts` and `src/rust/applied.ts`. Go content lives in `src/basics.ts`, `src/core.ts`, `src/advanced.ts` and `src/applied.ts`. Chapter and lesson positions determine the IDs used by bookmarks, links and `src/boards.ts`. Keep existing IDs stable when adding material. The Canvas 2D implementation is in `src/drawing.ts`. Labels and captions come from each lesson.
 
-The readings, experiments and workshops in `src/depth/` use the same lesson IDs within each language. See `catalog.ts` for reading collections, `experiments.ts` for variations and `workshops.ts` for chapter lab links.
+The readings, experiments and workshops in `src/depth/` use the same lesson IDs within each language. Each file in `src/depth/packs/` gathers one language's readings, labs, examples and notes.
 
 Inside that directory, `linesGoFirst.ts`, `linesGoLast.ts` and `linesRust.ts` pair trimmed source lines with an explanation, a label and a value. For repeated statements, prefix the key with `lessonId:` or `lessonId:lineNumber:` using the one-based line in the original file. Shared syntax lives in `lineGuide.ts`. Check the step order in `traces.ts` after changing lessons with execution paths.
 
@@ -111,7 +141,7 @@ Ideas, fixes and new lessons are welcome.
 - Found a mistake in a lesson? Open an issue with the lesson URL, or send a pull request.
 - Before a pull request, run `npm run build` and the checks for the language you changed (see [Check and extend the course](#check-and-extend-the-course)).
 
-Every push to `main` deploys to the live site.
+Every push to `main` deploys to the live site once `npm run check` and the build pass on Vercel. [GitHub Actions](.github/workflows/checks.yml) also runs the browser checks and the lesson programs on each push and pull request.
 
 ## Credits
 
